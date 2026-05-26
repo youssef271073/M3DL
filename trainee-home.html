@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymBro Trainee - Home</title>
+
+  <link rel="stylesheet" href="trainee-style.css">
+  <link rel="stylesheet" href="trainee-home-warmup.css">
+
+  <script src="gymbro-builders.js"></script>
+  <script src="gymbro-subscriptions.js"></script>
+  <script src="gymbro-db.js"></script>
+  <script src="gymbro-access.js"></script>
+  <script src="gymbro-analytics.js"></script>
+  <script defer src="trainee-home.js"></script>
+  <script src="auth.js"></script>
+</head>
+<body>
+
+  <nav class="trainee-navbar">
+    <div class="trainee-logo">GymBro Trainee</div>
+
+    <div class="trainee-nav-links">
+      <a href="trainee-home.html" class="active-link">الرئيسية</a>
+      <a href="trainee-workout.html">التمرين</a>
+      <a href="trainee-ai.html">AI</a>
+      <a href="trainee-diet.html">النظام الغذائي</a>
+      <a href="trainee-progress.html">التطور</a>
+      <a href="trainee-chat.html">الشات</a>
+      <a href="trainee-subscription-api.html">الاشتراكات</a>
+      <a href="trainee-myacc.html">حسابي</a>
+    </div>
+  </nav>
+
+  <main class="trainee-container">
+
+    <section class="hero-section">
+      <div>
+        <h1>أهلاً <span id="homeFirstName">--</span></h1>
+        <p id="heroMainText">جاري تحميل حالتك الحالية...</p>
+      </div>
+
+      <button class="main-btn" id="heroActionBtn" onclick="goToWorkout()">ابدأ التمرين</button>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <h3>الحالة الحالية</h3>
+        <p id="accountMode">--</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>الخطة الحالية</h3>
+        <p id="currentPlanText">--</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>نوع التمرين</h3>
+        <p id="workoutTypeText">--</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>الاشتراك</h3>
+        <p id="subscriptionText">--</p>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="section-head">
+        <h2>ملخص ذكي</h2>
+        <span class="badge purple-badge">Smart Status</span>
+      </div>
+
+      <div class="summary-list">
+        <div class="list-row">
+          <span>هدفك</span>
+          <strong id="goalText">--</strong>
+        </div>
+
+        <div class="list-row">
+          <span>الأيام في الأسبوع</span>
+          <strong id="daysPerWeekText">--</strong>
+        </div>
+
+        <div class="list-row">
+          <span>الكوتش</span>
+          <strong id="coachNameText">--</strong>
+        </div>
+
+        <div class="list-row">
+          <span>الجيم</span>
+          <strong id="gymNameText">--</strong>
+        </div>
+
+        <div class="list-row">
+          <span>الدايت</span>
+          <strong id="dietModeText">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="section-head">
+        <h2>رسالة الأبلكيشن</h2>
+        <span class="badge blue-badge">Guidance</span>
+      </div>
+
+      <div class="feedback-box" id="smartMessageBox">
+        --
+      </div>
+    </section>
+
+    <section class="panel-card warmup-home-panel">
+      <div class="section-head">
+        <h2>تسخين النهارده</h2>
+        <span class="badge green-badge" id="homeWarmupDayBadge">--</span>
+      </div>
+
+      <div class="home-warmup-topline">
+        <div class="home-warmup-day-box">
+          <span>اليوم الحالي</span>
+          <strong id="homeWarmupDayTitle">--</strong>
+        </div>
+
+        <div class="home-warmup-note-box">
+          <span>مهم</span>
+          <strong id="homeWarmupSmallNote">ابدأ التسخين الخفيف قبل ما تفتح صفحة التمرين.</strong>
+        </div>
+      </div>
+
+      <div class="home-warmup-grid" id="homeWarmupGrid">
+        <!-- rendered by JS -->
+      </div>
+
+      <div class="home-warmup-footer">
+        <div class="home-warmup-footer-text">
+          <h3>بعد ما تخلص التسخين الخفيف</h3>
+          <p>
+            ادخل على صفحة التمرين، وهناك هتلاقي تسخين الأوزان لأول تمرين
+            محسوب تلقائيًا حسب آخر وزن لعبته.
+          </p>
+        </div>
+
+        <button class="main-btn gold-btn" onclick="goToWorkout()">روح للتمرين</button>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="section-head">
+        <h2>تمارينك الحالية</h2>
+        <span class="badge purple-badge" id="exerciseCountBadge">0</span>
+      </div>
+
+      <div class="exercise-preview-grid" id="exercisePreviewGrid"></div>
+    </section>
+
+  </main>
+
+</body>
+</html>

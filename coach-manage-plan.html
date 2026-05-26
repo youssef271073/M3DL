@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>GymBro - Manage Plan</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="coach-navbar">
+  <div class="coach-logo"><span>GymBro Coach</span></div>
+  <div class="coach-nav-links">
+    <a href="coach-home.html">🏠 <span>الرئيسية</span></a>
+    <a href="coach-trainees.html">👥 <span>المتدربين</span></a>
+    <a href="coach-plans.html">📋 <span>الخطط</span></a>
+    <a href="coach-progress.html">📈 <span>التطور</span></a>
+    <a href="coach-messages.html">💬 <span>الرسائل</span></a>
+    <a href="coach-myacc.html">👤 <span>حسابي</span></a>
+  </div>
+</nav>
+
+<main class="coach-container">
+
+  <!-- Sub Page Header -->
+  <div class="sub-page-header">
+    <a href="coach-plans.html" class="back-btn">
+      ← رجوع للخطط
+    </a>
+    <h1>⚙️ إدارة الخطة</h1>
+  </div>
+
+  <!-- Plan Info -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>بيانات الخطة</h2>
+        <p>المعلومات الأساسية للخطة</p>
+      </div>
+      <span class="badge badge-primary">Plan</span>
+    </div>
+
+    <div class="coach-form-grid">
+      <div class="coach-input-group">
+        <label>اسم الخطة <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="planName" placeholder="اسم الخطة" />
+      </div>
+      <div class="coach-input-group">
+        <label>الهدف</label>
+        <select id="planGoal">
+          <option value="">اختر الهدف</option>
+          <option value="muscle">زيادة عضل</option>
+          <option value="fatloss">خسارة دهون</option>
+          <option value="strength">قوة</option>
+          <option value="fitness">لياقة</option>
+        </select>
+      </div>
+      <div class="coach-input-group">
+        <label>المستوى</label>
+        <select id="planLevel">
+          <option value="">اختر المستوى</option>
+          <option value="beginner">مبتدئ</option>
+          <option value="intermediate">متوسط</option>
+          <option value="advanced">متقدم</option>
+        </select>
+      </div>
+      <div class="coach-input-group">
+        <label>عدد الأيام / الأسبوع</label>
+        <input type="number" id="planDays" min="1" max="7" placeholder="مثال: 5" />
+      </div>
+      <div class="coach-input-group full-width">
+        <label>وصف الخطة</label>
+        <textarea id="planDesc" rows="3" placeholder="وصف مختصر للخطة..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plan Days -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>📅 أيام الخطة</h2>
+        <p>أضف الأيام والتمارين لكل يوم</p>
+      </div>
+      <span class="badge badge-purple">Days</span>
+    </div>
+
+    <!-- Days Tabs -->
+    <div class="coach-tabs" id="daysTabs">
+      <button class="coach-tab active" data-day="1">اليوم 1</button>
+      <button class="coach-tab" data-day="2">اليوم 2</button>
+      <button class="coach-tab" data-day="3">اليوم 3</button>
+    </div>
+
+    <!-- Day Content -->
+    <div class="coach-tab-content active" id="day1">
+      <div class="empty-state" style="padding:var(--space-8) 0;">
+        <span class="empty-state-icon">🏋️</span>
+        <h3>لا توجد تمارين</h3>
+        <p>سيتم عرض التمارين عند الربط بالخادم</p>
+        <button class="coach-btn coach-btn-primary" style="margin-top:var(--space-4);" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+          ➕ إضافة تمرين
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:var(--space-3); margin-top:var(--space-4);">
+      <button class="coach-btn coach-btn-outline-dark" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+        ➕ إضافة يوم
+      </button>
+      <button class="coach-btn coach-btn-primary" onclick="showToast('سيتم الحفظ عند الربط', 'success')">
+        💾 حفظ الخطة
+      </button>
+    </div>
+  </section>
+
+  <!-- Summary -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>📊 ملخص الخطة</h2>
+        <p>نظرة سريعة على محتوى الخطة</p>
+      </div>
+      <span class="badge badge-blue">Summary</span>
+    </div>
+
+    <div class="coach-stats-grid" style="margin-bottom:0;">
+      <div class="coach-stat-card" style="padding:var(--space-4);">
+        <span class="coach-stat-label">عدد الأيام</span>
+        <strong class="coach-stat-value" id="summaryDays">0</strong>
+      </div>
+      <div class="coach-stat-card" style="padding:var(--space-4);">
+        <span class="coach-stat-label">إجمالي التمارين</span>
+        <strong class="coach-stat-value" id="summaryExercises">0</strong>
+      </div>
+      <div class="coach-stat-card" style="padding:var(--space-4);">
+        <span class="coach-stat-label">المتدربين المرتبطين</span>
+        <strong class="coach-stat-value" id="summaryAssigned">0</strong>
+      </div>
+      <div class="coach-stat-card" style="padding:var(--space-4);">
+        <span class="coach-stat-label">آخر تعديل</span>
+        <strong class="coach-stat-value" style="font-size:1rem;">-</strong>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  // Tab switching
+  document.querySelectorAll('.coach-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      document.querySelectorAll('.coach-tab').forEach(function(t) {
+        t.classList.remove('active');
+      });
+      this.classList.add('active');
+      showToast('سيتم عرض اليوم عند الربط', 'info');
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('⚙️ صفحة إدارة الخطة', 'info');
+  });
+</script>
+
+</body>
+</html>

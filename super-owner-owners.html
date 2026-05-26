@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GymBro - إدارة الملاك</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+</head>
+<body class="owner-page owners-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="owner-navbar">
+  <div class="owner-logo">👥 GymBro Owners</div>
+  <div class="owner-nav-links">
+    <a href="super-owner-home.html">الرئيسية</a>
+    <a href="super-owner-charts.html">تحليلات الأبلكيشن</a>
+    <a href="super-owner-payments.html">الدفع</a>
+    <a href="super-owner-owners.html" class="active-link">الملاك</a>
+    <a href="super-owner-subscriptions.html">الاشتراكات</a>
+    <a href="my-profile-super-owner.html">ملفي الشخصي</a>
+  </div>
+</nav>
+
+<main class="owner-container">
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <h1>👥 إدارة الملاك</h1>
+    <button class="owner-main-btn" onclick="openOwnerModal()">
+      ➕ إضافة مالك
+    </button>
+  </section>
+
+  <!-- Stats -->
+  <section class="owner-stats-grid">
+    <div class="owner-stat-card">
+      <h3>إجمالي الملاك</h3>
+      <p id="ownersCountValue"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>النشطين</h3>
+      <p id="activeOwnersCountValue"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>الموقوفين</h3>
+      <p id="inactiveOwnersCountValue"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>Super Owners</h3>
+      <p id="superOwnersCountValue"><span class="skeleton-loader"></span></p>
+    </div>
+  </section>
+
+  <!-- Toolbar -->
+  <div class="payments-toolbar">
+    <div class="search-box">
+      <input type="text" id="ownerSearch" placeholder="🔍 ابحث باسم المالك أو الجيم أو المدينة..." onkeyup="filterOwners()"/>
+    </div>
+    <div class="filter-buttons">
+      <button class="filter-btn active" onclick="filterByStatus('all')" data-filter="all">الكل</button>
+      <button class="filter-btn" onclick="filterByStatus('active')" data-filter="active">✅ نشط</button>
+      <button class="filter-btn" onclick="filterByStatus('inactive')" data-filter="inactive">🚫 موقوف</button>
+      <button class="filter-btn" onclick="filterByStatus('super')" data-filter="super">👑 Super</button>
+    </div>
+  </div>
+
+  <!-- Owners List -->
+  <section class="owner-panel">
+    <div class="section-head">
+      <h2>قائمة الملاك</h2>
+      <span class="badge owner-badge">Owners</span>
+    </div>
+    <div id="ownersList" class="owner-list">
+      <!-- Loading skeleton -->
+      <div class="owner-list-card">
+        <div>
+          <div class="skeleton-loader" style="width: 150px; height: 20px; margin-bottom: 8px;"></div>
+          <div class="skeleton-loader" style="width: 200px; height: 14px;"></div>
+        </div>
+        <div class="skeleton-loader" style="width: 80px; height: 36px;"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Owner Modal -->
+<div class="owner-modal" id="ownerModal">
+  <div class="owner-modal-box">
+    <div class="section-head">
+      <h2 id="ownerModalTitle">➕ إضافة مالك جديد</h2>
+      <button class="action-btn" onclick="closeOwnerModal()">✕</button>
+    </div>
+
+    <div class="owner-form-grid">
+      <div class="owner-input-box">
+        <label>اسم المالك <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="ownerNameInput" placeholder="مثال: أحمد محمد"/>
+      </div>
+      <div class="owner-input-box">
+        <label>البريد الإلكتروني <span style="color:var(--danger)">*</span></label>
+        <input type="email" id="ownerEmailInput" placeholder="email@example.com"/>
+      </div>
+      <div class="owner-input-box">
+        <label>رقم الهاتف <span style="color:var(--danger)">*</span></label>
+        <input type="tel" id="ownerPhoneInput" placeholder="01xxxxxxxxx" maxlength="11"/>
+      </div>
+      <div class="owner-input-box">
+        <label>كلمة المرور <span style="color:var(--danger)">*</span></label>
+        <input type="password" id="ownerPasswordInput" placeholder="********"/>
+      </div>
+      <div class="owner-input-box full">
+        <label>اسم الجيم <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="ownerGymNameInput" placeholder="مثال: Gold's Gym"/>
+      </div>
+      <div class="owner-input-box full">
+        <label>عنوان الجيم <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="ownerGymAddressInput" placeholder="العنوان الكامل"/>
+      </div>
+      <div class="owner-input-box full">
+        <label>المدينة</label>
+        <select id="ownerCityInput">
+          <option value="">-- اختر المدينة --</option>
+          <option value="cairo">القاهرة</option>
+          <option value="giza">الجيزة</option>
+          <option value="alex">الإسكندرية</option>
+          <option value="mansoura">المنصورة</option>
+          <option value="tanta">طنطا</option>
+          <option value="other">أخرى</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="message-box" id="ownerModalMessage"></div>
+
+    <button class="owner-main-btn" id="saveOwnerBtn" style="margin-top: 20px; width: 100%;" onclick="saveOwnerRecord()">
+      حفظ
+    </button>
+  </div>
+</div>
+
+<script>
+// ============================================
+// GymBro Super Owner Owners - Inline JS
+// ============================================
+
+const API_BASE = '/api';
+let allOwners = [];
+let filteredOwners = [];
+let currentFilter = 'all';
+let editingOwnerId = null;
+let autoRefreshInterval = null;
+
+// ---- Auth ----
+function getAuthToken() {
+  return localStorage.getItem('gymbro_token') || sessionStorage.getItem('gymbro_token');
+}
+
+function getCurrentUser() {
+  try {
+    const user = localStorage.getItem('gymbro_user') || sessionStorage.getItem('gymbro_user');
+    return user ? JSON.parse(user) : null;
+  } catch { return null; }
+}
+
+
+// ---- Toast ----
+function showToast(message, type = 'info', duration = 4000) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  toast.innerHTML = `
+    <span>${icons[type] || 'ℹ️'}</span>
+    <span>${escapeHtml(message)}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+  `;
+  container.appendChild(toast);
+  if (duration > 0) {
+    setTimeout(() => {
+      toast.style.animation = 'toastSlide 0.4s ease-out reverse';
+      setTimeout(() => toast.remove(), 400);
+    }, duration);
+  }
+}
+
+// ---- API ----
+async function apiGet(endpoint) {
+  const token = getAuthToken();
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) { throw error; }
+}
+
+async function apiPost(endpoint, data) {
+  const token = getAuthToken();
+  if (token === 'demo-token-12345') {
+    await new Promise(r => setTimeout(r, 600));
+    return { success: true };
+  }
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) { throw error; }
+}
+
+async function apiPatch(endpoint, data) {
+  const token = getAuthToken();
+  if (token === 'demo-token-12345') {
+    await new Promise(r => setTimeout(r, 600));
+    return { success: true };
+  }
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) { throw error; }
+}
+
+// ---- Data Loading ----
+async function loadOwners() {
+  try {
+    const data = await apiGet('/owners').catch(() => getMockOwners());
+    allOwners = data.owners || data || [];
+    filteredOwners = [...allOwners];
+    renderStats();
+    renderOwners();
+  } catch (error) {
+    showToast('حدث خطأ في تحميل البيانات', 'error');
+  }
+}
+
+function refreshData() {
+  loadOwners();
+}
+
+// ---- Mock Data ----
+function getMockOwners() {
+  return [
+    { id: '1', name: 'أحمد محمد', email: 'ahmed@gym.com', phone: '01012345678', gymName: 'Gold\'s Gym', gymAddress: 'القاهرة، مدينة نصر', city: 'cairo', status: 'active', isSuperOwner: false, createdAt: '2024-01-15', revenue: 45000, traineesCount: 85, coachesCount: 5 },
+    { id: '2', name: 'محمد علي', email: 'mohamed@gym.com', phone: '01087654321', gymName: 'Fitness First', gymAddress: 'الجيزة، الدقي', city: 'giza', status: 'active', isSuperOwner: false, createdAt: '2024-02-20', revenue: 32000, traineesCount: 62, coachesCount: 4 },
+    { id: '3', name: 'سارة أحمد', email: 'sara@gym.com', phone: '01011223344', gymName: 'Power House', gymAddress: 'الإسكندرية', city: 'alex', status: 'inactive', isSuperOwner: false, createdAt: '2024-03-10', revenue: 0, traineesCount: 0, coachesCount: 0 },
+    { id: '4', name: 'Super Admin', email: 'admin@gymbro.com', phone: '01099988877', gymName: 'GymBro HQ', gymAddress: 'القاهرة', city: 'cairo', status: 'active', isSuperOwner: true, createdAt: '2023-01-01', revenue: 150000, traineesCount: 320, coachesCount: 45 }
+  ];
+}
+
+// ---- Rendering ----
+function renderStats() {
+  const active = allOwners.filter(o => o.status === 'active').length;
+  const inactive = allOwners.filter(o => o.status === 'inactive').length;
+  const superOwners = allOwners.filter(o => o.isSuperOwner).length;
+  
+  animateCounter('ownersCountValue', allOwners.length);
+  animateCounter('activeOwnersCountValue', active);
+  animateCounter('inactiveOwnersCountValue', inactive);
+  animateCounter('superOwnersCountValue', superOwners);
+}
+
+function renderOwners() {
+  const list = document.getElementById('ownersList');
+  const data = filteredOwners;
+  
+  if (!data.length) {
+    list.innerHTML = `
+      <div class="payments-empty">
+        <div class="empty-icon">👤</div>
+        <h3>لا يوجد ملاك</h3>
+        <p>لا يوجد ملاك مطابقين للبحث</p>
+      </div>
+    `;
+    return;
+  }
+  
+  list.innerHTML = data.map(owner => {
+    const statusClass = owner.status === 'active' ? 'status-active' : 'status-inactive';
+    const statusText = owner.status === 'active' ? '✅ نشط' : '🚫 موقوف';
+    const isSuper = owner.isSuperOwner;
+    const cityNames = { cairo: 'القاهرة', giza: 'الجيزة', alex: 'الإسكندرية', mansoura: 'المنصورة', tanta: 'طنطا', other: 'أخرى' };
+    
+    return `
+      <div class="owner-list-card ${statusClass}">
+        <div class="owner-info">
+          <h3>${escapeHtml(owner.name || '--')} ${isSuper ? '👑' : ''}</h3>
+          <p>📧 ${escapeHtml(owner.email || '--')} | 📱 ${escapeHtml(owner.phone || '--')}</p>
+          <p>🏋️ ${escapeHtml(owner.gymName || '--')} | 📍 ${escapeHtml(owner.gymAddress || '--')} | 🏙️ ${cityNames[owner.city] || '--'}</p>
+          <p>👥 ${owner.traineesCount || 0} متدرب | 💪 ${owner.coachesCount || 0} كوتش | 💰 ${(owner.revenue || 0).toLocaleString('ar-EG')} EGP</p>
+          <p>📅 منذ: ${owner.createdAt ? new Date(owner.createdAt).toLocaleDateString('ar-EG') : '--'}</p>
+          <span class="payment-status-badge ${statusClass}">${statusText}</span>
+        </div>
+        <div class="owner-actions">
+          ${!isSuper ? `
+            <button class="edit-btn" onclick="editOwnerRecord('${owner.id}')">✏️ تعديل</button>
+            <button class="${owner.status === 'active' ? 'delete-btn' : 'owner-main-btn'}" 
+                    onclick="toggleOwnerStatus('${owner.id}')">
+              ${owner.status === 'active' ? '🚫 إيقاف' : '✅ تفعيل'}
+            </button>
+            <button class="action-btn" onclick="sendOwnerMessage('${owner.id}')">📧 رسالة</button>
+          ` : '<span style="color:var(--muted); font-size:13px;">👑 Super Owner</span>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ---- Filter & Search ----
+function filterByStatus(status) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === status);
+  });
+  applyFilters();
+}
+
+function filterOwners() {
+  applyFilters();
+}
+
+function applyFilters() {
+  const search = document.getElementById('ownerSearch').value.toLowerCase();
+  
+  filteredOwners = allOwners.filter(o => {
+    const matchesStatus = currentFilter === 'all' || 
+      (currentFilter === 'active' && o.status === 'active') ||
+      (currentFilter === 'inactive' && o.status === 'inactive') ||
+      (currentFilter === 'super' && o.isSuperOwner);
+    
+    const matchesSearch = !search || 
+      (o.name || '').toLowerCase().includes(search) ||
+      (o.gymName || '').toLowerCase().includes(search) ||
+      (o.email || '').toLowerCase().includes(search) ||
+      (o.gymAddress || '').toLowerCase().includes(search);
+    
+    return matchesStatus && matchesSearch;
+  });
+  
+  renderOwners();
+}
+
+// ---- Modal ----
+function openOwnerModal() {
+  editingOwnerId = null;
+  document.getElementById('ownerModalTitle').textContent = '➕ إضافة مالك جديد';
+  clearForm();
+  document.getElementById('ownerModal').classList.add('show-modal');
+}
+
+function closeOwnerModal() {
+  document.getElementById('ownerModal').classList.remove('show-modal');
+  const msgBox = document.getElementById('ownerModalMessage');
+  msgBox.textContent = '';
+  msgBox.className = 'message-box';
+}
+
+function clearForm() {
+  document.getElementById('ownerNameInput').value = '';
+  document.getElementById('ownerEmailInput').value = '';
+  document.getElementById('ownerPhoneInput').value = '';
+  document.getElementById('ownerPasswordInput').value = '';
+  document.getElementById('ownerGymNameInput').value = '';
+  document.getElementById('ownerGymAddressInput').value = '';
+  document.getElementById('ownerCityInput').value = '';
+}
+
+// ---- CRUD Operations ----
+async function saveOwnerRecord() {
+  const name = document.getElementById('ownerNameInput').value.trim();
+  const email = document.getElementById('ownerEmailInput').value.trim();
+  const phone = document.getElementById('ownerPhoneInput').value.trim();
+  const password = document.getElementById('ownerPasswordInput').value;
+  const gymName = document.getElementById('ownerGymNameInput').value.trim();
+  const gymAddress = document.getElementById('ownerGymAddressInput').value.trim();
+  const city = document.getElementById('ownerCityInput').value;
+  const msgBox = document.getElementById('ownerModalMessage');
+  const btn = document.getElementById('saveOwnerBtn');
+
+  msgBox.textContent = '';
+  msgBox.className = 'message-box';
+
+  if (!name || !email || !phone || !password || !gymName || !gymAddress) {
+    msgBox.textContent = '❌ يرجى ملء جميع الحقول المطلوبة';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (!/^01[0-9]{9}$/.test(phone)) {
+    msgBox.textContent = '❌ رقم الهاتف يجب أن يبدأ بـ 01 ويتكون من 11 رقم';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    msgBox.textContent = '❌ البريد الإلكتروني غير صالح';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (password.length < 6) {
+    msgBox.textContent = '❌ كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner">⏳</span> جاري الحفظ...';
+
+  try {
+    if (editingOwnerId) {
+      await apiPatch(`/owners/${editingOwnerId}`, { name, email, phone, gymName, gymAddress, city });
+      showToast('✅ تم تحديث بيانات المالك', 'success');
+    } else {
+      await apiPost('/owners', { name, email, phone, password, gymName, gymAddress, city });
+      showToast('✅ تم إضافة المالك بنجاح', 'success');
+    }
+    
+    closeOwnerModal();
+    clearForm();
+    loadOwners();
+  } catch (error) {
+    msgBox.textContent = '❌ ' + (error.message || 'حدث خطأ في الاتصال بالخادم');
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'حفظ';
+  }
+}
+
+async function editOwnerRecord(id) {
+  const owner = allOwners.find(o => o.id === id);
+  if (!owner || owner.isSuperOwner) return;
+
+  editingOwnerId = id;
+  document.getElementById('ownerModalTitle').textContent = '✏️ تعديل مالك';
+  document.getElementById('ownerNameInput').value = owner.name || '';
+  document.getElementById('ownerEmailInput').value = owner.email || '';
+  document.getElementById('ownerPhoneInput').value = owner.phone || '';
+  document.getElementById('ownerPasswordInput').value = '';
+  document.getElementById('ownerPasswordInput').placeholder = 'اتركه فارغاً إذا لا تريد التغيير';
+  document.getElementById('ownerGymNameInput').value = owner.gymName || '';
+  document.getElementById('ownerGymAddressInput').value = owner.gymAddress || '';
+  document.getElementById('ownerCityInput').value = owner.city || '';
+  
+  document.getElementById('ownerModal').classList.add('show-modal');
+}
+
+async function toggleOwnerStatus(id) {
+  const owner = allOwners.find(o => o.id === id);
+  if (!owner || owner.isSuperOwner) return;
+
+  const newStatus = owner.status === 'active' ? 'inactive' : 'active';
+  const actionText = newStatus === 'active' ? 'تفعيل' : 'إيقاف';
+
+  try {
+    await apiPatch(`/owners/${id}/status`, { status: newStatus });
+    owner.status = newStatus;
+    showToast(`✅ تم ${actionText} المالك بنجاح`, 'success');
+    renderStats();
+    renderOwners();
+  } catch (error) {
+    showToast(`❌ فشل ${actionText} المالك`, 'error');
+  }
+}
+
+async function sendOwnerMessage(id) {
+  const owner = allOwners.find(o => o.id === id);
+  if (!owner) return;
+  
+  const message = prompt(`📧 إرسال رسالة إلى ${owner.name}:`);
+  if (!message || !message.trim()) return;
+  
+  try {
+    await apiPost(`/owners/${id}/message`, { message });
+    showToast('✅ تم إرسال الرسالة', 'success');
+  } catch (error) {
+    showToast('❌ فشل إرسال الرسالة', 'error');
+  }
+}
+
+// ---- Utilities ----
+function animateCounter(elementId, targetValue) {
+  const element = document.getElementById(elementId);
+  const duration = 1500;
+  const startTime = performance.now();
+  
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const easeProgress = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(targetValue * easeProgress);
+    element.textContent = current.toLocaleString('ar-EG');
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  
+  requestAnimationFrame(update);
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function shakeElement(element) {
+  element.classList.add('shake');
+  setTimeout(() => element.classList.remove('shake'), 400);
+}
+
+// ---- Logout ----
+document.querySelectorAll('[data-logout]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    localStorage.removeItem('gymbro_token');
+    localStorage.removeItem('gymbro_user');
+    sessionStorage.clear();
+    showToast('تم تسجيل الخروج', 'success');
+    setTimeout(() => window.location.href = 'login-owner.html', 1000);
+  });
+});
+
+
+</script>
+  <script src="dark-mode-global.js"></script>
+
+</body>
+</html>

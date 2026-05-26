@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymBro - الاشتراكات</title>
+  <link rel="stylesheet" href="auth-blue.css">
+  <link rel="stylesheet" href="trainee-style.css">
+  <link rel="stylesheet" href="mobile-responsive.css"> 
+  
+  <!-- API Integration -->
+  <script src="api-service.js"></script>
+  <script src="gymbro-access-api.js"></script>
+  
+  <!-- Original files for fallback -->
+  <script src="gymbro-db.js"></script>
+  <script src="gymbro-access.js"></script>
+  
+  <!-- API-enhanced subscription -->
+  <script src="trainee-subscription-api.js"></script>
+  
+  <style>
+    .subscription-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .subscription-card {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .subscription-card.active {
+      border: 2px solid var(--success);
+    }
+    
+    .subscription-card.none {
+      border: 2px solid var(--muted);
+      text-align: center;
+    }
+    
+    .subscription-details p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    
+    .status-active {
+      color: var(--success);
+      font-weight: bold;
+    }
+    
+    .status-inactive {
+      color: var(--danger);
+      font-weight: bold;
+    }
+    
+    .status-pending {
+      color: #f59e0b;
+      font-weight: bold;
+    }
+    
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-top: 32px;
+    }
+    
+    .package-card {
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      position: relative;
+      transition: transform 0.2s;
+    }
+    
+    .package-card:hover {
+      transform: translateY(-4px);
+    }
+    
+    .package-card.popular {
+      border: 2px solid var(--primary);
+    }
+    
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: var(--primary);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .package-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .package-header h4 {
+      margin: 0 0 8px 0;
+      color: var(--text);
+      font-size: 18px;
+    }
+    
+    .package-price {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+    }
+    
+    .price {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+    
+    .period {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    
+    .package-features {
+      margin: 20px 0;
+    }
+    
+    .feature {
+      padding: 4px 0;
+      font-size: 14px;
+      color: var(--text);
+    }
+    
+    .package-footer {
+      text-align: center;
+    }
+    
+    .payment-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: var(--panel);
+      border-radius: 12px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .modal-header h3 {
+      margin: 0;
+      color: var(--text);
+    }
+    
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    
+    .modal-body {
+      padding: 24px;
+    }
+    
+    .payment-summary {
+      background: var(--panel-soft);
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    
+    .payment-summary p {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    
+    .payment-instructions {
+      margin-top: 20px;
+    }
+    
+    .payment-instructions h5 {
+      margin: 0 0 12px 0;
+      color: var(--text);
+    }
+    
+    .payment-instructions ol {
+      margin: 0 0 16px 0;
+      padding-left: 20px;
+    }
+    
+    .payment-instructions li {
+      margin: 4px 0;
+      font-size: 14px;
+    }
+    
+    .bank-info {
+      background: #f0f9ff;
+      padding: 12px;
+      border-radius: 6px;
+      border-left: 4px solid var(--primary);
+    }
+    
+    .bank-info p {
+      margin: 4px 0;
+      font-size: 13px;
+    }
+    
+    .modal-footer {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .page-back-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 999px;
+      background: var(--bg-dark);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 9999;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .page-back-btn:hover {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <button class="page-back-btn" type="button" onclick="window.location.href='trainee-home.html'">←</button>
+  
+  <div class="subscription-container">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>الاشتراكات</h1>
+        <p>إدارة اشتراكك واختيار الباقة المناسبة لك</p>
+      </div>
+      <div class="hero-badge">
+        <strong>GymBro</strong>
+        <span>Subscription</span>
+      </div>
+    </section>
+
+    <div id="currentSubscription" class="subscription-section">
+      <!-- Current subscription will be loaded here -->
+    </div>
+
+    <div id="packages" class="packages-section" style="display: none;">
+      <!-- Available packages will be loaded here -->
+    </div>
+  </div>
+</body>
+</html>

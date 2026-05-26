@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GymBro - Chat</title>
+
+  <link rel="stylesheet" href="trainee-style.css">
+  <link rel="stylesheet" href="chat-ui.css">
+</head>
+
+<body>
+
+  <nav class="trainee-navbar">
+    <div class="trainee-logo">GymBro</div>
+
+    <div class="trainee-nav-links">
+      <a href="trainee-home.html">الرئيسية</a>
+      <a href="trainee-workout.html">التمرين</a>
+      <a href="trainee-progress.html">التطور</a>
+      <a href="trainee-diet.html">النظام الغذائي</a>
+      <a href="trainee-chat.html" class="active-link">الشات</a>
+      <a href="trainee-subscription-api.html">الاشتراكات</a>
+      <a href="trainee-myacc.html">حسابي</a>
+    </div>
+  </nav>
+
+  <main class="chat-page">
+
+    <!-- Sidebar -->
+    <aside class="chat-sidebar">
+      <div class="chat-sidebar-header">
+        <h2>المحادثات</h2>
+      </div>
+
+      <div id="chatList" class="chat-list"></div>
+    </aside>
+
+    <!-- Chat Area -->
+    <section class="chat-main">
+
+      <div class="chat-header">
+        <h3 id="chatWithName">اختر محادثة</h3>
+        <span id="chatWithRole">--</span>
+      </div>
+
+      <div id="chatMessages" class="chat-messages"></div>
+
+      <div class="chat-input-box">
+        <input type="text" id="chatInput" placeholder="اكتب رسالتك..." />
+        <button id="sendBtn">إرسال</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Scripts -->
+   <script src="gymbro-subscriptions.js"></script>
+  <script src="gymbro-db.js"></script>
+  <script src="gymbro-access.js"></script>
+  <script src="gymbro-chat.js"></script>
+  <script src="trainee-chat.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>

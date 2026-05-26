@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>GymBro - إدارة المتدربين</title>
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    :root {
+      --surface: var(--panel);
+      --border-light: var(--border);
+      --space-lg: 24px;
+      --space-md: 16px;
+      --space-sm: 12px;
+      --space-xs: 8px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition-base: var(--transition-normal);
+      --font-size-base: 16px;
+      --font-size-sm: 14px;
+      --font-size-xs: 12px;
+      --text-secondary: var(--muted);
+      --bg: #f8fafc;
+    }
+
+    body.dark-mode {
+      --border-light: var(--border);
+    }
+
+    .trainee-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      border: 1px solid var(--border-light);
+      margin-bottom: var(--space-md);
+      transition: all var(--transition-base);
+      animation: fadeInUp 0.4s ease-out both;
+      color: var(--text);
+    }
+
+    .trainee-card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .trainee-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .trainee-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--green), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .trainee-info h3 {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    .trainee-info p {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+
+    .trainee-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .trainee-actions {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .trainee-actions .btn {
+      flex: 1;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body class="owner-page">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <nav class="owner-navbar">
+    <div class="owner-logo">🏋️ GymBro Owner</div>
+    <div class="owner-nav-links">
+      <a href="owner-home.html">الرئيسية</a>
+      <a href="owner-coaches.html">الكوتشز</a>
+      <a href="owner-trainees.html" class="active-link">المتدربين</a>
+      <a href="owner-financial.html">المالية</a>
+      <a href="owner-charts.html">التحليلات</a>
+      <a href="owner-chat.html">الشات</a>
+      <a href="owner-settings.html">الإعدادات</a>
+    </div>
+  </nav>
+
+  <main class="owner-container">
+
+    <section class="page-header">
+      <h1>إدارة المتدربين</h1>
+      <a href="trainee-form.html" class="btn btn-primary">➕ إضافة متدرب</a>
+    </section>
+
+    <!-- Search & Filter -->
+    <section class="content-section">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="ابحث باسم المتدرب أو الكود أو الكوتش...">
+      </div>
+      <div class="filter-bar">
+        <button class="filter-pill active" data-filter="all">الكل</button>
+        <button class="filter-pill" data-filter="active">نشط</button>
+        <button class="filter-pill" data-filter="inactive">غير نشط</button>
+        <button class="filter-pill" data-filter="follow">متابعة</button>
+        <button class="filter-pill" data-filter="discount">استخدم خصم</button>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div class="stat-label">إجمالي المتدربين</div>
+        <div class="stat-value" id="totalTrainees">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🟢</div>
+        <div class="stat-label">نشطين</div>
+        <div class="stat-value" id="activeTrainees">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">🔴</div>
+        <div class="stat-label">غير نشطين</div>
+        <div class="stat-value" id="inactiveTrainees">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🏷️</div>
+        <div class="stat-label">استخدموا خصم</div>
+        <div class="stat-value" id="discountTrainees">--</div>
+      </div>
+    </section>
+
+    <!-- Trainees List -->
+    <section class="content-section">
+      <div class="section-head">
+        <h2>قائمة المتدربين</h2>
+        <span class="badge badge-blue">Trainees</span>
+      </div>
+      <div id="traineesList">
+        <div class="empty-state">
+          <div class="empty-state-icon">👥</div>
+          <div class="empty-state-title">لا يوجد متدربين بعد</div>
+          <div class="empty-state-text">أضف أول متدرب وابدأ رحلتك</div>
+          <a href="trainee-form.html" class="btn btn-primary">إضافة متدرب</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="owner-home.html" class="bottom-nav-item"><span class="icon">🏠</span><span>الرئيسية</span></a>
+    <a href="owner-coaches.html" class="bottom-nav-item"><span class="icon">🏋️</span><span>الكوتشز</span></a>
+    <a href="owner-trainees.html" class="bottom-nav-item active"><span class="icon">👥</span><span>المتدربين</span></a>
+    <a href="owner-financial.html" class="bottom-nav-item"><span class="icon">💰</span><span>المالية</span></a>
+    <a href="owner-charts.html" class="bottom-nav-item"><span class="icon">📊</span><span>تحليلات</span></a>
+  </nav>
+
+  <script>
+    function toggleNav() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    // Filter pills
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', function() {
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        this.classList.add('active');
+        // TODO: Apply filter via API
+      });
+    });
+
+    // TODO: Connect to backend API
+    // GET /api/owner/trainees
+    // GET /api/owner/trainees/stats
+    // GET /api/owner/trainees?filter=active
+  </script>
+  <script src="dark-mode-global.js"></script>
+
+</body>
+</html>

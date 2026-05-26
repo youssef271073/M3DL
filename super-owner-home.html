@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GymBro - Super Owner Dashboard</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake { animation: shake 0.4s ease-in-out; }
+
+    .owner-modal-box textarea {
+      width: 100%;
+      border: 1px solid #dbe5f0;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 14px 15px;
+      outline: none;
+      color: #0f172a;
+      font-size: 14px;
+      min-height: 80px;
+      resize: vertical;
+      font-family: inherit;
+      transition: 0.2s ease;
+    }
+    .owner-modal-box textarea:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 4px rgba(96,165,250,0.14);
+      background: #fff;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body class="owner-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="owner-navbar">
+  <div class="owner-logo">🏋️ GymBro Super</div>
+  <div class="owner-nav-links">
+    <a href="super-owner-home.html" class="active-link">الرئيسية</a>
+    <a href="super-owner-charts.html">تحليلات الأبلكيشن</a>
+    <a href="super-owner-payments.html">الدفع</a>
+    <a href="super-owner-owners.html">الملاك</a>
+    <a href="super-owner-subscriptions.html">الاشتراكات</a>
+    <a href="my-profile-super-owner.html">ملفي الشخصي</a>
+  </div>
+</nav>
+
+<main class="owner-container">
+
+  <!-- Hero Section -->
+  <section class="owner-hero">
+    <div class="owner-hero-text">
+      <h1 id="superOwnerWelcome">أهلاً يا Super Owner</h1>
+      <p>لوحة شاملة لمتابعة كل ما يحدث داخل GymBro بدون استثناء.</p>
+      <div class="last-updated">
+        آخر تحديث: <span id="lastUpdated">جاري التحميل...</span>
+      </div>
+    </div>
+    <div class="owner-hero-actions">
+      <a href="super-owner-charts.html" class="owner-main-btn link-btn">
+        📊 عرض التحليلات الكاملة
+      </a>
+      <a href="owner-financial.html" class="owner-outline-btn link-btn">
+        💰 المالية الحالية
+      </a>
+      <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">
+        <span class="refresh-icon">↻</span> تحديث
+      </button>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <div class="owner-quick-grid">
+    <div class="owner-quick-card" onclick="openModal('addGymModal')">
+      <div class="quick-title">➕ إضافة جيم جديد</div>
+      <small>سجل جيم جديد في النظام</small>
+    </div>
+    <div class="owner-quick-card" onclick="openModal('addOwnerModal')">
+      <div class="quick-title">👤 إضافة Super Owner</div>
+      <small>منح صلاحيات Super Owner</small>
+    </div>
+    <div class="owner-quick-card" onclick="openModal('sendNotificationModal')">
+      <div class="quick-title">📧 إرسال إشعار</div>
+      <small>إرسال رسالة للمستخدمين</small>
+    </div>
+    <div class="owner-quick-card" onclick="exportData('excel')">
+      <div class="quick-title">📥 تصدير البيانات</div>
+      <small>Excel أو PDF</small>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <section class="owner-stats-grid">
+    <div class="owner-stat-card">
+      <h3>إجمالي الجيمات</h3>
+      <p id="superGymsCount"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>إجمالي الملاك</h3>
+      <p id="superOwnersCount"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>إجمالي الكوتشز</h3>
+      <p id="superCoachesCount"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>إجمالي المتدربين</h3>
+      <p id="superTraineesCount"><span class="skeleton-loader"></span></p>
+    </div>
+  </section>
+
+  <!-- Main Grid -->
+  <section class="owner-main-grid">
+    <div class="owner-panel">
+      <div class="section-head">
+        <h2>ملخص التطبيق</h2>
+        <span class="badge owner-badge">App Overview</span>
+      </div>
+      <div class="owner-summary-list" id="appSummary">
+        <div class="list-row">
+          <span>الاشتراكات النشطة</span>
+          <strong id="superActiveSubs"><span class="skeleton-loader"></span></strong>
+        </div>
+        <div class="list-row">
+          <span>طلبات الدفع المعلقة</span>
+          <strong id="superPendingPayments"><span class="skeleton-loader"></span></strong>
+        </div>
+        <div class="list-row">
+          <span>مستخدمي الجيمات الشريكة</span>
+          <strong id="superPartnerCount"><span class="skeleton-loader"></span></strong>
+        </div>
+        <div class="list-row">
+          <span>مستخدمي Solo</span>
+          <strong id="superSoloCount"><span class="skeleton-loader"></span></strong>
+        </div>
+        <div class="list-row">
+          <span>باقة With Coach</span>
+          <strong id="superCoachPackageCount"><span class="skeleton-loader"></span></strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="owner-side-column">
+      <div class="owner-panel small-panel">
+        <div class="section-head">
+          <h2>الماليات العامة</h2>
+          <span class="badge green-badge">Finance</span>
+        </div>
+        <div class="owner-summary-list">
+          <div class="list-row">
+            <span>الإيراد الأصلي</span>
+            <strong id="superGrossRevenue"><span class="skeleton-loader"></span></strong>
+          </div>
+          <div class="list-row">
+            <span>الإيراد بعد الخصومات</span>
+            <strong id="superNetRevenue"><span class="skeleton-loader"></span></strong>
+          </div>
+          <div class="list-row">
+            <span>إجمالي الخصومات</span>
+            <strong id="superDiscounts"><span class="skeleton-loader"></span></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="owner-panel small-panel">
+        <div class="section-head">
+          <h2>حسابات الإدارة</h2>
+          <span class="badge purple-badge">Admin</span>
+        </div>
+        <div class="owner-summary-list">
+          <div class="list-row">
+            <span>Super Owners</span>
+            <strong id="superOwnersOnlyCount"><span class="skeleton-loader"></span></strong>
+          </div>
+          <div class="list-row">
+            <span>كل طلبات الدفع</span>
+            <strong id="superAllPaymentsCount"><span class="skeleton-loader"></span></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Grid -->
+  <section class="owner-bottom-grid">
+    <div class="owner-panel">
+      <div class="section-head">
+        <h2>أفضل الجيمات حسب عدد المتدربين</h2>
+        <span class="badge blue-badge">Top Gyms</span>
+      </div>
+      <div id="superTopGymsList" class="owner-list">
+        <div class="owner-list-card simple-card">
+          <span class="skeleton-loader" style="width: 200px; height: 20px;"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="owner-panel">
+      <div class="section-head">
+        <h2>أكثر الباقات استخدامًا</h2>
+        <span class="badge orange-badge">Packages</span>
+      </div>
+      <div id="superTopPackagesList" class="owner-summary-list">
+        <div class="list-row">
+          <span class="skeleton-loader" style="width: 150px; height: 16px;"></span>
+          <span class="skeleton-loader" style="width: 40px; height: 16px;"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Add Gym Modal -->
+<div class="owner-modal" id="addGymModal">
+  <div class="owner-modal-box">
+    <div class="section-head">
+      <h2>➕ إضافة جيم جديد</h2>
+      <button class="action-btn" onclick="closeModal('addGymModal')">✕</button>
+    </div>
+    <div class="owner-form-grid">
+      <div class="owner-input-box">
+        <label>اسم الجيم <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="newGymName" placeholder="مثال: Gold's Gym"/>
+      </div>
+      <div class="owner-input-box">
+        <label>العنوان <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="newGymAddress" placeholder="العنوان الكامل"/>
+      </div>
+      <div class="owner-input-box">
+        <label>اسم الـ Owner <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="newGymOwner" placeholder="اسم صاحب الجيم"/>
+      </div>
+      <div class="owner-input-box">
+        <label>رقم الهاتف <span style="color:var(--danger)">*</span></label>
+        <input type="tel" id="newGymPhone" placeholder="01xxxxxxxxx" maxlength="11"/>
+      </div>
+    </div>
+    <div class="message-box" id="addGymMessage"></div>
+    <button class="owner-main-btn" id="addGymBtn" style="margin-top: 20px; width: 100%;" onclick="submitNewGym()">
+      إضافة الجيم
+    </button>
+  </div>
+</div>
+
+<!-- Add Owner Modal -->
+<div class="owner-modal" id="addOwnerModal">
+  <div class="owner-modal-box">
+    <div class="section-head">
+      <h2>👤 إضافة Super Owner</h2>
+      <button class="action-btn" onclick="closeModal('addOwnerModal')">✕</button>
+    </div>
+    <div class="owner-form-grid">
+      <div class="owner-input-box">
+        <label>الاسم الكامل <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="newOwnerName" placeholder="الاسم الكامل"/>
+      </div>
+      <div class="owner-input-box">
+        <label>البريد الإلكتروني <span style="color:var(--danger)">*</span></label>
+        <input type="email" id="newOwnerEmail" placeholder="email@example.com"/>
+      </div>
+      <div class="owner-input-box">
+        <label>رقم الهاتف <span style="color:var(--danger)">*</span></label>
+        <input type="tel" id="newOwnerPhone" placeholder="01xxxxxxxxx" maxlength="11"/>
+      </div>
+      <div class="owner-input-box">
+        <label>كلمة المرور <span style="color:var(--danger)">*</span></label>
+        <input type="password" id="newOwnerPassword" placeholder="********"/>
+      </div>
+    </div>
+    <div class="message-box" id="addOwnerMessage"></div>
+    <button class="owner-main-btn" id="addOwnerBtn" style="margin-top: 20px; width: 100%;" onclick="submitNewOwner()">
+      إضافة Super Owner
+    </button>
+  </div>
+</div>
+
+<!-- Send Notification Modal -->
+<div class="owner-modal" id="sendNotificationModal">
+  <div class="owner-modal-box">
+    <div class="section-head">
+      <h2>📧 إرسال إشعار</h2>
+      <button class="action-btn" onclick="closeModal('sendNotificationModal')">✕</button>
+    </div>
+    <div class="owner-input-box">
+      <label>عنوان الإشعار <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="notifTitle" placeholder="عنوان الرسالة"/>
+    </div>
+    <div class="owner-input-box" style="margin-top: 14px;">
+      <label>محتوى الإشعار <span style="color:var(--danger)">*</span></label>
+      <textarea id="notifBody" placeholder="محتوى الرسالة..."></textarea>
+    </div>
+    <div class="owner-input-box" style="margin-top: 14px;">
+      <label>الفئة المستهدفة</label>
+      <select id="notifTarget">
+        <option value="all">📢 الجميع</option>
+        <option value="owners">👤 الملاك فقط</option>
+        <option value="coaches">💪 الكباتن فقط</option>
+        <option value="trainees">🏋️ المتدربين فقط</option>
+      </select>
+    </div>
+    <div class="message-box" id="notifMessage"></div>
+    <button class="owner-main-btn" id="sendNotifBtn" style="margin-top: 20px; width: 100%;" onclick="sendNotification()">
+      إرسال الإشعار
+    </button>
+  </div>
+</div>
+
+<script>
+// ============================================
+// GymBro Super Owner Dashboard - Inline JS
+// No external dependencies
+// ============================================
+
+const API_BASE = '/api';
+let currentData = null;
+let autoRefreshInterval = null;
+
+// ---- Auth ----
+function getAuthToken() {
+  return localStorage.getItem('gymbro_token') || sessionStorage.getItem('gymbro_token');
+}
+
+function getCurrentUser() {
+  try {
+    const user = localStorage.getItem('gymbro_user') || sessionStorage.getItem('gymbro_user');
+    return user ? JSON.parse(user) : null;
+  } catch {
+    return null;
+  }
+}
+
+
+
+// ---- Toast System ----
+function showToast(message, type = 'info', duration = 4000) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+
+  toast.innerHTML = `
+    <span>${icons[type] || 'ℹ️'}</span>
+    <span>${escapeHtml(message)}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+  `;
+
+  container.appendChild(toast);
+
+  if (duration > 0) {
+    setTimeout(() => {
+      toast.style.animation = 'toastSlide 0.4s ease-out reverse';
+      setTimeout(() => toast.remove(), 400);
+    }, duration);
+  }
+}
+
+// ---- API Calls ----
+async function apiGet(endpoint) {
+  const token = getAuthToken();
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
+  }
+}
+
+async function apiPost(endpoint, data) {
+  const token = getAuthToken();
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
+  }
+}
+
+// ---- Data Loading ----
+async function loadDashboardData() {
+  const refreshBtn = document.getElementById('refreshBtn');
+  refreshBtn.classList.add('spinning');
+
+  try {
+    const [snapshot, topGyms, topPackages] = await Promise.all([
+      apiGet('/super-owner/snapshot').catch(() => getMockSnapshot()),
+      apiGet('/super-owner/top-gyms').catch(() => []),
+      apiGet('/super-owner/top-packages').catch(() => [])
+    ]);
+
+    currentData = snapshot;
+    renderDashboard(snapshot, topGyms, topPackages);
+    updateLastUpdated();
+    showToast('تم تحديث البيانات بنجاح', 'success', 2000);
+  } catch (error) {
+    showToast('حدث خطأ في تحميل البيانات', 'error');
+    renderErrorState();
+  } finally {
+    refreshBtn.classList.remove('spinning');
+  }
+}
+
+function refreshData() {
+  loadDashboardData();
+}
+
+// ---- Mock Data ----
+function getMockSnapshot() {
+  return {
+    gymsCount: 12,
+    ownersCount: 8,
+    coachesCount: 45,
+    traineesCount: 320,
+    activeSubscriptions: 280,
+    pendingPayments: 5,
+    partnerGymTrainees: 180,
+    smartSoloTrainees: 90,
+    coachPackageTrainees: 50,
+    grossRevenue: 150000,
+    netRevenue: 135000,
+    discountsTotal: 15000,
+    superOwnersCount: 2,
+    paymentRequestsCount: 45,
+    topGyms: [["Gold's Gym", 85], ['Fitness First', 62], ['Power House', 48]],
+    topPackages: [['شهري', 120], ['3 شهور', 85], ['سنوي', 45], ['With Coach', 30]]
+  };
+}
+
+// ---- Rendering ----
+function renderDashboard(snapshot, topGyms, topPackages) {
+  const user = getCurrentUser();
+  document.getElementById('superOwnerWelcome').textContent = 
+    'أهلاً ' + (user?.name || 'Super Owner');
+
+  animateCounter('superGymsCount', snapshot.gymsCount || 0);
+  animateCounter('superOwnersCount', snapshot.ownersCount || 0);
+  animateCounter('superCoachesCount', snapshot.coachesCount || 0);
+  animateCounter('superTraineesCount', snapshot.traineesCount || 0);
+
+  setText('superActiveSubs', snapshot.activeSubscriptions || 0);
+  setText('superPendingPayments', snapshot.pendingPayments || 0);
+  setText('superPartnerCount', snapshot.partnerGymTrainees || 0);
+  setText('superSoloCount', snapshot.smartSoloTrainees || 0);
+  setText('superCoachPackageCount', snapshot.coachPackageTrainees || 0);
+
+  setText('superGrossRevenue', formatMoney(snapshot.grossRevenue));
+  setText('superNetRevenue', formatMoney(snapshot.netRevenue));
+  setText('superDiscounts', formatMoney(snapshot.discountsTotal));
+
+  setText('superOwnersOnlyCount', snapshot.superOwnersCount || 0);
+  setText('superAllPaymentsCount', snapshot.paymentRequestsCount || 0);
+
+  const gymsList = document.getElementById('superTopGymsList');
+  const gymsData = topGyms.length ? topGyms : (snapshot.topGyms || []);
+  gymsList.innerHTML = gymsData.length
+    ? gymsData.map(item => `
+        <div class="owner-list-card">
+          <div>
+            <h3>${escapeHtml(item[0] || item.name)}</h3>
+            <p>عدد المتدربين داخل هذا القطاع</p>
+          </div>
+          <span class="count-badge">${item[1] || item.count}</span>
+        </div>
+      `).join('')
+    : `<div class="owner-list-card simple-card"><p>لا توجد بيانات كافية حتى الآن.</p></div>`;
+
+  const packagesList = document.getElementById('superTopPackagesList');
+  const packagesData = topPackages.length ? topPackages : (snapshot.topPackages || []);
+  packagesList.innerHTML = packagesData.length
+    ? packagesData.map(item => `
+        <div class="list-row">
+          <span>${escapeHtml(item[0] || item.name)}</span>
+          <strong>${item[1] || item.count}</strong>
+        </div>
+      `).join('')
+    : `<div class="list-row"><span>لا توجد باقات مستخدمة</span><strong>0</strong></div>`;
+}
+
+function renderErrorState() {
+  const container = document.querySelector('.owner-container');
+  const errorDiv = document.createElement('div');
+  errorDiv.className = 'error-state';
+  errorDiv.innerHTML = `
+    <div class="error-icon">⚠️</div>
+    <h3>حدث خطأ في تحميل البيانات</h3>
+    <p>تعذر الاتصال بالخادم. يرجى المحاولة مرة أخرى.</p>
+    <button class="owner-main-btn" onclick="refreshData()">إعادة المحاولة</button>
+  `;
+  container.insertBefore(errorDiv, container.children[2]);
+}
+
+// ---- Counter Animation ----
+function animateCounter(elementId, targetValue) {
+  const element = document.getElementById(elementId);
+  const duration = 1500;
+  const startTime = performance.now();
+
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const easeProgress = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(targetValue * easeProgress);
+    element.textContent = current.toLocaleString('ar-EG');
+
+    if (progress < 1) requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+}
+
+function setText(elementId, value) {
+  const element = document.getElementById(elementId);
+  if (element) element.textContent = value;
+}
+
+function formatMoney(amount) {
+  if (amount === undefined || amount === null) return 'EGP 0';
+  return 'EGP ' + Number(amount).toLocaleString('ar-EG');
+}
+
+function updateLastUpdated() {
+  const now = new Date();
+  const timeString = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('lastUpdated').textContent = timeString;
+}
+
+// ---- Modal System ----
+function openModal(modalId) {
+  document.getElementById(modalId).classList.add('show-modal');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('show-modal');
+  const msgBox = document.querySelector(`#${modalId} .message-box`);
+  if (msgBox) {
+    msgBox.textContent = '';
+    msgBox.className = 'message-box';
+  }
+}
+
+window.onclick = function(event) {
+  if (event.target.classList.contains('owner-modal')) {
+    event.target.classList.remove('show-modal');
+  }
+};
+
+// ---- Form Submissions with Error Handling ----
+async function submitNewGym() {
+  const name = document.getElementById('newGymName').value.trim();
+  const address = document.getElementById('newGymAddress').value.trim();
+  const owner = document.getElementById('newGymOwner').value.trim();
+  const phone = document.getElementById('newGymPhone').value.trim();
+  const msgBox = document.getElementById('addGymMessage');
+  const btn = document.getElementById('addGymBtn');
+
+  msgBox.textContent = '';
+  msgBox.className = 'message-box';
+
+  if (!name || !address || !owner || !phone) {
+    msgBox.textContent = '❌ يرجى ملء جميع الحقول المطلوبة';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (!/^01[0-9]{9}$/.test(phone)) {
+    msgBox.textContent = '❌ رقم الهاتف يجب أن يبدأ بـ 01 ويتكون من 11 رقم';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner">⏳</span> جاري الإضافة...';
+
+  try {
+    await apiPost('/gyms', { name, address, owner, phone });
+    showToast('✅ تم إضافة الجيم بنجاح!', 'success');
+    closeModal('addGymModal');
+    document.getElementById('newGymName').value = '';
+    document.getElementById('newGymAddress').value = '';
+    document.getElementById('newGymOwner').value = '';
+    document.getElementById('newGymPhone').value = '';
+    refreshData();
+  } catch (error) {
+    console.error('Add gym error:', error);
+    msgBox.textContent = '❌ ' + (error.message || 'حدث خطأ في الاتصال بالخادم. تأكد من اتصالك بالإنترنت.');
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    showToast('❌ فشل إضافة الجيم', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'إضافة الجيم';
+  }
+}
+
+async function submitNewOwner() {
+  const name = document.getElementById('newOwnerName').value.trim();
+  const email = document.getElementById('newOwnerEmail').value.trim();
+  const phone = document.getElementById('newOwnerPhone').value.trim();
+  const password = document.getElementById('newOwnerPassword').value;
+  const msgBox = document.getElementById('addOwnerMessage');
+  const btn = document.getElementById('addOwnerBtn');
+
+  msgBox.textContent = '';
+  msgBox.className = 'message-box';
+
+  if (!name || !email || !phone || !password) {
+    msgBox.textContent = '❌ يرجى ملء جميع الحقول المطلوبة';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    msgBox.textContent = '❌ البريد الإلكتروني غير صالح';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (!/^01[0-9]{9}$/.test(phone)) {
+    msgBox.textContent = '❌ رقم الهاتف يجب أن يبدأ بـ 01 ويتكون من 11 رقم';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (password.length < 6) {
+    msgBox.textContent = '❌ كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner">⏳</span> جاري الإضافة...';
+
+  try {
+    await apiPost('/super-owners', { name, email, phone, password });
+    showToast('✅ تم إضافة Super Owner بنجاح!', 'success');
+    closeModal('addOwnerModal');
+    document.getElementById('newOwnerName').value = '';
+    document.getElementById('newOwnerEmail').value = '';
+    document.getElementById('newOwnerPhone').value = '';
+    document.getElementById('newOwnerPassword').value = '';
+    refreshData();
+  } catch (error) {
+    console.error('Add owner error:', error);
+    msgBox.textContent = '❌ ' + (error.message || 'حدث خطأ في الاتصال بالخادم. تأكد من اتصالك بالإنترنت.');
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    showToast('❌ فشل إضافة Super Owner', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'إضافة Super Owner';
+  }
+}
+
+async function sendNotification() {
+  const title = document.getElementById('notifTitle').value.trim();
+  const body = document.getElementById('notifBody').value.trim();
+  const target = document.getElementById('notifTarget').value;
+  const msgBox = document.getElementById('notifMessage');
+  const btn = document.getElementById('sendNotifBtn');
+
+  msgBox.textContent = '';
+  msgBox.className = 'message-box';
+
+  if (!title || !body) {
+    msgBox.textContent = '❌ يرجى ملء عنوان ومحتوى الإشعار';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  if (title.length < 3) {
+    msgBox.textContent = '❌ عنوان الإشعار قصير جداً (3 أحرف على الأقل)';
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    return;
+  }
+
+  const targetNames = {
+    'all': 'الجميع',
+    'owners': 'الملاك',
+    'coaches': 'الكباتن',
+    'trainees': 'المتدربين'
+  };
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner">⏳</span> جاري الإرسال...';
+
+  try {
+    await apiPost('/notifications/broadcast', { title, body, target });
+    showToast(`✅ تم إرسال الإشعار لـ ${targetNames[target]} بنجاح!`, 'success');
+    closeModal('sendNotificationModal');
+    document.getElementById('notifTitle').value = '';
+    document.getElementById('notifBody').value = '';
+    document.getElementById('notifTarget').value = 'all';
+  } catch (error) {
+    console.error('Send notification error:', error);
+    msgBox.textContent = '❌ ' + (error.message || 'حدث خطأ في الاتصال بالخادم. تأكد من اتصالك بالإنترنت.');
+    msgBox.className = 'message-box show error';
+    shakeElement(msgBox);
+    showToast('❌ فشل إرسال الإشعار', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'إرسال الإشعار';
+  }
+}
+
+// ---- Shake Animation ----
+function shakeElement(element) {
+  element.classList.add('shake');
+  setTimeout(() => element.classList.remove('shake'), 400);
+}
+
+// ---- Export ----
+function exportData(format) {
+  if (!currentData) {
+    showToast('لا توجد بيانات للتصدير', 'warning');
+    return;
+  }
+
+  if (format === 'excel') {
+    const csvContent = `data:text/csv;charset=utf-8,﻿` +
+      `Metric,Value\n` +
+      `Total Gyms,${currentData.gymsCount}\n` +
+      `Total Owners,${currentData.ownersCount}\n` +
+      `Total Coaches,${currentData.coachesCount}\n` +
+      `Total Trainees,${currentData.traineesCount}\n` +
+      `Active Subs,${currentData.activeSubscriptions}\n` +
+      `Gross Revenue,${currentData.grossRevenue}\n` +
+      `Net Revenue,${currentData.netRevenue}\n`;
+
+    const link = document.createElement('a');
+    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute('download', `gymbro_report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showToast('تم تصدير البيانات بنجاح!', 'success');
+  } else {
+    showToast('تصدير PDF قريباً!', 'info');
+  }
+}
+
+// ---- Utilities ----
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ---- Logout ----
+document.querySelectorAll('[data-logout]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    localStorage.removeItem('gymbro_token');
+    localStorage.removeItem('gymbro_user');
+    sessionStorage.removeItem('gymbro_token');
+    sessionStorage.removeItem('gymbro_user');
+    showToast('تم تسجيل الخروج بنجاح', 'success');
+    setTimeout(() => window.location.href = 'login-owner.html', 1000);
+  });
+});
+
+// ---- Auto Refresh ----
+function startAutoRefresh() {
+  autoRefreshInterval = setInterval(() => {
+    loadDashboardData();
+  }, 30000);
+}
+
+function stopAutoRefresh() {
+  if (autoRefreshInterval) {
+    clearInterval(autoRefreshInterval);
+    autoRefreshInterval = null;
+  }
+}
+
+
+</script>
+  <script src="dark-mode-global.js"></script>
+
+</body>
+</html>

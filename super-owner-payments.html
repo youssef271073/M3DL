@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GymBro - طلبات الدفع</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+<base target="_blank">
+</head>
+<body class="owner-page payments-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="owner-navbar">
+  <div class="owner-logo">💰 GymBro Payments</div>
+  <div class="owner-nav-links">
+    <a href="super-owner-home.html">الرئيسية</a>
+    <a href="super-owner-charts.html">تحليلات الأبلكيشن</a>
+    <a href="super-owner-payments.html" class="active-link">الدفع</a>
+    <a href="super-owner-owners.html">الملاك</a>
+    <a href="super-owner-subscriptions.html">الاشتراكات</a>
+    <a href="my-profile-super-owner.html">ملفي الشخصي</a>
+  </div>
+</nav>
+
+<main class="owner-container">
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <h1>طلبات الدفع</h1>
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">
+      <span class="refresh-icon">↻</span> تحديث
+    </button>
+  </section>
+
+  <!-- Stats -->
+  <section class="payment-stats-mini">
+    <div class="payment-stat-item">
+      <div class="stat-icon">📋</div>
+      <div class="stat-value" id="allPaymentsCount"><span class="skeleton-loader"></span></div>
+      <div class="stat-label">كل الطلبات</div>
+    </div>
+    <div class="payment-stat-item">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-value" id="pendingPaymentsCount"><span class="skeleton-loader"></span></div>
+      <div class="stat-label">المعلقة</div>
+    </div>
+    <div class="payment-stat-item">
+      <div class="stat-icon">✅</div>
+      <div class="stat-value" id="approvedPaymentsCount"><span class="skeleton-loader"></span></div>
+      <div class="stat-label">المقبولة</div>
+    </div>
+    <div class="payment-stat-item">
+      <div class="stat-icon">❌</div>
+      <div class="stat-value" id="rejectedPaymentsCount"><span class="skeleton-loader"></span></div>
+      <div class="stat-label">المرفوضة</div>
+    </div>
+  </section>
+
+  <!-- Toolbar -->
+  <div class="payments-toolbar">
+    <div class="search-box">
+      <input type="text" id="paymentSearch" placeholder="🔍 ابحث باسم المتدرب..." onkeyup="filterPayments()"/>
+    </div>
+    <div class="filter-buttons">
+      <button class="filter-btn active" onclick="filterByStatus('all')" data-filter="all">الكل</button>
+      <button class="filter-btn" onclick="filterByStatus('pending')" data-filter="pending">⏳ معلق</button>
+      <button class="filter-btn" onclick="filterByStatus('approved')" data-filter="approved">✅ مقبول</button>
+      <button class="filter-btn" onclick="filterByStatus('rejected')" data-filter="rejected">❌ مرفوض</button>
+    </div>
+    <select class="sort-select" id="sortPayments" onchange="sortPayments()">
+      <option value="newest">الأحدث أولاً</option>
+      <option value="oldest">الأقدم أولاً</option>
+      <option value="amount-high">المبلغ: الأعلى</option>
+      <option value="amount-low">المبلغ: الأقل</option>
+    </select>
+  </div>
+
+  <!-- Bulk Actions -->
+  <div class="bulk-actions-bar" id="bulkActionsBar" style="display: none;">
+    <span>تم اختيار <strong id="selectedCount">0</strong> طلب</span>
+    <div class="btn-group">
+      <button class="owner-main-btn btn-small" onclick="bulkApprove()">✅ قبول الكل</button>
+      <button class="delete-btn btn-small" onclick="bulkReject()">❌ رفض الكل</button>
+    </div>
+  </div>
+
+  <!-- Payments List -->
+  <section class="owner-panel">
+    <div class="section-head">
+      <h2>قائمة الطلبات</h2>
+      <span class="badge owner-badge">Payments</span>
+    </div>
+    <div id="paymentsList" class="owner-list">
+      <!-- Loading skeleton -->
+      <div class="payment-card">
+        <div class="payment-card-header">
+          <div class="skeleton-loader" style="width: 150px; height: 20px;"></div>
+          <div class="skeleton-loader" style="width: 80px; height: 24px;"></div>
+        </div>
+        <div class="payment-details">
+          <div class="skeleton-loader" style="width: 100%; height: 16px;"></div>
+          <div class="skeleton-loader" style="width: 100%; height: 16px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Payment Detail Modal -->
+<div class="owner-modal" id="paymentDetailModal">
+  <div class="owner-modal-box" style="max-width: 700px;">
+    <div class="section-head">
+      <h2>📋 تفاصيل الطلب</h2>
+      <button class="action-btn" onclick="closeModal('paymentDetailModal')">✕</button>
+    </div>
+    <div class="payment-modal-body" id="paymentModalBody">
+      <!-- Content loaded by JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// GymBro Super Owner Payments - Inline JS
+// ============================================
+
+const API_BASE = '/api';
+let allPayments = [];
+let filteredPayments = [];
+let currentFilter = 'all';
+let autoRefreshInterval = null;
+
+// ---- Auth ----
+function getAuthToken() {
+  return localStorage.getItem('gymbro_token') || sessionStorage.getItem('gymbro_token');
+}
+
+function getCurrentUser() {
+  try {
+    const user = localStorage.getItem('gymbro_user') || sessionStorage.getItem('gymbro_user');
+    return user ? JSON.parse(user) : null;
+  } catch { return null; }
+}
+
+
+
+// ---- Toast ----
+function showToast(message, type = 'info', duration = 4000) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+  toast.innerHTML = `
+    <span>${icons[type] || 'ℹ️'}</span>
+    <span>${escapeHtml(message)}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+  `;
+  container.appendChild(toast);
+  if (duration > 0) {
+    setTimeout(() => {
+      toast.style.animation = 'toastSlide 0.4s ease-out reverse';
+      setTimeout(() => toast.remove(), 400);
+    }, duration);
+  }
+}
+
+// ---- API ----
+async function apiGet(endpoint) {
+  const token = getAuthToken();
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) { throw error; }
+}
+
+async function apiPost(endpoint, data) {
+  const token = getAuthToken();
+  if (token === 'demo-token-12345') {
+    await new Promise(r => setTimeout(r, 600));
+    return { success: true };
+  }
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) { throw error; }
+}
+
+// ---- Data Loading ----
+async function loadPayments() {
+  const refreshBtn = document.getElementById('refreshBtn');
+  refreshBtn.classList.add('spinning');
+
+  try {
+    const data = await apiGet('/payments').catch(() => getMockPayments());
+    allPayments = data.payments || data || [];
+    filteredPayments = [...allPayments];
+    renderStats();
+    renderPayments();
+    showToast('تم تحديث البيانات', 'success', 2000);
+  } catch (error) {
+    showToast('حدث خطأ في تحميل البيانات', 'error');
+  } finally {
+    refreshBtn.classList.remove('spinning');
+  }
+}
+
+function refreshData() {
+  loadPayments();
+}
+
+// ---- Mock Data ----
+function getMockPayments() {
+  return [
+    { id: '1', traineeName: 'أحمد محمد', packageName: 'شهري', packageType: 'solo', months: 1, amount: 500, paymentMethod: 'Vodafone Cash', paymentPhone: '01012345678', status: 'pending', requestedAt: '2024-01-15T10:30:00Z', assignedCoachSlug: null },
+    { id: '2', traineeName: 'محمد علي', packageName: 'With Coach', packageType: 'coach', months: 3, amount: 1500, paymentMethod: 'InstaPay', paymentPhone: '01087654321', status: 'pending', requestedAt: '2024-01-14T14:20:00Z', assignedCoachSlug: null },
+    { id: '3', traineeName: 'سارة أحمد', packageName: 'سنوي', packageType: 'solo', months: 12, amount: 4000, paymentMethod: 'Vodafone Cash', paymentPhone: '01011223344', status: 'approved', requestedAt: '2024-01-10T09:00:00Z', assignedCoachSlug: null },
+    { id: '4', traineeName: 'خالد محمود', packageName: '3 شهور', packageType: 'solo', months: 3, amount: 1200, paymentMethod: 'Bank Transfer', paymentPhone: '01055667788', status: 'rejected', requestedAt: '2024-01-08T16:45:00Z', assignedCoachSlug: null }
+  ];
+}
+
+// ---- Rendering ----
+function renderStats() {
+  const pending = allPayments.filter(p => p.status === 'pending').length;
+  const approved = allPayments.filter(p => p.status === 'approved').length;
+  const rejected = allPayments.filter(p => p.status === 'rejected').length;
+
+  animateCounter('allPaymentsCount', allPayments.length);
+  animateCounter('pendingPaymentsCount', pending);
+  animateCounter('approvedPaymentsCount', approved);
+  animateCounter('rejectedPaymentsCount', rejected);
+}
+
+function renderPayments() {
+  const list = document.getElementById('paymentsList');
+  const data = filteredPayments;
+
+  if (!data.length) {
+    list.innerHTML = `
+      <div class="payments-empty">
+        <div class="empty-icon">📭</div>
+        <h3>لا توجد طلبات</h3>
+        <p>لا توجد طلبات دفع مطابقة للبحث</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = data.map(req => {
+    const date = req.requestedAt ? new Date(req.requestedAt).toLocaleDateString('ar-EG') : '--';
+    const needsCoach = req.packageType === 'coach' && req.status === 'pending';
+
+    return `
+      <div class="payment-card status-${req.status}">
+        <div class="payment-card-header">
+          <h3>${escapeHtml(req.traineeName || '--')}</h3>
+          <span class="payment-status-badge status-${req.status}">
+            ${req.status === 'pending' ? '⏳ معلق' : req.status === 'approved' ? '✅ مقبول' : '❌ مرفوض'}
+          </span>
+        </div>
+
+        <div class="payment-details">
+          <div class="payment-detail-item">
+            <span>الباقة</span>
+            <strong>${escapeHtml(req.packageName || '--')}</strong>
+          </div>
+          <div class="payment-detail-item">
+            <span>المدة</span>
+            <strong>${req.months || 0} ${req.months === 1 ? 'شهر' : 'شهور'}</strong>
+          </div>
+          <div class="payment-detail-item">
+            <span>المبلغ</span>
+            <strong class="amount">${req.amount || 0} EGP</strong>
+          </div>
+          <div class="payment-detail-item">
+            <span>طريقة الدفع</span>
+            <strong>${escapeHtml(req.paymentMethod || '--')}</strong>
+          </div>
+          <div class="payment-detail-item">
+            <span>رقم التحويل</span>
+            <strong>${escapeHtml(req.paymentPhone || '--')}</strong>
+          </div>
+          <div class="payment-detail-item">
+            <span>التاريخ</span>
+            <strong>${escapeHtml(date)}</strong>
+          </div>
+        </div>
+
+        ${needsCoach ? `
+          <div class="coach-select-box">
+            <label>🎯 اختيار الكوتش (مطلوب)</label>
+            <select id="coach-select-${req.id}">
+              <option value="">-- اختر الكوتش --</option>
+              <option value="coach1">💪 كابتن أحمد (محترف)</option>
+              <option value="coach2">💪 كابتن محمد (محترف)</option>
+              <option value="coach3">💪 كابتن علي (متطوع)</option>
+            </select>
+          </div>
+        ` : ''}
+
+        <div class="payment-actions">
+          ${req.status === 'pending' ? `
+            <button class="owner-main-btn" onclick="approvePayment('${req.id}')">✅ قبول</button>
+            <button class="delete-btn" onclick="rejectPayment('${req.id}')">❌ رفض</button>
+          ` : ''}
+          <button class="action-btn" onclick="viewPaymentDetails('${req.id}')">👁️ عرض التفاصيل</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ---- Filter & Search ----
+function filterByStatus(status) {
+  currentFilter = status;
+
+  // Update buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === status);
+  });
+
+  applyFilters();
+}
+
+function filterPayments() {
+  applyFilters();
+}
+
+function applyFilters() {
+  const search = document.getElementById('paymentSearch').value.toLowerCase();
+
+  filteredPayments = allPayments.filter(p => {
+    const matchesStatus = currentFilter === 'all' || p.status === currentFilter;
+    const matchesSearch = !search || (p.traineeName || '').toLowerCase().includes(search);
+    return matchesStatus && matchesSearch;
+  });
+
+  sortPaymentsList();
+  renderPayments();
+}
+
+function sortPayments() {
+  sortPaymentsList();
+  renderPayments();
+}
+
+function sortPaymentsList() {
+  const sort = document.getElementById('sortPayments').value;
+
+  filteredPayments.sort((a, b) => {
+    switch(sort) {
+      case 'newest': return new Date(b.requestedAt) - new Date(a.requestedAt);
+      case 'oldest': return new Date(a.requestedAt) - new Date(b.requestedAt);
+      case 'amount-high': return (b.amount || 0) - (a.amount || 0);
+      case 'amount-low': return (a.amount || 0) - (b.amount || 0);
+      default: return 0;
+    }
+  });
+}
+
+// ---- Actions ----
+async function approvePayment(id) {
+  const payment = allPayments.find(p => p.id === id);
+  if (!payment || payment.status !== 'pending') return;
+
+  // Check coach selection if needed
+  if (payment.packageType === 'coach') {
+    const select = document.getElementById(`coach-select-${id}`);
+    if (!select || !select.value) {
+      showToast('❌ لازم تختار كوتش قبل القبول', 'error');
+      shakeElement(select.closest('.coach-select-box'));
+      return;
+    }
+    payment.assignedCoachSlug = select.value;
+  }
+
+  try {
+    await apiPost(`/payments/${id}/approve`, { coachSlug: payment.assignedCoachSlug });
+    payment.status = 'approved';
+    showToast('✅ تم قبول الطلب بنجاح', 'success');
+    applyFilters();
+    renderStats();
+  } catch (error) {
+    showToast('❌ فشل قبول الطلب', 'error');
+  }
+}
+
+async function rejectPayment(id) {
+  const payment = allPayments.find(p => p.id === id);
+  if (!payment || payment.status !== 'pending') return;
+
+  try {
+    await apiPost(`/payments/${id}/reject`, {});
+    payment.status = 'rejected';
+    showToast('❌ تم رفض الطلب', 'warning');
+    applyFilters();
+    renderStats();
+  } catch (error) {
+    showToast('❌ فشل رفض الطلب', 'error');
+  }
+}
+
+function viewPaymentDetails(id) {
+  const payment = allPayments.find(p => p.id === id);
+  if (!payment) return;
+
+  const date = payment.requestedAt ? new Date(payment.requestedAt).toLocaleString('ar-EG') : '--';
+
+  document.getElementById('paymentModalBody').innerHTML = `
+    <div class="payment-info-grid">
+      <div class="payment-detail-item">
+        <span>المتدرب</span>
+        <strong>${escapeHtml(payment.traineeName || '--')}</strong>
+      </div>
+      <div class="payment-detail-item">
+        <span>الباقة</span>
+        <strong>${escapeHtml(payment.packageName || '--')}</strong>
+      </div>
+      <div class="payment-detail-item">
+        <span>المبلغ</span>
+        <strong class="amount">${payment.amount || 0} EGP</strong>
+      </div>
+      <div class="payment-detail-item">
+        <span>الحالة</span>
+        <strong>${payment.status}</strong>
+      </div>
+      <div class="payment-detail-item">
+        <span>طريقة الدفع</span>
+        <strong>${escapeHtml(payment.paymentMethod || '--')}</strong>
+      </div>
+      <div class="payment-detail-item">
+        <span>رقم التحويل</span>
+        <strong>${escapeHtml(payment.paymentPhone || '--')}</strong>
+      </div>
+      <div class="payment-detail-item">
+        <span>تاريخ الطلب</span>
+        <strong>${escapeHtml(date)}</strong>
+      </div>
+    </div>
+    <div style="margin-top: 20px;">
+      <h4>🧾 إيصال الدفع</h4>
+      <div style="background: #f8fafc; border-radius: 12px; padding: 40px; text-align: center; color: var(--muted);">
+        📷 صورة الإيصال ستظهر هنا<br>
+        <small>(من الـ Backend)</small>
+      </div>
+    </div>
+  `;
+
+  openModal('paymentDetailModal');
+}
+
+// ---- Modal ----
+function openModal(modalId) {
+  document.getElementById(modalId).classList.add('show-modal');
+}
+
+function closeModal(modalId) {
+  document.getElementById(modalId).classList.remove('show-modal');
+}
+
+window.onclick = function(event) {
+  if (event.target.classList.contains('owner-modal')) {
+    event.target.classList.remove('show-modal');
+  }
+};
+
+// ---- Counter Animation ----
+function animateCounter(elementId, targetValue) {
+  const element = document.getElementById(elementId);
+  const duration = 1500;
+  const startTime = performance.now();
+
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const easeProgress = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(targetValue * easeProgress);
+    element.textContent = current.toLocaleString('ar-EG');
+    if (progress < 1) requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+}
+
+// ---- Utilities ----
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function shakeElement(element) {
+  element.classList.add('shake');
+  setTimeout(() => element.classList.remove('shake'), 400);
+}
+
+// ---- Logout ----
+document.querySelectorAll('[data-logout]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    localStorage.removeItem('gymbro_token');
+    localStorage.removeItem('gymbro_user');
+    sessionStorage.clear();
+    showToast('تم تسجيل الخروج', 'success');
+    setTimeout(() => window.location.href = 'login-owner.html', 1000);
+  });
+});
+
+// ---- Auto Refresh ----
+function startAutoRefresh() {
+  autoRefreshInterval = setInterval(() => loadPayments(), 30000);
+}
+
+function stopAutoRefresh() {
+  if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+}
+
+
+</script>
+  <script src="dark-mode-global.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymBro Trainee - Progress</title>
+  <link rel="stylesheet" href="trainee-style.css" />
+  <link rel="stylesheet" href="trainee-progress-enhanced.css" />
+</head>
+<body>
+
+  <nav class="trainee-navbar">
+    <div class="trainee-logo">GymBro Trainee</div>
+
+    <div class="trainee-nav-links">
+      <a href="trainee-home.html">الرئيسية</a>
+      <a href="trainee-workout.html">التمرين</a>
+      <a href="trainee-ai.html">AI</a>
+      <a href="trainee-diet.html">النظام الغذائي</a>
+      <a href="trainee-progress.html" class="active-link">التطور</a>
+      <a href="trainee-chat.html">الشات</a>
+      <a href="trainee-subscription-api.html">الاشتراكات</a>
+      <a href="trainee-myacc.html">حسابي</a>
+    </div>
+  </nav>
+
+  <main class="trainee-container">
+
+    <section class="hero-section">
+      <div>
+        <h1>التطور</h1>
+        <p id="progressHeroText">تابع تطورك الحقيقي من التمرين الفعلي اللي اتسجل عندك.</p>
+      </div>
+
+      <div class="progress-hero-actions">
+        <button class="main-btn gold-btn" id="openMyGrowthBtn">تطوري حسب العضلة</button>
+        <button class="main-btn" onclick="window.location.href='trainee-workout.html'">التمرين</button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <h3>الوزن الحالي</h3>
+        <p id="progressCurrentWeight">--</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>وزن البداية</h3>
+        <p id="progressStartWeight">--</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>نسبة التطور</h3>
+        <p id="progressPercent">--</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>أيام الالتزام</h3>
+        <p id="progressCommitmentDays">--</p>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel-card">
+        <div class="section-head">
+          <h2>ملخص التمرين الحقيقي</h2>
+          <span class="badge purple-badge">Workout Summary</span>
+        </div>
+
+        <div class="summary-list" id="workoutOverviewList">
+          <div class="list-row">
+            <span>الأيام المكتملة</span>
+            <strong id="completedWorkoutDaysText">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>آخر يوم مكتمل</span>
+            <strong id="lastCompletedWorkoutDayText">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>آخر نشاط</span>
+            <strong id="summaryLastUpdate">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>العضلات اللي عندها سجل</span>
+            <strong id="trackedMusclesCountText">--</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card progress-side-column">
+        <div class="section-head">
+          <h2>ملخص سريع</h2>
+          <span class="badge blue-badge">Summary</span>
+        </div>
+
+        <div class="summary-list">
+          <div class="list-row">
+            <span>هدف المرحلة</span>
+            <strong id="summaryGoal">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>أعلى التزام</span>
+            <strong id="summaryCommitment">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>التغير البصري</span>
+            <strong id="summaryVisual">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>أقوى عضلة حاليًا</span>
+            <strong id="summaryTopMuscle">--</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-card">
+      <div class="section-head">
+        <h2>الإنجازات</h2>
+        <span class="badge green-badge">Achievements</span>
+      </div>
+
+      <div class="tip-list" id="achievementList"></div>
+    </section>
+
+    <section class="panel-card progress-history-entry-panel">
+      <div class="section-head">
+        <h2>التطور حسب العضلة</h2>
+        <span class="badge orange-badge">Muscle Growth</span>
+      </div>
+
+      <div class="history-entry-box">
+        <div>
+          <h3>اختار العضلة وشوف التمارين اللي لعبتها عليها</h3>
+          <p>
+            هتشوف العضلات اللي عندك عليها تسجيلات فعلية فقط،
+            وبعدها تختار العضلة فتظهر لك كل التمارين أو الأشكال اللي لعبتها عليها.
+          </p>
+        </div>
+
+        <button class="main-btn gold-btn" id="openMyGrowthBtnBottom">افتح تطوري</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="smart-modal" id="growthModal">
+    <div class="smart-modal-box growth-modal-box">
+      <div class="smart-modal-head">
+        <h2>تطوري حسب العضلة</h2>
+        <button class="modal-close-btn" id="closeGrowthModalBtn">إغلاق</button>
+      </div>
+
+      <div class="smart-modal-body growth-modal-body">
+        <section class="growth-top-status" id="growthTopStatusBox">
+          <div class="growth-status-chip" id="growthStatusChip">--</div>
+          <div class="growth-status-texts">
+            <h3 id="growthSelectedExerciseTitle">اختر عضلة</h3>
+            <p id="growthSelectedExerciseSubtitle">
+              نسبة التطور هنا هتتحسب من السجل الحقيقي للتمارين، مش أرقام ثابتة.
+            </p>
+          </div>
+        </section>
+
+        <section class="growth-layout">
+          <aside class="growth-sidebar">
+            <div class="growth-block">
+              <div class="growth-block-head">
+                <h3>العضلات</h3>
+                <span class="badge purple-badge" id="musclesCountBadge">0</span>
+              </div>
+              <div class="growth-muscles-list growth-muscles-grid" id="growthMusclesList"></div>
+            </div>
+          </aside>
+
+          <div class="growth-main">
+            <div class="growth-summary-grid">
+              <div class="growth-summary-card">
+                <span>نسبة تطور العضلة</span>
+                <strong id="growthMusclePercent">--</strong>
+              </div>
+
+              <div class="growth-summary-card">
+                <span>عدد التمارين</span>
+                <strong id="growthExercisesCount">--</strong>
+              </div>
+
+              <div class="growth-summary-card">
+                <span>إجمالي التسجيلات</span>
+                <strong id="growthEntriesCount">--</strong>
+              </div>
+
+              <div class="growth-summary-card">
+                <span>أفضل حالة</span>
+                <strong id="growthBestState">--</strong>
+              </div>
+            </div>
+
+            <div class="growth-table-wrap" id="growthTableWrap">
+              <div class="growth-empty-box">
+                <h3>ابدأ الاختيار</h3>
+                <p>اختار عضلة من فوق، وهيظهر لك كل التمارين اللي لعبتها عليها بشكل واضح.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="gymbro-builders.js"></script>
+  <script src="gymbro-subscriptions.js"></script>
+  <script src="gymbro-db.js"></script>
+  <script src="gymbro-access.js"></script>
+  <script src="gymbro-analytics.js"></script>
+  <script src="trainee-home.js"></script>
+  <script src="trainee-progress.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

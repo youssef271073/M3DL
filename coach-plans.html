@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>GymBro - Plans</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="coach-navbar">
+  <div class="coach-logo"><span>GymBro Coach</span></div>
+  <div class="coach-nav-links">
+    <a href="coach-home.html">🏠 <span>الرئيسية</span></a>
+    <a href="coach-trainees.html">👥 <span>المتدربين</span></a>
+    <a href="coach-plans.html" class="active-link">📋 <span>الخطط</span></a>
+    <a href="coach-progress.html">📈 <span>التطور</span></a>
+    <a href="coach-messages.html">💬 <span>الرسائل</span></a>
+    <a href="coach-myacc.html">👤 <span>حسابي</span></a>
+  </div>
+</nav>
+
+<main class="coach-container">
+
+  <!-- Hero -->
+  <section class="coach-hero">
+    <div class="coach-hero-content">
+      <h1>📋 الخطط</h1>
+      <p>استعراض الخطط المتاحة، إنشاء خطط جديدة، وتخصيصها للمتدربين.</p>
+      <div class="coach-hero-actions">
+        <a href="coach-plan-templates.html" class="coach-btn coach-btn-outline">
+          📚 الخطط الجاهزة
+        </a>
+        <a href="coach-exercise-library.html" class="coach-btn coach-btn-outline">
+          🏋️ مكتبة التمارين
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- My Plans -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>خططي</h2>
+        <p>الخطط اللي أنشأتها أو عدّلتها</p>
+      </div>
+      <span class="badge badge-primary" id="myPlansCount">0</span>
+    </div>
+
+    <div class="coach-grid" id="myPlansGrid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="empty-state-icon">📋</span>
+        <h3>لا توجد خطط</h3>
+        <p>سيتم عرض الخطط عند الربط بالخادم</p>
+        <div style="margin-top:var(--space-4);">
+          <a href="coach-plan-templates.html" class="coach-btn coach-btn-primary">
+            📚 استعرض الخطط الجاهزة
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Assign -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>تعيين خطة سريع</h2>
+        <p>اختر متدرب وخطة لتعيينها مباشرة</p>
+      </div>
+      <span class="badge badge-success">Quick Assign</span>
+    </div>
+
+    <div class="coach-form-grid">
+      <div class="coach-input-group">
+        <label>المتدرب</label>
+        <select id="quickAssignTrainee">
+          <option value="">اختر المتدرب</option>
+        </select>
+      </div>
+      <div class="coach-input-group">
+        <label>الخطة</label>
+        <select id="quickAssignPlan">
+          <option value="">اختر الخطة</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:var(--space-4);">
+      <button class="coach-btn coach-btn-primary coach-btn-full" onclick="showToast('سيتم التعيين عند الربط بالخادم', 'info')">
+        ✅ تعيين الخطة
+      </button>
+    </div>
+
+    <div class="empty-state" style="padding:var(--space-6) 0 0;">
+      <p style="font-size:0.875rem; color:var(--text-muted);">
+        💡 <strong>تلميح:</strong> سيتم تعبئة القوائم تلقائياً عند الربط بالخادم
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- FAB -->
+<a href="coach-manage-plan.html" class="coach-fab" title="إنشاء خطة جديدة">
+  ➕
+</a>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('📋 مرحباً في الخطط', 'info');
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>GymBro - إدارة الكوتشز</title>
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    :root {
+      --surface: var(--panel);
+      --border-light: var(--border);
+      --space-lg: 24px;
+      --space-md: 16px;
+      --space-sm: 12px;
+      --space-xs: 8px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition-base: var(--transition-normal);
+      --font-size-base: 16px;
+      --font-size-sm: 14px;
+      --font-size-xs: 12px;
+      --text-secondary: var(--muted);
+      --bg: #f8fafc;
+    }
+
+    body.dark-mode {
+      --border-light: var(--border);
+    }
+
+    .coach-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      border: 1px solid var(--border-light);
+      margin-bottom: var(--space-md);
+      transition: all var(--transition-base);
+      animation: fadeInUp 0.4s ease-out both;
+    }
+
+    .coach-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .coach-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .coach-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .coach-info h3 {
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: 2px;
+      color: var(--text);
+    }
+
+    .coach-info p {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+    }
+
+    .coach-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .coach-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    body.dark-mode .coach-meta-item {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .coach-actions {
+      display: flex;
+      gap: var(--space-sm);
+    }
+
+    .coach-actions .btn {
+      flex: 1;
+    }
+
+    /* Form page styles */
+    .form-page {
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    .form-page-header {
+      background: var(--surface);
+      padding: var(--space-lg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .form-page-header h1 {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-bold);
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--text);
+      padding: var(--space-sm);
+      border-radius: var(--radius-full);
+      transition: all var(--transition-fast);
+    }
+
+    .back-btn:hover {
+      background: var(--bg-dark);
+    }
+
+    .form-page-body {
+      padding: var(--space-lg);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body class="owner-page">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <nav class="owner-navbar">
+    <div class="owner-logo">🏋️ GymBro Owner</div>
+    <div class="owner-nav-links">
+      <a href="owner-home.html">الرئيسية</a>
+      <a href="owner-coaches.html" class="active-link">الكوتشز</a>
+      <a href="owner-trainees.html">المتدربين</a>
+      <a href="owner-financial.html">المالية</a>
+      <a href="owner-charts.html">التحليلات</a>
+      <a href="owner-chat.html">الشات</a>
+      <a href="owner-settings.html">الإعدادات</a>
+    </div>
+  </nav>
+
+  <main class="owner-container">
+
+    <!-- Page Header -->
+    <section class="page-header">
+      <h1>إدارة الكوتشز</h1>
+      <a href="coach-form.html" class="btn btn-primary">➕ إضافة كوتش</a>
+    </section>
+
+    <!-- Stats Grid -->
+    <section class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-icon blue">👥</div>
+        <div class="stat-label">إجمالي الكوتشز</div>
+        <div class="stat-value" id="totalCoaches">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🟢</div>
+        <div class="stat-label">النشطين</div>
+        <div class="stat-value" id="activeCoaches">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">🤝</div>
+        <div class="stat-label">المتطوعين</div>
+        <div class="stat-value" id="volunteerCoaches">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">🔗</div>
+        <div class="stat-label">المتدربين المرتبطين</div>
+        <div class="stat-value" id="linkedTrainees">--</div>
+      </div>
+    </section>
+
+    <!-- Coaches List -->
+    <section class="content-section">
+      <div class="section-head">
+        <h2>قائمة الكوتشز</h2>
+        <span class="badge badge-blue">Coaches</span>
+      </div>
+      <div id="coachesList">
+        <!-- Empty State -->
+        <div class="empty-state">
+          <div class="empty-state-icon">🏋️</div>
+          <div class="empty-state-title">لا يوجد كوتشز بعد</div>
+          <div class="empty-state-text">أضف أول كوتش لفريقك وابدأ رحلتك</div>
+          <a href="coach-form.html" class="btn btn-primary">إضافة كوتش</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a href="owner-home.html" class="bottom-nav-item">
+      <span class="icon">🏠</span>
+      <span>الرئيسية</span>
+    </a>
+    <a href="owner-coaches.html" class="bottom-nav-item active">
+      <span class="icon">🏋️</span>
+      <span>الكوتشز</span>
+    </a>
+    <a href="owner-trainees.html" class="bottom-nav-item">
+      <span class="icon">👥</span>
+      <span>المتدربين</span>
+    </a>
+    <a href="owner-financial.html" class="bottom-nav-item">
+      <span class="icon">💰</span>
+      <span>المالية</span>
+    </a>
+    <a href="owner-charts.html" class="bottom-nav-item">
+      <span class="icon">📊</span>
+      <span>تحليلات</span>
+    </a>
+  </nav>
+
+  <script>
+    function toggleNav() {
+      document.getElementById('navLinks').classList.toggle('active');
+    }
+
+    // TODO: Connect to backend API
+    // GET /api/owner/coaches
+    // GET /api/owner/coaches/stats
+  </script>
+  <script src="dark-mode-global.js"></script>
+
+</body>
+</html>

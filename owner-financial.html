@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>GymBro - المالية</title>
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    :root {
+      --surface: var(--panel);
+      --border-light: var(--border);
+      --space-lg: 24px;
+      --space-md: 16px;
+      --space-sm: 12px;
+      --space-xs: 8px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition-base: var(--transition-normal);
+      --font-size-base: 16px;
+      --font-size-sm: 14px;
+      --font-size-xs: 12px;
+      --text-secondary: var(--muted);
+      --bg: #f8fafc;
+    }
+
+    body.dark-mode {
+      --border-light: var(--border);
+    }
+
+    .summary-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .summary-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .summary-value {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    /* Skeleton Text */
+    .skeleton-text {
+      height: 16px;
+      background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+      background-size: 200% 100%;
+      border-radius: 4px;
+      animation: skeleton-loading 1.5s infinite;
+      display: inline-block;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body class="owner-page">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <nav class="owner-navbar">
+    <div class="owner-logo">🏋️ GymBro Owner</div>
+    <div class="owner-nav-links">
+      <a href="owner-home.html">الرئيسية</a>
+      <a href="owner-coaches.html">الكوتشز</a>
+      <a href="owner-trainees.html">المتدربين</a>
+      <a href="owner-financial.html" class="active-link">المالية</a>
+      <a href="owner-charts.html">التحليلات</a>
+      <a href="owner-chat.html">الشات</a>
+      <a href="owner-settings.html">الإعدادات</a>
+    </div>
+  </nav>
+
+  <main class="owner-container">
+
+    <section class="page-header">
+      <h1>الإدارة المالية</h1>
+      <a href="finance-form.html" class="btn btn-primary">➕ إضافة حركة</a>
+    </section>
+
+    <!-- Stats -->
+    <section class="owner-stats-grid">
+      <div class="owner-stat-card">
+        <h3>إجمالي الإيراد</h3>
+        <p id="totalRevenue">--</p>
+      </div>
+      <div class="owner-stat-card">
+        <h3>الإيراد بعد الخصومات</h3>
+        <p id="netRevenue">--</p>
+      </div>
+      <div class="owner-stat-card">
+        <h3>إجمالي الخصومات</h3>
+        <p id="totalDiscounts">--</p>
+      </div>
+      <div class="owner-stat-card">
+        <h3>الاشتراكات النشطة</h3>
+        <p id="activeSubs">--</p>
+      </div>
+    </section>
+
+    <!-- Monthly Revenue -->
+    <section class="owner-panel">
+      <div class="section-head">
+        <h2>الإيراد الشهري</h2>
+        <span class="badge owner-badge">Revenue</span>
+      </div>
+      <div id="monthlyRevenue">
+        <div class="empty-state" style="padding: 20px 0;">
+          <div class="empty-state-icon" style="font-size: 40px; opacity: 0.5;">📊</div>
+          <div class="empty-state-title" style="font-size: 14px; color: var(--muted);">لا توجد بيانات شهرية كافية حالياً</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Column Layout -->
+    <div class="owner-main-grid">
+      <section class="owner-panel">
+        <div class="section-head">
+          <h2>إيراد الكوتشز</h2>
+          <span class="badge orange-badge">Coaches</span>
+        </div>
+        <div id="coachRevenue">
+          <div class="empty-state" style="padding: 20px 0;">
+            <div class="empty-state-icon" style="font-size: 40px; opacity: 0.5;">🏋️</div>
+            <div class="empty-state-title" style="font-size: 14px; color: var(--muted);">لا يوجد إيراد للكوتشز مسجل</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="owner-panel">
+        <div class="section-head">
+          <h2>ملخص الخصومات</h2>
+          <span class="badge green-badge">Discounts</span>
+        </div>
+        <div id="discountSummary">
+          <div class="summary-grid">
+            <div class="summary-row">
+              <span class="summary-label">عدد مستخدمي الخصم</span>
+              <span class="summary-value skeleton-text" style="width:40px;"></span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">إجمالي الخصومات</span>
+              <span class="summary-value skeleton-text" style="width:80px;"></span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">الإيراد بعد الخصومات</span>
+              <span class="summary-value skeleton-text" style="width:80px;"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Recent Activity -->
+    <section class="owner-panel">
+      <div class="section-head">
+        <h2>الحركات المالية الأخيرة</h2>
+        <span class="badge purple-badge">Activity</span>
+      </div>
+      <div id="recentActivity">
+        <div class="empty-state" style="padding: 20px 0;">
+          <div class="empty-state-icon" style="font-size: 40px; opacity: 0.5;">📋</div>
+          <div class="empty-state-title" style="font-size: 14px; color: var(--muted);">لا توجد حركات مالية مسجلة مؤخراً</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discount Usage -->
+    <section class="owner-panel">
+      <div class="section-head">
+        <h2>المتدربون الذين استخدموا خصم</h2>
+        <span class="badge blue-badge">Discount Usage</span>
+      </div>
+      <div id="discountUsage">
+        <div class="empty-state" style="padding: 20px 0;">
+          <div class="empty-state-icon" style="font-size: 40px; opacity: 0.5;">🏷️</div>
+          <div class="empty-state-title" style="font-size: 14px; color: var(--muted);">لا يوجد استخدام للخصومات حالياً</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="gymbro-db.js"></script>
+  <script src="gymbro-register.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof initGymBroDB === "function") {
+        initGymBroDB();
+      }
+
+      const currentUser = getCurrentUser();
+      if (!currentUser || currentUser.role !== "owner") return;
+
+      loadFinancialData(currentUser.slug);
+    });
+
+    function loadFinancialData(ownerSlug) {
+      const db = getGymBroDB();
+      const owner = db.owners?.[ownerSlug];
+      if (!owner || !owner.gymId) return;
+
+      const trainees = Object.values(db.trainees || {}).filter(t => t.gymId === owner.gymId);
+      const activeSubs = trainees.filter(t => t.status === "نشط" || t.accountStatus === "active");
+
+      owner.settings = owner.settings || {};
+      owner.settings.payment = owner.settings.payment || {};
+      const defaultFee = Number(owner.settings.payment.defaultMembershipFee || "300");
+
+      // Calculations
+      let totalRevenue = 0;
+      let totalDiscounts = 0;
+      let discountCount = 0;
+
+      trainees.forEach(t => {
+        if (t.subscription && t.subscription.isActive) {
+          totalRevenue += defaultFee;
+          
+          // Check if used discount code
+          if (t.gymAccessCodeUsed && t.gymAccessCodeUsed.toLowerCase().includes("discount")) {
+            const discountAmt = defaultFee * 0.1; // mock 10% discount
+            totalDiscounts += discountAmt;
+            discountCount++;
+          }
+        }
+      });
+
+      const netRevenue = totalRevenue - totalDiscounts;
+
+      document.getElementById("totalRevenue").textContent = `EGP ${totalRevenue.toLocaleString('ar-EG')}`;
+      document.getElementById("netRevenue").textContent = `EGP ${netRevenue.toLocaleString('ar-EG')}`;
+      document.getElementById("totalDiscounts").textContent = `EGP ${totalDiscounts.toLocaleString('ar-EG')}`;
+      document.getElementById("activeSubs").textContent = activeSubs.length;
+
+      // Update discount summary panel
+      const discountSummaryDiv = document.getElementById("discountSummary");
+      if (discountSummaryDiv) {
+        discountSummaryDiv.innerHTML = `
+          <div class="summary-grid">
+            <div class="summary-row">
+              <span class="summary-label">عدد مستخدمي الخصم</span>
+              <span class="summary-value">${discountCount} متدرب</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">إجمالي قيمة الخصومات</span>
+              <span class="summary-value">EGP ${totalDiscounts.toLocaleString('ar-EG')}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">صافي الإيراد بعد الخصومات</span>
+              <span class="summary-value" style="color: var(--green);">EGP ${netRevenue.toLocaleString('ar-EG')}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+  </script>
+  <script src="dark-mode-global.js"></script>
+</body>
+</html>

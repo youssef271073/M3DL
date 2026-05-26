@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymBro Trainee - Workout</title>
+  <link rel="stylesheet" href="trainee-style.css" />
+  <link rel="stylesheet" href="trainee-workout-enhanced.css" />
+</head>
+<body>
+
+  <nav class="trainee-navbar">
+    <div class="trainee-logo">GymBro Trainee</div>
+
+    <div class="trainee-nav-links">
+      <a href="trainee-home.html">الرئيسية</a>
+      <a href="trainee-workout.html" class="active-link">التمرين</a>
+      <a href="trainee-ai.html">AI</a>
+      <a href="trainee-diet.html">النظام الغذائي</a>
+      <a href="trainee-progress.html">التطور</a>
+      <a href="trainee-chat.html">الشات</a>
+      <a href="trainee-subscription-api.html">الاشتراكات</a>
+      <a href="trainee-myacc.html">حسابي</a>
+    </div>
+  </nav>
+
+  <main class="trainee-container">
+    <section class="hero-section">
+      <div>
+        <h1 id="workoutTitle">التمرين</h1>
+        <p id="workoutSubtitle">جاري تحميل اليوم التدريبي الحالي...</p>
+      </div>
+
+      <button class="main-btn" id="finishWorkoutDayBtn" type="button">إنهاء اليوم التدريبي</button>
+    </section>
+
+    <section id="workoutEmptyState" class="panel-card" style="display:none;">
+      <div class="section-head">
+        <h2>لا توجد خطة تدريبية</h2>
+        <span class="badge orange-badge">Empty</span>
+      </div>
+
+      <div class="feedback-box" id="workoutEmptyMessage">--</div>
+    </section>
+
+    <section id="workoutMainContent" style="display:none;">
+      <section class="stats-grid">
+        <div class="stat-card">
+          <h3>الخطة الحالية</h3>
+          <p id="workoutPlanText">--</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>نوع اليوم</h3>
+          <p id="workoutDayTitleText">--</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>التمارين</h3>
+          <p id="exerciseCountText">0</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>حالة اليوم</h3>
+          <p id="workoutStateText">--</p>
+        </div>
+      </section>
+
+      <section class="warmup-panel workout-enhanced-warmup-panel" id="warmupPanel">
+        <div class="warmup-panel-head">
+          <div>
+            <h2>التسخين قبل التمرين</h2>
+            <p>ابدأ بالتسخين الخفيف من الهوم، وبعدها نفّذ تسخين أول تمرين بالأوزان.</p>
+          </div>
+          <span class="badge blue-badge" id="warmupStatusBadge">Ready</span>
+        </div>
+
+        <div class="workout-warmup-master-grid">
+          <div class="workout-warmup-card workout-warmup-card-dark">
+            <div class="workout-warmup-card-head">
+              <h3>مهم قبل البداية</h3>
+              <span>01</span>
+            </div>
+
+            <ul class="warmup-points">
+              <li>ابدأ بالتسخين الخفيف المناسب لنوع اليوم من صفحة الرئيسية.</li>
+              <li>بعدها ادخل على أول تمرين وابدأ مجموعات التسخين بالأوزان.</li>
+              <li>متقفزش مباشرة على الوزن الأساسي خصوصًا في الأيام الثقيلة.</li>
+              <li>لو حسيت شد أو تيبّس، زوّد شوية مرونة خفيفة قبل أول مجموعة.</li>
+            </ul>
+          </div>
+
+          <div class="workout-warmup-card">
+            <div class="workout-warmup-card-head">
+              <h3 id="warmupExerciseTitle">تسخين أول تمرين</h3>
+              <span>02</span>
+            </div>
+
+            <div class="workout-warmup-summary-list">
+              <div class="list-row">
+                <span>اسم التمرين</span>
+                <strong id="warmupExerciseNameText">--</strong>
+              </div>
+
+              <div class="list-row">
+                <span>آخر وزن مرجعي</span>
+                <strong id="warmupReferenceWeightText">--</strong>
+              </div>
+
+              <div class="list-row">
+                <span>الوزن الأساسي الحالي</span>
+                <strong id="warmupBaseWeightText">--</strong>
+              </div>
+
+              <div class="list-row">
+                <span>عدد مجموعات التسخين</span>
+                <strong id="warmupSetsCountText">--</strong>
+              </div>
+            </div>
+
+            <div class="workout-warmup-sets-grid" id="warmupSpecificList"></div>
+
+            <div class="workout-warmup-note" id="warmupInlineNote">
+              --
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workout-grid" id="workoutGrid"></section>
+    </section>
+  </main>
+
+  <div class="smart-modal" id="breakWeightModal">
+    <div class="smart-modal-box">
+      <div class="smart-modal-head">
+        <h2>كسر وزن 🔥</h2>
+        <button class="modal-close-btn" id="closeBreakModalBtn" type="button">إغلاق</button>
+      </div>
+
+      <div class="smart-modal-body">
+        <div class="break-summary-box" id="breakWeightSummaryText">
+          --
+        </div>
+
+        <div class="summary-list">
+          <div class="list-row">
+            <span>الوزن الحالي</span>
+            <strong id="breakCurrentWeightText">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>الرينج المطلوب</span>
+            <strong id="breakRepRangeText">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>العدات اللي اتلعبت</span>
+            <strong id="breakPerformedRepsText">--</strong>
+          </div>
+
+          <div class="list-row">
+            <span>الوزن المقترح</span>
+            <strong id="breakSuggestedWeightText">--</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions-row">
+          <button class="main-btn gold-btn" id="confirmBreakWeightBtn" type="button">أيوه، جرّب كسر الوزن</button>
+          <button class="main-btn" id="declineBreakWeightBtn" type="button">كمّل عادي</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="smart-modal" id="breakSuccessModal">
+    <div class="smart-modal-box">
+      <div class="smart-modal-head">
+        <h2>نتيجة كسر الوزن ✅</h2>
+        <button class="modal-close-btn" id="closeBreakSuccessBtn" type="button">إغلاق</button>
+      </div>
+
+      <div class="smart-modal-body">
+        <div class="break-summary-box" id="breakSuccessText">
+          --
+        </div>
+
+        <div class="modal-actions-row">
+          <button class="main-btn gold-btn" id="closeBreakSuccessBtnBottom" type="button">تمام</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="gymbro-builders.js"></script>
+  <script src="gymbro-subscriptions.js"></script>
+  <script src="gymbro-db.js"></script>
+  <script src="gymbro-access.js"></script>
+  <script src="gymbro-analytics.js"></script>
+  <script src="trainee-home.js"></script>
+  <script src="gymbro-training-engine.js"></script>
+  <script src="trainee-workout.js"></script>
+  <script src="auth.js"></script>
+  <script src="gymbro-exercise-library.js"></script>
+  
+</body>
+</html>

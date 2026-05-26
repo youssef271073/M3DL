@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>GymBro - Coach Home</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="coach-navbar">
+  <div class="coach-logo"><span>GymBro Coach</span></div>
+  <div class="coach-nav-links">
+    <a href="coach-home.html" class="active-link">🏠 <span>الرئيسية</span></a>
+    <a href="coach-trainees.html">👥 <span>المتدربين</span></a>
+    <a href="coach-plans.html">📋 <span>الخطط</span></a>
+    <a href="coach-progress.html">📈 <span>التطور</span></a>
+    <a href="coach-messages.html">💬 <span>الرسائل</span></a>
+    <a href="coach-myacc.html">👤 <span>حسابي</span></a>
+  </div>
+</nav>
+
+<main class="coach-container">
+
+  <!-- Hero -->
+  <section class="coach-hero">
+    <div class="coach-hero-content">
+      <div class="coach-hero-badge">Coach Dashboard</div>
+      <h1>أهلاً يا كابتن 💪</h1>
+      <p>إدارة متدربيك، متابعة نشاطهم، والوصول السريع لأهم الأدوات من مكان واحد.</p>
+
+      <div class="coach-hero-actions">
+        <a href="coach-trainees.html" class="coach-btn coach-btn-outline">
+          👥 المتدربين
+        </a>
+        <a href="coach-plans.html" class="coach-btn coach-btn-outline">
+          📋 الخطط
+        </a>
+        <a href="coach-messages.html" class="coach-btn coach-btn-outline">
+          💬 الرسائل
+        </a>
+      </div>
+    </div>
+    <div class="coach-hero-side">
+      <div class="coach-hero-box">
+        <span>نظرة سريعة</span>
+        <strong class="skeleton" style="width:50px;height:36px;"></strong>
+        <small>إجمالي المتدربين</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="coach-stats-grid">
+    <div class="coach-stat-card stagger-1">
+      <span class="coach-stat-label">إجمالي المتدربين</span>
+      <strong class="coach-stat-value">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend neutral">سيتم العد عند الربط</span>
+    </div>
+    <div class="coach-stat-card stagger-2">
+      <span class="coach-stat-label">نشط اليوم</span>
+      <strong class="coach-stat-value" style="color:var(--success);">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend up">↑ سيتم العد عند الربط</span>
+    </div>
+    <div class="coach-stat-card stagger-3">
+      <span class="coach-stat-label">محتاج متابعة</span>
+      <strong class="coach-stat-value" style="color:var(--warning);">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend down">↓ سيتم العد عند الربط</span>
+    </div>
+    <div class="coach-stat-card stagger-4">
+      <span class="coach-stat-label">بدون خطة</span>
+      <strong class="coach-stat-value" style="color:var(--danger);">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend neutral">→ سيتم العد عند الربط</span>
+    </div>
+  </section>
+
+  <!-- Needs Attention -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>⚠️ يحتاج تدخل</h2>
+        <p>المتدربين اللي أولويتهم أعلى في المتابعة حاليًا</p>
+      </div>
+      <span class="badge badge-warning">Attention</span>
+    </div>
+    <div class="empty-state">
+      <span class="empty-state-icon">⚠️</span>
+      <h3>لا توجد حالات تدخل</h3>
+      <p>سيتم عرض الحالات عند الربط بالخادم</p>
+    </div>
+  </section>
+
+  <!-- Top Progress -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>📈 أفضل المتقدمين</h2>
+        <p>أبرز الحالات اللي عندها تقدم أو التزام ملحوظ</p>
+      </div>
+      <span class="badge badge-success">Top Progress</span>
+    </div>
+    <div class="empty-state">
+      <span class="empty-state-icon">🏆</span>
+      <h3>لا توجد بيانات تطور</h3>
+      <p>سيتم عرض البيانات عند الربط بالخادم</p>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>⚡ مركز التحكم السريع</h2>
+        <p>اختصارات مباشرة لأهم صفحات الكوتش</p>
+      </div>
+      <span class="badge badge-primary">Quick Access</span>
+    </div>
+    <div class="coach-quick-actions">
+      <a href="coach-trainees.html" class="coach-action-btn">
+        <strong>👥 إدارة المتدربين</strong>
+        <span>فتح قائمة المتدربين وإدارتهم</span>
+      </a>
+      <a href="coach-plans.html" class="coach-action-btn">
+        <strong>📋 الخطط</strong>
+        <span>إنشاء وإدارة وتخصيص الخطط</span>
+      </a>
+      <a href="coach-progress.html" class="coach-action-btn">
+        <strong>📈 التطور</strong>
+        <span>متابعة تقدم المتدربين وتحليل الأداء</span>
+      </a>
+      <a href="coach-messages.html" class="coach-action-btn">
+        <strong>💬 الرسائل</strong>
+        <span>التواصل المباشر مع المتدربين</span>
+      </a>
+      <a href="coach-myacc.html" class="coach-action-btn">
+        <strong>👤 حسابي</strong>
+        <span>إدارة بيانات الحساب والإعدادات</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- FAB for mobile -->
+<a href="coach-trainees.html" class="coach-fab" title="إضافة متدرب">
+  ➕
+</a>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('👋 مرحباً كابتن', 'info');
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GymBro - حسابي</title>
+
+  <link rel="stylesheet" href="trainee-style.css">
+  <link rel="stylesheet" href="trainee-myacc.css">
+</head>
+
+<body>
+
+<nav class="trainee-navbar">
+  <div class="trainee-logo">GymBro</div>
+
+  <div class="trainee-nav-links">
+    <a href="trainee-home.html">الرئيسية</a>
+    <a href="trainee-workout.html">التمرين</a>
+    <a href="trainee-progress.html">التطور</a>
+    <a href="trainee-diet.html">النظام الغذائي</a>
+    <a href="trainee-chat.html">الشات</a>
+    <a href="trainee-subscription-api.html">الاشتراكات</a>
+    <a href="trainee-myacc.html" class="active-link">حسابي</a>
+  </div>
+</nav>
+
+<main class="trainee-container">
+
+  <section class="panel-card">
+    <div class="section-head">
+      <h2>بياناتي</h2>
+      <span class="badge purple-badge">Profile</span>
+    </div>
+
+    <div class="form-grid trainee-account-form-grid">
+      <div class="input-group">
+        <label for="nameInput">الاسم</label>
+        <input id="nameInput" type="text" placeholder="الاسم الكامل" />
+      </div>
+
+      <div class="input-group">
+        <label for="ageInput">العمر</label>
+        <input id="ageInput" type="number" min="10" max="80" step="1" placeholder="23" />
+      </div>
+
+      <div class="input-group">
+        <label for="heightInput">الطول (سم)</label>
+        <input id="heightInput" type="number" min="100" max="250" step="1" placeholder="175" />
+      </div>
+
+      <div class="input-group">
+        <label for="weightInput">الوزن (كجم)</label>
+        <input id="weightInput" type="number" min="30" max="300" step="0.1" placeholder="80" />
+      </div>
+
+      <div class="input-group">
+        <label for="goalInput">الهدف</label>
+        <select id="goalInput">
+          <option value="muscle">زيادة كتلة عضلية</option>
+          <option value="fatloss">خسارة دهون</option>
+          <option value="recomp">إعادة تشكيل الجسم</option>
+          <option value="strength">زيادة قوة</option>
+          <option value="fitness">تحسين اللياقة</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button class="main-btn gold-btn" id="saveProfileBtn">حفظ</button>
+    </div>
+
+    <div id="profileMessageBox" class="feedback-box" style="display:none;"></div>
+  </section>
+
+  <section class="panel-card">
+    <div class="section-head">
+      <h2>حالة النظام</h2>
+      <span class="badge blue-badge">System</span>
+    </div>
+
+    <div class="summary-list">
+      <div class="list-row">
+        <span>الكوتش</span>
+        <strong id="statusCoach">--</strong>
+      </div>
+
+      <div class="list-row">
+        <span>نوع النظام</span>
+        <strong id="statusSystem">--</strong>
+      </div>
+
+      <div class="list-row">
+        <span>الخطة الحالية</span>
+        <strong id="statusPlan">--</strong>
+      </div>
+
+      <div class="list-row">
+        <span>حالة الحساب</span>
+        <strong id="statusAccount">--</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-card">
+    <div class="section-head">
+      <h2>التحكم في الخطة</h2>
+      <span class="badge green-badge">Plan Control</span>
+    </div>
+
+    <div id="planControlBox"></div>
+  </section>
+
+  <section class="panel-card">
+    <div class="section-head">
+      <h2>ملخص ذكي</h2>
+      <span class="badge orange-badge">Smart Summary</span>
+    </div>
+
+    <div class="summary-list">
+      <div class="list-row">
+        <span>أيام التمرين المكتملة</span>
+        <strong id="summaryDays">--</strong>
+      </div>
+
+      <div class="list-row">
+        <span>عدد التمارين اللي عليها سجل</span>
+        <strong id="summaryExercises">--</strong>
+      </div>
+
+      <div class="list-row">
+        <span>آخر نشاط</span>
+        <strong id="summaryLast">--</strong>
+      </div>
+
+      <div class="list-row">
+        <span>أفضل عضلة حاليًا</span>
+        <strong id="summaryTopMuscle">--</strong>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="gymbro-subscriptions.js"></script>
+<script src="gymbro-db.js"></script>
+<script src="gymbro-access.js"></script>
+<script src="gymbro-chat.js"></script>
+<script src="trainee-myacc.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>GymBro - Progress Dashboard</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="coach-navbar">
+  <div class="coach-logo"><span>GymBro Coach</span></div>
+  <div class="coach-nav-links">
+    <a href="coach-home.html">🏠 <span>الرئيسية</span></a>
+    <a href="coach-trainees.html">👥 <span>المتدربين</span></a>
+    <a href="coach-plans.html">📋 <span>الخطط</span></a>
+    <a href="coach-progress.html" class="active-link">📈 <span>التطور</span></a>
+    <a href="coach-messages.html">💬 <span>الرسائل</span></a>
+    <a href="coach-myacc.html">👤 <span>حسابي</span></a>
+  </div>
+</nav>
+
+<main class="coach-container">
+
+  <!-- Hero -->
+  <section class="coach-hero">
+    <div class="coach-hero-content">
+      <div class="coach-hero-badge">📊 Progress Dashboard</div>
+      <h1>متابعة التطور</h1>
+      <p>راجع أداء المتدربين، شوف مين بيتحسن ومين محتاج مراجعة، وتحرك بسرعة.</p>
+    </div>
+    <div class="coach-hero-side">
+      <div class="coach-hero-box">
+        <span>آخر تحديث</span>
+        <strong class="skeleton" style="width:80px;height:28px;"></strong>
+        <small>سيتم عرض التاريخ عند الربط</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Summary -->
+  <section class="coach-stats-grid">
+    <div class="coach-stat-card stagger-1">
+      <span class="coach-stat-label">إجمالي المتدربين</span>
+      <strong class="coach-stat-value">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend neutral">
+        سيتم العد عند الربط
+      </span>
+    </div>
+    <div class="coach-stat-card stagger-2">
+      <span class="coach-stat-label">متحسنين</span>
+      <strong class="coach-stat-value" style="color:var(--success);">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend up">
+        ↑ سيتم الحساب عند الربط
+      </span>
+    </div>
+    <div class="coach-stat-card stagger-3">
+      <span class="coach-stat-label">محتاجين مراجعة</span>
+      <strong class="coach-stat-value" style="color:var(--warning);">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend down">
+        ↓ سيتم الحساب عند الربط
+      </span>
+    </div>
+    <div class="coach-stat-card stagger-4">
+      <span class="coach-stat-label">ثابتين / بدون بيانات</span>
+      <strong class="coach-stat-value" style="color:var(--text-muted);">
+        <span class="skeleton" style="width:40px;height:36px;"></span>
+      </strong>
+      <span class="coach-stat-trend neutral">
+        → سيتم الحساب عند الربط
+      </span>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>تصفية النتائج</h2>
+        <p>اختار نوع التطور اللي عايز تركز عليه</p>
+      </div>
+      <span class="badge badge-primary">Filters</span>
+    </div>
+
+    <div class="coach-filters">
+      <div class="coach-filter-search">
+        <input type="text" id="progressSearch" placeholder="ابحث باسم المتدرب..." />
+      </div>
+    </div>
+
+    <div class="coach-filter-chips" style="margin-top:var(--space-3);">
+      <button class="coach-chip active" data-filter="all">
+        <span class="badge-status active"></span> الكل
+      </button>
+      <button class="coach-chip" data-filter="improved">
+        <span class="badge-status active" style="background:var(--success);"></span> متحسن
+      </button>
+      <button class="coach-chip" data-filter="review">
+        <span class="badge-status warning" style="background:var(--warning);"></span> محتاج مراجعة
+      </button>
+      <button class="coach-chip" data-filter="updated">
+        <span class="badge-status active" style="background:var(--primary);"></span> تحديث جديد
+      </button>
+      <button class="coach-chip" data-filter="stable">
+        <span class="badge-status inactive"></span> ثابت
+      </button>
+    </div>
+  </section>
+
+  <!-- Progress Chart Placeholder -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>نظرة عامة على التطور</h2>
+        <p>رسم بياني يظهر توزيع حالات المتدربين</p>
+      </div>
+      <span class="badge badge-blue">Chart</span>
+    </div>
+    <div class="chart-placeholder">
+      <div class="empty-state" style="padding:var(--space-8);">
+        <span class="empty-state-icon">📊</span>
+        <h3>الرسم البياني</h3>
+        <p>سيتم عرض الرسم البياني عند الربط بالخادم</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Progress Cards Grid -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>تطور المتدربين</h2>
+        <p>بطاقة لكل متدرب توضح حالته الحالية</p>
+      </div>
+      <span class="badge badge-purple">Trainees</span>
+    </div>
+
+    <div class="coach-grid" id="progressGrid">
+      <!-- Empty State - Will be replaced by JS when backend connected -->
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="empty-state-icon">📈</span>
+        <h3>لا توجد بيانات تطور</h3>
+        <p>سيتم عرض بيانات المتدربين عند الربط بالخادم. كل بطاقة هتظهر:</p>
+        <ul style="text-align:right; display:inline-block; margin-top:var(--space-3); line-height:2;">
+          <li>📊 الوزن الحالي والتغيير</li>
+          <li>💪 التمارين المنجزة</li>
+          <li>📅 أيام الالتزام</li>
+          <li>📉 نسبة التطور</li>
+          <li>🎯 الهدف الحالي</li>
+        </ul>
+        <div class="empty-state-action">
+          <button class="coach-btn coach-btn-primary" onclick="showToast('سيتم التحديث عند الربط بالخادم', 'info')">
+            🔄 تحديث البيانات
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Section (Placeholder) -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>مقارنة المتدربين</h2>
+        <p>قارن بين متدربين أو أكثر لتحليل الفروق</p>
+      </div>
+      <span class="badge badge-orange">Compare</span>
+    </div>
+
+    <div class="empty-state">
+      <span class="empty-state-icon">⚖️</span>
+      <h3>المقارنة</h3>
+      <p>سيتم تفعيل خاصية المقارنة عند الربط بالخادم</p>
+      <div style="margin-top:var(--space-4); padding:var(--space-4); background:var(--bg); border-radius:var(--radius); max-width:500px;">
+        <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:var(--space-3);">
+          <strong>المميزات القادمة:</strong>
+        </p>
+        <div class="coach-list" style="text-align:right;">
+          <div class="coach-list-row">
+            <span>مقارنة الوزن عبر الوقت</span>
+            <span class="badge badge-gray">قريباً</span>
+          </div>
+          <div class="coach-list-row">
+            <span>مقارنة قوة التمارين</span>
+            <span class="badge badge-gray">قريباً</span>
+          </div>
+          <div class="coach-list-row">
+            <span>مقارنة الالتزام بالخطة</span>
+            <span class="badge badge-gray">قريباً</span>
+          </div>
+          <div class="coach-list-row">
+            <span>تصدير تقرير PDF</span>
+            <span class="badge badge-gray">قريباً</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FAB for mobile -->
+<button class="coach-fab" onclick="showToast('سيتم التحديث عند الربط بالخادم', 'info')" title="تحديث البيانات">
+  🔄
+</button>
+
+<script>
+  // Toast System
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  // Filter chips functionality
+  document.querySelectorAll('.coach-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.coach-chip').forEach(function(c) {
+        c.classList.remove('active');
+      });
+      this.classList.add('active');
+      showToast('سيتم تطبيق الفلتر عند الربط بالخادم', 'info');
+    });
+  });
+
+  // Search functionality
+  document.getElementById('progressSearch').addEventListener('input', function() {
+    // Will be connected to backend
+    if (this.value.length > 2) {
+      showToast('سيتم البحث عند الربط بالخادم', 'info');
+    }
+  });
+
+  // Init
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('📊 مرحباً في صفحة التطور', 'info');
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>GymBro - Customize Plan</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="coach-navbar">
+  <div class="coach-logo"><span>GymBro Coach</span></div>
+  <div class="coach-nav-links">
+    <a href="coach-home.html">🏠 <span>الرئيسية</span></a>
+    <a href="coach-trainees.html">👥 <span>المتدربين</span></a>
+    <a href="coach-plans.html">📋 <span>الخطط</span></a>
+    <a href="coach-progress.html">📈 <span>التطور</span></a>
+    <a href="coach-messages.html">💬 <span>الرسائل</span></a>
+    <a href="coach-myacc.html">👤 <span>حسابي</span></a>
+  </div>
+</nav>
+
+<main class="coach-container">
+
+  <!-- Sub Page Header -->
+  <div class="sub-page-header">
+    <a href="coach-plans.html" class="back-btn">
+      ← رجوع للخطط
+    </a>
+    <h1>⚙️ تخصيص خطة</h1>
+  </div>
+
+  <!-- Customize Form -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>بيانات التخصيص</h2>
+        <p>عدّل الخطة حسب احتياجات المتدرب</p>
+      </div>
+      <span class="badge badge-primary">Customize</span>
+    </div>
+
+    <div class="coach-form-grid">
+      <div class="coach-input-group">
+        <label>الخطة الأساسية</label>
+        <input type="text" readonly placeholder="اسم الخطة الأساسية" />
+      </div>
+      <div class="coach-input-group">
+        <label>اختر المتدرب</label>
+        <select id="customizeTrainee">
+          <option value="">اختر المتدرب</option>
+        </select>
+      </div>
+      <div class="coach-input-group">
+        <label>اسم النسخة المخصصة</label>
+        <input type="text" placeholder="مثال: Push Pull Legs - Advanced" />
+      </div>
+      <div class="coach-input-group">
+        <label>ملاحظة</label>
+        <input type="text" placeholder="ملاحظات للتخصيص..." />
+      </div>
+    </div>
+  </section>
+
+  <!-- Plan Days -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>📅 أيام الخطة</h2>
+        <p>تعديل الأيام والتمارين حسب احتياجات المتدرب</p>
+      </div>
+      <span class="badge badge-purple">Days</span>
+    </div>
+
+    <div class="empty-state">
+      <span class="empty-state-icon">📅</span>
+      <h3>لا توجد أيام مسجلة</h3>
+      <p>سيتم عرض أيام الخطة عند الربط بالخادم</p>
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <div style="display:flex; gap:var(--space-3); margin-bottom:var(--space-6);">
+    <button class="coach-btn coach-btn-primary coach-btn-full" onclick="showToast('سيتم الحفظ عند الربط بالخادم', 'success')">
+      💾 حفظ النسخة المخصصة
+    </button>
+    <button class="coach-btn coach-btn-outline-dark" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+      ➕ إضافة يوم
+    </button>
+  </div>
+
+</main>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('👋 خصّص الخطة حسب احتياجات المتدرب', 'info');
+  });
+</script>
+
+</body>
+</html>

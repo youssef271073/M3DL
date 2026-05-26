@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GymBro - لوحة تحكم المالك</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    .owner-quick-card {
+      text-decoration: none;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body class="owner-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="owner-navbar">
+  <div class="owner-logo">🏋️ GymBro Owner</div>
+  <div class="owner-nav-links">
+    <a href="owner-home.html" class="active-link">الرئيسية</a>
+    <a href="owner-coaches.html">الكوتشز</a>
+    <a href="owner-trainees.html">المتدربين</a>
+    <a href="owner-financial.html">المالية</a>
+    <a href="owner-charts.html">التحليلات</a>
+    <a href="owner-chat.html">الشات</a>
+    <a href="owner-settings.html">الإعدادات</a>
+  </div>
+</nav>
+
+<main class="owner-container">
+
+  <!-- Hero Section -->
+  <section class="owner-hero">
+    <div class="owner-hero-text">
+      <h1 id="ownerWelcome">أهلاً بك يا كابتن</h1>
+      <p>لوحة التحكم لإدارة الجيم والمدربين ومتابعة الاشتراكات والتقارير المالية اليومية.</p>
+      <div class="last-updated">
+        الجيم الحالي: <span id="currentGymName" style="font-weight: bold; color: var(--accent);">جاري التحميل...</span>
+      </div>
+    </div>
+    <div class="owner-hero-actions">
+      <a href="owner-charts.html" class="owner-main-btn link-btn">
+        📊 عرض التحليلات الكاملة
+      </a>
+      <a href="owner-financial.html" class="owner-outline-btn link-btn">
+        💰 الحسابات المالية
+      </a>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <div class="owner-quick-grid">
+    <a href="coach-form.html" class="owner-quick-card">
+      <div class="quick-title">➕ إضافة كوتش جديد</div>
+      <small>إنشاء حساب لمدرب جديد بالجيم</small>
+    </a>
+    <a href="trainee-form.html" class="owner-quick-card">
+      <div class="quick-title">👤 إضافة متدرب جديد</div>
+      <small>تسجيل مشترك جديد وتفعيل باقته</small>
+    </a>
+    <a href="finance-form.html" class="owner-quick-card">
+      <div class="quick-title">💸 تسجيل حركة مالية</div>
+      <small>إضافة إيراد أو مصروف يدوي</small>
+    </a>
+    <a href="owner-settings.html" class="owner-quick-card">
+      <div class="quick-title">⚙️ إعدادات الجيم</div>
+      <small>تعديل أسعار الاشتراكات والعمولات</small>
+    </a>
+  </div>
+
+  <!-- Stats Grid -->
+  <section class="owner-stats-grid">
+    <div class="owner-stat-card">
+      <h3>إجمالي الكوتشز</h3>
+      <p id="coachesCount">--</p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>إجمالي المشتركين</h3>
+      <p id="traineesCount">--</p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>الاشتراكات النشطة</h3>
+      <p id="activeSubsCount">--</p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>الإيراد الإجمالي</h3>
+      <p id="totalRevenueDisplay">--</p>
+    </div>
+  </section>
+
+  <!-- Main Grid -->
+  <section class="owner-main-grid">
+    <div class="owner-panel">
+      <div class="section-head">
+        <h2>نظرة عامة على الجيم</h2>
+        <span class="badge owner-badge">Gym Overview</span>
+      </div>
+      <div class="owner-summary-list">
+        <div class="list-row">
+          <span>موقع الجيم</span>
+          <strong id="gymLocation">--</strong>
+        </div>
+        <div class="list-row">
+          <span>رقم التواصل</span>
+          <strong id="gymPhone">--</strong>
+        </div>
+        <div class="list-row">
+          <span>البريد الإلكتروني للفرع</span>
+          <strong id="gymEmail">--</strong>
+        </div>
+        <div class="list-row">
+          <span>كود تفعيل الجيم للمشتركين</span>
+          <strong id="gymCode" style="color:var(--nav-light); font-family:monospace; font-size:16px;">--</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="owner-side-column">
+      <div class="owner-panel small-panel">
+        <div class="section-head">
+          <h2>الملخص المالي اليومي</h2>
+          <span class="badge green-badge">Finance</span>
+        </div>
+        <div class="owner-summary-list">
+          <div class="list-row">
+            <span>سعر الاشتراك الافتراضي</span>
+            <strong id="defaultFee">--</strong>
+          </div>
+          <div class="list-row">
+            <span>عمولة الكوتش الافتراضية</span>
+            <strong id="coachCommission">--</strong>
+          </div>
+          <div class="list-row">
+            <span>طرق الدفع المفعلة</span>
+            <strong id="paymentMethod">محفظة إلكترونية / نقدي</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="gymbro-db.js"></script>
+<script src="gymbro-register.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    if (typeof initGymBroDB === "function") {
+      initGymBroDB();
+    }
+
+    const currentUser = getCurrentUser();
+    if (!currentUser || currentUser.role !== "owner") {
+      // Redirect to login if not owner
+      window.location.href = "login-owner.html";
+      return;
+    }
+
+    loadOwnerDashboard();
+  });
+
+  function loadOwnerDashboard() {
+    const ownerSlug = getCurrentOwnerSlug();
+    const owner = getOwnerBySlug(ownerSlug);
+    if (!owner) return;
+
+    // Welcome Message
+    document.getElementById("ownerWelcome").textContent = `أهلاً بك، كابتن ${owner.name || owner.ownerName || "المالك"} 👋`;
+
+    // Gym Details
+    const gym = getOwnerGym(ownerSlug);
+    if (gym) {
+      document.getElementById("currentGymName").textContent = gym.name || "لا يوجد اسم للجيم";
+      document.getElementById("gymLocation").textContent = gym.location || "--";
+      document.getElementById("gymPhone").textContent = gym.phone || gym.contactNumber || "--";
+      document.getElementById("gymEmail").textContent = gym.email || owner.email || "--";
+      document.getElementById("gymCode").textContent = gym.accessCode || "--";
+    }
+
+    // Statistics
+    const coaches = getOwnerCoaches(ownerSlug) || [];
+    const trainees = getOwnerTrainees(ownerSlug) || [];
+    const activeTrainees = trainees.filter(t => t.status === "نشط" || t.accountStatus === "active");
+
+    animateCounter("coachesCount", coaches.length);
+    animateCounter("traineesCount", trainees.length);
+    animateCounter("activeSubsCount", activeTrainees.length);
+
+    // Financial
+    owner.settings = owner.settings || {};
+    owner.settings.payment = owner.settings.payment || {};
+    
+    const defaultFee = owner.settings.payment.defaultMembershipFee || "300";
+    const commission = owner.settings.payment.coachCommissionRate || "10%";
+
+    document.getElementById("defaultFee").textContent = `EGP ${defaultFee}`;
+    document.getElementById("coachCommission").textContent = `${commission}`;
+
+    // Calculate Estimated Revenue
+    let totalRevenue = 0;
+    trainees.forEach(t => {
+      if (t.subscription && t.subscription.isActive) {
+        totalRevenue += Number(defaultFee);
+      }
+    });
+    
+    document.getElementById("totalRevenueDisplay").textContent = `EGP ${totalRevenue.toLocaleString('ar-EG')}`;
+  }
+
+  // Counter animation helper
+  function animateCounter(elementId, targetValue) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    const duration = 1000;
+    const startTime = performance.now();
+
+    function update(currentTime) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const easeProgress = 1 - Math.pow(1 - progress, 3);
+      const current = Math.floor(targetValue * easeProgress);
+      element.textContent = current.toLocaleString('ar-EG');
+
+      if (progress < 1) requestAnimationFrame(update);
+    }
+
+    requestAnimationFrame(update);
+  }
+</script>
+<script src="dark-mode-global.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GymBro Trainee - Diet</title>
+  <link rel="stylesheet" href="trainee-style.css" />
+</head>
+<body>
+
+  <nav class="trainee-navbar">
+    <div class="trainee-logo">GymBro Trainee</div>
+
+    <div class="trainee-nav-links">
+      <a href="trainee-home.html">الرئيسية</a>
+      <a href="trainee-workout.html">التمرين</a>
+      <a href="trainee-ai.html">AI</a>
+      <a href="trainee-diet.html" class="active-link">النظام الغذائي</a>
+      <a href="trainee-progress.html">التطور</a>
+      <a href="trainee-chat.html">الشات</a>
+      <a href="trainee-subscription-api.html">الاشتراكات</a>
+      <a href="trainee-myacc.html">حسابي</a>
+    </div>
+  </nav>
+
+  <main class="trainee-container">
+    <section class="hero-section">
+      <div>
+        <h1 id="dietHeroTitle">النظام الغذائي</h1>
+        <p id="dietHeroText">جاري تحميل النظام الغذائي...</p>
+      </div>
+    </section>
+
+    <section id="dietEmptyState" class="panel-card" style="display:none;">
+      <div class="section-head">
+        <h2>لا يوجد دايت مخصص</h2>
+        <span class="badge orange-badge">Empty</span>
+      </div>
+
+      <div class="feedback-box" id="dietEmptyMessage">--</div>
+    </section>
+
+    <section id="dietMainContent" style="display:none;">
+      <section class="stats-grid">
+        <div class="stat-card">
+          <h3>نوع اليوم</h3>
+          <p id="dietDayTypeText">--</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>عنوان اليوم</h3>
+          <p id="dietDayTitleText">--</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>الوجبات المكتملة</h3>
+          <p id="dietMealsDoneStat">0 / 0</p>
+        </div>
+
+        <div class="stat-card">
+          <h3>المياه الحالية</h3>
+          <p id="dietWaterStat">0 / 0 L</p>
+        </div>
+      </section>
+
+      <section class="diet-macros-grid">
+        <div class="macro-card">
+          <h2>Protein</h2>
+          <p id="proteinValue">0 / 0 g</p>
+          <div class="macro-bar">
+            <div class="macro-fill protein-fill" id="proteinBar"></div>
+          </div>
+        </div>
+
+        <div class="macro-card">
+          <h2>Carbs</h2>
+          <p id="carbsValue">0 / 0 g</p>
+          <div class="macro-bar">
+            <div class="macro-fill carbs-fill" id="carbsBar"></div>
+          </div>
+        </div>
+
+        <div class="macro-card">
+          <h2>Fats</h2>
+          <p id="fatsValue">0 / 0 g</p>
+          <div class="macro-bar">
+            <div class="macro-fill" id="fatsBar" style="background:linear-gradient(90deg,#111827,#374151); width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="macro-card">
+          <h2>Water</h2>
+          <p id="waterValue">0 / 0 L</p>
+          <div class="macro-bar">
+            <div class="macro-fill water-fill" id="waterBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="diet-main-grid">
+        <div class="diet-panel">
+          <div class="section-head">
+            <h2>وجبات اليوم</h2>
+            <span class="badge purple-badge">Meals</span>
+          </div>
+
+          <div class="meal-list" id="mealsList"></div>
+        </div>
+
+        <div class="diet-side-column">
+          <div class="diet-panel small-panel">
+            <div class="section-head">
+              <h2>معلومات اليوم</h2>
+              <span class="badge green-badge">Info</span>
+            </div>
+
+            <div class="summary-list">
+              <div class="list-row">
+                <span>الجيم</span>
+                <strong id="dietGymText">--</strong>
+              </div>
+
+              <div class="list-row">
+                <span>الكوتش</span>
+                <strong id="dietCoachText">--</strong>
+              </div>
+
+              <div class="list-row">
+                <span>عدد الوجبات</span>
+                <strong id="dietMealsCountText">0</strong>
+              </div>
+
+              <div class="list-row">
+                <span>اليوم الغذائي الحالي</span>
+                <strong id="dietCurrentDayIndexText">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="diet-panel small-panel">
+            <div class="section-head">
+              <h2>ملاحظة الكوتش</h2>
+              <span class="badge blue-badge">Coach</span>
+            </div>
+
+            <div class="diet-tip-box">
+              <p id="dietCoachNoteText">--</p>
+            </div>
+          </div>
+
+          <div class="diet-panel small-panel">
+            <div class="section-head">
+              <h2>المياه</h2>
+              <span class="badge orange-badge">Water</span>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button class="main-btn" id="drink250Btn">+ 250 ml</button>
+              <button class="main-btn gold-btn" id="drink500Btn">+ 500 ml</button>
+            </div>
+          </div>
+
+          <div class="diet-panel small-panel">
+            <div class="section-head">
+              <h2>حالة اليوم</h2>
+              <span class="badge orange-badge">Status</span>
+            </div>
+
+            <div class="feedback-box" id="dietStatusBox">--</div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+<script src="gymbro-builders.js"></script>
+<script src="gymbro-subscriptions.js"></script>
+<script src="gymbro-db.js"></script>
+<script src="gymbro-access.js"></script>
+<script src="gymbro-analytics.js"></script>
+<script src="trainee-home.js"></script>
+  <script src="trainee-diet.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

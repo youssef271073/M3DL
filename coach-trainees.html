@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>GymBro - Trainees</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<nav class="coach-navbar">
+  <div class="coach-logo"><span>GymBro Coach</span></div>
+  <div class="coach-nav-links">
+    <a href="coach-home.html">🏠 <span>الرئيسية</span></a>
+    <a href="coach-trainees.html" class="active-link">👥 <span>المتدربين</span></a>
+    <a href="coach-plans.html">📋 <span>الخطط</span></a>
+    <a href="coach-progress.html">📈 <span>التطور</span></a>
+    <a href="coach-messages.html">💬 <span>الرسائل</span></a>
+    <a href="coach-myacc.html">👤 <span>حسابي</span></a>
+  </div>
+</nav>
+
+<main class="coach-container">
+
+  <!-- Hero -->
+  <section class="coach-hero">
+    <div class="coach-hero-content">
+      <h1>👥 المتدربين</h1>
+      <p>تابع كل المتدربين، راجع حالتهم بسرعة، وادخل على صفحة إدارة كل متدرب.</p>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>البحث والتصفية</h2>
+        <p>دور على متدرب معين أو صفّي حسب الحالة</p>
+      </div>
+      <span class="badge badge-primary">Filter</span>
+    </div>
+
+    <div class="coach-filters">
+      <div class="coach-filter-search">
+        <input type="text" id="traineeSearch" placeholder="بحث بالاسم أو الخطة أو الهدف..." />
+      </div>
+      <div class="coach-filter-select">
+        <select id="statusFilter">
+          <option value="all">كل الحالات</option>
+          <option value="active">نشط</option>
+          <option value="inactive">غير نشط</option>
+          <option value="noPlan">بدون خطة</option>
+          <option value="needsAttention">يحتاج متابعة</option>
+        </select>
+      </div>
+      <div class="coach-filter-select">
+        <select id="typeFilter">
+          <option value="all">كل الأنواع</option>
+          <option value="gym">Gym</option>
+          <option value="fitness">Fitness</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="coach-filter-chips" style="margin-top:var(--space-3);">
+      <button class="coach-chip active" data-filter="all">الكل</button>
+      <button class="coach-chip" data-filter="active">🟢 نشط</button>
+      <button class="coach-chip" data-filter="noPlan">⚠️ بدون خطة</button>
+      <button class="coach-chip" data-filter="needsAttention">🔴 يحتاج متابعة</button>
+    </div>
+  </section>
+
+  <!-- Trainees Grid -->
+  <section class="coach-panel">
+    <div class="section-head">
+      <div>
+        <h2>قائمة المتدربين</h2>
+        <p>جميع المتدربين المرتبطين بحسابك</p>
+      </div>
+      <span class="badge badge-purple" id="traineesCount">0</span>
+    </div>
+
+    <div class="coach-grid" id="traineesGrid">
+      <!-- Empty State -->
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="empty-state-icon">👥</span>
+        <h3>لا يوجد متدربين</h3>
+        <p>سيتم عرض المتدربين عند الربط بالخادم</p>
+        <div style="margin-top:var(--space-4); text-align:center;">
+          <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:var(--space-3);">
+            <strong>البيانات اللي هتظهر لكل متدرب:</strong>
+          </p>
+          <div class="coach-list" style="text-align:right; display:inline-block;">
+            <div class="coach-list-row">
+              <span>الاسم والصورة</span>
+              <span class="badge badge-success">✓</span>
+            </div>
+            <div class="coach-list-row">
+              <span>الحالة (نشط/غير نشط)</span>
+              <span class="badge badge-success">✓</span>
+            </div>
+            <div class="coach-list-row">
+              <span>الخطة الحالية</span>
+              <span class="badge badge-success">✓</span>
+            </div>
+            <div class="coach-list-row">
+              <span>آخر نشاط</span>
+              <span class="badge badge-success">✓</span>
+            </div>
+            <div class="coach-list-row">
+              <span>نسبة التقدم</span>
+              <span class="badge badge-success">✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FAB -->
+<button class="coach-fab" onclick="showToast('سيتم التفعيل عند الربط بالخادم', 'info')" title="إضافة متدرب">
+  ➕
+</button>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  // Filter chips
+  document.querySelectorAll('.coach-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.coach-chip').forEach(function(c) {
+        c.classList.remove('active');
+      });
+      this.classList.add('active');
+      showToast('سيتم تطبيق الفلتر عند الربط بالخادم', 'info');
+    });
+  });
+
+  // Search
+  document.getElementById('traineeSearch').addEventListener('input', function() {
+    if (this.value.length > 2) {
+      showToast('سيتم البحث عند الربط بالخادم', 'info');
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('👥 مرحباً في المتدربين', 'info');
+  });
+</script>
+
+</body>
+</html>

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="trainee-style.css">
   <link rel="stylesheet" href="trainee-home-warmup.css">
 
+  <script src="dark-mode-global.js"></script>
   <script src="gymbro-builders.js"></script>
   <script src="gymbro-subscriptions.js"></script>
   <script src="gymbro-db.js"></script>
@@ -42,6 +43,44 @@
       </div>
 
       <button class="main-btn" id="heroActionBtn" onclick="goToWorkout()">ابدأ التمرين</button>
+    </section>
+
+    <!-- Streak System Section -->
+    <section class="panel-card streak-card-section">
+      <div class="section-head">
+        <h2>الالتزام والستريك 🔥</h2>
+        <span class="badge orange-badge" id="streakBadge">-- يوم</span>
+      </div>
+      <div class="streak-container-layout">
+        <div class="streak-main-info">
+          <div class="streak-fire-icon">🔥</div>
+          <div class="streak-numbers">
+            <span class="streak-value" id="currentStreakVal">--</span>
+            <span class="streak-label">الستريك الحالي</span>
+          </div>
+        </div>
+        <div class="streak-details">
+          <div class="streak-detail-item">
+            <span>أطول التزام</span>
+            <strong id="maxStreakVal">--</strong>
+          </div>
+          <div class="streak-detail-item">
+            <span>التمرين القادم</span>
+            <strong id="nextWorkoutTime">--</strong>
+          </div>
+        </div>
+        <div class="streak-week-progress">
+          <div class="week-days-grid">
+            <div class="week-day" title="السبت"><span>س</span><span class="day-dot"></span></div>
+            <div class="week-day" title="الأحد"><span>ح</span><span class="day-dot"></span></div>
+            <div class="week-day" title="الاثنين"><span>ن</span><span class="day-dot"></span></div>
+            <div class="week-day" title="الثلاثاء"><span>ث</span><span class="day-dot"></span></div>
+            <div class="week-day" title="الأربعاء"><span>ر</span><span class="day-dot"></span></div>
+            <div class="week-day" title="الخميس"><span>خ</span><span class="day-dot"></span></div>
+            <div class="week-day" title="الجمعة"><span>ج</span><span class="day-dot"></span></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="stats-grid">

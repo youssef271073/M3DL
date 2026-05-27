@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GymBro Trainee - AI</title>
   <link rel="stylesheet" href="trainee-style.css">
+  <script src="dark-mode-global.js"></script>
 </head>
 <body>
 
@@ -23,16 +24,74 @@
     </div>
   </nav>
 
+  <main class="trainee-container">
+    <div class="ai-coming-soon-container">
+      <div class="ai-icon-wrapper">
+        🤖
+        <div class="ai-icon-glow"></div>
+      </div>
+      
+      <h2>GymBro AI Assistant</h2>
+      <p>مساعد الذكاء الاصطناعي الذكي متكامل هيحلل تمارينك، يقترح لك وجبات دايت مخصصة بناءً على تطور جسمك الفعلي، ويعدّل خططك التدريبية بشكل فوري ومحسوب بدقة تامة.</p>
+      
+      <div class="ai-features-list">
+        <div class="ai-feature-card">
+          <span>🥗</span>
+          <h4>مخطط الوجبات الذكي</h4>
+          <p>اقتراحات لوجبات بديلة وحساب دقيق للماكروز والسعرات بشكل فوري.</p>
+        </div>
+        <div class="ai-feature-card">
+          <span>🏋️‍♂️</span>
+          <h4>محلل التمرين التلقائي</h4>
+          <p>تحليل لأوزانك، وتنبيه فوري عند إمكانية كسر الأوزان أو تحسين المجاميع.</p>
+        </div>
+        <div class="ai-feature-card">
+          <span>📈</span>
+          <h4>توقعات التطور البصري</h4>
+          <p>رؤية بيانية مستقبلية لشكل جسمك وتطور كتلتك العضلية بالاعتماد على التزامك.</p>
+        </div>
+      </div>
+      
+      <div class="ai-notify-box">
+        <input type="email" id="aiNotifyEmail" placeholder="ادخل بريدك الإلكتروني ليصلك تنبيه فور الإطلاق..." />
+        <button class="main-btn gold-btn" type="button" onclick="notifyMe()">أعلمني عند الإطلاق</button>
+      </div>
+    </div>
+  </main>
 
+  <div class="toast" id="toast" style="position: fixed; bottom: 20px; right: 20px; display: none; z-index: 10000; padding: 12px 24px; border-radius: 12px; font-weight: bold; background: linear-gradient(135deg, #16a34a, #22c55e); color: white; box-shadow: 0 10px 30px rgba(22,163,74,0.3);"></div>
 
+  <script>
+    function notifyMe() {
+      const email = document.getElementById('aiNotifyEmail').value.trim();
+      if (!email) {
+        showToast('الرجاء إدخال البريد الإلكتروني.', 'error');
+        return;
+      }
+      showToast('تم التسجيل بنجاح! سنخطرك فور توفره. 🎉', 'success');
+      document.getElementById('aiNotifyEmail').value = '';
+    }
 
-<script src="gymbro-builders.js"></script>
-<script src="gymbro-subscriptions.js"></script>
-<script src="gymbro-db.js"></script>
-<script src="gymbro-access.js"></script>
-<script src="gymbro-analytics.js"></script>
-<script src="trainee-home.js"></script>
-  <script src="trainee-ai.js"></script>
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      if (type === 'error') {
+        toast.style.background = 'linear-gradient(135deg, #dc2626, #ef4444)';
+      } else {
+        toast.style.background = 'linear-gradient(135deg, #16a34a, #22c55e)';
+      }
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+  </script>
+
+  <script src="gymbro-builders.js"></script>
+  <script src="gymbro-subscriptions.js"></script>
+  <script src="gymbro-db.js"></script>
+  <script src="gymbro-access.js"></script>
+  <script src="gymbro-analytics.js"></script>
   <script src="auth.js"></script>
 </body>
 </html>

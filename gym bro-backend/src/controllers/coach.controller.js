@@ -64,6 +64,7 @@ const getMyTrainees = asyncHandler(async (req, res) => {
   success(res, relations.map((item) => ({
     relationId: item.id,
     traineeId: item.trainee.id,
+    userId: item.trainee.user.id,
     name: item.trainee.user.name,
     age: item.trainee.age,
     heightCm: item.trainee.heightCm,

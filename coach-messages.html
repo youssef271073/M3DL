@@ -130,7 +130,7 @@
         📎
       </button>
       <input type="text" id="chatInput" placeholder="اكتب رسالتك..." disabled />
-      <button class="coach-btn coach-btn-primary coach-btn-sm" id="sendBtn" onclick="sendMessage()" disabled>
+      <button class="coach-btn coach-btn-primary coach-btn-sm" id="sendBtn" disabled>
         إرسال
       </button>
     </div>
@@ -162,34 +162,17 @@
     }
   }
 
-  // Send message (placeholder)
-  function sendMessage() {
-    var input = document.getElementById('chatInput');
-    if (input.value.trim()) {
-      showToast('سيتم الإرسال عند الربط بالخادم', 'info');
-      input.value = '';
-    }
-  }
-
-  // Enter key to send
-  document.getElementById('chatInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-      sendMessage();
-    }
-  });
-
-  // Search conversations
+  // Search conversations (client-side filter)
   document.getElementById('chatSearch').addEventListener('input', function() {
-    if (this.value.length > 2) {
-      showToast('سيتم البحث عند الربط بالخادم', 'info');
-    }
+    var q = this.value.trim().toLowerCase();
+    document.querySelectorAll('#chatList .chat-list-item').forEach(function(item) {
+      var name = (item.querySelector('.chat-list-item-name span')?.textContent || '').toLowerCase();
+      item.style.display = !q || name.includes(q) ? '' : 'none';
+    });
   });
 
   // Init
   document.addEventListener('DOMContentLoaded', function() {
-    showToast('💬 مرحباً في الرسائل', 'info');
-
-    // Handle mobile view
     if (window.innerWidth <= 768) {
       document.getElementById('chatMain').classList.add('hidden');
     }
@@ -201,6 +184,27 @@
       document.getElementById('chatSidebar').classList.remove('hidden');
       document.getElementById('chatMain').classList.remove('hidden');
     }
+  });
+</script>
+<script src="js/api-config.js"></script>
+<script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+<script src="js/gymbro-chat.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    GymBroChat.init({
+      expectedRole: 'coach',
+      listEl: 'chatList',
+      messagesEl: 'chatMessages',
+      inputEl: 'chatInput',
+      sendBtnEl: 'sendBtn',
+      nameEl: 'chatWithName',
+      roleEl: 'chatWithStatus',
+      statusEl: 'chatWithStatus',
+      avatarEl: 'chatAvatar',
+      conversationsCountEl: 'conversationsCount',
+      onError: function(msg) { showToast(msg, 'error'); },
+      onMobileSelect: hideSidebar,
+    });
   });
 </script>
 

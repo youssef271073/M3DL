@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>GymBro - إنشاء حساب مالك</title>
   <link rel="stylesheet" href="auth-blue.css" />
-  <link rel="preconnect" href="https://api.gymbro.app" />
+  <script src="js/api-config.js"></script>
 </head>
 <body>
   <!-- Offline Indicator -->
@@ -202,8 +202,6 @@
   <div class="toast" id="toast" role="alert"></div>
 
   <script>
-    const API_BASE = 'https://api.gymbro.app/v1';
-
     const form = document.getElementById('ownerForm');
     const submitBtn = document.getElementById('createOwnerBtn');
     const formMessage = document.getElementById('ownerFormMessage');
@@ -367,7 +365,7 @@
       };
 
       try {
-        const res = await fetch(`${API_BASE}/auth/register-owner`, {
+        const res = await fetch(`${API_BASE}/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)

@@ -6,221 +6,97 @@
   <title>GymBro - الاشتراك</title>
 
   <link rel="stylesheet" href="trainee-style.css">
-  <script src="gymbro-builders.js"></script>
-  <script src="gymbro-subscriptions.js"></script>
-  <script src="gymbro-db.js"></script>
-  <script src="gymbro-access.js"></script>
-  <script src="auth.js"></script>
 </head>
-<body>
+<body data-gymbro-page="trainee-subscription">
 
   <nav class="trainee-navbar">
     <div class="trainee-logo">GymBro</div>
 
     <div class="trainee-nav-links">
+      <a href="trainee-home.html">الرئيسية</a>
+      <a href="trainee-workout.html">التمرين</a>
+      <a href="trainee-ai.html">AI</a>
+      <a href="trainee-diet.html">النظام الغذائي</a>
+      <a href="trainee-progress.html">التطور</a>
+      <a href="trainee-chat.html">الشات</a>
       <a href="trainee-subscription.html" class="active-link">الاشتراك</a>
-      <a href="login-trainee.html" data-logout>تسجيل الخروج</a>
+      <a href="trainee-myacc.html">حسابي</a>
     </div>
   </nav>
 
-  <main class="trainee-container">
-    <section class="hero-section">
-      <div>
-        <h1 id="subscriptionHeroTitle">الاشتراك</h1>
-        <p id="subscriptionHeroText">جاري تحميل حالة اشتراكك الحالية...</p>
-      </div>
+  <main class="trainee-container" style="max-width: 1200px; margin: 0 auto; padding: 24px 16px;">
+    <!-- Theme Toggle Helper -->
+    <script src="dark-mode-global.js"></script>
+
+    <section class="hero-section" style="margin-bottom: 32px; padding: 40px 32px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;">
+      <h1 id="subscriptionHeroTitle" style="font-size: 32px; font-weight: 800; letter-spacing: -0.5px;">الاشتراك</h1>
+      <p id="subscriptionHeroText" style="font-size: 16px; opacity: 0.9; max-width: 600px;">جاري تحميل حالة اشتراكك الحالية...</p>
     </section>
 
-    <section class="panel-card">
-      <div class="section-head">
-        <h2>حالة حسابك</h2>
-        <span class="badge purple-badge">Subscription Status</span>
-      </div>
-
-      <div class="summary-list">
-        <div class="list-row">
-          <span>اسم المتدرب</span>
-          <strong id="subscriptionTraineeName">--</strong>
+    <!-- Unified Account Status and Payment Instructions Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+      
+      <section class="panel-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; border-radius: 20px;">
+        <div class="section-head" style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+          <h2 style="font-size: 20px; font-weight: 800;">حالة حسابك</h2>
+          <span class="badge purple-badge" style="font-size: 11px;">Subscription Status</span>
         </div>
 
-        <div class="list-row">
-          <span>الحالة الحالية</span>
-          <strong id="subscriptionStatusText">--</strong>
+        <div class="summary-list" style="gap: 0;">
+          <div class="list-row" style="padding: 12px 0;">
+            <span style="font-weight: 600; color: var(--muted);">اسم المتدرب</span>
+            <strong id="subscriptionTraineeName" style="color: var(--text);">--</strong>
+          </div>
+
+          <div class="list-row" style="padding: 12px 0;">
+            <span style="font-weight: 600; color: var(--muted);">الحالة الحالية</span>
+            <strong id="subscriptionStatusText" style="color: var(--nav-light); font-weight: 700;">--</strong>
+          </div>
+
+          <div class="list-row" style="padding: 12px 0;">
+            <span style="font-weight: 600; color: var(--muted);">الباقة الحالية</span>
+            <strong id="subscriptionCurrentPackageText" style="color: var(--text);">--</strong>
+          </div>
+
+          <div class="list-row" style="padding: 12px 0; border-bottom: none;">
+            <span style="font-weight: 600; color: var(--muted);">طريقة الدفع</span>
+            <strong id="subscriptionPaymentMethodText" style="color: var(--text);">Vodafone Cash</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; border-radius: 20px; border-right: 4px solid var(--nav-light);">
+        <div class="section-head" style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+          <h2 style="font-size: 20px; font-weight: 800;">بيانات الدفع والتحويل</h2>
+          <span class="badge blue-badge" style="font-size: 11px;">Vodafone Cash</span>
         </div>
 
-        <div class="list-row">
-          <span>الباقة الحالية</span>
-          <strong id="subscriptionCurrentPackageText">--</strong>
+        <div class="feedback-box" style="background: var(--panel-soft); border: 1px dashed var(--border); border-radius: 12px; padding: 16px; min-height: unset; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px;">
+          <p style="margin: 0; font-size: 14px; color: var(--text);"><strong>الرقم المعتمد للتحويل:</strong> <span style="font-family: monospace; font-size: 16px; letter-spacing: 1px; color: var(--nav-light); font-weight: 700;">01023877924</span></p>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted);">بعد تحويل قيمة الاشتراك كاش، قم باختيار باقتك المفضلة من الأسفل ثم اضغط على زر "إرسال طلب تفعيل الاشتراك". سيتم مراجعة الطلب وتفعيله فورًا من قبل الإدارة.</p>
         </div>
+      </section>
 
-        <div class="list-row">
-          <span>طريقة الدفع الحالية</span>
-          <strong id="subscriptionPaymentMethodText">Vodafone Cash</strong>
+    </div>
+
+    <!-- Pricing Packages Section -->
+    <section class="panel-card" style="border-radius: 20px;">
+      <div class="section-head" style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 24px;">
+        <div>
+          <h2 style="font-size: 22px; font-weight: 800;">اختر باقتك المفضلة</h2>
+          <p style="font-size: 14px; color: var(--muted); margin-top: 4px;">اختر العرض المناسب لأهدافك الرياضية والمتابعة</p>
         </div>
-      </div>
-    </section>
-
-    <section class="panel-card">
-      <div class="section-head">
-        <h2>الدفع الحالي</h2>
-        <span class="badge blue-badge">Payment</span>
+        <span class="badge green-badge" style="font-size: 11px;">Packages</span>
       </div>
 
-      <div class="feedback-box">
-        <p><strong>الدفع الحالي يتم عبر:</strong> Vodafone Cash</p>
-        <p><strong>رقم الدفع:</strong> 01023877924</p>
-        <p>بعد تحويل المبلغ، اختر الباقة واضغط إرسال الطلب. الطلب هيظهر عند الـ Super Owner للمراجعة والتفعيل.</p>
-      </div>
-    </section>
+      <div id="subscriptionPackagesGrid" class="pricing-grid"></div>
 
-    <section class="panel-card">
-      <div class="section-head">
-        <h2>اختر باقتك</h2>
-        <span class="badge green-badge">Packages</span>
-      </div>
-
-      <div id="subscriptionPackagesGrid" class="exercise-preview-grid"></div>
-
-      <div id="subscriptionMessageBox" class="feedback-box" style="display:none; margin-top:16px;"></div>
+      <div id="subscriptionMessageBox" class="feedback-box" style="display:none; margin-top:24px; text-align: center; font-weight: bold; border-radius: 12px; padding: 16px;"></div>
     </section>
   </main>
 
-<script>
-let selectedPackageId = "";
-
-document.addEventListener("DOMContentLoaded", function () {
-  initGymBroDB();
-
-  const currentUser = getCurrentUser();
-  if (!currentUser || currentUser.role !== "trainee") {
-    window.location.href = "login-trainee.html";
-    return;
-  }
-
-  renderSubscriptionPage();
-});
-
-function getCurrentSubscriptionTrainee() {
-  const currentUser = getCurrentUser();
-  if (!currentUser || currentUser.role !== "trainee") return null;
-  return getTraineeBySlug(currentUser.slug);
-}
-
-function showSubscriptionMessage(text, isSuccess) {
-  const box = document.getElementById("subscriptionMessageBox");
-  if (!box) return;
-
-  box.style.display = "block";
-  box.textContent = text || "";
-  box.style.color = isSuccess ? "#15803d" : "#b91c1c";
-}
-
-function getSubscriptionStatusText(summary) {
-  if (!summary) return "--";
-  if (summary.isPendingPayment) return "الدفع قيد المراجعة";
-  if (summary.isTrial && !summary.isExpired) {
-    return `تجربة مجانية متاحة • متبقي ${summary.trialRemainingDays || summary.trialDays || 15} يوم`;
-  }
-  if (summary.isTrial && summary.isExpired) return "انتهت التجربة المجانية";
-  if (summary.isExpired) return "انتهى الاشتراك";
-  if (summary.isActive) return "الاشتراك مفعل";
-  return "الحساب يحتاج اشتراك";
-}
-
-function selectPackage(packageId) {
-  selectedPackageId = packageId;
-  renderSubscriptionPage();
-}
-
-function submitPaymentRequest() {
-  const trainee = getCurrentSubscriptionTrainee();
-  if (!trainee) return;
-
-  if (!selectedPackageId) {
-    showSubscriptionMessage("اختر باقة أولًا.", false);
-    return;
-  }
-
-  if (typeof createTraineePaymentRequest !== "function") {
-    showSubscriptionMessage("سيستم الدفع غير متاح حاليًا.", false);
-    return;
-  }
-
-  const result = createTraineePaymentRequest(trainee.slug, selectedPackageId);
-  if (!result.ok) {
-    showSubscriptionMessage(result.message || "تعذر إرسال طلب الدفع.", false);
-    renderSubscriptionPage();
-    return;
-  }
-
-  showSubscriptionMessage("تم إرسال طلب الدفع بنجاح. انتظر مراجعة الـ Super Owner.", true);
-  selectedPackageId = "";
-  renderSubscriptionPage();
-}
-
-function renderSubscriptionPage() {
-  const trainee = getCurrentSubscriptionTrainee();
-  if (!trainee) {
-    window.location.href = "login-trainee.html";
-    return;
-  }
-
-  const summary = typeof getTraineeSubscriptionSummary === "function"
-    ? getTraineeSubscriptionSummary(trainee)
-    : null;
-
-  document.getElementById("subscriptionTraineeName").textContent =
-    trainee.fullName || trainee.name || "--";
-
-  document.getElementById("subscriptionStatusText").textContent =
-    getSubscriptionStatusText(summary);
-
-  document.getElementById("subscriptionCurrentPackageText").textContent =
-    summary?.label || "بدون باقة";
-
-  const heroTitle = document.getElementById("subscriptionHeroTitle");
-  const heroText = document.getElementById("subscriptionHeroText");
-
-  if (summary?.isPendingPayment) {
-    heroTitle.textContent = "الدفع قيد المراجعة";
-    heroText.textContent = "تم استلام طلبك. سيقوم الـ Super Owner بمراجعته وتفعيل اشتراكك.";
-  } else if (summary?.isTrial && !summary?.isExpired) {
-    heroTitle.textContent = "تجربتك المجانية شغالة";
-    heroText.textContent = `معاك ${summary.trialRemainingDays || summary.trialDays || 15} يوم متبقيين. يمكنك الاشتراك الآن في أي وقت.`;
-  } else if (summary?.isTrial && summary?.isExpired) {
-    heroTitle.textContent = "انتهت التجربة المجانية";
-    heroText.textContent = "لازم تختار باقة وتطلب تفعيل الاشتراك علشان تكمل استخدام الأبلكيشن.";
-  } else if (summary?.isExpired) {
-    heroTitle.textContent = "انتهى اشتراكك";
-    heroText.textContent = "اختر باقة جديدة واطلب التفعيل للعودة لاستخدام الأبلكيشن.";
-  } else {
-    heroTitle.textContent = "الاشتراك";
-    heroText.textContent = "يمكنك مراجعة الباقات الحالية وطلب الاشتراك.";
-  }
-
-  const packagesGrid = document.getElementById("subscriptionPackagesGrid");
-  const packages = typeof getGymBroPackages === "function" ? getGymBroPackages() : [];
-
-  packagesGrid.innerHTML = packages.map(function (pkg) {
-    const isSelected = selectedPackageId === pkg.id;
-    return `
-      <div class="exercise-preview-card" style="border:${isSelected ? "2px solid #2563eb" : "1px solid #e5e7eb"};">
-        <h3>${pkg.name}</h3>
-        <p>النوع: ${pkg.hasCoach ? "With Coach" : "Solo"}</p>
-        <p>المدة: ${pkg.months} ${pkg.months === 1 ? "شهر" : "شهور"}</p>
-        <p>السعر: ${pkg.price} EGP</p>
-        <button class="main-btn" type="button" onclick="selectPackage('${pkg.id}')">
-          ${isSelected ? "تم الاختيار" : "اختيار الباقة"}
-        </button>
-      </div>
-    `;
-  }).join("") + `
-    <div style="grid-column:1 / -1; margin-top:16px;">
-      <button class="main-btn" type="button" onclick="submitPaymentRequest()">إرسال طلب الدفع</button>
-    </div>
-  `;
-}
-</script>
-
+<script src="js/api-config.js"></script>
+<script src="js/gymbro-api.js"></script>
+<script src="js/dashboard-bindings.js"></script>
 </body>
 </html>

@@ -2,7 +2,9 @@ const prisma = require('../config/prisma');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const { success } = require('../utils/response');
+const { successWithClientFields } = require('../utils/clientResponse');
 const { getTraineeProfileForUser } = require('../utils/access');
+const { getSubscriptionStatusForTrainee } = require('../services/subscription.service');
 
 const normalizeString = (v) => {
   if (v === undefined || v === null) return null;
@@ -262,6 +264,103 @@ const getMySubscription = asyncHandler(async (req, res) => {
   }, 'Subscription status loaded');
 });
 
+const getCurrentSubscription = asyncHandler(async (req, res) => {
+  const traineeProfile = await getTraineeProfileForUser(req.user.id);
+  const { subscription, pendingRequest, status } = await getSubscriptionStatusForTrainee(traineeProfile.id);
+
+  const pkg = pendingRequest?.package || subscription?.package || null;
+
+  const payload = {
+    amountDue: pendingRequest?.amount ?? pkg?.price ?? 0,
+    planName: pkg?.nameAr || pkg?.name || 'اشتراك GymBro',
+    duration: pkg?.months ?? 1,
+    planBadge: pkg?.name || 'GymBro',
+    isActive: status.hasActiveSubscription,
+    hasPendingPayment: status.hasPendingPayment,
+    subscriptionId: subscription?.id || null,
+    packageId: pkg?.id || null,
+    pendingRequestId: pendingRequest?.id || null,
+  };
+
+  successWithClientFields(res, payload, 'Current subscription loaded');
+});
+
+const submitVodafoneCash = asyncHandler(async (req, res) => {
+  const traineeProfile = await getTraineeProfileForUser(req.user.id);
+  const body = req.body || {};
+
+  const transactionCode = normalizeString(body.transactionCode);
+  const transferAmount = normalizeNumber(body.transferAmount);
+  const senderPhone = normalizeString(body.senderPhone);
+  const packageId = normalizeString(body.packageId);
+
+  if (!transactionCode) {
+    throw new AppError('Transaction code is required', 400, 'VALIDATION_ERROR');
+  }
+
+  let pendingRequest = await prisma.paymentRequest.findFirst({
+    where: { traineeId: traineeProfile.id, status: 'pending' },
+    orderBy: { createdAt: 'desc' },
+    include: { package: true },
+  });
+
+  const screenshotFile = req.files?.screenshot?.[0] || req.files?.paymentScreenshot?.[0];
+  const screenshotData = screenshotFile
+    ? `data:${screenshotFile.mimetype};base64,${screenshotFile.buffer.toString('base64')}`
+    : null;
+
+  const paymentNote = [
+    senderPhone ? `Sender phone: ${senderPhone}` : null,
+    transferAmount ? `Transfer amount: ${transferAmount}` : null,
+  ].filter(Boolean).join(' | ');
+
+  if (pendingRequest) {
+    pendingRequest = await prisma.paymentRequest.update({
+      where: { id: pendingRequest.id },
+      data: {
+        transactionId: transactionCode,
+        paymentMethod: 'vodafone_cash',
+        amount: transferAmount || pendingRequest.amount,
+        screenshot: screenshotData || pendingRequest.screenshot,
+        note: paymentNote || pendingRequest.note,
+      },
+      include: { package: true },
+    });
+  } else {
+    let pkg = null;
+    if (packageId) {
+      pkg = await prisma.subscriptionPackage.findFirst({
+        where: { id: packageId, isActive: true },
+      });
+    }
+    if (!pkg) {
+      pkg = await prisma.subscriptionPackage.findFirst({
+        where: { isActive: true },
+        orderBy: { price: 'asc' },
+      });
+    }
+    if (!pkg) {
+      throw new AppError('No subscription package available', 404, 'NOT_FOUND');
+    }
+
+    pendingRequest = await prisma.paymentRequest.create({
+      data: {
+        traineeId: traineeProfile.id,
+        packageId: pkg.id,
+        paymentMethod: 'vodafone_cash',
+        transactionId: transactionCode,
+        screenshot: screenshotData,
+        note: paymentNote,
+        status: 'pending',
+        amount: transferAmount || pkg.price,
+      },
+      include: { package: true },
+    });
+  }
+
+  success(res, pendingRequest, 'Vodafone Cash payment submitted', 201);
+});
+
 // ==================== REFUND (New Feature) ====================
 
 const requestRefund = asyncHandler(async (req, res) => {
@@ -426,6 +525,8 @@ module.exports = {
   approvePayment,
   rejectPayment,
   getMySubscription,
+  getCurrentSubscription,
+  submitVodafoneCash,
   requestRefund,
   getRefundRequests,
   approveRefund,

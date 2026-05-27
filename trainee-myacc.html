@@ -6,11 +6,10 @@
   <title>GymBro - حسابي</title>
 
   <link rel="stylesheet" href="trainee-style.css">
-  <link rel="stylesheet" href="trainee-myacc.css">
   <script src="dark-mode-global.js"></script>
 </head>
 
-<body>
+<body data-gymbro-page="trainee-myacc">
 
 <nav class="trainee-navbar">
   <div class="trainee-logo">GymBro</div>
@@ -21,7 +20,7 @@
     <a href="trainee-progress.html">التطور</a>
     <a href="trainee-diet.html">النظام الغذائي</a>
     <a href="trainee-chat.html">الشات</a>
-    <a href="trainee-subscription-api.html">الاشتراكات</a>
+    <a href="trainee-subscription.html">الاشتراكات</a>
     <a href="trainee-myacc.html" class="active-link">حسابي</a>
   </div>
 </nav>
@@ -142,11 +141,8 @@
   </section>
 
 </main>
-<script src="gymbro-subscriptions.js"></script>
-<script src="gymbro-db.js"></script>
-<script src="gymbro-access.js"></script>
-<script src="gymbro-chat.js"></script>
-<script src="trainee-myacc.js"></script>
-<script src="auth.js"></script>
+<script src="js/api-config.js"></script>
+<script src="js/gymbro-api.js"></script>
+<script src="js/dashboard-bindings.js"></script>
 </body>
 </html>

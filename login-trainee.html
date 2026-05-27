@@ -8,8 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>GymBro - تسجيل دخول المتدرب</title>
   <link rel="stylesheet" href="auth-blue.css" />
-  <!-- Preconnect for faster API calls -->
-  <link rel="preconnect" href="https://api.gymbro.app" />
+  <script src="js/api-config.js"></script>
 </head>
 <body>
   <!-- Offline Indicator -->
@@ -123,12 +122,6 @@
 
   <!-- Minimal JS - Only UI logic -->
   <script>
-    // ============================================
-    // CONFIG
-    // ============================================
-    const API_BASE = 'https://api.gymbro.app/v1'; // Backend API
-    const LOGIN_ENDPOINT = '/auth/login';
-
     // ============================================
     // DOM ELEMENTS
     // ============================================
@@ -256,7 +249,7 @@
 
       try {
         // 🔴 BACKEND CALL - All auth logic moved to backend
-        const response = await fetch(`${API_BASE}${LOGIN_ENDPOINT}`, {
+        const response = await fetch(`${API_BASE}/auth/login`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

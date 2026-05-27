@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="trainee-style.css" />
   <script src="dark-mode-global.js"></script>
 </head>
-<body>
+<body data-gymbro-page="trainee-diet">
 
   <nav class="trainee-navbar">
     <div class="trainee-logo">GymBro Trainee</div>
@@ -19,7 +19,7 @@
       <a href="trainee-diet.html" class="active-link">النظام الغذائي</a>
       <a href="trainee-progress.html">التطور</a>
       <a href="trainee-chat.html">الشات</a>
-      <a href="trainee-subscription-api.html">الاشتراكات</a>
+      <a href="trainee-subscription.html">الاشتراكات</a>
       <a href="trainee-myacc.html">حسابي</a>
     </div>
   </nav>
@@ -173,13 +173,8 @@
       </section>
     </section>
   </main>
-<script src="gymbro-builders.js"></script>
-<script src="gymbro-subscriptions.js"></script>
-<script src="gymbro-db.js"></script>
-<script src="gymbro-access.js"></script>
-<script src="gymbro-analytics.js"></script>
-<script src="trainee-home.js"></script>
-  <script src="trainee-diet.js"></script>
-  <script src="auth.js"></script>
+  <script src="js/api-config.js"></script>
+  <script src="js/gymbro-api.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
 </body>
 </html>

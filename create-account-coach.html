@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>GymBro - إنشاء حساب كوتش</title>
   <link rel="stylesheet" href="auth-blue.css" />
-  <link rel="preconnect" href="https://api.gymbro.app" />
+  <script src="js/api-config.js"></script>
 </head>
 <body>
   <!-- Offline Indicator -->
@@ -341,8 +341,6 @@
 
   <!-- ====== ALL JS IS HERE ====== -->
   <script>
-    const API_BASE = 'https://api.gymbro.app/v1';
-
     // DOM
     const form = document.getElementById('coachForm');
     const partnerChoice = document.getElementById('coachPartnerChoice');
@@ -613,7 +611,7 @@
       if (avatar) formData.append('avatar', avatar);
 
       try {
-        const res = await fetch(`${API_BASE}/auth/register-coach`, {
+        const res = await fetch(`${API_BASE}/auth/register`, {
           method: 'POST',
           body: formData
         });

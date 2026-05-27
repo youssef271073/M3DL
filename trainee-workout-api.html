@@ -8,17 +8,81 @@
   <link rel="stylesheet" href="trainee-style.css">
   <link rel="stylesheet" href="trainee-workout-enhanced.css">
   <link rel="stylesheet" href="mobile-responsive.css"> 
+  <script src="js/api-config.js"></script>
   
-  <!-- API Integration -->
-  <script src="api-service.js"></script>
-  <script src="gymbro-access-api.js"></script>
-  
-  <!-- Original files for fallback -->
-  <script src="gymbro-db.js"></script>
-  <script src="gymbro-access.js"></script>
-  
-  <!-- API-enhanced workout -->
-  <script src="trainee-workout-api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const workoutPlansDiv = document.getElementById('workoutPlans');
+      const workoutLogsDiv = document.getElementById('workoutLogs');
+      if (!token) {
+        if (workoutPlansDiv) workoutPlansDiv.innerHTML = '<p style="color:var(--danger)">يرجى تسجيل الدخول أولاً.</p>';
+        return;
+      }
+
+      // Fetch plans
+      try {
+        const res = await fetch(`${API_BASE}/plans`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const plans = await res.json();
+          if (workoutPlansDiv) {
+            if (plans.length === 0) {
+              workoutPlansDiv.innerHTML = '<p>لا توجد خطط تمارين متاحة حالياً.</p>';
+            } else {
+              workoutPlansDiv.innerHTML = plans.map(p => `
+                <div class="plan-card">
+                  <h3>${p.title}</h3>
+                  <p>${p.description || 'بدون وصف'}</p>
+                  <div class="plan-stats">
+                    <span>الهدف: ${p.goal || '--'}</span>
+                    <span>المستوى: ${p.level || '--'}</span>
+                  </div>
+                </div>
+              `).join('');
+            }
+          }
+        } else {
+          throw new Error();
+        }
+      } catch (e) {
+        if (workoutPlansDiv) workoutPlansDiv.innerHTML = '<p>تعذر تحميل خطط التمارين.</p>';
+      }
+
+      // Fetch logs
+      try {
+        const res = await fetch(`${API_BASE}/trainee/workout-logs`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const logs = await res.json();
+          if (workoutLogsDiv) {
+            if (logs.length === 0) {
+              workoutLogsDiv.innerHTML = '<p>لا توجد سجلات تمارين سابقة.</p>';
+            } else {
+              workoutLogsDiv.innerHTML = logs.map(l => `
+                <div class="log-entry">
+                  <div class="log-header">
+                    <strong>${l.exercise?.name || 'تمرين'}</strong>
+                    <span class="status-completed">${new Date(l.loggedAt).toLocaleDateString('ar-EG')}</span>
+                  </div>
+                  <div class="log-details">
+                    <p>الوزن: ${l.weightKg} كجم | التكرارات: ${l.reps}</p>
+                    \${l.note ? `<p>ملاحظة: \${l.note}</p>` : ''}
+                  </div>
+                </div>
+              `).join('');
+            }
+          }
+        } else {
+          throw new Error();
+        }
+      } catch (e) {
+        if (workoutLogsDiv) workoutLogsDiv.innerHTML = '<p>تعذر تحميل سجل التمارين.</p>';
+      }
+    });
+  </script>
   
   <style>
     .workout-container {

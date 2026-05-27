@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="coach.css"/>
 <base target="_blank">
 </head>
-<body class="coach-page">
+<body class="coach-page" data-gymbro-page="coach-trainees">
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -27,11 +27,11 @@
 
 <main class="coach-container">
 
-  <!-- Hero -->
-  <section class="coach-hero">
-    <div class="coach-hero-content">
-      <h1>👥 المتدربين</h1>
-      <p>تابع كل المتدربين، راجع حالتهم بسرعة، وادخل على صفحة إدارة كل متدرب.</p>
+  <!-- Low-profile Page Control Bar (Zero greetings or welcomes) -->
+  <section class="coach-panel" style="border-radius: 20px; padding: 20px 24px; margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; border: 1px solid rgba(255,255,255,0.1);">
+    <div>
+      <span class="badge" style="background: rgba(56, 189, 248, 0.18); color: #38bdf8; font-weight: 800; font-size: 11px;">قائمة المتدربين</span>
+      <h1 style="font-size: 22px; font-weight: 900; margin: 6px 0 0 0; color: white;">👥 إدارة المتدربين النشطين</h1>
     </div>
   </section>
 
@@ -157,10 +157,9 @@
     }
   });
 
-  document.addEventListener('DOMContentLoaded', function() {
-    showToast('👥 مرحباً في المتدربين', 'info');
-  });
 </script>
-
+<script src="js/api-config.js"></script>
+<script src="js/gymbro-api.js"></script>
+<script src="js/dashboard-bindings.js"></script>
 </body>
 </html>

@@ -38,7 +38,7 @@ const getCurrentPlan = asyncHandler(async (req, res) => {
         },
       },
     },
-    orderBy: { assignedAt: 'desc' },
+    orderBy: { createdAt: 'desc' },
   });
 
   if (!assignedPlan) throw new AppError('No active plan assigned', 404, 'NOT_FOUND');

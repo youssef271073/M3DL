@@ -1,3 +1,31 @@
+const GYMBRO_CURRENT_USER_KEY = "gymbro_user";
+
+function initGymBroDB() {
+  if (!localStorage.getItem('gymbro_db')) {
+    localStorage.setItem('gymbro_db', JSON.stringify({
+      gyms: {},
+      owners: {},
+      coaches: {},
+      trainees: {},
+      paymentRequests: []
+    }));
+  }
+}
+
+function getGymBroDB() {
+  try {
+    return JSON.parse(localStorage.getItem('gymbro_db') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveGymBroDB(db) {
+  try {
+    localStorage.setItem('gymbro_db', JSON.stringify(db));
+  } catch (e) {}
+}
+
 function setCurrentUser(user) {
   if (typeof GYMBRO_CURRENT_USER_KEY === "undefined") {
     console.error("GYMBRO_CURRENT_USER_KEY is not defined.");

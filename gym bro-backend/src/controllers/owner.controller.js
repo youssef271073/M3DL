@@ -43,7 +43,7 @@ const getUsers = asyncHandler(async (req, res) => {
       lastLoginAt: true,
       createdAt: true,
       coachProfile: {
-        select: { id: true, phone: true, bio: true },
+        select: { id: true, createdAt: true },
       },
       traineeProfile: {
         select: { id: true, age: true, weightKg: true, goal: true },
@@ -60,7 +60,8 @@ const getUserDetails = asyncHandler(async (req, res) => {
     include: {
       coachProfile: {
         include: {
-          trainees: {
+          coachRelations: {
+            where: { status: 'active' },
             include: {
               trainee: {
                 include: { user: { select: { id: true, name: true, email: true } } },
@@ -71,7 +72,8 @@ const getUserDetails = asyncHandler(async (req, res) => {
       },
       traineeProfile: {
         include: {
-          coaches: {
+          coachRelations: {
+            where: { status: 'active' },
             include: {
               coach: {
                 include: { user: { select: { id: true, name: true, email: true } } },
@@ -89,7 +91,6 @@ const getUserDetails = asyncHandler(async (req, res) => {
           },
         },
       },
-      paymentReviews: true,
     },
   });
 

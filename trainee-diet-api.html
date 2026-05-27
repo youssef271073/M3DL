@@ -6,17 +6,132 @@
   <title>GymBro - التغذية</title>
   <link rel="stylesheet" href="auth-blue.css" />
   <link rel="stylesheet" href="trainee-style.css" />
+  <script src="js/api-config.js"></script>
   
-  <!-- API Integration -->
-  <script src="api-service.js"></script>
-  <script src="gymbro-access-api.js"></script>
-  
-  <!-- Original files for fallback -->
-  <script src="gymbro-db.js"></script>
-  <script src="gymbro-access.js"></script>
-  
-  <!-- API-enhanced diet -->
-  <script src="trainee-diet-api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const dietPlanDiv = document.getElementById('dietPlan');
+      const waterLogsDiv = document.getElementById('waterLogs');
+      if (!token) {
+        if (dietPlanDiv) dietPlanDiv.innerHTML = '<p style="color:var(--danger)">يرجى تسجيل الدخول أولاً.</p>';
+        return;
+      }
+
+      // Fetch diet plan
+      try {
+        const res = await fetch(`${API_BASE}/trainee/diet`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const plan = await res.json();
+          if (dietPlanDiv) {
+            if (!plan || !plan.days || plan.days.length === 0) {
+              dietPlanDiv.innerHTML = '<p>لا يوجد نظام غذائي مخصص حالياً.</p>';
+            } else {
+              dietPlanDiv.innerHTML = `
+                <div class="diet-card">
+                  <h2>\${plan.title || 'النظام الغذائي'}</h2>
+                  <p>ملاحظة الكابتن: \${plan.coachNote || 'لا توجد ملاحظات'}</p>
+                  <div class="diet-days">
+                    \${plan.days.map(d => `
+                      <div class="diet-day">
+                        <h3>اليوم \${d.dayNumber}: \${d.title || ''}</h3>
+                        <p>الأهداف اليومية: بروتين \${d.proteinGoal || 0}g | كارب \${d.carbsGoal || 0}g | دهون \${d.fatsGoal || 0}g</p>
+                        <div class="meals">
+                          \${d.meals.map(m => `
+                            <div class="meal-card">
+                              <div class="meal-header">
+                                <strong>\${m.title}</strong>
+                                <span class="meal-time">\${m.time || ''}</span>
+                              </div>
+                              <div class="meal-items">
+                                <p>\${m.items?.join(', ') || ''}</p>
+                              </div>
+                              <div class="meal-actions">
+                                <button class="btn btn-soft btn-small" onclick="markMealDone('\${m.id}')">إكمال الوجبة</button>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `;
+            }
+          }
+        } else {
+          throw new Error();
+        }
+      } catch (e) {
+        if (dietPlanDiv) dietPlanDiv.innerHTML = '<p>تعذر تحميل النظام الغذائي.</p>';
+      }
+
+      // Add simple water tracker UI
+      if (waterLogsDiv) {
+        waterLogsDiv.innerHTML = `
+          <div class="water-tracker">
+            <h2>متابع شرب المياه 💧</h2>
+            <div class="water-stats">
+              <div>
+                <p>المستهدف اليومي</p>
+                <strong>3.0 لتر</strong>
+              </div>
+            </div>
+            <div class="water-input">
+              <input type="number" id="waterAmount" placeholder="الكمية بالملي لتر (مثال: 250)" min="50" step="50"/>
+              <button class="btn btn-primary" onclick="logWater()">تسجيل شرب ماء</button>
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    async function markMealDone(mealId) {
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`${API_BASE}/diet/meals/${mealId}/done`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          alert('تم تسجيل الوجبة بنجاح! 🎉');
+        } else {
+          alert('تعذر تسجيل الوجبة.');
+        }
+      } catch (e) {
+        alert('حدث خطأ أثناء الاتصال بالخادم.');
+      }
+    }
+
+    async function logWater() {
+      const token = localStorage.getItem('token');
+      const amountInput = document.getElementById('waterAmount');
+      if (!amountInput) return;
+      const amount = parseFloat(amountInput.value) / 1000.0; // convert to liters
+      if (!amount || amount <= 0) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/water-logs`, {
+          method: 'POST',
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ amountLiters: amount })
+        });
+        if (res.ok) {
+          alert('تم تسجيل شرب الماء بنجاح! 💧');
+          amountInput.value = '';
+        } else {
+          alert('تعذر تسجيل شرب الماء.');
+        }
+      } catch (e) {
+        alert('حدث خطأ أثناء الاتصال بالخادم.');
+      }
+    }
+  </script>
   
   <style>
     .diet-container {

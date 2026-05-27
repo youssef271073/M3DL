@@ -93,7 +93,7 @@
   </style>
 <base target="_blank">
 </head>
-<body class="owner-page">
+<body class="owner-page" data-gymbro-page="owner-trainees">
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -182,25 +182,9 @@
     <a href="owner-charts.html" class="bottom-nav-item"><span class="icon">📊</span><span>تحليلات</span></a>
   </nav>
 
-  <script>
-    function toggleNav() {
-      document.getElementById('navLinks').classList.toggle('active');
-    }
-
-    // Filter pills
-    document.querySelectorAll('.filter-pill').forEach(pill => {
-      pill.addEventListener('click', function() {
-        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-        this.classList.add('active');
-        // TODO: Apply filter via API
-      });
-    });
-
-    // TODO: Connect to backend API
-    // GET /api/owner/trainees
-    // GET /api/owner/trainees/stats
-    // GET /api/owner/trainees?filter=active
-  </script>
+  <script src="js/api-config.js"></script>
+  <script src="js/gymbro-api.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
   <script src="dark-mode-global.js"></script>
 
 </body>

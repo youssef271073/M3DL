@@ -1,3 +1,4 @@
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -5,10 +6,12 @@ const dotenv = require('dotenv');
 const routes = require('./routes');
 const errorHandler = require('./middlewares/errorHandler');
 const { apiLimiter, authLimiter } = require('./middlewares/rateLimiter');
+const { initSocket } = require('./socket');
 
 dotenv.config();
 
 const app = express();
+const httpServer = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 
 // Validate JWT_SECRET in production
@@ -18,8 +21,12 @@ if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
 }
 
 // Security middleware
+const corsOrigin = process.env.NODE_ENV === 'production'
+  ? (process.env.CLIENT_URL || 'http://localhost:3000')
+  : true;
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000',
+  origin: corsOrigin,
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -56,9 +63,12 @@ app.use((req, res) => {
 // Global error handler
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+initSocket(httpServer, app);
+
+httpServer.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
   console.log(`📍 API: http://localhost:${PORT}/api`);
+  console.log(`🔌 Socket.IO: ws://localhost:${PORT}/socket.io`);
   console.log(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
 });
 

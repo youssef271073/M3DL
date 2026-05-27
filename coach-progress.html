@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="coach.css"/>
 <base target="_blank">
 </head>
-<body class="coach-page">
+<body class="coach-page" data-gymbro-page="coach-progress">
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -246,10 +246,9 @@
   });
 
   // Init
-  document.addEventListener('DOMContentLoaded', function() {
-    showToast('📊 مرحباً في صفحة التطور', 'info');
-  });
 </script>
-
+<script src="js/api-config.js"></script>
+<script src="js/gymbro-api.js"></script>
+<script src="js/dashboard-bindings.js"></script>
 </body>
 </html>

@@ -29,7 +29,9 @@ model User {
   receivedMessages        ChatMessage[]     @relation("ReceivedMessages")
   streaks                 Streak[]
   yearlyBests             CoachYearlyBest[]
-  gyms                    Gym[] 
+  gyms                    Gym[]
+  notificationsSent       NotificationBroadcast[]
+  passwordResetOtps       PasswordResetOtp[]
 }
 
 model CoachProfile {
@@ -409,4 +411,33 @@ model CoachYearlyBest {
   coach User @relation(fields: [coachId], references: [id], onDelete: Cascade)
 
   @@unique([coachId, traineeId, year])
+}
+
+// ================= PASSWORD RESET =================
+
+model PasswordResetOtp {
+  id        String   @id @default(uuid())
+  email     String
+  otpHash   String
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email])
+}
+
+// ================= NOTIFICATIONS =================
+
+model NotificationBroadcast {
+  id          String   @id @default(uuid())
+  title       String
+  body        String
+  target      String   @default("all")
+  createdById String
+  createdAt   DateTime @default(now())
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Cascade)
 }

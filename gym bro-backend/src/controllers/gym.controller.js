@@ -7,29 +7,73 @@ const { normalizeString } = require('../utils/helpers');
 // ================= CREATE GYM =================
 
 const createGym = asyncHandler(async (req, res) => {
-  const { name, code, address, phone, description } = req.body;
-  
+  const { name, code, address, phone } = req.body;
+
   const existing = await prisma.gym.findUnique({
     where: { code: normalizeString(code) },
   });
-  
+
   if (existing) {
     throw new AppError('Gym code already exists', 409, 'CODE_EXISTS');
   }
-  
+
   const gym = await prisma.gym.create({
     data: {
       name: normalizeString(name),
       code: normalizeString(code),
       address: normalizeString(address),
       phone: normalizeString(phone),
-      description: normalizeString(description),
       ownerId: req.user.id,
       isActive: true,
     },
   });
-  
+
   success(res, gym, 'Gym created', 201);
+});
+
+const getActiveGyms = asyncHandler(async (req, res) => {
+  const where = { isActive: true };
+
+  const gyms = await prisma.gym.findMany({
+    where,
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      address: true,
+      phone: true,
+      isActive: true,
+    },
+    orderBy: { name: 'asc' },
+  });
+
+  success(res, gyms, 'Gyms loaded');
+});
+
+const getCoachesByGym = asyncHandler(async (req, res) => {
+  const { gymId } = req.query;
+
+  if (!gymId) {
+    throw new AppError('gymId is required', 400, 'VALIDATION_ERROR');
+  }
+
+  const links = await prisma.gymCoach.findMany({
+    where: { gymId: String(gymId) },
+    include: {
+      coach: {
+        include: { user: { select: { id: true, name: true, email: true } } },
+      },
+    },
+  });
+
+  const coaches = links.map((link) => ({
+    id: link.coach.id,
+    userId: link.coach.userId,
+    name: link.coach.user.name,
+    email: link.coach.user.email,
+  }));
+
+  success(res, coaches, 'Coaches loaded');
 });
 
 // ================= GET GYMS =================
@@ -57,8 +101,8 @@ const getMyGyms = asyncHandler(async (req, res) => {
 
 const getGymByCode = asyncHandler(async (req, res) => {
   const { code } = req.params;
-  
-  const gym = await prisma.gym.findUnique({
+
+  const gym = await prisma.gym.findFirst({
     where: { code: normalizeString(code), isActive: true },
     include: {
       owner: { select: { id: true, name: true } },
@@ -107,7 +151,6 @@ const updateGym = asyncHandler(async (req, res) => {
       name: body.name !== undefined ? normalizeString(body.name) : gym.name,
       address: body.address !== undefined ? normalizeString(body.address) : gym.address,
       phone: body.phone !== undefined ? normalizeString(body.phone) : gym.phone,
-      description: body.description !== undefined ? normalizeString(body.description) : gym.description,
       isActive: body.isActive !== undefined ? body.isActive : gym.isActive,
     },
   });
@@ -157,7 +200,6 @@ const linkCoachToGym = asyncHandler(async (req, res) => {
     data: {
       gymId,
       coachId,
-      status: 'active',
     },
     include: {
       coach: {
@@ -165,13 +207,7 @@ const linkCoachToGym = asyncHandler(async (req, res) => {
       },
     },
   });
-  
-  // Update coach to not be volunteer anymore
-  await prisma.coachProfile.update({
-    where: { id: coachId },
-    data: { isVolunteer: false },
-  });
-  
+
   success(res, link, 'Coach linked to gym', 201);
 });
 
@@ -195,18 +231,6 @@ const unlinkCoachFromGym = asyncHandler(async (req, res) => {
       gymId_coachId: { gymId, coachId },
     },
   });
-  
-  // Check if coach has any other gyms, if not make volunteer
-  const otherGyms = await prisma.gymCoach.count({
-    where: { coachId, status: 'active' },
-  });
-  
-  if (otherGyms === 0) {
-    await prisma.coachProfile.update({
-      where: { id: coachId },
-      data: { isVolunteer: true },
-    });
-  }
   
   success(res, null, 'Coach unlinked from gym');
 });
@@ -247,7 +271,6 @@ const linkTraineeToGym = asyncHandler(async (req, res) => {
     data: {
       gymId,
       traineeId,
-      status: 'active',
     },
     include: {
       trainee: {
@@ -269,12 +292,11 @@ const getGymDetails = asyncHandler(async (req, res) => {
     include: {
       owner: { select: { id: true, name: true, email: true } },
       coaches: {
-        where: { status: 'active' },
         include: {
           coach: {
             include: {
               user: { select: { id: true, name: true, email: true } },
-              trainees: {
+              coachRelations: {
                 where: { status: 'active' },
                 include: {
                   trainee: {
@@ -287,7 +309,6 @@ const getGymDetails = asyncHandler(async (req, res) => {
         },
       },
       trainees: {
-        where: { status: 'active' },
         include: {
           trainee: {
             include: { user: { select: { id: true, name: true, email: true } } },
@@ -313,20 +334,24 @@ const getGymDetails = asyncHandler(async (req, res) => {
 
 const getVolunteerCoaches = asyncHandler(async (req, res) => {
   const coaches = await prisma.coachProfile.findMany({
-    where: { isVolunteer: true },
+    where: {
+      gymLinks: { none: {} },
+    },
     include: {
       user: { select: { id: true, name: true, email: true } },
       _count: {
-        select: { trainees: true },
+        select: { coachRelations: true },
       },
     },
   });
-  
+
   success(res, coaches, 'Volunteer coaches loaded');
 });
 
 module.exports = {
   createGym,
+  getActiveGyms,
+  getCoachesByGym,
   getMyGyms,
   getGymByCode,
   updateGym,

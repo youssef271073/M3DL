@@ -244,15 +244,10 @@
     <!-- Conversations List -->
     <div class="chat-conversations" id="conversationsList">
       <div style="padding: 20px 24px; border-bottom: 1px solid var(--border);">
-        <h2 style="font-size: 20px; font-weight: 800; color: var(--text);">المحادثات</h2>
+        <h2 style="font-size: 20px; font-weight: 800; color: var(--text);">محادثات الكوتش ↔ المتدرب</h2>
       </div>
 
-      <!-- Empty State -->
-      <div class="empty-state" style="padding: 40px 20px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center;">
-        <div class="empty-state-icon" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">💬</div>
-        <div class="empty-state-title" style="font-size: 16px; font-weight: bold; color: var(--text); margin-bottom: 8px;">لا توجد محادثات نشطة</div>
-        <div class="empty-state-text" style="font-size: 14px; color: var(--muted);">المحادثات مع الكوتشز والمدربين ستظهر هنا عند ربط الخادم.</div>
-      </div>
+      <div id="chatContactsList" style="flex: 1; overflow-y: auto;"></div>
     </div>
 
     <!-- Chat Room -->
@@ -266,79 +261,46 @@
         </div>
       </div>
 
-      <div class="chat-readonly-banner" id="readonlyBanner" style="display: none;">
-        ⚠️ هذه المحادثة للمتابعة فقط ولا يمكن إرسال رسائل فيها.
+      <div class="chat-readonly-banner" id="readonlyBanner">
+        ⚠️ عرض فقط — يمكنك متابعة محادثات الكوتش والمتدربين دون إرسال رسائل.
       </div>
 
       <div class="chat-room-messages" id="messagesArea">
         <div class="empty-state" style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
           <div class="empty-state-icon" style="font-size: 48px; opacity: 0.3; margin-bottom: 16px;">💬</div>
-          <div class="empty-state-title" style="font-size: 15px; color: var(--muted);">اختر محادثة للبدء في الدردشة</div>
+          <div class="empty-state-title" style="font-size: 15px; color: var(--muted);">اختر محادثة لمتابعة الرسائل</div>
         </div>
       </div>
 
       <div class="chat-room-input">
         <input type="text" id="messageInput" placeholder="اكتب رسالتك هنا..." disabled>
-        <button onclick="sendMessage()" disabled id="sendBtn">⬆️</button>
+        <button disabled id="sendBtn">⬆️</button>
       </div>
     </div>
 
   </div>
 
-  <script src="gymbro-db.js"></script>
-  <script src="gymbro-register.js"></script>
+  <script src="js/api-config.js"></script>
+  <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+  <script src="js/gymbro-owner-chat.js"></script>
   <script>
-    function toggleNav() {
-      document.getElementById('navLinks').classList.toggle('active');
-    }
-
-    function openChat(name, isReadonly) {
-      document.getElementById('chatName').textContent = name;
-      document.getElementById('chatStatus').textContent = 'متصل';
-      document.getElementById('chatRoom').classList.add('active');
-      document.getElementById('messageInput').disabled = false;
-      document.getElementById('sendBtn').disabled = false;
-
-      if (isReadonly) {
-        document.getElementById('readonlyBanner').style.display = 'block';
-        document.getElementById('messageInput').disabled = true;
-        document.getElementById('sendBtn').disabled = true;
-      } else {
-        document.getElementById('readonlyBanner').style.display = 'none';
-      }
-    }
-
     function closeChat() {
       document.getElementById('chatRoom').classList.remove('active');
     }
 
-    function sendMessage() {
-      const input = document.getElementById('messageInput');
-      const text = input.value.trim();
-      if (!text) return;
-
-      const messagesArea = document.getElementById('messagesArea');
-      
-      // Remove empty state if present
-      const emptyState = messagesArea.querySelector('.empty-state');
-      if (emptyState) emptyState.remove();
-
-      // Render sent message
-      const msgDiv = document.createElement('div');
-      msgDiv.style.alignSelf = 'flex-start';
-      msgDiv.style.background = 'linear-gradient(135deg, var(--nav-light), var(--accent))';
-      msgDiv.style.color = 'white';
-      msgDiv.style.padding = '12px 16px';
-      msgDiv.style.borderRadius = '14px 14px 0 14px';
-      msgDiv.style.maxWidth = '70%';
-      msgDiv.style.boxShadow = 'var(--shadow-soft)';
-      msgDiv.textContent = text;
-      
-      messagesArea.appendChild(msgDiv);
-      messagesArea.scrollTop = messagesArea.scrollHeight;
-
-      input.value = '';
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+      GymBroOwnerChat.init({
+        listEl: 'chatContactsList',
+        messagesEl: 'messagesArea',
+        inputEl: 'messageInput',
+        sendBtnEl: 'sendBtn',
+        nameEl: 'chatName',
+        statusEl: 'chatStatus',
+        roomEl: 'chatRoom',
+        readonlyBannerEl: 'readonlyBanner',
+        onMobileSelect: () => document.getElementById('chatRoom').classList.add('active'),
+      });
+    });
   </script>
   <script src="dark-mode-global.js"></script>
 </body>

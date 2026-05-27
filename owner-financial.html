@@ -65,7 +65,7 @@
   </style>
 <base target="_blank">
 </head>
-<body class="owner-page">
+<body class="owner-page" data-gymbro-page="owner-financial">
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -193,79 +193,9 @@
 
   </main>
 
-  <script src="gymbro-db.js"></script>
-  <script src="gymbro-register.js"></script>
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      if (typeof initGymBroDB === "function") {
-        initGymBroDB();
-      }
-
-      const currentUser = getCurrentUser();
-      if (!currentUser || currentUser.role !== "owner") return;
-
-      loadFinancialData(currentUser.slug);
-    });
-
-    function loadFinancialData(ownerSlug) {
-      const db = getGymBroDB();
-      const owner = db.owners?.[ownerSlug];
-      if (!owner || !owner.gymId) return;
-
-      const trainees = Object.values(db.trainees || {}).filter(t => t.gymId === owner.gymId);
-      const activeSubs = trainees.filter(t => t.status === "نشط" || t.accountStatus === "active");
-
-      owner.settings = owner.settings || {};
-      owner.settings.payment = owner.settings.payment || {};
-      const defaultFee = Number(owner.settings.payment.defaultMembershipFee || "300");
-
-      // Calculations
-      let totalRevenue = 0;
-      let totalDiscounts = 0;
-      let discountCount = 0;
-
-      trainees.forEach(t => {
-        if (t.subscription && t.subscription.isActive) {
-          totalRevenue += defaultFee;
-          
-          // Check if used discount code
-          if (t.gymAccessCodeUsed && t.gymAccessCodeUsed.toLowerCase().includes("discount")) {
-            const discountAmt = defaultFee * 0.1; // mock 10% discount
-            totalDiscounts += discountAmt;
-            discountCount++;
-          }
-        }
-      });
-
-      const netRevenue = totalRevenue - totalDiscounts;
-
-      document.getElementById("totalRevenue").textContent = `EGP ${totalRevenue.toLocaleString('ar-EG')}`;
-      document.getElementById("netRevenue").textContent = `EGP ${netRevenue.toLocaleString('ar-EG')}`;
-      document.getElementById("totalDiscounts").textContent = `EGP ${totalDiscounts.toLocaleString('ar-EG')}`;
-      document.getElementById("activeSubs").textContent = activeSubs.length;
-
-      // Update discount summary panel
-      const discountSummaryDiv = document.getElementById("discountSummary");
-      if (discountSummaryDiv) {
-        discountSummaryDiv.innerHTML = `
-          <div class="summary-grid">
-            <div class="summary-row">
-              <span class="summary-label">عدد مستخدمي الخصم</span>
-              <span class="summary-value">${discountCount} متدرب</span>
-            </div>
-            <div class="summary-row">
-              <span class="summary-label">إجمالي قيمة الخصومات</span>
-              <span class="summary-value">EGP ${totalDiscounts.toLocaleString('ar-EG')}</span>
-            </div>
-            <div class="summary-row">
-              <span class="summary-label">صافي الإيراد بعد الخصومات</span>
-              <span class="summary-value" style="color: var(--green);">EGP ${netRevenue.toLocaleString('ar-EG')}</span>
-            </div>
-          </div>
-        `;
-      }
-    }
-  </script>
+  <script src="js/api-config.js"></script>
+  <script src="js/gymbro-api.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
   <script src="dark-mode-global.js"></script>
 </body>
 </html>

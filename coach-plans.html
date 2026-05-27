@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="coach.css"/>
 <base target="_blank">
 </head>
-<body class="coach-page">
+<body class="coach-page" data-gymbro-page="coach-plans">
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -27,19 +27,19 @@
 
 <main class="coach-container">
 
-  <!-- Hero -->
-  <section class="coach-hero">
-    <div class="coach-hero-content">
-      <h1>📋 الخطط</h1>
-      <p>استعراض الخطط المتاحة، إنشاء خطط جديدة، وتخصيصها للمتدربين.</p>
-      <div class="coach-hero-actions">
-        <a href="coach-plan-templates.html" class="coach-btn coach-btn-outline">
-          📚 الخطط الجاهزة
-        </a>
-        <a href="coach-exercise-library.html" class="coach-btn coach-btn-outline">
-          🏋️ مكتبة التمارين
-        </a>
-      </div>
+  <!-- Low-profile Page Control Bar (Zero greetings or welcomes) -->
+  <section class="coach-panel" style="border-radius: 20px; padding: 20px 24px; margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; border: 1px solid rgba(255, 255, 255, 0.1);">
+    <div>
+      <span class="badge" style="background: rgba(56, 189, 248, 0.18); color: #38bdf8; font-weight: 800; font-size: 11px;">إدارة الخطط والتمارين</span>
+      <h1 style="font-size: 22px; font-weight: 900; margin: 6px 0 0 0; color: white;">📋 بنك الخطط التدريبية</h1>
+    </div>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <a href="coach-plan-templates.html" class="coach-btn coach-btn-primary" style="border-radius: 12px; font-weight: 800; min-height: unset; height: 44px; padding: 0 20px;">
+        📚 الخطط الجاهزة
+      </a>
+      <a href="coach-exercise-library.html" class="coach-btn coach-btn-outline" style="border-radius: 12px; font-weight: 800; min-height: unset; height: 44px; padding: 0 20px; border-color: rgba(255,255,255,0.3);">
+        🏋️ مكتبة التمارين
+      </a>
     </div>
   </section>
 
@@ -122,10 +122,9 @@
     setTimeout(function() { toast.remove(); }, 4000);
   }
 
-  document.addEventListener('DOMContentLoaded', function() {
-    showToast('📋 مرحباً في الخطط', 'info');
-  });
 </script>
-
+<script src="js/api-config.js"></script>
+<script src="js/gymbro-api.js"></script>
+<script src="js/dashboard-bindings.js"></script>
 </body>
 </html>

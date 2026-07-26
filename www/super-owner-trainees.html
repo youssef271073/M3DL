@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - المتدربين (المالك العام)</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    .trainee-dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .trainee-dash-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .trainee-dash-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .trainee-dash-card.active { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
+    .trainee-dash-card .card-value { font-size: 1.5rem; font-weight: 900; color: var(--text); line-height: 1.2; }
+    .trainee-dash-card .card-label { font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px; }
+
+    .trainee-search-section { margin-bottom: 20px; }
+    .trainee-search-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .trainee-search-row input, .trainee-search-row select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .trainee-search-row input:focus, .trainee-search-row select:focus { border-color: var(--primary); }
+    .trainee-search-row input { flex: 1; min-width: 200px; }
+    .trainee-search-row select { min-width: 120px; }
+
+    .trainee-filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .trainee-chip {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .trainee-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .trainee-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .trainee-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .trainee-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      transition: all 0.2s ease;
+      animation: fadeInUp 0.3s ease both;
+    }
+    .trainee-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .trainee-card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .trainee-card-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .trainee-card-info h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .trainee-card-info p { font-size: 0.75rem; color: var(--text-secondary); }
+
+    .trainee-card-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .trainee-stat-badge {
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .trainee-stat-badge.sub-active { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .trainee-stat-badge.sub-expired { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .trainee-stat-badge.sub-frozen { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+    .trainee-stat-badge.sub-suspended { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .trainee-stat-badge.sub-none { background: #f3f4f6; color: #6b7280; border-color: #e5e7eb; }
+
+    .trainee-card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .trainee-card-actions .btn {
+      flex: 1;
+      min-width: 60px;
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-view { background: var(--primary); color: white; }
+    .btn-edit { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-freeze { background: #dbeafe; color: #1e40af; }
+    .btn-unfreeze { background: #dcfce7; color: #166534; }
+    .btn-coach { background: #fef3c7; color: #92400e; }
+    .btn-renew { background: #ede9fe; color: #5b21b6; }
+    .btn-suspend { background: #fee2e2; color: #991b1b; }
+    .btn-restore { background: #dcfce7; color: #166534; }
+    .btn-delete { background: #fecaca; color: #7f1d1d; }
+    .btn-chat { background: #fce7f3; color: #9d174d; }
+
+    .trainee-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 16px 0;
+    }
+    .trainee-pagination button {
+      padding: 8px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .trainee-pagination button:hover { border-color: var(--primary); color: var(--primary); }
+    .trainee-pagination button.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .trainee-pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .trainee-pagination .page-info { font-size: 0.8rem; color: var(--text-secondary); }
+
+    .skeleton-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .skeleton-pulse {
+      background: linear-gradient(90deg, var(--bg) 25%, var(--border-light) 50%, var(--bg) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .skeleton-avatar { width: 48px; height: 48px; border-radius: 50%; }
+    .skeleton-line { height: 14px; margin-bottom: 8px; }
+    .skeleton-line-sm { height: 10px; width: 60%; }
+
+    .trainee-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+    .trainee-empty h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+
+    .super-owner-tag {
+      font-size: 0.65rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #f3f4f6;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="super-owner-trainees">
+
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="page-container">
+
+  <section class="owner-hero" style="margin-bottom:24px;">
+    <div class="owner-hero-text">
+      <h1>المتدربين (المالك العام)</h1>
+      <p>عرض وإدارة جميع المتدربين عبر المنصة</p>
+    </div>
+  </section>
+
+  <section class="trainee-dashboard-cards" id="dashboardCards">
+    <div class="trainee-dash-card skeleton-card"><div class="skeleton-pulse skeleton-line" style="width:40px;height:24px;"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+    <div class="trainee-dash-card skeleton-card"><div class="skeleton-pulse skeleton-line" style="width:40px;height:24px;"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+    <div class="trainee-dash-card skeleton-card"><div class="skeleton-pulse skeleton-line" style="width:40px;height:24px;"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+    <div class="trainee-dash-card skeleton-card"><div class="skeleton-pulse skeleton-line" style="width:40px;height:24px;"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+    <div class="trainee-dash-card skeleton-card"><div class="skeleton-pulse skeleton-line" style="width:40px;height:24px;"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+    <div class="trainee-dash-card skeleton-card"><div class="skeleton-pulse skeleton-line" style="width:40px;height:24px;"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+  </section>
+
+  <section class="trainee-search-section">
+    <div class="trainee-search-row">
+      <input type="text" id="traineeSearch" placeholder="بحث بالاسم أو الهاتف أو البريد الإلكتروني..." />
+      <select id="filterGender">
+        <option value="">الجنس</option>
+        <option value="male">ذكر</option>
+        <option value="female">أنثى</option>
+      </select>
+      <select id="filterAgeMin">
+        <option value="">السن من</option>
+        <option value="15">15</option>
+        <option value="18">18</option>
+        <option value="20">20</option>
+        <option value="25">25</option>
+        <option value="30">30</option>
+        <option value="35">35</option>
+        <option value="40">40</option>
+        <option value="45">45</option>
+        <option value="50">50</option>
+      </select>
+      <select id="filterAgeMax">
+        <option value="">السن إلى</option>
+        <option value="18">18</option>
+        <option value="20">20</option>
+        <option value="25">25</option>
+        <option value="30">30</option>
+        <option value="35">35</option>
+        <option value="40">40</option>
+        <option value="45">45</option>
+        <option value="50">50</option>
+        <option value="60">60</option>
+        <option value="100">100</option>
+      </select>
+      <select id="filterSubscription">
+        <option value="">حالة الاشتراك</option>
+        <option value="active">نشط</option>
+        <option value="expired">منتهي</option>
+        <option value="expiring">سينتهي قريباً</option>
+        <option value="frozen">مجمّد</option>
+        <option value="suspended">موقوف</option>
+        <option value="no_subscription">بدون اشتراك</option>
+      </select>
+      <select id="filterCoach">
+        <option value="">المدرب</option>
+        <option value="yes">مع مدرب</option>
+        <option value="no">بدون مدرب</option>
+      </select>
+    </div>
+    <div class="trainee-filter-chips" id="filterChips">
+      <button class="trainee-chip active" data-filter="all">الكل</button>
+      <button class="trainee-chip" data-filter="active">نشط</button>
+      <button class="trainee-chip" data-filter="expiring">سينتهي</button>
+      <button class="trainee-chip" data-filter="frozen">مجمّد</button>
+      <button class="trainee-chip" data-filter="no_coach">بدون مدرب</button>
+      <button class="trainee-chip" data-filter="new_this_month">جديد هذا الشهر</button>
+    </div>
+  </section>
+
+  <section>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h2 style="font-size:1rem;font-weight:700;color:var(--text);">قائمة المتدربين</h2>
+      <span style="font-size:0.8rem;color:var(--text-secondary);" id="traineesTotalCount">0 متدرب</span>
+    </div>
+    <div class="trainee-cards-grid" id="traineesGrid">
+      <div class="skeleton-card"><div class="skeleton-pulse skeleton-avatar" style="margin-bottom:12px;"></div><div class="skeleton-pulse skeleton-line"></div><div class="skeleton-pulse skeleton-line"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+      <div class="skeleton-card"><div class="skeleton-pulse skeleton-avatar" style="margin-bottom:12px;"></div><div class="skeleton-pulse skeleton-line"></div><div class="skeleton-pulse skeleton-line"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+      <div class="skeleton-card"><div class="skeleton-pulse skeleton-avatar" style="margin-bottom:12px;"></div><div class="skeleton-pulse skeleton-line"></div><div class="skeleton-pulse skeleton-line"></div><div class="skeleton-pulse skeleton-line-sm"></div></div>
+    </div>
+  </section>
+
+  <section class="trainee-pagination" id="pagination">
+    <button id="prevPage" disabled>السابق</button>
+    <span class="page-info" id="pageInfo">الصفحة 1 من 1</span>
+    <button id="nextPage" disabled>التالي</button>
+  </section>
+
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/super-owner-trainees.js"></script>
+<script src="js/navigation.js"></script>
+</body>
+</html>

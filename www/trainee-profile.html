@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - ملف المتدرب</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    .profile-page { max-width: 1000px; margin: 0 auto; padding: 24px; }
+    
+    /* Profile Header */
+    .profile-header-card {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: white;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .profile-header-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+    .profile-header-info h1 { font-size: 1.3rem; font-weight: 800; margin-bottom: 4px; }
+    .profile-header-info p { font-size: 0.8rem; opacity: 0.8; }
+    .profile-header-badges { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .profile-header-badge {
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    /* Tabs */
+    .profile-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      overflow-x: auto;
+    }
+    .profile-tab {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px 10px 0 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .profile-tab:hover { color: var(--primary); background: var(--panel-soft); }
+    .profile-tab.active { color: var(--primary); background: var(--surface); border: 1px solid var(--border); border-bottom-color: transparent; margin-bottom: -1px; }
+
+    /* Tab Content */
+    .tab-content { display: none; animation: fadeIn 0.3s ease; }
+    .tab-content.active { display: block; }
+
+    /* Info Grid */
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+    .info-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .info-item .label { font-size: 0.7rem; color: var(--text-secondary); margin-bottom: 4px; }
+    .info-item .value { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+
+    /* Subscription card */
+    .sub-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    .sub-card.active { border-color: #bbf7d0; background: #f0fdf4; }
+    .sub-card.expired { border-color: #fecaca; background: #fef2f2; }
+    .sub-card .sub-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .sub-card .sub-pkg { font-size: 1rem; font-weight: 700; }
+    .sub-card .sub-status { font-size: 0.7rem; padding: 3px 10px; border-radius: 9999px; font-weight: 600; }
+    .sub-card .sub-dates { font-size: 0.8rem; color: var(--text-secondary); }
+
+    /* Freeze info */
+    .freeze-info { background: #dbeafe; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px; margin-top: 12px; }
+
+    /* Coach card */
+    .coach-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; display: flex; align-items: center; gap: 16px; }
+    .coach-card .coach-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; font-weight: 700; }
+
+    /* Plan item */
+    .plan-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .plan-item .plan-title { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
+    .plan-item .plan-meta { font-size: 0.75rem; color: var(--text-secondary); }
+
+    /* Progress stats */
+    .progress-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .progress-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .progress-stat .stat-num { font-size: 1.3rem; font-weight: 900; color: var(--primary); }
+    .progress-stat .stat-label { font-size: 0.7rem; color: var(--text-secondary); margin-top: 4px; }
+
+    /* Session list */
+    .session-item { display: flex; justify-content: space-between; padding: 10px 14px; background: var(--bg); border-radius: 10px; margin-bottom: 8px; font-size: 0.8rem; }
+    .session-item .session-status { font-weight: 600; }
+    .session-item .session-status.completed { color: var(--success); }
+    .session-item .session-status.in_progress { color: var(--warning); }
+
+    /* Activity */
+    .activity-item { padding: 10px 14px; background: var(--bg); border-radius: 10px; margin-bottom: 8px; font-size: 0.8rem; display: flex; justify-content: space-between; }
+
+    /* Payment request */
+    .payment-item { padding: 10px 14px; background: var(--bg); border-radius: 10px; margin-bottom: 8px; font-size: 0.8rem; display: flex; justify-content: space-between; }
+
+    /* Skeleton */
+    .skeleton-pulse {
+      background: linear-gradient(90deg, var(--bg) 25%, var(--border-light) 50%, var(--bg) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* Empty */
+    .empty-tab { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
+    .empty-tab h3 { font-size: 1rem; margin-bottom: 8px; color: var(--text); }
+
+    /* Back button */
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 0.8rem; cursor: pointer; margin-bottom: 16px; text-decoration: none; }
+    .back-btn:hover { background: var(--bg); }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="trainee-profile">
+
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="profile-page">
+
+  <a href="owner-trainees-v2.html" class="back-btn">العودة للقائمة</a>
+
+  <!-- Profile Header -->
+  <div class="profile-header-card" id="profileHeader">
+    <div class="profile-header-avatar" id="profileAvatar">--</div>
+    <div class="profile-header-info">
+      <h1 id="profileName">جاري التحميل...</h1>
+      <p id="profileEmail"></p>
+      <div class="profile-header-badges" id="profileBadges"></div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="profile-tabs" id="profileTabs">
+    <button class="profile-tab active" data-tab="information">معلومات</button>
+    <button class="profile-tab" data-tab="subscription">الاشتراك</button>
+    <button class="profile-tab" data-tab="coach">المدرب</button>
+    <button class="profile-tab" data-tab="workout_plans">خطط التمارين</button>
+    <button class="profile-tab" data-tab="diet_plans">خطط التغذية</button>
+    <button class="profile-tab" data-tab="progress">التقدم</button>
+    <button class="profile-tab" data-tab="activity">النشاط</button>
+    <button class="profile-tab" data-tab="private_notes">ملاحظات خاصة</button>
+  </div>
+
+  <!-- Tab: Information -->
+  <div class="tab-content active" id="tab-information">
+    <div class="info-grid" id="infoGrid">
+      <div class="info-item"><div class="label">العمر</div><div class="value" id="infoAge">--</div></div>
+      <div class="info-item"><div class="label">الطول</div><div class="value" id="infoHeight">--</div></div>
+      <div class="info-item"><div class="label">الوزن</div><div class="value" id="infoWeight">--</div></div>
+      <div class="info-item"><div class="label">الهدف</div><div class="value" id="infoGoal">--</div></div>
+      <div class="info-item"><div class="label">الخبرة</div><div class="value" id="infoExperience">--</div></div>
+      <div class="info-item"><div class="label">الجنس</div><div class="value" id="infoGender">--</div></div>
+      <div class="info-item"><div class="label">البريد</div><div class="value" id="infoEmail">--</div></div>
+      <div class="info-item"><div class="label">الهاتف</div><div class="value" id="infoPhone">--</div></div>
+      <div class="info-item"><div class="label">تاريخ التسجيل</div><div class="value" id="infoCreatedAt">--</div></div>
+      <div class="info-item"><div class="label">آخر دخول</div><div class="value" id="infoLastLogin">--</div></div>
+    </div>
+    <div class="empty-tab" id="infoEmpty" style="display:none;"><h3>لا توجد معلومات</h3></div>
+  </div>
+
+  <!-- Tab: Subscription -->
+  <div class="tab-content" id="tab-subscription">
+    <div id="subscriptionContent"></div>
+    <div class="empty-tab" id="subscriptionEmpty" style="display:none;"><h3>لا يوجد اشتراك</h3></div>
+  </div>
+
+  <!-- Tab: Coach -->
+  <div class="tab-content" id="tab-coach">
+    <div id="coachContent"></div>
+    <div class="empty-tab" id="coachEmpty" style="display:none;"><h3>بدون مدرب</h3><p>لم يتم تعيين مدرب لهذا المتدرب بعد.</p></div>
+  </div>
+
+  <!-- Tab: Workout Plans -->
+  <div class="tab-content" id="tab-workout_plans">
+    <div id="workoutPlansContent"></div>
+    <div class="empty-tab" id="workoutPlansEmpty" style="display:none;"><h3>لا توجد خطط تمارين</h3></div>
+  </div>
+
+  <!-- Tab: Diet Plans -->
+  <div class="tab-content" id="tab-diet_plans">
+    <div id="dietPlansContent"></div>
+    <div class="empty-tab" id="dietPlansEmpty" style="display:none;"><h3>لا توجد خطط تغذية</h3></div>
+  </div>
+
+  <!-- Tab: Progress -->
+  <div class="tab-content" id="tab-progress">
+    <div class="progress-stats" id="progressStats"></div>
+    <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">آخر الجلسات</h3>
+    <div id="progressSessions"></div>
+    <div class="empty-tab" id="progressEmpty" style="display:none;"><h3>لا توجد بيانات تقدم</h3></div>
+  </div>
+
+  <!-- Tab: Activity -->
+  <div class="tab-content" id="tab-activity">
+    <h3 style="font-size:0.9rem;font-weight:700;margin-bottom:12px;">آخر النشاطات</h3>
+    <div id="activityContent"></div>
+    <div class="empty-tab" id="activityEmpty" style="display:none;"><h3>لا توجد نشاطات</h3></div>
+  </div>
+
+  <!-- Tab: Private Notes -->
+  <div class="tab-content" id="tab-private_notes">
+    <div class="empty-tab"><h3>قريباً</h3><p>خاصية الملاحظات الخاصة قيد التطوير.</p></div>
+  </div>
+
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/dashboard-bindings.js"></script>
+<script src="js/navigation.js"></script>
+</body>
+</html>

@@ -21,6 +21,24 @@
     setTimeout(function () { toast.remove(); }, 4000);
   }
 
+  // Persist state to sessionStorage for navigation back
+  function saveState() {
+    try {
+      sessionStorage.setItem('ownerTraineesState', JSON.stringify(state));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadState() {
+    try {
+      const saved = sessionStorage.getItem('ownerTraineesState');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        Object.assign(state, parsed);
+        sessionStorage.removeItem('ownerTraineesState');
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   const state = {
     page: 1,
     limit: 20,
@@ -177,12 +195,12 @@
           + stats.join('')
           + '</div>'
           + '<div class="trainee-card-actions">'
-          + '<a href="trainee-profile.html?id=' + t.userId + '" class="btn btn-view">عرض</a>'
+          + '<a href="trainee-profile.html?id=' + t.userId + '" class="btn btn-view" onclick="saveState()">عرض</a>'
           + '<a href="trainee-form.html?userId=' + t.userId + '" class="btn btn-edit">تعديل</a>'
           + (isActive ? '<button class="btn btn-freeze" onclick="freezeTrainee(\'' + t.userId + '\')">تجميد</button>' : '')
           + (isFrozen ? '<button class="btn btn-unfreeze" onclick="unfreezeTrainee(\'' + t.userId + '\')">إلغاء التجميد</button>' : '')
-          + '<button class="btn btn-coach" onclick="assignCoach(\'' + t.userId + '\')">مدرب</button>'
-          + '<button class="btn btn-renew" onclick="renewTrainee(\'' + t.userId + '\')">تجديد</button>'
+          + '<button class="btn btn-coach" onclick="openCoachPicker(\'' + t.userId + '\')">مدرب</button>'
+          + '<button class="btn btn-renew" onclick="openPackagePicker(\'' + t.userId + '\')">تجديد</button>'
           + (isSuspended ? '<button class="btn btn-restore" onclick="restoreTrainee(\'' + t.userId + '\')">استعادة</button>' : '<button class="btn btn-suspend" onclick="suspendTrainee(\'' + t.userId + '\')">إيقاف</button>')
           + '<button class="btn btn-delete" onclick="softDeleteTrainee(\'' + t.userId + '\')">حذف</button>'
           + '<button class="btn btn-chat" onclick="openChat(\'' + t.userId + '\')">محادثة</button>'
@@ -209,7 +227,131 @@
     loadList();
   };
 
-  // Quick actions
+  // ==================== COACH PICKER DIALOG ====================
+
+  window.openCoachPicker = async function (userId) {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+
+    const dialog = document.createElement('div');
+    dialog.style.cssText = 'background:var(--surface);border-radius:20px;padding:24px;max-width:600px;width:90%;max-height:80vh;overflow-y:auto;border:1px solid var(--border);';
+    dialog.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">'
+      + '<h3 style="font-size:1.1rem;font-weight:700;">اختيار مدرب</h3>'
+      + '<button onclick="this.closest(\'div[style]\').parentElement.remove()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">x</button>'
+      + '</div>'
+      + '<input type="text" id="coachPickerSearch" placeholder="بحث باسم المدرب..." style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:12px;margin-bottom:12px;background:var(--surface);color:var(--text);">'
+      + '<div id="coachPickerList" style="min-height:100px;"><div style="text-align:center;padding:20px;color:var(--text-secondary);">جاري التحميل...</div></div>';
+
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+
+    async function loadCoaches(search) {
+      const list = document.getElementById('coachPickerList');
+      if (!list) return;
+      list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);">جاري التحميل...</div>';
+      try {
+        const qs = search ? '?search=' + encodeURIComponent(search) : '';
+        const coaches = await safeFetch('/owner/trainees/coaches/available' + qs);
+        const items = Array.isArray(coaches) ? coaches : [];
+        if (items.length === 0) {
+          list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);">لا يوجد مدربين متاحين</div>';
+          return;
+        }
+        list.innerHTML = items.map(c => {
+          const certs = (c.certificates || []).map(cert => cert.name).join(', ');
+          return '<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:12px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);" onclick="selectCoach(\'' + userId + '\',\'' + c.coachId + '\')">'
+            + '<div style="width:40px;height:40px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;flex-shrink:0;">' + (c.name || '?')[0] + '</div>'
+            + '<div style="flex:1;">'
+            + '<div style="font-weight:600;font-size:0.9rem;">' + (c.name || '') + '</div>'
+            + '<div style="font-size:0.75rem;color:var(--text-secondary);">' + (c.specialization || '') + (c.yearsOfExperience ? ' | ' + c.yearsOfExperience + ' سنة' : '') + '</div>'
+            + (certs ? '<div style="font-size:0.7rem;color:var(--text-secondary);">' + certs + '</div>' : '')
+            + '<div style="font-size:0.7rem;color:var(--text-secondary);">' + (c.coachType || '') + (c.gymName ? ' | ' + c.gymName : '') + '</div>'
+            + '</div>'
+            + '<button style="padding:6px 14px;border-radius:8px;background:var(--primary);color:white;border:none;font-weight:600;font-size:0.75rem;cursor:pointer;">اختيار</button>'
+            + '</div>';
+        }).join('');
+      } catch (err) {
+        list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--danger);">فشل تحميل المدربين</div>';
+      }
+    }
+
+    document.getElementById('coachPickerSearch').addEventListener('input', function () {
+      loadCoaches(this.value);
+    });
+
+    loadCoaches('');
+  };
+
+  window.selectCoach = async function (userId, coachId) {
+    try {
+      await safeFetch('/owner/trainees/' + userId + '/coach', { method: 'PUT', body: JSON.stringify({ coachId }) });
+      showToast('تم تعيين المدرب', 'success');
+      document.querySelector('div[style*="position:fixed"][style*="z-index:9999"]')?.remove();
+      loadList();
+    } catch (err) { showToast(err.message || 'فشل', 'error'); }
+  };
+
+  // ==================== PACKAGE PICKER DIALOG ====================
+
+  window.openPackagePicker = async function (userId) {
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;';
+    overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+
+    const dialog = document.createElement('div');
+    dialog.style.cssText = 'background:var(--surface);border-radius:20px;padding:24px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;border:1px solid var(--border);';
+    dialog.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">'
+      + '<h3 style="font-size:1.1rem;font-weight:700;">تجديد الاشتراك</h3>'
+      + '<button onclick="this.closest(\'div[style]\').parentElement.remove()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">x</button>'
+      + '</div>'
+      + '<div id="packagePickerList" style="min-height:100px;"><div style="text-align:center;padding:20px;color:var(--text-secondary);">جاري التحميل...</div></div>';
+
+    overlay.appendChild(dialog);
+    document.body.appendChild(overlay);
+
+    try {
+      const packages = await safeFetch('/owner/trainees/packages/available');
+      const items = Array.isArray(packages) ? packages : [];
+      const list = document.getElementById('packagePickerList');
+      if (!list) return;
+
+      if (items.length === 0) {
+        list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-secondary);">لا توجد باقات متاحة</div>';
+        return;
+      }
+
+      list.innerHTML = items.map(p => {
+        return '<div style="display:flex;align-items:center;gap:12px;padding:16px;background:var(--bg);border-radius:12px;margin-bottom:8px;cursor:pointer;border:1px solid var(--border);" onclick="selectPackage(\'' + userId + '\',\'' + p.id + '\')">'
+          + '<div style="flex:1;">'
+          + '<div style="font-weight:700;font-size:0.95rem;">' + (p.nameAr || p.name) + '</div>'
+          + '<div style="font-size:0.75rem;color:var(--text-secondary);">' + p.months + ' شهر' + (p.hasCoach ? ' | مع مدرب' : '') + '</div>'
+          + (p.description ? '<div style="font-size:0.7rem;color:var(--text-secondary);">' + p.description + '</div>' : '')
+          + '</div>'
+          + '<div style="text-align:left;">'
+          + '<div style="font-weight:800;font-size:1.1rem;color:var(--primary);">' + p.price + '</div>'
+          + '<div style="font-size:0.65rem;color:var(--text-secondary);">ج.م</div>'
+          + '</div>'
+          + '<button style="padding:6px 14px;border-radius:8px;background:var(--primary);color:white;border:none;font-weight:600;font-size:0.75rem;cursor:pointer;">اختيار</button>'
+          + '</div>';
+      }).join('');
+    } catch (err) {
+      const list = document.getElementById('packagePickerList');
+      if (list) list.innerHTML = '<div style="text-align:center;padding:20px;color:var(--danger);">فشل تحميل الباقات</div>';
+    }
+  };
+
+  window.selectPackage = async function (userId, packageId) {
+    try {
+      await safeFetch('/owner/trainees/' + userId + '/renew', { method: 'POST', body: JSON.stringify({ packageId }) });
+      showToast('تم تجديد الاشتراك', 'success');
+      document.querySelector('div[style*="position:fixed"][style*="z-index:9999"]')?.remove();
+      loadList();
+    } catch (err) { showToast(err.message || 'فشل', 'error'); }
+  };
+
+  // ==================== QUICK ACTIONS ====================
+
   window.freezeTrainee = async function (userId) {
     const reason = prompt('سبب التجميد:');
     if (reason === null) return;
@@ -225,26 +367,6 @@
     try {
       await safeFetch('/owner/trainees/' + userId + '/unfreeze', { method: 'POST' });
       showToast('تم إلغاء التجميد', 'success');
-      loadList();
-    } catch (err) { showToast(err.message || 'فشل', 'error'); }
-  };
-
-  window.assignCoach = async function (userId) {
-    const coachId = prompt('معرف المدرب (Coach Profile ID):');
-    if (!coachId) return;
-    try {
-      await safeFetch('/owner/trainees/' + userId + '/coach', { method: 'PUT', body: JSON.stringify({ coachId }) });
-      showToast('تم تعيين المدرب', 'success');
-      loadList();
-    } catch (err) { showToast(err.message || 'فشل', 'error'); }
-  };
-
-  window.renewTrainee = async function (userId) {
-    const packageId = prompt('معرف الباقة (Package ID):');
-    if (!packageId) return;
-    try {
-      await safeFetch('/owner/trainees/' + userId + '/renew', { method: 'POST', body: JSON.stringify({ packageId }) });
-      showToast('تم تجديد الاشتراك', 'success');
       loadList();
     } catch (err) { showToast(err.message || 'فشل', 'error'); }
   };
@@ -284,8 +406,24 @@
   function init() {
     if (!API().requireAuth('owner')) return;
 
+    // Restore saved state from navigation back
+    loadState();
+
     loadDashboardCards();
     loadList();
+
+    // Restore UI state
+    const subEl = document.getElementById('filterSubscription');
+    const coachEl = document.getElementById('filterCoach');
+    const searchEl = document.getElementById('traineeSearch');
+    if (subEl) subEl.value = state.subscriptionStatus;
+    if (coachEl) coachEl.value = state.coachAssigned;
+    if (searchEl) searchEl.value = state.search;
+
+    // Update chips to match restored state
+    document.querySelectorAll('.trainee-chip').forEach(function (chip) {
+      chip.classList.toggle('active', chip.dataset.filter === state.activeFilter);
+    });
 
     const searchInput = document.getElementById('traineeSearch');
     if (searchInput) {

@@ -1,11 +1,15 @@
-# Sprint 17.3.1 — Trainee Module Corrections
+# Sprint 17.3 — Final Hardening
 
 ## Tasks
-- [x] 1. Remove owner-trainees-v2.html, update owner-trainees.html with new implementation
-- [x] 2. Create super-owner-trainees.html (full page, not just extra fields)
-- [x] 3. Verify freeze model (no business logic, just status/freezeDate/resumeDate/reason/createdBy)
-- [x] 4. Add Suspend, Restore, Soft Delete to owner actions
-- [x] 5. Create separate JS files: owner-trainees.js, super-owner-trainees.js, trainee-profile.js
-- [x] 6. Remove trainee module code from dashboard-bindings.js
-- [x] 7. Verify drill-down: trainee-profile.html?id= on every card
-- [x] 8. Final audit: remove dead code, unused CSS, dead imports, dead endpoints
+- [ ] 1. Coach Picker dialog (replace prompt-based assignment)
+- [ ] 2. Package Picker dialog (replace prompt-based renew)
+- [ ] 3. Full Freeze History in Subscription tab
+- [ ] 4. Subscription Timeline (chronological)
+- [ ] 5. Verify Suspend business rules
+- [ ] 6. Verify Soft Delete
+- [ ] 7. Navigation persistence (back from profile preserves search/filters/page)
+- [ ] 8. Search persistence (search, filters, pagination, sorting)
+- [ ] 9. KPI card drill-down verification
+- [ ] 10. Activity Timeline expansion
+- [ ] 11. Security audit (backend authorization)
+- [ ] 12. Repository cleanup (console.log, debugger, TODO, FIXME, mock, fake, sample)

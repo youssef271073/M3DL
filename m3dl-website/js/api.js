@@ -265,6 +265,18 @@ const API = {
     const qs = new URLSearchParams(params).toString();
     return this.request(`/super-owner/financial/transactions${qs ? '?' + qs : ''}`);
   },
+
+  getOwnerFinancialTransaction(id) {
+    return this.request(`/owner/financial/transactions/${id}`);
+  },
+
+  getSuperOwnerFinancialTransaction(id) {
+    return this.request(`/super-owner/financial/transactions/${id}`);
+  },
+
+  getSuperOwnerFinancialAnalytics() {
+    return this.request('/super-owner/financial/analytics');
+  },
 };
 
 export default API;

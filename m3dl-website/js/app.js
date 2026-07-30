@@ -1833,7 +1833,7 @@ function renderTerms() {
 }
 
 // ============================================
-// PAGE: OWNER FINANCIAL (Sprint 17.5)
+// PAGE: OWNER FINANCIAL (Sprint 17.5 + 17.6)
 // ============================================
 function renderOwnerFinancial() {
   return html`
@@ -1846,16 +1846,52 @@ function renderOwnerFinancial() {
     </section>
     <section class="section">
       <div class="container">
+        <!-- Date Range Filter -->
+        <div class="of-date-range" id="ofDateRange">
+          <div class="of-date-presets">
+            <button class="of-date-btn active" data-range="thisMonth" onclick="setDateRange('thisMonth', this)">هذا الشهر</button>
+            <button class="of-date-btn" data-range="today" onclick="setDateRange('today', this)">اليوم</button>
+            <button class="of-date-btn" data-range="last7" onclick="setDateRange('last7', this)">آخر 7 أيام</button>
+            <button class="of-date-btn" data-range="lastMonth" onclick="setDateRange('lastMonth', this)">الشهر الماضي</button>
+            <button class="of-date-btn" data-range="quarter" onclick="setDateRange('quarter', this)">الربع الحالي</button>
+            <button class="of-date-btn" data-range="thisYear" onclick="setDateRange('thisYear', this)">هذه السنة</button>
+          </div>
+          <div class="of-date-custom">
+            <input type="date" class="of-date-input" id="ofDateFrom" />
+            <span class="of-date-sep">إلى</span>
+            <input type="date" class="of-date-input" id="ofDateTo" />
+            <button class="btn btn-sm btn-primary" onclick="applyCustomDateRange()">تطبيق</button>
+          </div>
+        </div>
+
         <!-- A) Monthly Summary -->
         <div class="of-kpis-grid" id="ofKpis">
-          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">إيرادات هذا الشهر</div></div>
-          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">حصتك (Net)</div></div>
+          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">إيرادات الفترة</div></div>
+          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">صافي الربح</div></div>
           <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">حصة المنصة</div></div>
           <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">حصة المدربين</div></div>
-          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">رسوم الاشتراك الشهري</div></div>
-          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">المبلغ الصافي المدفوع</div></div>
-          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">إجمالي الإيرادات (كل الوقت)</div></div>
-          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">المدفوعات المعلقة</div></div>
+          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">مصروفات الفترة</div></div>
+          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">رسوم الاشتراك</div></div>
+          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">إجمالي الإيرادات</div></div>
+          <div class="of-kpi-card skeleton"><div class="of-kpi-value">...</div><div class="of-kpi-label">مدفوعات معلقة</div></div>
+        </div>
+
+        <!-- B) Charts Row -->
+        <div class="of-charts-row">
+          <div class="of-chart-card">
+            <h3 class="of-chart-title">الإيرادات الشهرية</h3>
+            <canvas id="ofLineChart" class="of-chart-canvas"></canvas>
+          </div>
+          <div class="of-chart-card">
+            <h3 class="of-chart-title">مصادر الإيرادات</h3>
+            <canvas id="ofDoughnutChart" class="of-chart-canvas"></canvas>
+          </div>
+        </div>
+        <div class="of-charts-row">
+          <div class="of-chart-card of-chart-card-full">
+            <h3 class="of-chart-title">الإيرادات vs المصروفات</h3>
+            <canvas id="ofStackedChart" class="of-chart-canvas"></canvas>
+          </div>
         </div>
 
         <!-- B) Revenue Breakdown -->
@@ -1867,14 +1903,6 @@ function renderOwnerFinancial() {
             <div class="of-breakdown-card skeleton"><div class="of-breakdown-value">...</div><div class="of-breakdown-label">إيرادات أخرى</div></div>
             <div class="of-breakdown-card skeleton"><div class="of-breakdown-value">...</div><div class="of-breakdown-label">أرباح المدربين</div></div>
             <div class="of-breakdown-card skeleton"><div class="of-breakdown-value">...</div><div class="of-breakdown-label">أرباح المنصة</div></div>
-          </div>
-        </div>
-
-        <!-- Monthly Trend -->
-        <div class="of-section">
-          <h2 class="of-section-title">الاتجاه الشهري</h2>
-          <div class="of-trend-container" id="ofTrend">
-            <div class="of-loading">جاري تحميل البيانات...</div>
           </div>
         </div>
 
@@ -1890,6 +1918,7 @@ function renderOwnerFinancial() {
               <option value="other">أخرى</option>
             </select>
             <button class="btn btn-primary btn-sm" onclick="loadOwnerFinancialTransactions()">بحث</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadOwnerFinancialDashboard()">إعادة تحميل</button>
           </div>
           <div class="of-table-container" id="ofTransactions">
             <div class="of-loading">جاري تحميل المعاملات...</div>
@@ -2038,6 +2067,127 @@ function formatCurrency(amount) {
   const num = typeof amount === 'number' ? amount : 0;
   return num.toLocaleString('ar-EG', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' ج.م';
 }
+
+// ============================================
+// DATE RANGE FILTER
+// ============================================
+window.__dateRange = { from: '', to: '' };
+
+window.setDateRange = function(range, btn) {
+  const now = new Date();
+  let from, to;
+
+  switch (range) {
+    case 'today':
+      from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      to = new Date(from);
+      break;
+    case 'last7':
+      from = new Date(now.getTime() - 7 * 86400000);
+      to = now;
+      break;
+    case 'lastMonth':
+      from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      to = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
+      break;
+    case 'quarter':
+      const qStart = Math.floor(now.getMonth() / 3) * 3;
+      from = new Date(now.getFullYear(), qStart, 1);
+      to = now;
+      break;
+    case 'thisYear':
+      from = new Date(now.getFullYear(), 0, 1);
+      to = now;
+      break;
+    default: // thisMonth
+      from = new Date(now.getFullYear(), now.getMonth(), 1);
+      to = now;
+      break;
+  }
+
+  window.__dateRange.from = from.toISOString().split('T')[0];
+  window.__dateRange.to = to.toISOString().split('T')[0];
+
+  // Update button states
+  document.querySelectorAll('.of-date-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  loadOwnerFinancialDashboard();
+};
+
+window.applyCustomDateRange = function() {
+  const from = document.getElementById('ofDateFrom')?.value;
+  const to = document.getElementById('ofDateTo')?.value;
+  if (!from || !to) return;
+  window.__dateRange.from = from;
+  window.__dateRange.to = to;
+  document.querySelectorAll('.of-date-btn').forEach(b => b.classList.remove('active'));
+  loadOwnerFinancialDashboard();
+};
+
+// ============================================
+// TRANSACTION DETAILS MODAL
+// ============================================
+window.openTransactionModal = async function(transactionId) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="modal-card of-modal">
+      <div class="of-modal-loading">جاري تحميل التفاصيل...</div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.remove();
+  });
+
+  try {
+    const res = await API.getOwnerFinancialTransaction(transactionId);
+    if (!res.success || !res.data) {
+      overlay.querySelector('.of-modal-loading').innerHTML = 'حدث خطأ في تحميل التفاصيل';
+      return;
+    }
+    const d = res.data;
+    overlay.querySelector('.modal-card').innerHTML = `
+      <div class="of-modal-header">
+        <h2>تفاصيل المعاملة</h2>
+        <button class="of-modal-close" onclick="this.closest('.modal-overlay').remove()">&times;</button>
+      </div>
+      <div class="of-modal-body">
+        <div class="of-modal-section">
+          <h4>عام</h4>
+          <div class="of-modal-row"><span class="of-modal-label">رقم المعاملة</span><span class="of-modal-value">${d.id.slice(0, 8)}...</span></div>
+          <div class="of-modal-row"><span class="of-modal-label">الحالة</span><span class="of-modal-value of-status-paid">مكتمل</span></div>
+          <div class="of-modal-row"><span class="of-modal-label">الفئة</span><span class="of-modal-value">${d.category}</span></div>
+          <div class="of-modal-row"><span class="of-modal-label">المبلغ</span><span class="of-modal-value">${formatCurrency(d.amount)}</span></div>
+          <div class="of-modal-row"><span class="of-modal-label">تاريخ الإنشاء</span><span class="of-modal-value">${formatDate(d.createdAt)}</span></div>
+          <div class="of-modal-row"><span class="of-modal-label">آخر تحديث</span><span class="of-modal-value">${formatDate(d.updatedAt)}</span></div>
+        </div>
+        <div class="of-modal-section">
+          <h4>العضو</h4>
+          <div class="of-modal-row"><span class="of-modal-label">الاسم</span><span class="of-modal-value">${d.member.name}</span></div>
+          <div class="of-modal-row"><span class="of-modal-label">البريد</span><span class="of-modal-value">${d.member.email}</span></div>
+        </div>
+        <div class="of-modal-section">
+          <h4>الصالة</h4>
+          <div class="of-modal-row"><span class="of-modal-label">اسم الصالة</span><span class="of-modal-value">${d.gym.name}</span></div>
+          <div class="of-modal-row"><span class="of-modal-label">الفرع</span><span class="of-modal-value">${d.branch.name}</span></div>
+        </div>
+        <div class="of-modal-section">
+          <h4>الدفع</h4>
+          <div class="of-modal-row"><span class="of-modal-label">المرجع</span><span class="of-modal-value">${d.payment.reference}</span></div>
+        </div>
+        <div class="of-modal-section">
+          <h4>ملاحظات</h4>
+          <div class="of-modal-row"><span class="of-modal-label">الوصف</span><span class="of-modal-value">${d.notes.description}</span></div>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    overlay.querySelector('.of-modal-loading').innerHTML = 'حدث خطأ في تحميل التفاصيل';
+  }
+};
 
 // ============================================
 // GLOBAL FUNCTIONS (exposed to HTML onclick)

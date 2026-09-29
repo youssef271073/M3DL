@@ -1,0 +1,57 @@
+[bootstrap] created clean database m3dl_test
+✅ Database connected
+  >> running 1
+[18:46:59] [33mwarn[39m: [Scheduler] Clearing stale lock 'lock_expired_subscription_check' (age 3h > 2h) | {"service":"m3dl-backend"}
+[18:46:59] [32minfo[39m: [Scheduler] Recovered startup: cleared 1 stale lock(s) | {"service":"m3dl-backend"}
+[18:46:59] [33mwarn[39m: [Scheduler] Reclaimed stale lock 'lock_expired_subscription_check' (held 496672h > 2h TTL) | {"service":"m3dl-backend"}
+[18:46:59] [32minfo[39m: Deactivated 1 expired subscriptions at 2026-08-29T15:46:59.167Z | {"service":"m3dl-backend"}
+prisma:error 
+Invalid `prisma.notificationPreference.findUnique()` invocation in
+D:\m3dll\m3dl-backend\src\services\notification.service.js:543:54
+
+  540 
+  541 // Respect the user's preference for this category (default: enabled).
+  542 try {
+→ 543   const pref = await prisma.notificationPreference.findUnique({
+          where: {
+            userId: "6259fddc-3d62-4d4f-83ca-f87dcd1a1d49"
+          },
+          select: {
+            system: true,
+            ~~~~~~
+        ?   id?: true,
+        ?   userId?: true,
+        ?   email?: true,
+        ?   push?: true,
+        ?   payments?: true,
+        ?   chat?: true,
+        ?   broadcast?: true,
+        ?   security?: true,
+        ?   membership?: true,
+        ?   chatSoundEnabled?: true,
+        ?   chatSoundVolume?: true,
+        ?   chatSoundId?: true,
+        ?   createdAt?: true,
+        ?   updatedAt?: true,
+        ?   user?: true
+          }
+        })
+
+Unknown field `system` for select statement on model `NotificationPreference`. Available options are marked with ?.
+[18:46:59] [33mwarn[39m: [NotificationService] Preference lookup failed for notifyUser | user=6259fddc-3d62-4d4f-83ca-f87dcd1a1d49 | {"service":"m3dl-backend","category":"system","error":"\nInvalid `prisma.notificationPreference.findUnique()` invocation in\nD:\\m3dll\\m3dl-backend\\src\\services\\notification.service.js:543:54\n\n  540 \n  541 // Respect the user's preference for this category (default: enabled).\n  542 try {\n→ 543   const pref = await prisma.notificationPreference.findUnique({\n          where: {\n            userId: \"6259fddc-3d62-4d4f-83ca-f87dcd1a1d49\"\n          },\n          select: {\n            system: true,\n            ~~~~~~\n        ?   id?: true,\n        ?   userId?: true,\n        ?   email?: true,\n        ?   push?: true,\n        ?   payments?: true,\n        ?   chat?: true,\n        ?   broadcast?: true,\n        ?   security?: true,\n        ?   membership?: true,\n        ?   chatSoundEnabled?: true,\n        ?   chatSoundVolume?: true,\n        ?   chatSoundId?: true,\n        ?   createdAt?: true,\n        ?   updatedAt?: true,\n        ?   user?: true\n          }\n        })\n\nUnknown field `system` for select statement on model `NotificationPreference`. Available options are marked with ?."}
+
+================ INTEGRATION TEST REPORT ================
+  [PASS] 1. Chat: non-participant -> 403  ->  participant ok; outsider 403
+  [PASS] 2. Payment approval after 30h -> 200  ->  HTTP 200
+  [PASS] 3. IDOR: Owner A accessing Gym B resource -> 403  ->  cross-gym denied 403
+  [PASS] 4. Duplicate payment -> same ID returned  ->  first=201, duplicate=200, same id=true
+  [PASS] 5. OTP 6th attempt -> 429 with Retry-After 30  ->  HTTP 429, Retry-After=30
+  [PASS] 6+12. Expired subscription deactivated + stale DB lock cleared  ->  cleared=1, expired isActive=false
+  [PASS] 7. Notification XSS: <script> in senderName -> stripped  ->  "alert(1)Coach Bob"
+  [PASS] 8. Soft-delete sets deletedAt, restore clears it  ->  set=true cleared=true
+  [PASS] 9. Pagination: limit=999999 clamped to 200 + envelope has pagination  ->  clamped=200, hasMore=true
+  [PASS] 10. Upload: .exe (application/x-msdownload) -> 400  ->  400 INVALID_FILE_TYPE
+  [PASS] 11. Notification relative URL: /admin -> 400, /dashboard OK, query/fragment/traversal rejected  ->  whitelist + 4 rejections pass
+========================================================
+Total: 11 | Passed: 11 | Failed: 0
+Test database: m3dl_test

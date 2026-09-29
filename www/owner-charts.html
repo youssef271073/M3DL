@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - التحليلات</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    .chart-card {
+      background: var(--panel);
+      border-radius: 22px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-soft);
+      animation: fadeInUp 0.5s ease-out;
+      transition: var(--transition-normal);
+    }
+
+    .chart-card:hover {
+      box-shadow: var(--shadow-strong);
+      transform: translateY(-2px);
+    }
+
+    .chart-card h3 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      color: var(--nav-light);
+    }
+
+    .insight-card {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-right: 4px solid var(--secondary);
+    }
+
+    .insight-card h4 {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--nav-light);
+    }
+
+    .insight-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body class="owner-page" data-m3dl-page="owner-charts">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <section class="page-header">
+      <h1>التحليلات والإحصائيات</h1>
+    </section>
+
+    <!-- Stats -->
+    <section class="owner-stats-grid">
+      <div class="owner-stat-card">
+        <h3>إجمالي المتدربين</h3>
+        <p id="totalTrainees">--</p>
+      </div>
+      <div class="owner-stat-card">
+        <h3>المتدربين النشطين</h3>
+        <p id="activeTrainees">--</p>
+      </div>
+      <div class="owner-stat-card">
+        <h3>الاشتراكات المنتهية</h3>
+        <p id="expiredTrainees">--</p>
+      </div>
+      <div class="owner-stat-card">
+        <h3>عدد الكوتشز</h3>
+        <p id="totalCoaches">--</p>
+      </div>
+      <div class="owner-stat-card">
+        <h3><img src="svg/discount.png" alt="Discount" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> إجمالي الخصومات</h3>
+        <p id="totalDiscounts">--</p>
+      </div>
+    </section>
+
+    <!-- Monthly Growth Chart -->
+    <section class="chart-card">
+      <h3>النمو الشهري للمشتركين</h3>
+      <div class="bar-chart" id="growthChart" style="display: flex; align-items: flex-end; justify-content: space-between; height: 200px; padding: 20px 0; border-bottom: 2px solid var(--border);">
+        <div class="bar-chart-item" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
+          <div class="bar-chart-value" style="font-size: 12px; margin-bottom: 4px; font-weight: bold;">--</div>
+          <div class="bar-chart-bar" style="width: 40px; height: 20px; background: linear-gradient(to top, var(--nav-light), var(--accent)); border-radius: 6px 6px 0 0; opacity: 0.8; transition: height 0.5s ease;"></div>
+          <div class="bar-chart-label" style="font-size: 13px; color: var(--muted); margin-top: 8px;">يناير</div>
+        </div>
+        <div class="bar-chart-item" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
+          <div class="bar-chart-value" style="font-size: 12px; margin-bottom: 4px; font-weight: bold;">--</div>
+          <div class="bar-chart-bar" style="width: 40px; height: 20px; background: linear-gradient(to top, var(--nav-light), var(--accent)); border-radius: 6px 6px 0 0; opacity: 0.8; transition: height 0.5s ease;"></div>
+          <div class="bar-chart-label" style="font-size: 13px; color: var(--muted); margin-top: 8px;">فبراير</div>
+        </div>
+        <div class="bar-chart-item" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
+          <div class="bar-chart-value" style="font-size: 12px; margin-bottom: 4px; font-weight: bold;">--</div>
+          <div class="bar-chart-bar" style="width: 40px; height: 20px; background: linear-gradient(to top, var(--nav-light), var(--accent)); border-radius: 6px 6px 0 0; opacity: 0.8; transition: height 0.5s ease;"></div>
+          <div class="bar-chart-label" style="font-size: 13px; color: var(--muted); margin-top: 8px;">مارس</div>
+        </div>
+        <div class="bar-chart-item" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
+          <div class="bar-chart-value" style="font-size: 12px; margin-bottom: 4px; font-weight: bold;">--</div>
+          <div class="bar-chart-bar" style="width: 40px; height: 20px; background: linear-gradient(to top, var(--nav-light), var(--accent)); border-radius: 6px 6px 0 0; opacity: 0.8; transition: height 0.5s ease;"></div>
+          <div class="bar-chart-label" style="font-size: 13px; color: var(--muted); margin-top: 8px;">أبريل</div>
+        </div>
+        <div class="bar-chart-item" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
+          <div class="bar-chart-value" style="font-size: 12px; margin-bottom: 4px; font-weight: bold;">--</div>
+          <div class="bar-chart-bar" style="width: 40px; height: 20px; background: linear-gradient(to top, var(--nav-light), var(--accent)); border-radius: 6px 6px 0 0; opacity: 0.8; transition: height 0.5s ease;"></div>
+          <div class="bar-chart-label" style="font-size: 13px; color: var(--muted); margin-top: 8px;">مايو</div>
+        </div>
+        <div class="bar-chart-item" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;">
+          <div class="bar-chart-value" style="font-size: 12px; margin-bottom: 4px; font-weight: bold;">--</div>
+          <div class="bar-chart-bar" style="width: 40px; height: 20px; background: linear-gradient(to top, var(--nav-light), var(--accent)); border-radius: 6px 6px 0 0; opacity: 0.8; transition: height 0.5s ease;"></div>
+          <div class="bar-chart-label" style="font-size: 13px; color: var(--muted); margin-top: 8px;">يونيو</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Column -->
+    <div class="owner-main-grid">
+      <section class="panel">
+        <div class="section-head">
+          <h2>أفضل الكوتشز</h2>
+          <span class="badge blue-badge">Coaches</span>
+        </div>
+        <div id="topCoachesChart" class="owner-summary-list">
+          <div class="empty-state" style="padding: 20px 0; text-align: center;">
+            <div class="empty-state-icon" style="font-size: 32px; opacity: 0.5;"><img src="svg/exercise.png" alt="Exercise" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+            <div class="empty-state-title" style="font-size: 14px; color: var(--muted);">سيتم عرض الكوتشز الأكثر نشاطاً هنا</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>أكثر الخطط استخدامًا</h2>
+          <span class="badge orange-badge">Plans</span>
+        </div>
+        <div id="topPlansChart" class="owner-summary-list">
+          <div class="empty-state" style="padding: 20px 0; text-align: center;">
+            <div class="empty-state-icon" style="font-size: 32px; opacity: 0.5;"><img src="svg/plans.png" alt="Plans" style="width:32px;height:32px;opacity:0.5;" /></div>
+            <div class="empty-state-title" style="font-size: 14px; color: var(--muted);">لا توجد خطط مسجلة حالياً</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Quick Insights -->
+    <section class="chart-card">
+      <h3>ملخص سريع وتحليلات ذكية</h3>
+      <div id="insightsList">
+        <div class="insight-card">
+          <h4><img src="svg/best.png" alt="Best" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> أفضل كوتش</h4>
+          <p>سيتم عرضه هنا تلقائياً بناءً على تقييمات المتدربين ومستوى التزامهم.</p>
+        </div>
+        <div class="insight-card">
+          <h4> الخطة الأقوى</h4>
+          <p>سيتم تحليل الخطط التدريبية الأكثر استخداماً ومعدل إكمال التمارين داخلها.</p>
+        </div>
+        <div class="insight-card">
+          <h4><span style="display:inline-block;width:10 حالة الاشتراكات</h4>
+          <p>متابعة فورية لنسبة المشتركين النشطين مقارنة بالمنتهية اشتراكاتهم لتنشيط العروض.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

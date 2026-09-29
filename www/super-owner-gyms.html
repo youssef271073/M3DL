@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - إدارة الجيمات (المالك العام)</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    .gym-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; transition: all 0.2s ease; }
+    .gym-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .gym-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .gym-logo { width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 20px; color: #fff; flex-shrink: 0; }
+    .gym-card-info h3 { font-size: 0.95rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .gym-card-info p { font-size: 0.75rem; color: var(--text-secondary); }
+    .gym-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .gym-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+    .gym-badge.active { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+    .gym-badge.inactive { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .gym-meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .gym-meta-item { display: inline-flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--text-secondary); }
+    .gym-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .gym-actions .btn { font-size: 0.75rem; padding: 6px 12px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-pill { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; font-size: 13px; transition: all 0.2s; }
+    .filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .filter-pill:hover { border-color: var(--primary); }
+    .gym-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .gym-table th { text-align: right; padding: 10px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+    .gym-table td { padding: 10px; border-bottom: 1px solid var(--border-light); vertical-align: middle; }
+    .gym-table tr:hover td { background: rgba(37,99,235,0.04); }
+    .bulk-bar.hidden { display: none; }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="super-owner-gyms">
+
+<div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+
+    <!-- Header -->
+    <section class="page-header">
+      <h1>إدارة الجيمات</h1>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="badge blue-badge" id="totalGymsBadge">0 جيم</span>
+        <button class="btn" style="padding:8px 14px;" onclick="loadGyms(1)">تحديث</button>
+      </div>
+    </section>
+
+    <!-- Dashboard KPIs -->
+    <section class="owner-stats-grid">
+      <div class="stat-card"><div class="stat-icon blue">🏢</div><div class="stat-label">إجمالي الجيمات</div><div class="stat-value" id="statTotal">--</div></div>
+      <div class="stat-card"><div class="stat-icon green">✔</div><div class="stat-label">نشطة</div><div class="stat-value" id="statActive">--</div></div>
+      <div class="stat-card"><div class="stat-icon red">⛔</div><div class="stat-label">موقوفة</div><div class="stat-value" id="statSuspended">--</div></div>
+      <div class="stat-card"><div class="stat-icon amber">💰</div><div class="stat-label">إجمالي الإيرادات</div><div class="stat-value" id="statRevenue">--</div></div>
+    </section>
+
+    <!-- Filters -->
+    <section class="panel" style="border-radius:18px;">
+      <div class="section-head">
+        <div><h2>بحث وتصفية</h2><p>بحث بالاسم / المالك / الهاتف أو تصفية حسب الحالة والمدينة</p></div>
+      </div>
+      <div class="content-section">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="بحث باسم الجيم أو المالك أو الهاتف..." oninput="debounceSearch()" />
+        </div>
+        <div class="filter-bar">
+          <button class="filter-pill active" data-filter="all" onclick="filterByStatus('all')">الكل</button>
+          <button class="filter-pill" data-filter="active" onclick="filterByStatus('active')">نشط</button>
+          <button class="filter-pill" data-filter="inactive" onclick="filterByStatus('inactive')">موقوف</button>
+          <select id="cityFilter" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);" onchange="loadGyms(1)">
+            <option value="">كل المدن</option>
+          </select>
+          <select id="governorateFilter" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);" onchange="loadGyms(1)">
+            <option value="">كل المحافظات</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- View toggle -->
+    <div class="filter-bar">
+      <button class="filter-pill active" id="viewCards" data-view="cards" onclick="setView('cards')">كروت</button>
+      <button class="filter-pill" id="viewTable" data-view="table" onclick="setView('table')">جدول</button>
+    </div>
+
+    <!-- List -->
+    <section class="content-section">
+      <div class="section-head"><h2>قائمة الجيمات</h2><span class="badge blue-badge" id="gymsCount">0</span></div>
+      <div class="select-all-row" style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);margin-bottom:8px;">
+        <input type="checkbox" class="gym-checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" />
+        <span>تحديد الكل</span>
+        <span style="font-size:0.85rem;color:var(--text-secondary);" id="selectedCount">0 مختار</span>
+      </div>
+      <div id="gymsListContainer">
+        <div class="empty-state"><h3>جاري تحميل الجيمات...</h3></div>
+      </div>
+      <div class="trainee-pagination" id="pagination">
+        <button id="prevPage" onclick="changePage(currentPage-1)" disabled>السابق</button>
+        <span class="page-info" id="pageInfo">الصفحة 1 من 1</span>
+        <button id="nextPage" onclick="changePage(currentPage+1)" disabled>التالي</button>
+      </div>
+    </section>
+
+    <!-- Bulk bar -->
+    <div class="bulk-bar" id="bulkBar" style="display:none;">
+      <span id="bulkCount">0 مختار</span>
+      <button class="btn" style="background:#dc2626;color:#fff;" onclick="bulkAction('suspend')">إيقاف المختار</button>
+      <button class="btn" style="background:#16a34a;color:#fff;" onclick="bulkAction('reactivate')">تفعيل المختار</button>
+      <button class="btn" onclick="clearSelection()">إلغاء</button>
+    </div>
+  </main>
+
+  <!-- Gym Profile Modal -->
+  <div class="modal-overlay" id="gymProfileModal" style="display:none;">
+    <div class="modal" style="max-width:600px; max-height:88vh; overflow-y:auto;">
+      <div class="modal-header">
+        <h2 id="profileGymName">--</h2>
+        <button class="modal-close" onclick="closeProfile()">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="profileContent"><div class="empty-state"><h3>جاري التحميل...</h3></div></div>
+      </div>
+    </div>
+  </div>
+<script>
+  // ============ State ============
+  var selectedIds = new Set();
+  var currentPage = 1;
+  var pageSize = 12;
+  var currentFilter = 'all';
+  var searchValue = '';
+  var viewMode = 'cards';
+  var debounceTimer = null;
+  var currentGymsData = null;
+
+  // ============ Auth ============
+  function getAuthToken() {
+    return localStorage.getItem('m3dl_access_token') || sessionStorage.getItem('m3dl_access_token') || localStorage.getItem('token');
+  }
+
+  function apiFetch(endpoint, options) {
+    var token = getAuthToken();
+    var opts = options || {};
+    opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    return fetch((window.API_BASE || 'http://localhost:5000/api') + endpoint, opts).then(function (r) { return r.json(); });
+  }
+
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(function () { el.remove(); }, 3500);
+  }
+
+  // ============ Loaders ============
+  async function loadKpis() {
+    try {
+      var res = await apiFetch('/super-owner/gyms/dashboard');
+      var k = (res.data && res.data.kpis) ? res.data.kpis : (res.data || {});
+      setText('statTotal', k.totalGyms);
+      setText('statActive', k.activeGyms);
+      setText('statSuspended', k.suspendedGyms);
+      setText('statRevenue', fmtNumber(k.totalRevenue) + ' ج.م');
+      var badge = document.getElementById('totalGymsBadge');
+      if (badge) badge.textContent = (k.totalGyms || 0) + ' جيم';
+    } catch (e) { /* kpis are best-effort */ }
+  }
+
+  async function loadFilters() {
+    try {
+      var res = await apiFetch('/super-owner/gyms/filters');
+      var data = res.data || {};
+      var cities = data.cities || [];
+      var govs = data.governorates || [];
+      var citySel = document.getElementById('cityFilter');
+      var govSel = document.getElementById('governorateFilter');
+      if (citySel) {
+        cities.forEach(function (c) {
+          var o = document.createElement('option');
+          o.value = c; o.textContent = c;
+          citySel.appendChild(o);
+        });
+      }
+      if (govSel) {
+        govs.forEach(function (g) {
+          var o = document.createElement('option');
+          o.value = g; o.textContent = g;
+          govSel.appendChild(o);
+        });
+      }
+    } catch (e) { /* filters optional */ }
+  }
+
+  async function loadGyms(page) {
+    currentPage = page || 1;
+    var container = document.getElementById('gymsListContainer');
+    container.innerHTML = '<div class="empty-state"><h3>جاري تحميل الجيمات...</h3></div>';
+    try {
+      var params = new URLSearchParams();
+      params.set('page', currentPage);
+      params.set('limit', pageSize);
+      if (currentFilter !== 'all') params.set('status', currentFilter);
+      if (searchValue) params.set('search', searchValue);
+      var city = document.getElementById('cityFilter') ? document.getElementById('cityFilter').value : '';
+      var gov = document.getElementById('governorateFilter') ? document.getElementById('governorateFilter').value : '';
+      if (city) params.set('city', city);
+      if (gov) params.set('governorate', gov);
+      var res = await apiFetch('/super-owner/gyms/list?' + params.toString());
+      currentGymsData = res.data || [];
+      var meta = res.meta || res.pagination || {};
+      var total = meta.total || currentGymsData.length;
+      document.getElementById('gymsCount').textContent = total + ' جيم';
+      updatePagination(total);
+      render();
+// ============ Render ============
+  function render() {
+    var container = document.getElementById('gymsListContainer');
+    var list = currentGymsData || [];
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-state"><h3>لا توجد جيمات</h3><p>لم يتم العثور على جيمات مطابقة</p></div>';
+      return;
+    }
+    container.innerHTML = viewMode === 'cards' ? renderCards(list) : renderTable(list);
+  }
+
+  function renderCards(list) {
+    return '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">' +
+      list.map(function (g) {
+        var statusBadge = g.isActive
+          ? '<span class="gym-badge active">✓ نشط</span>'
+          : '<span class="gym-badge inactive">⛔ موقوف</span>';
+        return '<div class="gym-card">' +
+          '<div class="gym-card-header">' +
+            '<div class="gym-logo">' + (g.logoUrl ? '<img src="' + esc(g.logoUrl) + '" style="width:34px;height:34px;border-radius:8px;" onerror="this.style.display=\'none\'">' : '🏢') + '</div>' +
+            '<div class="gym-card-info"><h3>' + esc(g.name) + '</h3><p>' + esc(g.address || 'بدون عنوان') + '</p></div>' +
+          '</div>' +
+          '<div class="gym-badges">' + statusBadge +
+            '<span class="gym-badge">' + esc(g.city || 'مدينة غير محددة') + '</span>' +
+            '<span class="gym-badge">الظهور: ' + (g.websiteVisible ? 'علني' : 'مخفي') + '</span>' +
+          '</div>' +
+          '<div class="gym-meta-row">' +
+            '<span class="gym-meta-item">👤 ' + esc(g.owner ? g.owner.name : 'بدون مالك') + '</span>' +
+            '<span class="gym-meta-item">🧑🏫 ' + (g.coachCount || 0) + '</span>' +
+            '<span class="gym-meta-item">🏃 ' + (g.traineeCount || 0) + '</span>' +
+            '<span class="gym-meta-item">💰 ' + fmtNumber(g.revenue || 0) + '</span>' +
+          '</div>' +
+          '<div class="gym-actions">' +
+            '<input type="checkbox" class="gym-checkbox" data-gym-id="' + g.id + '" ' + (selectedIds.has(g.id) ? 'checked' : '') + ' onchange="toggleSelect(\'' + g.id + '\', this.checked)" style="width:20px;height:20px;cursor:pointer;margin-left:6px;" />' +
+            '<button class="btn" style="padding:6px 12px;" onclick="openProfile(\'' + g.id + '\')">التفاصيل</button>' +
+            (g.isActive
+              ? '<button class="btn" style="background:#dc2626;color:#fff;padding:6px 12px;" onclick="toggleStatus(\'' + g.id + '\',\'suspend\')">إيقاف</button>'
+              : '<button class="btn" style="background:#16a34a;color:#fff;padding:6px 12px;" onclick="toggleStatus(\'' + g.id + '\',\'reactivate\')">تفعيل</button>') +
+            '<button class="btn" style="padding:6px 12px;" onclick="toggleVisibility(\'' + g.id + '\')">' + (g.websiteVisible ? 'إخفاء' : 'إظهار') + ' الموقع</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
+  function renderTable(list) {
+    return '<table class="gym-table">' +
+      '<thead><tr><th style="width:30px;"></th><th>الجيم</th><th>المالك</th><th>المدينة</th><th>الكوتشز</th><th>المتدربين</th><th>الإيرادات</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>' +
+      list.map(function (g) {
+        return '<tr>' +
+          '<td><input type="checkbox" class="gym-checkbox" data-gym-id="' + g.id + '" ' + (selectedIds.has(g.id) ? 'checked' : '') + ' onchange="toggleSelect(\'' + g.id + '\', this.checked)" /></td>' +
+          '<td><strong>' + esc(g.name) + '</strong><br><small style="color:var(--muted);">' + esc(g.code || '') + '</small></td>' +
+          '<td>' + esc(g.owner ? g.owner.name : '--') + '</td>' +
+          '<td>' + esc(g.city || '--') + '</td>' +
+          '<td>' + (g.coachCount || 0) + '</td>' +
+          '<td>' + (g.traineeCount || 0) + '</td>' +
+          '<td>' + fmtNumber(g.revenue || 0) + '</td>' +
+          '<td>' + (g.isActive ? '<span class="gym-badge active">نشط</span>' : '<span class="gym-badge inactive">موقوف</span>') + '</td>' +
+          '<td>' +
+            '<button class="btn" style="padding:4px 10px;font-size:12px;" onclick="openProfile(\'' + g.id + '\')">عرض</button>' +
+            (g.isActive
+              ? '<button class="btn" style="background:#dc2626;color:#fff;padding:4px 10px;font-size:12px;" onclick="toggleStatus(\'' + g.id + '\',\'suspend\')">إيقاف</button>'
+              : '<button class="btn" style="background:#16a34a;color:#fff;padding:4px 10px;font-size:12px;" onclick="toggleStatus(\'' + g.id + '\',\'reactivate\')">تفعيل</button>') +
+          '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+    } catch (e) {
+      container.innerHTML = '<div class="empty-state"><h3>فشل التحميل</h3><p>' + (e.message || 'حدث خطأ') + '</p></div>';
+    }
+  }
+
+  function updatePagination(total) {
+    var pages = Math.max(1, Math.ceil(total / pageSize));
+    var info = document.getElementById('pageInfo');
+    if (info) info.textContent = 'الصفحة ' + currentPage + ' من ' + pages;
+    var prev = document.getElementById('prevPage');
+    var next = document.getElementById('nextPage');
+    if (prev) prev.disabled = currentPage <= 1;
+    if (next) next.disabled = currentPage >= pages;
+  }
+
+  function changePage(p) {
+    loadGyms(p);
+  }
+
+// ============ Actions ============
+  function toggleSelect(id, checked) {
+    if (checked) selectedIds.add(id); else selectedIds.delete(id);
+    updateBulkBar();
+  }
+
+  function toggleSelectAll() {
+    var ch = document.getElementById('selectAllCheckbox').checked;
+    if (ch) { (currentGymsData || []).forEach(function (g) { selectedIds.add(g.id); }); }
+    else { (currentGymsData || []).forEach(function (g) { selectedIds.delete(g.id); }); }
+    document.querySelectorAll('.gym-checkbox[data-gym-id]').forEach(function (cb) { cb.checked = ch; });
+    updateBulkBar();
+  }
+
+  function updateBulkBar() {
+    var bar = document.getElementById('bulkBar');
+    var count = selectedIds.size;
+    document.getElementById('bulkCount').textContent = count + ' مختار';
+    document.getElementById('selectedCount').textContent = count + ' مختار';
+    bar.style.display = count > 0 ? 'flex' : 'none';
+  }
+
+  function clearSelection() {
+    selectedIds = new Set();
+    document.querySelectorAll('.gym-checkbox').forEach(function (cb) { cb.checked = false; });
+    updateBulkBar();
+  }
+
+  async function toggleStatus(id, action) {
+    var msg = action === 'suspend' ? 'إيقاف هذا الجيم؟' : 'تفعيل هذا الجيم؟';
+    if (!confirm(msg)) return;
+    try {
+      await apiFetch('/super-owner/gyms/' + id + '/' + action, { method: 'POST' });
+      showToast(action === 'suspend' ? 'تم إيقاف الجيم' : 'تم تفعيل الجيم', 'success');
+      await loadGyms(currentPage);
+      await loadKpis();
+    } catch (e) {
+      showToast('فشل العملية: ' + (e.message || ''), 'error');
+    }
+  }
+
+  async function toggleVisibility(id) {
+    try {
+      await apiFetch('/super-owner/gyms/' + id + '/website-visibility', { method: 'POST' });
+      showToast('تم تبديل ظهور الموقع', 'success');
+      await loadGyms(currentPage);
+    } catch (e) {
+      showToast('فشل تبديل الظهور: ' + (e.message || ''), 'error');
+    }
+  }
+
+  async function bulkAction(action) {
+    if (selectedIds.size === 0) { showToast('اختر جيمات أولاً', 'warning'); return; }
+    var msg = action === 'suspend' ? ('إيقاف ' + selectedIds.size + ' جيم؟') : ('تفعيل ' + selectedIds.size + ' جيم؟');
+    if (!confirm(msg)) return;
+    var ids = Array.from(selectedIds);
+    try {
+      await apiFetch('/super-owner/gyms/bulk/' + action, { method: 'POST', body: JSON.stringify({ ids: ids }) });
+      showToast('تمت العملية (' + ids.length + ')', 'success');
+      clearSelection();
+      await loadGyms(currentPage);
+      await loadKpis();
+    } catch (e) {
+      showToast('فشل العملية: ' + (e.message || ''), 'error');
+    }
+  }
+
+  async function openProfile(id) {
+    document.getElementById('gymProfileModal').style.display = 'flex';
+    try {
+      var res = await apiFetch('/super-owner/gyms/profile/' + id);
+      var g = res.data || {};
+      document.getElementById('profileGymName').textContent = g.name || 'الجيم';
+      var ownerName = g.owner && g.owner.name ? g.owner.name : '--';
+      var ts = g.traineeStats || {};
+      var cs = g.coachStats || {};
+      document.getElementById('profileContent').innerHTML =
+        '<div class="summary-list" style="width:100%;">' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">الكود</span><strong>' + esc(g.code || '--') + '</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">المالك</span><strong>' + esc(ownerName) + '</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">العنوان</span><strong>' + esc(g.address || '--') + '</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">الهاتف</span><strong>' + esc(g.phone || '--') + '</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">المدينة</span><strong>' + esc(g.city || '--') + '</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">الكوتشز</span><strong>' + (g.coachesCount || 0) + ' (متطوع: ' + (cs.volunteer || 0) + ' / جيم: ' + (cs.gym || 0) + ')</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">المتدربون</span><strong>' + (g.traineesCount || 0) + ' (نشط: ' + (ts.active || 0) + ' / مجمد: ' + (ts.frozen || 0) + ')</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">الإيرادات</span><strong>' + fmtNumber(g.revenue || 0) + ' ج.م</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">المصروفات</span><strong>' + fmtNumber(g.expenses || 0) + ' ج.م</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">صافي الربح</span><strong>' + fmtNumber(g.netProfit || 0) + ' ج.م</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">الظهور على الموقع</span><strong>' + (g.websiteVisible ? 'علني' : 'مخفي') + '</strong></div>' +
+          '<div class="list-row"><span style="font-weight:600;color:var(--muted);">الحالة</span><strong>' + (g.isActive ? 'نشط' : 'موقوف') + '</strong></div>' +
+        '</div>';
+    } catch (e) {
+      document.getElementById('profileContent').innerHTML = '<div class="empty-state"><h3>فشل تحميل البيانات</h3><p>' + (e.message || '') + '</p></div>';
+    }
+  }
+
+  function closeProfile() {
+    document.getElementById('gymProfileModal').style.display = 'none';
+  }
+// ============ Filters & View ============
+  function filterByStatus(status) {
+    currentFilter = status;
+    document.querySelectorAll('.filter-pill[data-filter]').forEach(function (p) {
+      p.classList.toggle('active', p.getAttribute('data-filter') === status);
+    });
+    loadGyms(1);
+  }
+
+  function setView(mode) {
+    viewMode = mode;
+    document.getElementById('viewCards').classList.toggle('active', mode === 'cards');
+    document.getElementById('viewTable').classList.toggle('active', mode === 'table');
+    render();
+  }
+
+  function debounceSearch() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function () {
+      searchValue = document.getElementById('searchInput').value.trim();
+      loadGyms(1);
+    }, 350);
+  }
+
+  // ============ Utils ============
+  function setText(id, v) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = (v === undefined || v === null) ? '--' : v;
+  }
+
+  function fmtNumber(n) {
+    try { return Number(n || 0).toLocaleString('ar-EG'); } catch (e) { return n || '0'; }
+  }
+
+  function esc(s) {
+    if (!s) return '';
+    var div = document.createElement('div');
+    div.textContent = String(s);
+    return div.innerHTML;
+  }
+
+  // ============ Init ============
+  document.addEventListener('DOMContentLoaded', function () {
+    loadKpis();
+    loadFilters();
+    loadGyms(1);
+  });
+  </script>
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

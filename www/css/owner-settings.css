@@ -1,0 +1,312 @@
+/* ============================================
+   OWNER SETTINGS DASHBOARD - STYLES
+   ============================================ */
+
+.settings-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.settings-page-header h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* ---- Settings Grid ---- */
+.settings-grid-v2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .settings-grid-v2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Settings Panel ---- */
+.settings-panel-v2 {
+  background: var(--surface);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  animation: fadeInUp 0.4s ease both;
+}
+
+.settings-panel-v2:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.settings-panel-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.settings-panel-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.settings-panel-icon.green {
+  background: linear-gradient(135deg, var(--success), var(--success-light));
+}
+
+.settings-panel-icon.purple {
+  background: linear-gradient(135deg, var(--purple), #a78bfa);
+}
+
+.settings-panel-icon.orange {
+  background: linear-gradient(135deg, var(--orange), #fb923c);
+}
+
+.settings-panel-icon.red {
+  background: linear-gradient(135deg, var(--danger), var(--danger-light));
+}
+
+.settings-panel-title {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.settings-panel-subtitle {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ---- Settings List ---- */
+.settings-list-v2 {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-row-v2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border-light);
+  gap: var(--space-3);
+}
+
+.setting-row-v2:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.setting-row-v2:first-child {
+  padding-top: 0;
+}
+
+.setting-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.setting-info .setting-label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+  display: block;
+}
+
+.setting-info .setting-desc {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.setting-action {
+  flex-shrink: 0;
+}
+
+/* ---- Form Inputs in Settings ---- */
+.settings-form-v2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.settings-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settings-input-group label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.settings-input-group input,
+.settings-input-group select,
+.settings-input-group textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  outline: none;
+  color: var(--text);
+  font-size: 0.9375rem;
+  min-height: 48px;
+  transition: var(--transition-fast);
+  font-family: inherit;
+}
+
+.settings-input-group input:focus,
+.settings-input-group select:focus,
+.settings-input-group textarea:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.settings-input-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.settings-input-group .input-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: var(--space-1);
+}
+
+/* ---- Danger Zone ---- */
+.danger-zone {
+  border: 1px solid var(--danger);
+  background: linear-gradient(135deg, rgba(220,38,38,0.05), rgba(239,68,68,0.02));
+}
+
+.danger-zone .settings-panel-header {
+  border-bottom-color: rgba(220,38,38,0.2);
+}
+
+.danger-zone .settings-panel-icon {
+  background: linear-gradient(135deg, var(--danger), var(--danger-light));
+}
+
+.danger-btn {
+  background: linear-gradient(135deg, var(--danger), var(--danger-light));
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  width: 100%;
+}
+
+.danger-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(220,38,38,0.3);
+}
+
+.danger-btn-outline {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  width: 100%;
+}
+
+.danger-btn-outline:hover {
+  background: rgba(220,38,38,0.1);
+}
+
+/* ---- Save Button ---- */
+.settings-save-bar {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.settings-save-btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.settings-save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37,99,235,0.4);
+}
+
+.settings-cancel-btn {
+  background: var(--bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.settings-cancel-btn:hover {
+  background: var(--border-light);
+  color: var(--text);
+}
+
+/* ---- Dark Mode ---- */
+body.dark-mode .settings-panel-v2 {
+  border-color: var(--border);
+}
+
+body.dark-mode .settings-input-group input,
+body.dark-mode .settings-input-group select,
+body.dark-mode .settings-input-group textarea {
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+body.dark-mode .settings-input-group input:focus,
+body.dark-mode .settings-input-group select:focus,
+body.dark-mode .settings-input-group textarea:focus {
+  background: var(--surface);
+}

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - طلبات التجميد</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    /* Filter chips + view toggle used by the freeze management page */
+    .payment-filter-chip {
+      padding: 8px 14px;
+      border: 1px solid var(--border, #dbe5f0);
+      background: var(--panel-soft, #f1f5f9);
+      border-radius: 999px;
+      color: var(--text-secondary, #64748b);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.18s ease;
+    }
+    .payment-filter-chip:hover { border-color: var(--accent, #2563eb); }
+    .payment-filter-chip.active {
+      background: var(--primary, #2563eb);
+      color: #fff;
+      border-color: var(--primary, #2563eb);
+    }
+    .payment-view-toggle {
+      display: inline-flex;
+      gap: 6px;
+      border: 1px solid var(--border, #dbe5f0);
+      border-radius: 10px;
+      padding: 4px;
+      background: var(--panel, #fff);
+    }
+    .payment-view-toggle button {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-secondary, #64748b);
+      cursor: pointer;
+    }
+    .payment-view-toggle button.active { background: var(--primary, #2563eb); color: #fff; }
+    .payment-view-toggle button:hover:not(.active) { background: rgba(37,99,235,0.08); }
+    body.dark-mode .payment-filter-chip { background: var(--panel, #1e293b); color: #cbd5e1; }
+    body.dark-mode .payment-view-toggle { background: var(--panel, #1e293b); }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="owner-freezes">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+
+    <section class="payment-page-header">
+      <h1>طلبات التجميد</h1>
+      <div class="payment-view-toggle">
+        <button class="active" data-view="cards">كروت</button>
+        <button data-view="table">جدول</button>
+      </div>
+    </section>
+
+    <section class="owner-stats-grid">
+      <div class="stat-card"><div class="stat-icon blue">⏳</div><div class="stat-label">قيد المراجعة</div><div class="stat-value" id="statPending">0</div></div>
+      <div class="stat-card"><div class="stat-icon green">🧊</div><div class="stat-label">تجميد نشط</div><div class="stat-value" id="statActive">0</div></div>
+      <div class="stat-card"><div class="stat-icon amber">✅</div><div class="stat-label">مكتمل</div><div class="stat-value" id="statEnded">0</div></div>
+      <div class="stat-card"><div class="stat-icon red">❌</div><div class="stat-label">مرفوض</div><div class="stat-value" id="statRejected">0</div></div>
+    </section>
+
+    <section class="panel" style="border-radius:18px;">
+      <div class="section-head">
+        <div><h2>طلبات المتدربين</h2><p>وافق أو ارفض طلبات التجميد الخاصة بجيمك</p></div>
+        <span class="badge blue-badge">Freeze Approvals</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="payment-filter-chip active" data-status="all">الكل</button>
+        <button class="payment-filter-chip" data-status="pending">قيد المراجعة</button>
+        <button class="payment-filter-chip" data-status="active">نشط</button>
+        <button class="payment-filter-chip" data-status="ended">مكتمل</button>
+        <button class="payment-filter-chip" data-status="rejected">مرفوض</button>
+      </div>
+      <div id="freezeList"><div class="empty-state"><h3>جاري تحميل الطلبات...</h3></div></div>
+      <div style="text-align:center; margin-top:16px;">
+        <button id="loadMoreBtn" class="btn" style="display:none;" onclick="loadMore()">تحميل المزيد</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="modal-overlay" id="reviewModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header"><h2>تفاصيل طلب التجميد</h2><button class="modal-close" onclick="closeReview()">×</button></div>
+      <div class="modal-body" id="reviewBody"></div>
+      <div class="modal-footer" id="reviewFooter"></div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+
+  <script>
+  var M3DLAPI = window.M3DLAPI;
+  if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) window.location.href = 'login-owner.html';
+  var currentFilter = 'all';
+  var allFreezes = [];
+  var viewMode = 'cards';
+  var currentPage = 1;
+  var hasMore = false;
+  var PAGE_LIMIT = 10;
+
+  function toast(msg, type) {
+    var c = document.getElementById('toastContainer');
+    if (!c) return;
+    var t = document.createElement('div');
+    t.className = 'toast ' + (type || 'info');
+    t.innerHTML = '<span>' + msg + '</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>';
+    c.appendChild(t); setTimeout(function () { t.remove(); }, 4200);
+  }
+  function fmt(d) { if (!d) return '--'; try { return new Date(d).toLocaleDateString('ar-EG'); } catch (e) { return d; } }
+  function st(txt, bg, fg) { return '<span class="badge" style="background:' + bg + ';color:' + fg + ';">' + txt + '</span>'; }
+  function statusBadge(s) {
+    if (s === 'pending') return st('قيد المراجعة', '#fef3c7', '#92400e');
+    if (s === 'active' || s === 'frozen') return st('نشط (مجمّد)', '#bfdbfe', '#1e40af');
+    if (s === 'ended') return st('مكتمل', '#d1fae5', '#065f46');
+    if (s === 'rejected') return st('مرفوض', '#fee2e2', '#991b1b');
+    return st(s || '--', '#e2e8f0', '#475569');
+  }
+  function esc(v) { return String(v || '').replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+
+  function rowCard(f) {
+    var t = f.trainee && f.trainee.user ? f.trainee.user.name : 'متدرب';
+    var pkg = f.subscription && f.subscription.package ? (f.subscription.package.name || ('باقة ' + f.subscription.package.months + ' شهور')) : 'باقة';
+    return '<div class="feedback-box" style="border:1px solid var(--border); border-radius:14px; padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">' +
+      '<div>' +
+        '<p style="margin:0; font-weight:800;">' + esc(t) + '</p>' +
+        '<p style="margin:4px 0 0 0; font-size:13px; color:var(--muted);">' + esc(pkg) + ' • طلب في ' + fmt(f.freezeDate) + ' • مدة ' + (f.durationDays || 14) + ' يوماً</p>' +
+        (f.isExtra ? '<p style="margin:4px 0 0 0; font-size:12px; color:#7c2d12;">تجميد إضافي — ' + (f.extraAmount || 14) + ' ج.م</p>' : '') +
+      '</div>' +
+      '<div style="display:flex; align-items:center; gap:8px;">' + statusBadge(f.status) +
+        '<button class="btn btn-sm" onclick="openReview(\'' + f.id + '\')">تفاصيل</button>' +
+        (f.status === 'pending' ? '<button class="btn btn-sm" style="background:#16a34a;color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button><button class="btn btn-sm" style="background:#dc2626;color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' : '') +
+      '</div></div>';
+  }
+
+  function rowTable(f) {
+    var t = f.trainee && f.trainee.user ? f.trainee.user.name : 'متدرب';
+    var pkg = f.subscription && f.subscription.package ? (f.subscription.package.name || ('باقة ' + f.subscription.package.months + ' شهور')) : 'باقة';
+    return '<tr>' +
+      '<td style="padding:8px; border-bottom:1px solid var(--border); text-align:right;">' + esc(t) + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + esc(pkg) + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + fmt(f.freezeDate) + '</td>' +
+      '<td style="padding:8px; text-align:center;">' + statusBadge(f.status) + '</td>' +
+      '<td style="padding:8px; text-align:center;">' +
+        '<button class="btn btn-sm" onclick="openReview(\'' + f.id + '\')">تفاصيل</button> ' +
+        (f.status === 'pending' ? '<button class="btn btn-sm" style="background:#16a34a;color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button> <button class="btn btn-sm" style="background:#dc2626;color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' : '') +
+      '</td></tr>';
+  }
+
+  async function load() {
+    currentPage = 1;
+    hasMore = false;
+    allFreezes = [];
+    var statusParam = (currentFilter && currentFilter !== 'all') ? '&status=' + encodeURIComponent(currentFilter) : '';
+    var res = await M3DLAPI.fetch('/owner/freezes?limit=' + PAGE_LIMIT + '&page=1' + statusParam);
+    if (!res || res.success === false) {
+      document.getElementById('freezeList').innerHTML = '<div class="feedback-box" style="background:#fee2e2;border-radius:12px;padding:14px;"><p>تعذر تحميل الطلبات</p></div>';
+      var lb = document.getElementById('loadMoreBtn');
+      if (lb) lb.style.display = 'none';
+      return;
+    }
+    allFreezes = Array.isArray(res) ? res.slice() : (res.items || []);
+    var pg = res.pagination || res.meta;
+    if (pg) hasMore = !!pg.hasMore;
+    updateStats();
+    render();
+  }
+
+  async function loadMore() {
+    currentPage++;
+    var statusParam = (currentFilter && currentFilter !== 'all') ? '&status=' + encodeURIComponent(currentFilter) : '';
+    var res = await M3DLAPI.fetch('/owner/freezes?limit=' + PAGE_LIMIT + '&page=' + currentPage + statusParam);
+    if (!res || res.success === false) { currentPage--; return; }
+    var more = Array.isArray(res) ? res : (res.items || []);
+    allFreezes = allFreezes.concat(more);
+    var pg = res.pagination || res.meta;
+    hasMore = pg ? !!pg.hasMore : false;
+    var lb = document.getElementById('loadMoreBtn');
+    if (lb) lb.style.display = hasMore ? 'inline-block' : 'none';
+    updateStats();
+    render();
+  }
+
+  function updateStats() {
+    document.getElementById('statPending').textContent = allFreezes.filter(function (f) { return f.status === 'pending'; }).length;
+    document.getElementById('statActive').textContent = allFreezes.filter(function (f) { return f.status === 'active' || f.status === 'frozen'; }).length;
+    document.getElementById('statEnded').textContent = allFreezes.filter(function (f) { return f.status === 'ended'; }).length;
+    document.getElementById('statRejected').textContent = allFreezes.filter(function (f) { return f.status === 'rejected'; }).length;
+  }
+
+  function render() {
+    var list = document.getElementById('freezeList');
+    var rows = allFreezes;
+    if (rows.length === 0) {
+      list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">🧊</span><h3>لا توجد طلبات في هذا التصنيف</h3></div>';
+      return;
+    }
+    if (viewMode === 'table') {
+      list.innerHTML =
+        '<div style="overflow-x:auto;"><table style="width:100%; border-collapse:collapse; font-size:13px;">' +
+        '<thead><tr><th style="text-align:right; padding:8px; border-bottom:1px solid var(--border);">المتدرب</th>' +
+        '<th style="text-align:center; padding:8px; border-bottom:1px solid var(--border);">الباقة</th>' +
+        '<th style="text-align:center; padding:8px; border-bottom:1px solid var(--border);">تاريخ الطلب</th>' +
+        '<th style="text-align:center; padding:8px; border-bottom:1px solid var(--border);">الحالة</th>' +
+        '<th style="text-align:center; padding:8px; border-bottom:1px solid var(--border);">إجراءات</th></tr></thead><tbody>' +
+        rows.map(rowTable).join('') +
+        '</tbody></table></div>';
+    } else {
+      list.innerHTML = '<div style="display:grid; gap:14px;">' + rows.map(rowCard).join('') + '</div>';
+    }
+    var lb = document.getElementById('loadMoreBtn');
+    if (lb) lb.style.display = hasMore ? 'inline-block' : 'none';
+  }
+
+  function findFreeze(id) { return allFreezes.find(function (f) { return f.id === id; }); }
+
+  // ---- Filter chips + view toggle wiring ----
+  document.querySelectorAll('.payment-filter-chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      document.querySelectorAll('.payment-filter-chip').forEach(function (c) { c.classList.remove('active'); });
+      chip.classList.add('active');
+      currentFilter = chip.getAttribute('data-status');
+      load();
+    });
+  });
+  document.querySelectorAll('.payment-view-toggle button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.payment-view-toggle button').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      viewMode = b.getAttribute('data-view');
+      render();
+    });
+  });
+
+  // ---- Review modal ----
+  function openReview(id) {
+    var f = findFreeze(id);
+    if (!f) return;
+    var t = (f.trainee && f.trainee.user) ? f.trainee.user.name : 'متدرب';
+    var pkg = (f.subscription && f.subscription.package) ? (f.subscription.package.name || ('باقة ' + f.subscription.package.months + ' شهور')) : 'باقة';
+    var rows = [
+      ['المتدرب', t],
+      ['الباقة', pkg],
+      ['تاريخ الطلب', fmt(f.freezeDate)],
+      ['السبب', f.reason || '--'],
+      ['مدة التجميد', (f.durationDays || 14) + ' يوم'],
+      (f.isExtra ? ['تجميد إضافي', (f.extraAmount || 14) + ' ج.م — ' + (f.extraStatus || '--')] : null),
+      (f.approverName ? ['الموافق عليه', f.approverName] : null),
+      (f.approvedAt ? ['تاريخ الموافقة', fmt(f.approvedAt)] : null),
+      (f.frozenAt ? ['بدء التجميد', fmt(f.frozenAt)] : null),
+      (f.endsAt ? ['نهاية التجميد', fmt(f.endsAt)] : null),
+      (f.rejectedAt ? ['تاريخ الرفض', fmt(f.rejectedAt)] : null),
+      (f.rejectionReason ? ['سبب الرفض', f.rejectionReason] : null),
+      (f.endedAt ? ['تاريخ الانتهاء', fmt(f.endedAt)] : null),
+      (f.unfrozenByUserId ? ['تم الفك المبكر', 'نعم'] : null),
+    ].filter(Boolean);
+    document.getElementById('reviewBody').innerHTML =
+      '<div class="summary-list" style="width:100%;">' +
+      rows.map(function (r) {
+        return '<div class="list-row"><span style="font-weight:600; color:var(--muted);">' + esc(r[0]) + '</span><strong style="color:var(--text);">' + r[1] + '</strong></div>';
+      }).join('') +
+      '<div class="list-row"><span style="font-weight:600; color:var(--muted);">الحالة</span>' + statusBadge(f.status) + '</div>' +
+      '</div>';
+    var footer = document.getElementById('reviewFooter');
+    if (f.status === 'pending') {
+      footer.innerHTML =
+        '<button class="btn" style="background:#16a34a; color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة وتفعيل</button>' +
+        '<button class="btn" style="background:#dc2626; color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' +
+        '<button class="btn" onclick="closeReview()">إغلاق</button>';
+    } else {
+      footer.innerHTML = '<button class="btn" onclick="closeReview()">إغلاق</button>';
+    }
+    document.getElementById('reviewModal').style.display = 'flex';
+  }
+
+  function closeReview() {
+    document.getElementById('reviewModal').style.display = 'none';
+  }
+
+  async function approve(id) {
+    if (!confirm('هل أنت متأكد من الموافقة على طلب التجميد؟ سيتم تجميد الاشتراك لمدة 14 يوم فوراً.')) return;
+    var res = await M3DLAPI.fetch('/owner/freezes/' + id + '/approve', { method: 'POST' });
+    if (res.success === false) { toast((res.error && res.error.message) || 'حدث خطأ أثناء الموافقة', 'error'); return; }
+    toast('تمت الموافقة على التجميد وتفعيله ✔', 'success');
+    closeReview();
+    load();
+  }
+
+  async function reject(id) {
+    var reason = prompt('اكتب سبب الرفض (اختياري)');
+    if (reason === null) return;
+    var res = await M3DLAPI.fetch('/owner/freezes/' + id + '/reject', { method: 'POST', body: JSON.stringify({ rejectionReason: reason || '' }) });
+    if (res.success === false) { toast((res.error && res.error.message) || 'حدث خطأ أثناء الرفض', 'error'); return; }
+    toast('تم رفض طلب التجميد', 'success');
+    closeReview();
+    load();
+  }
+
+  document.addEventListener('DOMContentLoaded', load);
+  </script>
+</body>
+</html>

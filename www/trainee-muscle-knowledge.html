@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - معرفة العضلة</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="trainee-style.css">
+  <style>
+    .injury-btn { display: block; width: 100%; padding: 0.85rem; background: #dc2626; color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 1.5rem; transition: background 0.2s; }
+    .injury-btn:hover { background: #b91c1c; }
+    .injury-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+    .injury-item { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: all 0.2s; }
+    .injury-item:hover { border-color: #dc2626; box-shadow: 0 2px 8px rgba(220,38,38,0.1); }
+    .injury-item .inj-name { font-weight: 600; font-size: 0.95rem; }
+    .injury-item .inj-desc { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+    .injury-detail-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-top: 1rem; }
+    .injury-detail-box h3 { font-size: 1.15rem; margin-bottom: 1rem; color: var(--danger); }
+    .injury-detail-box .section { margin-bottom: 1.25rem; }
+    .injury-detail-box .section h4 { font-size: 0.9rem; color: var(--nav-light); margin-bottom: 0.5rem; }
+    .injury-detail-box .section p, .injury-detail-box .section li { font-size: 0.85rem; line-height: 1.6; color: var(--text); }
+    .injury-detail-box .section ul { padding-right: 1.25rem; }
+    .injury-detail-box .section li { margin-bottom: 0.3rem; }
+    .equipment-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.8rem; background: var(--panel-soft); border: 1px solid var(--border); border-radius: 8px; margin-top: 0.5rem; cursor: pointer; }
+    .equipment-badge:hover { border-color: var(--nav-light); }
+    .equipment-img { max-width: 50px; max-height: 50px; object-fit: contain; border-radius: 4px; }
+    .exercise-progress { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-top: 1rem; }
+    .progress-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .progress-stat { text-align: center; padding: 0.75rem 0.5rem; background: var(--panel-soft); border-radius: 8px; }
+    .progress-stat .val { font-size: 1.35rem; font-weight: 700; color: var(--nav-light); }
+    .progress-stat .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+    .progress-chart-wrap { margin-top: 1rem; height: 140px; position: relative; }
+    .progress-chart-wrap canvas { width: 100%; height: 100%; border-radius: 8px; background: var(--panel-soft); }
+    .exercise-meta { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+    .exercise-meta .tag { padding: 0.3rem 0.75rem; background: var(--panel-soft); border: 1px solid var(--border); border-radius: 20px; font-size: 0.8rem; }
+    .alias-badge { display: inline-block; padding: 0.15rem 0.5rem; background: #f3e8ff; color: #6b21a8; border-radius: 4px; font-size: 0.75rem; margin: 0.15rem; }
+    .hidden { display: none; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--nav-light); cursor: pointer; font-size: 0.9rem; margin-bottom: 0.75rem; }
+    .back-link:hover { text-decoration: underline; }
+    .badge-detailed { background: #e8f4fd; color: #007bff; padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
+    .badge-simple { background: #f0fdf4; color: #16a34a; padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
+    .best-exercises { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .best-exercises .badge { cursor: pointer; }
+    .best-exercises .badge:hover { background: var(--nav-light); color: white; }
+  </style>
+</head>
+<body data-m3dl-page="trainee-muscle-knowledge">
+
+<main class="page-container" id="appContainer">
+  <!-- Dynamic content rendered by JS -->
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+// ===================== STATE =====================
+const state = { view: 'muscles', muscleId: null, muscle: null, injuries: [], injury: null, exercise: null, muscles: [] };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function fmtDate(d) { if (!d) return '--'; return new Date(d).toLocaleDateString('ar-EG', { year:'numeric', month:'short', day:'numeric' }); }
+
+// ===================== PARSE QUERY =====================
+function getQuery() {
+  const p = new URLSearchParams(window.location.search);
+  return { muscleId: p.get('muscle'), exerciseId: p.get('exercise'), injuryId: p.get('injury') };
+}
+
+function setQuery(params) {
+  const next = new URLSearchParams();
+  if (state.muscleId) next.set('muscle', state.muscleId);
+  if (state.view === 'injury' && state.injury) next.set('injury', state.injury.id);
+  if (state.view === 'exercise' && state.exercise) next.set('exercise', state.exercise.id);
+  const qstr = next.toString();
+  if (window.location.search !== '?' + qstr && qstr) {
+    history.replaceState(null, '', '?' + qstr);
+  }
+}
+
+// ===================== LOAD MUSCLE DATA =====================
+async function loadInitial() {
+  try {
+    const data = await M3DLAPI.fetch('/muscles/library');
+    state.muscles = Array.isArray(data) ? data : [];
+    const q = getQuery();
+    if (q.muscleId) {
+      state.muscleId = q.muscleId;
+      state.muscle = state.muscles.find(m => m.id === q.muscleId);
+      if (q.injuryId) {
+        state.injury = findInjury(q.injuryId);
+        if (state.injury) { state.view = 'injury'; render(); return; }
+      }
+      if (q.exerciseId) {
+        state.exercise = findExercise(q.exerciseId);
+        if (state.exercise) { state.view = 'exercise'; renderExercise(); return; }
+      }
+      if (state.muscle) { state.view = 'muscle'; render(); return; }
+    }
+    renderMuscleList();
+  } catch (err) {
+    console.error('Load failed:', err);
+    document.getElementById('appContainer').innerHTML = '<div class="no-results">حدث خطأ في تحميل البيانات</div>';
+  }
+}
+
+function findInjury(id) {
+  for (const m of state.muscles) {
+    const found = (m.injuries || []).find(i => i.id === id);
+    if (found) { state.muscle = m; state.muscleId = m.id; return found; }
+  }
+  return null;
+}
+
+function findExercise(id) {
+  for (const m of state.muscles) {
+    const all = [...(m.primaryExercises || []), ...(m.secondaryExercises || [])];
+    const found = all.find(e => e.id === id);
+    if (found) { state.muscle = m; state.muscleId = m.id; return found; }
+  }
+  return null;
+}
+
+// ===================== RENDER =====================
+function render() {
+  setQuery();
+  const app = document.getElementById('appContainer');
+  switch (state.view) {
+    case 'muscles': renderMuscleList(); break;
+    case 'muscle': renderMuscle(app); break;
+    case 'injury': renderInjury(app); break;
+    case 'exercise': renderExercise(); break;
+    default: renderMuscleList();
+  }
+}
+
+// ===================== MUSCLE LIST =====================
+function renderMuscleList() {
+  const app = document.getElementById('appContainer');
+  app.innerHTML = `
+    <section class="hero-section">
+      <h1>موسوعة عضلات معضل</h1>
+      <p>تعرف على كل عضلة: وظيفتها، أفضل التمارين، والإصابات الشائعة.</p>
+    </section>
+    <section class="panel">
+      <div class="section-head"><h2>العضلات</h2><span class="badge purple-badge">Educational</span></div>
+      <input type="text" id="searchBox" placeholder="ابحث عن عضلة..." style="width:100%;padding:0.75rem 1rem;border:1px solid var(--border);border-radius:8px;margin-bottom:1rem;" oninput="filterList(this.value)" />
+      <div class="muscles-grid" id="muscleGrid">${state.muscles.map(m => `
+        <div class="muscle-card" onclick="openMuscle('${m.id}')">
+          <div class="muscle-image-placeholder"><img src="svg/shoulders.jpg" alt="Muscle" style="max-width:300px;height:220px;object-fit:contain;border-radius:12px;" /></div>
+          <div class="muscle-name-en">${esc(m.name)}</div>
+          ${m.nameAr ? `<div class="muscle-name-ar">${esc(m.nameAr)}</div>` : ''}
+        </div>`).join('')}
+      </div>
+    </section>`;
+}
+
+window.openMuscle = function(id) {
+  state.muscleId = id;
+  state.muscle = state.muscles.find(m => m.id === id);
+  state.view = 'muscle';
+  state.injury = null;
+  state.exercise = null;
+  render();
+};
+
+window.filterList = function(val) {
+  const grid = document.getElementById('muscleGrid');
+  if (!grid) return;
+  const v = val.toLowerCase();
+  grid.querySelectorAll('.muscle-card').forEach(card => {
+    card.style.display = card.textContent.toLowerCase().includes(v) ? '' : 'none';
+  });
+};
+
+// ===================== MUSCLE DETAIL =====================
+function renderMuscle(container) {
+  const m = state.muscle;
+  if (!m) { container.innerHTML = '<div class="no-results">العضلة غير موجودة</div>'; return; }
+  const isDetailed = ['Upper Chest', 'Middle Chest', 'Lower Chest', 'Front Delts', 'Side Delts', 'Rear Delts', 'Lats', 'Traps', 'Rhomboids'].includes(m.name);
+  const allExercises = [...(m.primaryExercises || []), ...(m.secondaryExercises || [])];
+  
+  container.innerHTML = `
+    <div class="back-link" onclick="state.view='muscles';render()">← العودة للموسوعة</div>
+    
+    <div class="panel" style="text-align:center;padding:1.5rem;">
+      <div style="font-size:3rem;margin-bottom:0.5rem;">${getIcon(m.name)}</div>
+      <h2 style="font-size:1.5rem;">${esc(m.nameAr || m.name)}</h2>
+      <p style="color:var(--muted);font-size:0.9rem;">${esc(m.name)}</p>
+      <span class="badge ${isDetailed ? 'badge-detailed' : 'badge-simple'}">${isDetailed ? 'مفصل' : 'بسيط'}</span>
+      ${m.shortDescription ? `<p style="margin-top:0.75rem;font-size:0.9rem;">${esc(m.shortDescription)}</p>` : ''}
+    </div>
+    
+    <div class="panel-card knowledge-section">
+      <div class="knowledge-section-title"><img src="svg/streak.png" alt="streak" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الوظيفة الرئيسية</div>
+      <p style="font-size:0.9rem;line-height:1.6;">${esc(m.mainFunction || 'لا توجد معلومات متاحة')}</p>
+    </div>
+    
+    ${m.bestExercises && m.bestExercises.length > 0 ? `
+    <div class="panel-card knowledge-section">
+      <div class="knowledge-section-title"><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أفضل التمارين</div>
+      <div class="best-exercises">${m.bestExercises.map(ex => `<span class="badge green-badge" onclick="searchExercise('${esc(ex)}')">${esc(ex)}</span>`).join('')}</div>
+    </div>` : ''}
+    
+    ${m.functions && m.functions.length > 0 ? `
+    <div class="panel-card knowledge-section">
+      <div class="knowledge-section-title"><img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> وظائف العضلة</div>
+      ${m.functions.map(f => `
+        <div style="margin-bottom:0.75rem;padding:0.75rem;background:var(--panel-soft);border-radius:8px;">
+          <strong style="font-size:0.9rem;">${esc(f.title || '')}</strong>
+          <p style="font-size:0.85rem;color:var(--muted);margin-top:0.25rem;">${esc(f.description || '')}</p>
+        </div>`).join('')}
+    </div>` : ''}
+    
+    ${allExercises.length > 0 ? `
+    <div class="panel-card knowledge-section">
+      <div class="knowledge-section-title"><img src="svg/notes.png" alt="notes" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التمارين المرتبطة</div>
+      ${allExercises.map(ex => `
+        <div class="exercise-card-v2" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;cursor:pointer;" onclick="openExercise('${ex.id}')">
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:0.9rem;">${esc(ex.nameAr || ex.name)}</div>
+            <div style="font-size:0.75rem;color:var(--muted);">${ex.difficulty || ''} ${ex.equipment ? '· ' + esc(ex.equipment.nameAr || ex.equipment.name) : ''}</div>
+          </div>
+          <span class="badge purple-badge">${ex.equipment ? esc(ex.equipment.nameAr || ex.equipment.name) : 'وزن جسم'}</span>
+        </div>`).join('')}
+    </div>` : ''}
+    
+    <button class="injury-btn" onclick="showInjuries()"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الإصابات الشائعة</button>
+    <div id="injuriesSection" class="hidden"></div>
+  `;
+}
+
+window.openExercise = function(id) {
+  const all = [...(state.muscle.primaryExercises || []), ...(state.muscle.secondaryExercises || [])];
+  state.exercise = all.find(e => e.id === id);
+  state.view = 'exercise';
+  setQuery();
+  renderExercise();
+};
+
+window.searchExercise = function(q) {
+  state.view = 'search';
+  state.searchQuery = q;
+  renderSearch();
+};
+
+function getIcon(name) {
+  const icons = { 'Chest':'<img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Upper Chest':'<img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Middle Chest':'<img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Lower Chest':'<img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Shoulders':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Front Delts':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Side Delts':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Rear Delts':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Back':'<img src="svg/back.png" alt="back" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Lats':'<img src="svg/back.png" alt="back" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Traps':'<img src="svg/back.png" alt="back" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Rhomboids':'<img src="svg/back.png" alt="back" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Biceps':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Triceps':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Forearms':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Abs':'<img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Quadriceps':'<img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Hamstrings':'<img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Glutes':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Calves':'<img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />','Full Body':'<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' };
+  return icons[name] || '<img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />';
+}
+
+// ===================== INJURIES =====================
+window.showInjuries = function() {
+  const section = document.getElementById('injuriesSection');
+  if (!section) return;
+  section.classList.toggle('hidden');
+  if (section.classList.contains('hidden')) return;
+  const injuries = state.muscle.injuries || [];
+  if (injuries.length === 0) {
+    section.innerHTML = '<div style="padding:1rem;text-align:center;color:var(--muted);">لا توجد إصابات شائعة مسجلة لهذه العضلة</div>';
+    return;
+  }
+  section.innerHTML = `<div class="injury-list">${injuries.map(i => `
+    <div class="injury-item" onclick="openInjury('${i.id}')">
+      <div class="inj-name">${esc(i.nameAr || i.name)}</div>
+      <div class="inj-desc">${esc(i.descriptionAr || i.description || '')}</div>
+    </div>`).join('')}</div>`;
+};
+
+window.openInjury = function(id) {
+  state.injury = (state.muscle.injuries || []).find(i => i.id === id);
+  state.view = 'injury';
+  setQuery();
+  render();
+};
+
+function renderInjury(container) {
+  const i = state.injury;
+  if (!i) { container.innerHTML = '<div class="no-results">الإصابة غير موجودة</div>'; return; }
+  const mistakes = Array.isArray(i.commonMistakes) ? i.commonMistakes : [];
+  const tips = Array.isArray(i.preventionTips) ? i.preventionTips : [];
+  
+  container.innerHTML = `
+    <div class="back-link" onclick="state.view='muscle';render()">← العودة للعضلة</div>
+    <div class="injury-detail-box">
+      <div style="text-align:center;margin-bottom:1rem;">
+        <div style="font-size:2.5rem;"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <h3>${esc(i.nameAr || i.name)}</h3>
+        <p style="color:var(--muted);font-size:0.85rem;">${esc(i.name)}</p>
+      </div>
+      
+      ${i.equipment ? `
+      <div style="text-align:center;margin-bottom:1rem;padding:0.75rem;background:var(--panel-soft);border-radius:8px;">
+        ${i.equipment.imageUrl ? `<img src="${esc(i.equipment.imageUrl)}" alt="${esc(i.equipment.name)}" class="equipment-img" /><br/>` : ''}
+        <span class="equipment-badge" onclick="showEquipmentExercises('${i.equipment.id}')">
+          <img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ${esc(i.equipment.nameAr || i.equipment.name)} ← عرض التمارين
+        </span>
+      </div>` : ''}
+      
+      ${i.whatIsIt ? `<div class="section"><h4><img src="svg/ai.png" alt="ai" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> إيه هي الإصابة؟</h4><p>${esc(i.whatIsIt)}</p></div>` : ''}
+      ${i.whyHappens ? `<div class="section"><h4><img src="svg/back-button.png" alt="back-button" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ليه بتحصل؟</h4><p>${esc(i.whyHappens)}</p></div>` : ''}
+      ${mistakes.length > 0 ? `<div class="section"><h4><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أخطاء شائعة بتسببها</h4><ul>${mistakes.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+      ${tips.length > 0 ? `<div class="section"><h4><img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> نصائح للوقاية</h4><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      
+      <div style="margin-top:1rem;padding:0.75rem;background:#fef2f2;border-radius:8px;font-size:0.8rem;color:#991b1b;">
+        <img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> هذه المعلومات تعليمية فقط. إذا كنت تعاني من إصابة، استشر أخصائي علاج طبيعي أو طبيب.
+      </div>
+    </div>
+  `;
+}
+
+window.showEquipmentExercises = async function(eqId) {
+  try {
+    const data = await M3DLAPI.fetch(`/equipment/${eqId}/exercises-by-muscle?muscleId=${state.muscleId}`);
+    const exs = Array.isArray(data) ? data : [];
+    if (exs.length === 0) { alert('لا توجد تمارين مرتبطة بهذا الجهاز'); return; }
+    state.exercises = exs;
+    state.view = 'equipmentExercises';
+    renderEquipmentExercises();
+  } catch (err) {
+    console.error(err);
+    alert('حدث خطأ');
+  }
+};
+
+function renderEquipmentExercises() {
+  const app = document.getElementById('appContainer');
+  app.innerHTML = `
+    <div class="back-link" onclick="state.view='injury';render()">← العودة للإصابة</div>
+    <div class="panel">
+      <h2 style="font-size:1.2rem;"><img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تمارين على هذا الجهاز</h2>
+      <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">خاصة بالعضلة: ${esc(state.muscle.nameAr || state.muscle.name)}</p>
+      ${state.exercises.map(ex => `
+        <div class="exercise-card-v2" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;cursor:pointer;" onclick="openExercise('${ex.id}')">
+          <div style="flex:1;">
+            <div style="font-weight:600;font-size:0.9rem;">${esc(ex.nameAr || ex.name)}</div>
+            <div style="font-size:0.75rem;color:var(--muted);">${esc(ex.name)} · ${ex.difficulty || ''}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ===================== EXERCISE DETAIL =====================
+async function renderExercise() {
+  const app = document.getElementById('appContainer');
+  const ex = state.exercise;
+  if (!ex) { app.innerHTML = '<div class="no-results">التمرين غير موجود</div>'; return; }
+  
+  app.innerHTML = `
+    <div class="back-link" onclick="state.view='muscle';state.exercise=null;render()">← العودة للعضلة</div>
+    <div class="panel" style="padding:1.5rem;">
+      <h2 style="font-size:1.3rem;">${esc(ex.nameAr || ex.name)}</h2>
+      <p style="color:var(--muted);font-size:0.9rem;">${esc(ex.name)}</p>
+      
+      <div class="exercise-meta">
+        ${ex.difficulty ? `<span class="tag"><img src="svg/ai.png" alt="ai" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ${esc(ex.difficulty)}</span>` : ''}
+        <span class="tag"><img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ${esc(state.muscle.nameAr || state.muscle.name)}</span>
+        ${ex.equipment ? `<span class="tag"><img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ${esc(ex.equipment.nameAr || ex.equipment.name)}</span>` : ''}
+      </div>
+      
+      <div style="margin:0.75rem 0;font-size:0.85rem;padding:0.75rem;background:var(--panel-soft);border-radius:8px;line-height:1.6;">
+        ${esc(ex.instructions || 'اتبع التعليمات بالصورة المناسبة. حافظ على التحكم في الحركة والتنفس بانتظام.')}
+      </div>
+      
+      ${ex.defaultSets ? `<div style="display:flex;gap:1rem;font-size:0.85rem;margin-top:0.5rem;"><span>المجموعات: <strong>${ex.defaultSets}</strong></span><span>التكرارات: <strong>${ex.defaultReps || '--'}</strong></span></div>` : ''}
+    </div>
+    
+    <div class="exercise-progress">
+      <div class="knowledge-section-title"><img src="svg/progress.png" alt="progress" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تقدمي</div>
+      <div id="progressContent"><div class="no-results">جاري تحميل التقدم...</div></div>
+    </div>
+  `;
+  
+  loadExerciseProgress(ex.id);
+}
+
+async function loadExerciseProgress(exerciseId) {
+  try {
+    const logs = await M3DLAPI.fetch(`/exercises/progress/${exerciseId}`);
+    const progressDiv = document.getElementById('progressContent');
+    if (!progressDiv) return;
+    
+    if (!logs || !Array.isArray(logs) || logs.length === 0) {
+      progressDiv.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);font-size:0.9rem;">لا توجد بيانات تقدم بعد. سجل تمارينك لرؤية تقدمك.</div>';
+      return;
+    }
+    
+    const weights = logs.filter(l => l.weight).map(l => l.weight);
+    const bestWeight = weights.length > 0 ? Math.max(...weights) : null;
+    const currentWeight = weights.length > 0 ? weights[weights.length - 1] : null;
+    const days = [...new Set(logs.map(l => new Date(l.date).toDateString()))];
+    const timesPlayed = days.length;
+    const lastPlayed = logs[logs.length - 1]?.date;
+    
+    progressDiv.innerHTML = `
+      <div class="progress-stats">
+        <div class="progress-stat"><div class="val">${currentWeight || '--'}</div><div class="lbl">الوزن الحالي</div></div>
+        <div class="progress-stat"><div class="val">${bestWeight || '--'}</div><div class="lbl">أفضل وزن</div></div>
+        <div class="progress-stat"><div class="val">${timesPlayed}</div><div class="lbl">مرات التمرين</div></div>
+        <div class="progress-stat"><div class="val">${lastPlayed ? fmtDate(lastPlayed) : '--'}</div><div class="lbl">آخر مرة</div></div>
+      </div>
+      ${logs.length > 1 ? `<div class="progress-chart-wrap"><canvas id="progressChart"></canvas></div>` : '<p style="text-align:center;color:var(--muted);font-size:0.85rem;margin-top:0.75rem;">سجل المزيد من التمارين لرؤية الرسم البياني</p>'}
+    `;
+    
+    if (logs.length > 1) {
+      setTimeout(() => drawChart(logs), 200);
+    }
+  } catch (err) {
+    console.error('Progress load failed:', err);
+    const progressDiv = document.getElementById('progressContent');
+    if (progressDiv) progressDiv.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);">لا توجد بيانات تقدم</div>';
+  }
+}
+
+function drawChart(timeline) {
+  const canvas = document.getElementById('progressChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.scale(dpr, dpr);
+  
+  const w = rect.width, h = rect.height;
+  const pad = { top: 20, right: 10, bottom: 25, left: 35 };
+  const cw = w - pad.left - pad.right, ch = h - pad.top - pad.bottom;
+  const weights = timeline.map(t => t.weight || 0);
+  const maxW = Math.max(...weights, 1), minW = Math.min(...weights, 0), r = maxW - minW || 1;
+  
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) {
+    const y = pad.top + (ch / 3) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+    ctx.fillStyle = '#9ca3af'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round((maxW - (r / 3) * i) * 10) / 10 + 'kg', pad.left - 5, y + 3);
+  }
+  
+  ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2; ctx.beginPath();
+  timeline.forEach((t, i) => {
+    const x = pad.left + (cw / (timeline.length - 1 || 1)) * i;
+    const y = pad.top + ch - ((t.weight || 0) - minW) / r * ch;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }); ctx.stroke();
+  
+  timeline.forEach((t, i) => {
+    const x = pad.left + (cw / (timeline.length - 1 || 1)) * i;
+    const y = pad.top + ch - ((t.weight || 0) - minW) / r * ch;
+    ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+  });
+  
+  ctx.fillStyle = '#9ca3af'; ctx.font = '8px sans-serif'; ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(timeline.length / 4));
+  timeline.forEach((t, i) => {
+    if (i % step === 0 || i === timeline.length - 1) {
+      const x = pad.left + (cw / (timeline.length - 1 || 1)) * i;
+      ctx.fillText(new Date(t.date).toLocaleDateString('ar-EG', { month:'short', day:'numeric' }), x, h - 5);
+    }
+  });
+}
+
+// ===================== SEARCH =====================
+function renderSearch() {
+  const app = document.getElementById('appContainer');
+  const q = state.searchQuery || '';
+  app.innerHTML = `
+    <div class="back-link" onclick="state.view='muscle';state.exercise=null;render()">← العودة</div>
+    <div class="panel" style="padding:1rem;">
+      <h2 style="font-size:1.1rem;margin-bottom:0.75rem;"><img src="svg/back-button.png" alt="back-button" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> بحث تمارين</h2>
+      <div style="display:flex;gap:0.5rem;">
+        <input type="text" id="searchQ" value="${esc(q)}" placeholder="ابحث... (بنش, RDL, كابل, بار)" style="flex:1;padding:0.6rem;border:1px solid var(--border);border-radius:6px;" onkeyup="if(event.key==='Enter') doSearch()" />
+        <button class="btn btn-primary btn-sm" onclick="doSearch()">بحث</button>
+      </div>
+      <div id="searchResults" style="margin-top:1rem;">
+        ${q ? '<div class="loading">جاري البحث...</div>' : '<div style="text-align:center;padding:1rem;color:var(--muted);">اكتب كلمة البحث</div>'}
+      </div>
+    </div>`;
+  if (q) doSearch();
+}
+
+async function doSearch() {
+  const q = document.getElementById('searchQ')?.value || '';
+  state.searchQuery = q;
+  const resultsDiv = document.getElementById('searchResults');
+  if (!resultsDiv) return;
+  resultsDiv.innerHTML = '<div class="loading">جاري البحث...</div>';
+  
+  try {
+    const data = await M3DLAPI.fetch(`/exercises/search?q=${encodeURIComponent(q)}&limit=50`);
+    const exs = Array.isArray(data) ? data : [];
+    if (exs.length === 0) { resultsDiv.innerHTML = '<div class="no-results">لا توجد نتائج</div>'; return; }
+    resultsDiv.innerHTML = `<p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.5rem;">${exs.length} نتيجة</p>
+      ${exs.map(ex => {
+        const muscle = state.muscles.find(m => m.id === ex.primaryMuscleId);
+        return `<div class="exercise-card-v2" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--panel-soft);border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;cursor:pointer;" onclick="goToExercise('${ex.id}')">
+          <div style="flex:1;"><div style="font-weight:600;">${esc(ex.nameAr || ex.name)}</div><div style="font-size:0.75rem;color:var(--muted);">${esc(ex.name)}${muscle ? ' · ' + esc(muscle.nameAr || muscle.name) : ''}</div></div>
+        </div>`;
+      }).join('')}`;
+  } catch (err) {
+    console.error(err);
+    resultsDiv.innerHTML = '<div class="no-results">حدث خطأ</div>';
+  }
+}
+
+window.goToExercise = function(id) {
+  state.exercise = { id };
+  state.view = 'exercise';
+  setQuery();
+  renderExercise();
+};
+
+// ===================== INIT =====================
+loadInitial();
+</script>
+
+<script src="js/navigation.js"></script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - إدارة المدفوعات</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <link rel="stylesheet" href="css/owner-payments.css">
+</head>
+<body class="owner-page" data-m3dl-page="owner-payments">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <!-- Page Header -->
+    <section class="payment-page-header">
+      <h1>إدارة المدفوعات</h1>
+      <div class="payment-view-toggle">
+        <button class="active" data-view="cards">كروت</button>
+        <button data-view="table">جدول</button>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="owner-stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><img src="svg/money.png" alt="Payments" style="width:24px;height:24px;" /></div>
+        <div class="stat-label">إجمالي المدفوعات</div>
+        <div class="stat-value">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <div class="stat-label">المدفوعات الناجحة</div>
+        <div class="stat-value">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">⏳</div>
+        <div class="stat-label">المعلقة</div>
+        <div class="stat-value">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <div class="stat-label">الفاشلة</div>
+        <div class="stat-value">--</div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="payment-filters-bar">
+      <div class="search-box">
+        <input type="text" placeholder="ابحث بالاسم أو البريد أو رقم العملية..." id="paymentSearch">
+      </div>
+      <div class="payment-filter-group">
+        <button class="payment-filter-chip active">الكل</button>
+        <button class="payment-filter-chip">ناجحة</button>
+        <button class="payment-filter-chip">معلقة</button>
+        <button class="payment-filter-chip">فاشلة</button>
+      </div>
+    </section>
+
+    <!-- Cards View (Mobile) -->
+    <section class="payment-cards-grid" id="cardsView">
+      <div class="payment-card-v2 status-paid">
+        <div class="payment-card-header">
+          <div class="user-info">
+            <div class="user-avatar">أح</div>
+            <div>
+              <div class="user-name">أحمد محمد</div>
+              <div class="user-email">ahmed@email.com</div>
+            </div>
+          </div>
+          <div class="payment-card-amount">250 ج.م</div>
+        </div>
+        <div class="payment-card-details">
+          <div class="payment-detail">
+            <span class="detail-label">رقم العملية</span>
+            <span class="detail-value">#PAY-2024-001</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">طريقة الدفع</span>
+            <span class="detail-value">فودافون كاش</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">الخطة</span>
+            <span class="detail-value">شهرية بريميوم</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">الحالة</span>
+            <span class="detail-value"><span class="badge badge-success">ناجحة</span></span>
+          </div>
+        </div>
+        <div class="payment-card-footer">
+          <span class="payment-card-date">19 يونيو 2024 - 10:30 ص</span>
+          <div class="payment-card-actions">
+            <button class="btn btn-sm" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            <button class="btn btn-sm" onclick="showToast('سيتم إرسال الإيصال', 'info')">إيصال</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-card-v2 status-pending">
+        <div class="payment-card-header">
+          <div class="user-info">
+            <div class="user-avatar">مـ</div>
+            <div>
+              <div class="user-name">محمد علي</div>
+              <div class="user-email">mohamed@email.com</div>
+            </div>
+          </div>
+          <div class="payment-card-amount">500 ج.م</div>
+        </div>
+        <div class="payment-card-details">
+          <div class="payment-detail">
+            <span class="detail-label">رقم العملية</span>
+            <span class="detail-value">#PAY-2024-002</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">طريقة الدفع</span>
+            <span class="detail-value">بطاقة ائتمان</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">الخطة</span>
+            <span class="detail-value">ربع سنوي</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">الحالة</span>
+            <span class="detail-value"><span class="badge badge-warning">معلقة</span></span>
+          </div>
+        </div>
+        <div class="payment-card-footer">
+          <span class="payment-card-date">19 يونيو 2024 - 09:15 ص</span>
+          <div class="payment-card-actions">
+            <button class="btn btn-sm" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            <button class="btn btn-sm" onclick="showToast('سيتم إلغاء العملية', 'warning')">إلغاء</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-card-v2 status-failed">
+        <div class="payment-card-header">
+          <div class="user-info">
+            <div class="user-avatar">سـ</div>
+            <div>
+              <div class="user-name">سارة أحمد</div>
+              <div class="user-email">sara@email.com</div>
+            </div>
+          </div>
+          <div class="payment-card-amount">150 ج.م</div>
+        </div>
+        <div class="payment-card-details">
+          <div class="payment-detail">
+            <span class="detail-label">رقم العملية</span>
+            <span class="detail-value">#PAY-2024-003</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">طريقة الدفع</span>
+            <span class="detail-value">انستا باي</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">الخطة</span>
+            <span class="detail-value">أسبوعية</span>
+          </div>
+          <div class="payment-detail">
+            <span class="detail-label">الحالة</span>
+            <span class="detail-value"><span class="badge badge-danger">فاشلة</span></span>
+          </div>
+        </div>
+        <div class="payment-card-footer">
+          <span class="payment-card-date">18 يونيو 2024 - 08:00 م</span>
+          <div class="payment-card-actions">
+            <button class="btn btn-sm" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            <button class="btn btn-sm" onclick="showToast('سيتم إعادة المحاولة', 'info')">إعادة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table View (Desktop) -->
+    <section class="payment-table-wrap" id="tableView">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>المستخدم</th>
+            <th>رقم العملية</th>
+            <th>المبلغ</th>
+            <th>الخطة</th>
+            <th>طريقة الدفع</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="table-user">
+                <div class="table-user-avatar">أح</div>
+                <div>
+                  <div class="table-user-name">أحمد محمد</div>
+                  <div class="table-user-email">ahmed@email.com</div>
+                </div>
+              </div>
+            </td>
+            <td>#PAY-2024-001</td>
+            <td class="table-amount">250 ج.م</td>
+            <td>شهرية بريميوم</td>
+            <td>فودافون كاش</td>
+            <td><span class="badge badge-success">ناجحة</span></td>
+            <td>19 يونيو 2024</td>
+            <td>
+              <div class="payment-card-actions">
+                <button class="btn btn-sm">تفاصيل</button>
+                <button class="btn btn-sm">إيصال</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="table-user">
+                <div class="table-user-avatar">مـ</div>
+                <div>
+                  <div class="table-user-name">محمد علي</div>
+                  <div class="table-user-email">mohamed@email.com</div>
+                </div>
+              </div>
+            </td>
+            <td>#PAY-2024-002</td>
+            <td class="table-amount">500 ج.م</td>
+            <td>ربع سنوي</td>
+            <td>بطاقة ائتمان</td>
+            <td><span class="badge badge-warning">معلقة</span></td>
+            <td>19 يونيو 2024</td>
+            <td>
+              <div class="payment-card-actions">
+                <button class="btn btn-sm">تفاصيل</button>
+                <button class="btn btn-sm">إلغاء</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="table-user">
+                <div class="table-user-avatar">سـ</div>
+                <div>
+                  <div class="table-user-name">سارة أحمد</div>
+                  <div class="table-user-email">sara@email.com</div>
+                </div>
+              </div>
+            </td>
+            <td>#PAY-2024-003</td>
+            <td class="table-amount">150 ج.م</td>
+            <td>أسبوعية</td>
+            <td>انستا باي</td>
+            <td><span class="badge badge-danger">فاشلة</span></td>
+            <td>18 يونيو 2024</td>
+            <td>
+              <div class="payment-card-actions">
+                <button class="btn btn-sm">تفاصيل</button>
+                <button class="btn btn-sm">إعادة</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Pagination -->
+    <section class="payment-pagination">
+      <button disabled><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;" /></button>
+      <button class="active">1</button>
+      <button>2</button>
+      <button>3</button>
+      <button>→</button>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <script>
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    // View toggle
+    document.querySelectorAll('.payment-view-toggle button').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var view = this.getAttribute('data-view');
+        document.querySelectorAll('.payment-view-toggle button').forEach(function(b) { b.classList.remove('active'); });
+        this.classList.add('active');
+
+        var cardsView = document.getElementById('cardsView');
+        var tableView = document.getElementById('tableView');
+
+        if (window.innerWidth >= 1024) {
+          if (view === 'cards') {
+            cardsView.style.display = 'grid';
+            tableView.style.display = 'none';
+          } else {
+            cardsView.style.display = 'none';
+            tableView.style.display = 'block';
+          }
+        }
+      });
+    });
+
+    // Filter chips
+    document.querySelectorAll('.payment-filter-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('.payment-filter-chip').forEach(function(c) { c.classList.remove('active'); });
+        this.classList.add('active');
+      });
+    });
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

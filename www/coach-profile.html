@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - ملف المدرب</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="coach.css">
+  <link rel="stylesheet" href="css/coach-profile.css">
+  <style>
+    .coach-tab-content { display: none; }
+    .coach-tab-content.active { display: block; }
+    .cert-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:12px; }
+    .cert-card img { max-width:100%; border-radius:8px; margin-top:8px; }
+    .cert-status { font-size:12px; padding:4px 10px; border-radius:20px; }
+    .cert-status.approved { background:#d1fae5; color:#065f46; }
+    .cert-status.pending { background:#fef3c7; color:#92400e; }
+    .cert-status.rejected { background:#fee2e2; color:#991b1b; }
+    .history-item { display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:1px solid var(--border); }
+    .featured-toggle { display:flex; align-items:center; gap:12px; padding:16px; background:var(--panel); border:1px solid var(--border); border-radius:12px; margin-bottom:16px; }
+    .toggle-switch { position:relative; width:48px; height:26px; background:#ccc; border-radius:13px; cursor:pointer; transition:background 0.3s; }
+    .toggle-switch.active { background:#22c55e; }
+    .toggle-switch::after { content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; background:white; border-radius:50%; transition:transform 0.3s; }
+    .toggle-switch.active::after { transform:translateX(22px); }
+    .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .info-grid .info-item { background:var(--bg); padding:12px; border-radius:8px; }
+    .info-grid .info-item .label { font-size:12px; color:var(--text-secondary); }
+    .info-grid .info-item .value { font-size:14px; font-weight:600; margin-top:2px; }
+    .edit-field { width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--panel); margin-top:4px; }
+    .completeness-bar { height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin:8px 0; }
+    .completeness-fill { height:100%; background:linear-gradient(90deg,var(--green),var(--accent)); border-radius:3px; transition:width 0.5s; }
+    .cert-section-title { font-size:0.9rem; font-weight:700; margin:16px 0 8px; padding-bottom:4px; border-bottom:1px solid var(--border); }
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center; }
+    .modal-overlay.visible { display:flex; }
+    .modal-box { background:var(--panel); border-radius:16px; padding:24px; max-width:400px; width:90%; }
+    .modal-box h3 { margin:0 0 12px; }
+    .modal-actions { display:flex; gap:8px; margin-top:16px; justify-content:flex-end; }
+  </style>
+</head>
+<body class="coach-page" data-m3dl-page="coach-profile">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">تأكيد</h3>
+      <p id="modalMessage">هل أنت متأكد؟</p>
+      <div class="modal-actions">
+        <button class="coach-btn coach-btn-primary" id="modalConfirmBtn">تأكيد</button>
+        <button class="coach-btn coach-btn-outline-dark" onclick="closeModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="page-container">
+
+    <a href="javascript:history.back()" class="profile-back-btn"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> العودة</a>
+
+    <!-- Profile Header -->
+    <section class="coach-profile-header">
+      <div class="coach-profile-header-inner">
+        <div class="coach-profile-avatar-wrap">
+          <div class="coach-profile-avatar" id="coachAvatar">مـ</div>
+          <div class="coach-profile-certified-icon" id="certifiedBadge" style="display:none;"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        </div>
+        <div class="coach-profile-info">
+          <div class="coach-profile-name" id="coachName">--</div>
+          <div class="coach-profile-specialty" id="coachSpecialty">--</div>
+          <div class="coach-profile-badges" id="coachBadges"></div>
+          <div class="coach-profile-actions" id="coachActions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Bar (only shown if any stat has value) -->
+    <section class="profile-stats-bar" id="statsBar" style="display:none;"></section>
+
+    <!-- Profile Completeness -->
+    <div id="completenessSection" style="padding:12px;background:var(--panel);border-radius:12px;margin-bottom:16px;border:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span>اكتمال الملف</span>
+        <span id="completenessPct">0%</span>
+      </div>
+      <div class="completeness-bar"><div class="completeness-fill" id="completenessFill" style="width:0%;"></div></div>
+    </div>
+
+    <!-- Owner/Super Owner Controls -->
+    <div id="ownerControls" style="display:none;">
+      <div class="featured-toggle">
+        <span style="font-weight:700;">مدرب مميز</span>
+        <div class="toggle-switch" id="featuredSwitch" onclick="toggleFeatured()"></div>
+        <span style="font-size:0.85rem;color:var(--text-secondary);" id="featuredStatus">غير مفعل</span>
+      </div>
+      <div class="featured-toggle" id="websiteVisibilityToggle" style="display:none;">
+        <span style="font-weight:700;">ظهور في الموقع</span>
+        <div class="toggle-switch" id="websiteSwitch" onclick="toggleWebsiteVisibility()"></div>
+        <span style="font-size:0.85rem;color:var(--text-secondary);" id="websiteStatus">غير ظاهر</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="coach-tabs" id="profileTabs">
+      <button class="coach-tab active" data-tab="info"><img src="svg/my-account.png" alt="User" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> معلومات</button>
+      <button class="coach-tab" data-tab="certificates"><img src="svg/best.png" alt="Cert" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الشهادات</button>
+      <button class="coach-tab" data-tab="history"><img src="svg/plans.png" alt="History" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> سجل التعيين</button>
+      <button class="coach-tab" data-tab="trainees"><img src="svg/trainee.png" alt="Trainees" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> المتدربين</button>
+      <button class="coach-tab" data-tab="plans"><img src="svg/plans.png" alt="Plans" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الخطط</button>
+      <button class="coach-tab" data-tab="reviews"><img src="svg/best.png" alt="Reviews" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> التقييمات</button>
+      <button class="coach-tab" data-tab="stats"><img src="svg/bar-chart.png" alt="Stats" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> إحصائيات</button>
+    </div>
+
+    <!-- Tab: Info -->
+    <div class="coach-tab-content active" id="tab-info">
+      <section class="panel">
+        <div class="section-head"><h2>معلومات المدرب</h2></div>
+        <div class="info-grid" id="infoGrid"></div>
+        <div id="coachBioSection" style="margin-top:16px;display:none;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">السيرة الذاتية</h3>
+          <p id="coachBio" style="color:var(--text-secondary);line-height:1.7;"></p>
+        </div>
+        <div id="editForm" style="display:none;margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px;">تعديل المعلومات</h3>
+          <div class="coach-form-grid">
+            <div class="coach-input-group"><label>الاسم</label><input type="text" id="editName" class="edit-field" /></div>
+            <div class="coach-input-group"><label>البريد الإلكتروني</label><input type="email" id="editEmail" class="edit-field" /></div>
+            <div class="coach-input-group"><label>الهاتف</label><input type="text" id="editPhone" class="edit-field" /></div>
+            <div class="coach-input-group"><label>التخصص</label><input type="text" id="editSpecialization" class="edit-field" /></div>
+            <div class="coach-input-group"><label>سنوات الخبرة</label><input type="number" id="editExperience" class="edit-field" /></div>
+            <div class="coach-input-group"><label>اللغات</label><input type="text" id="editLanguages" class="edit-field" /></div>
+            <div class="coach-input-group"><label>نوع التوظيف</label>
+              <select id="editEmploymentType" class="edit-field">
+                <option value="full_time">دوام كامل</option>
+                <option value="part_time">دوام جزئي</option>
+                <option value="volunteer">متطوع</option>
+              </select>
+            </div>
+            <div class="coach-input-group"><label>الحد الأقصى للمتدربين</label><input type="number" id="editMaxTrainees" class="edit-field" /></div>
+            <div class="coach-input-group"><label>قبول متدربين جدد</label>
+              <select id="editAccepting" class="edit-field">
+                <option value="true">نعم</option>
+                <option value="false">لا</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="coach-btn coach-btn-primary" onclick="saveProfileEdit()">حفظ التعديلات</button>
+            <button class="coach-btn coach-btn-outline-dark" onclick="showResetPasswordModal()">إعادة تعيين كلمة المرور</button>
+          </div>
+        </div>
+        <button id="editToggleBtn" class="coach-btn coach-btn-outline-dark" style="margin-top:12px;display:none;" onclick="toggleEditMode()">تعديل المعلومات</button>
+      </section>
+    </div>
+
+    <!-- Tab: Certificates -->
+    <div class="coach-tab-content" id="tab-certificates">
+      <section class="panel">
+        <div class="section-head"><h2>الشهادات</h2><span class="badge badge-purple" id="certCount">0</span></div>
+        <div id="certificatesList"><div class="empty-state"><h3>جاري التحميل...</h3></div></div>
+      </section>
+    </div>
+
+    <!-- Tab: Assignment History -->
+    <div class="coach-tab-content" id="tab-history">
+      <section class="panel">
+        <div class="section-head"><h2>سجل التعيين في الجيمات</h2></div>
+        <div id="historyList"><div class="empty-state"><h3>جاري التحميل...</h3></div></div>
+      </section>
+    </div>
+
+    <!-- Tab: Trainees -->
+    <div class="coach-tab-content" id="tab-trainees">
+      <section class="panel">
+        <div class="section-head"><h2>المتدربين الحاليين</h2><span class="badge badge-green" id="traineeCount">0</span></div>
+        <div id="traineesList"><div class="empty-state"><h3>جاري التحميل...</h3></div></div>
+      </section>
+    </div>
+
+    <!-- Tab: Plans -->
+    <div class="coach-tab-content" id="tab-plans">
+      <section class="panel">
+        <div class="section-head"><h2>خطط التمرين</h2><span class="badge badge-primary" id="planCount">0</span></div>
+        <div id="plansList"><div class="empty-state"><h3>جاري التحميل...</h3></div></div>
+      </section>
+    </div>
+
+    <!-- Tab: Reviews -->
+    <div class="coach-tab-content" id="tab-reviews">
+      <section class="panel">
+        <div class="section-head"><h2>التقييمات</h2></div>
+        <div id="reviewsSummary" style="text-align:center;padding:16px;margin-bottom:16px;background:var(--bg);border-radius:12px;display:none;">
+          <div style="font-size:2.5rem;font-weight:900;color:var(--primary);" id="avgRating"></div>
+          <div style="font-size:1.5rem;margin:8px 0;color:var(--warning);" id="starsDisplay"></div>
+          <div style="color:var(--text-secondary);" id="totalReviews"></div>
+        </div>
+        <div id="reviewsList"><div class="empty-state"><h3>جاري التحميل...</h3></div></div>
+      </section>
+    </div>
+
+    <!-- Tab: Stats -->
+    <div class="coach-tab-content" id="tab-stats">
+      <section class="panel">
+        <div class="section-head"><h2>الإحصائيات</h2></div>
+        <div class="coach-stats-grid" id="statsGrid"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <script>
+    function showToast(m, t) { var c = document.getElementById('toastContainer'); var o = document.createElement('div'); o.className = 'toast ' + (t || 'info'); o.innerHTML = '<span>' + m + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>'; c.appendChild(o); setTimeout(function() { o.remove(); }, 4000); }
+
+    // Modal
+    var modalCallback = null;
+    function showModal(title, msg, cb) { document.getElementById('modalTitle').textContent = title; document.getElementById('modalMessage').textContent = msg; document.getElementById('confirmModal').classList.add('visible'); modalCallback = cb; }
+    function closeModal() { document.getElementById('confirmModal').classList.remove('visible'); modalCallback = null; }
+    document.getElementById('modalConfirmBtn').onclick = function() { closeModal(); if (modalCallback) modalCallback(); };
+
+    // Tab switching with lazy loading
+    var loadedTabs = {};
+    document.querySelectorAll('.coach-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        var targetTab = this.getAttribute('data-tab');
+        document.querySelectorAll('.coach-tab').forEach(function(t) { t.classList.remove('active'); });
+        this.classList.add('active');
+        document.querySelectorAll('.coach-tab-content').forEach(function(c) { c.classList.remove('active'); });
+        document.getElementById('tab-' + targetTab).classList.add('active');
+        // Lazy load tab if not loaded
+        if (!loadedTabs[targetTab] && profileData) {
+          loadedTabs[targetTab] = true;
+          if (targetTab === 'certificates') renderCertificates(profileData.certificates || []);
+          else if (targetTab === 'history') renderHistory(profileData.assignmentHistory || []);
+          else if (targetTab === 'trainees') renderTrainees(profileData.currentTraineeList || []);
+          else if (targetTab === 'plans') renderPlans(profileData.plans || []);
+          else if (targetTab === 'reviews') renderReviews(profileData.reviews || [], profileData.averageRating || 0, profileData.reviewsCount || 0);
+          else if (targetTab === 'stats') renderStats(profileData);
+        }
+      });
+    });
+
+    function getToken() { return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token'); }
+
+    async function apiFetch(path, options) {
+      var token = getToken(); var opts = options || {}; opts.headers = opts.headers || {}; opts.headers['Content-Type'] = 'application/json'; opts.headers['Accept'] = 'application/json';
+      if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+      try { var r = await fetch('http://localhost:5000/api' + path, opts); var b = await r.json().catch(function() { return {}; }); return b.data !== undefined ? b.data : b; } catch(e) { return null; }
+    }
+
+    var coachId = null, isOwnerOrSuper = false, isSuperOwner = false, profileData = null;
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      var urlParams = new URLSearchParams(window.location.search);
+      coachId = urlParams.get('id');
+      if (!coachId) { document.querySelector('.coach-profile-name').textContent = 'لم يتم تحديد مدرب'; return; }
+
+      var me = await apiFetch('/auth/me');
+      isOwnerOrSuper = me.user?.role === 'owner' || me.user?.role === 'super_owner';
+      isSuperOwner = me.user?.role === 'super_owner';
+
+      profileData = await apiFetch('/coach/profile/' + coachId);
+      if (!profileData) { showToast('تعذر تحميل بيانات المدرب', 'error'); return; }
+      renderProfile(profileData);
+    });
+
+    function renderProfile(data) {
+      document.getElementById('coachName').textContent = data.name || '';
+      document.getElementById('coachAvatar').textContent = (data.name || 'مـ').charAt(0);
+      document.getElementById('coachSpecialty').textContent = data.specialization || '';
+      if (data.verifiedCoach) document.getElementById('certifiedBadge').style.display = 'flex';
+
+      // Badges - only non-empty
+      var badges = [];
+      if (data.verifiedCoach) badges.push('<span class="coach-profile-badge">معتمد</span>');
+      if (data.yearsOfExperience) badges.push('<span class="coach-profile-badge">' + data.yearsOfExperience + ' سنوات خبرة</span>');
+      if (data.currentTrainees) badges.push('<span class="coach-profile-badge">' + data.currentTrainees + ' متدرب حالي</span>');
+      document.getElementById('coachBadges').innerHTML = badges.join('');
+
+      // Stats bar - only show if any stat has value
+      var statItems = [];
+      if (data.averageRating) statItems.push('<div class="profile-stat-box"><span class="stat-icon"><img src="svg/best.png" alt="best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><span class="stat-value">' + data.averageRating.toFixed(1) + '</span><span class="stat-label">التقييم</span></div>');
+      if (data.currentTrainees) statItems.push('<div class="profile-stat-box"><span class="stat-icon"><img src="svg/trainee.png" alt="People" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span><span class="stat-value">' + data.currentTrainees + '</span><span class="stat-label">متدرب حالي</span></div>');
+      if (data.yearsOfExperience) statItems.push('<div class="profile-stat-box"><span class="stat-icon"><img src="svg/plans.png" alt="Date" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" /></span><span class="stat-value">' + data.yearsOfExperience + '</span><span class="stat-label">سنوات</span></div>');
+      if (data.certificates && data.certificates.length) statItems.push('<div class="profile-stat-box"><span class="stat-icon"><img src="svg/best.png" alt="Best" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span><span class="stat-value">' + data.certificates.length + '</span><span class="stat-label">شهادات</span></div>');
+      if (statItems.length) { document.getElementById('statsBar').style.display = 'flex'; document.getElementById('statsBar').innerHTML = statItems.join(''); }
+
+      // Profile completeness
+      var allFields = ['name','email','phone','specialization','yearsOfExperience','languages','employmentType','bio','linkedGyms'];
+      var filled = 0;
+      allFields.forEach(function(f) {
+        if (f === 'linkedGyms') { if (data.linkedGyms && data.linkedGyms.length) filled++; }
+        else if (data[f]) filled++;
+      });
+      var pct = Math.round((filled / allFields.length) * 100);
+      document.getElementById('completenessPct').textContent = pct + '%';
+      document.getElementById('completenessFill').style.width = pct + '%';
+
+      // Owner/Super Owner controls
+      if (isOwnerOrSuper) {
+        document.getElementById('ownerControls').style.display = 'block';
+        document.getElementById('editToggleBtn').style.display = 'inline-block';
+        var sw = document.getElementById('featuredSwitch');
+        if (data.featuredVolunteer) { sw.classList.add('active'); document.getElementById('featuredStatus').textContent = 'مفعل'; }
+        // Website visibility ONLY for volunteer coaches
+        if (isSuperOwner && data.coachType === 'volunteer') {
+          document.getElementById('websiteVisibilityToggle').style.display = 'flex';
+          var ws = document.getElementById('websiteSwitch');
+          if (data.websiteVisible) { ws.classList.add('active'); document.getElementById('websiteStatus').textContent = 'ظاهر'; }
+        }
+      }
+
+      // Info grid - only non-empty values
+      var infoItems = [];
+      if (data.specialization) infoItems.push({ label: 'التخصص', value: data.specialization });
+      if (data.yearsOfExperience) infoItems.push({ label: 'سنوات الخبرة', value: data.yearsOfExperience + ' سنوات' });
+      if (data.languages) infoItems.push({ label: 'اللغات', value: data.languages });
+      if (data.employmentType) infoItems.push({ label: 'نوع التوظيف', value: data.employmentType === 'full_time' ? 'دوام كامل' : data.employmentType === 'part_time' ? 'دوام جزئي' : data.employmentType === 'volunteer' ? 'متطوع' : data.employmentType });
+      if (data.maxTrainees) infoItems.push({ label: 'الحد الأقصى للمتدربين', value: data.maxTrainees });
+      if (data.acceptingNewTrainees !== undefined) infoItems.push({ label: 'قبول متدربين جدد', value: data.acceptingNewTrainees ? 'نعم' : 'لا' });
+      if (data.linkedGyms && data.linkedGyms.length) infoItems.push({ label: 'الجيمات المعين بها', value: data.linkedGyms.map(function(g) { return g.name; }).join('، ') });
+      if (data.currentTrainees) infoItems.push({ label: 'المتدربين الحاليين', value: data.currentTrainees });
+      if (data.totalTraineesTrained) infoItems.push({ label: 'إجمالي المتدربين', value: data.totalTraineesTrained });
+      if (data.activePlansCount) infoItems.push({ label: 'الخطط النشطة حالياً', value: data.activePlansCount });
+      if (data.totalPlansCreated) infoItems.push({ label: 'إجمالي الخطط المنشأة', value: data.totalPlansCreated });
+      if (data.averageCompliance) infoItems.push({ label: 'متوسط الالتزام', value: data.averageCompliance + '%' });
+      if (data.lastLoginAt) infoItems.push({ label: 'آخر تسجيل دخول', value: new Date(data.lastLoginAt).toLocaleDateString('ar-EG', { hour:'2-digit', minute:'2-digit' }) });
+      if (data.lastActivity) infoItems.push({ label: 'آخر نشاط', value: new Date(data.lastActivity).toLocaleDateString('ar-EG', { hour:'2-digit', minute:'2-digit' }) });
+      if (data.memberSince) infoItems.push({ label: 'تاريخ الانضمام', value: new Date(data.memberSince).toLocaleDateString('ar-EG') });
+
+      if (infoItems.length) document.getElementById('infoGrid').innerHTML = infoItems.map(function(item) { return '<div class="info-item"><div class="label">' + item.label + '</div><div class="value">' + item.value + '</div></div>'; }).join('');
+
+      // Bio - only if exists
+      if (data.bio) { document.getElementById('coachBioSection').style.display = 'block'; document.getElementById('coachBio').textContent = data.bio; }
+
+      // Fill edit form
+      document.getElementById('editName').value = data.name || '';
+      document.getElementById('editEmail').value = data.email || '';
+      document.getElementById('editPhone').value = data.phone || '';
+      document.getElementById('editSpecialization').value = data.specialization || '';
+      document.getElementById('editExperience').value = data.yearsOfExperience || '';
+      document.getElementById('editLanguages').value = data.languages || '';
+      document.getElementById('editEmploymentType').value = data.employmentType || 'full_time';
+      document.getElementById('editMaxTrainees').value = data.maxTrainees || 50;
+      document.getElementById('editAccepting').value = data.acceptingNewTrainees ? 'true' : 'false';
+
+      // Load first tab (info) immediately, others lazy
+      loadedTabs = { info: true };
+    }
+
+    function renderCertificates(certs) {
+      document.getElementById('certCount').textContent = certs.length;
+      if (!certs.length) { document.getElementById('certificatesList').innerHTML = '<div class="empty-state"><h3>لا توجد شهادات</h3></div>'; return; }
+      var groups = { approved: [], pending: [], rejected: [] };
+      certs.forEach(function(c) { var s = c.status === 'approved' ? 'approved' : c.status === 'rejected' ? 'rejected' : 'pending'; groups[s].push(c); });
+      var html = '';
+      var groupLabels = { approved: 'مقبولة', pending: 'قيد المراجعة', rejected: 'مرفوضة' };
+      ['approved','pending','rejected'].forEach(function(key) {
+        if (!groups[key].length) return;
+        html += '<div class="cert-section-title">' + groupLabels[key] + ' (' + groups[key].length + ')</div>';
+        groups[key].forEach(function(c) {
+          var st = key === 'approved' ? 'مقبولة' : key === 'rejected' ? 'مرفوضة' : 'قيد المراجعة';
+          var actions = '';
+          if (isOwnerOrSuper && c.status === 'pending') {
+            actions = '<div style="display:flex;gap:8px;margin-top:8px;"><button class="coach-btn coach-btn-sm coach-btn-success" onclick="approveCertificate(\'' + c.id + '\')">قبول</button><button class="coach-btn coach-btn-sm coach-btn-danger" onclick="showRejectModal(\'' + c.id + '\')">رفض</button></div>';
+          }
+          html += '<div class="cert-card"><div style="display:flex;justify-content:space-between;align-items:start;"><div><strong>' + (c.name || 'شهادة') + '</strong><p style="margin:4px 0;font-size:0.85rem;color:var(--text-secondary);">' + (c.issuer || '') + '</p></div><span class="cert-status ' + key + '">' + st + '</span></div>' + (c.description ? '<p style="font-size:0.85rem;color:var(--text-secondary);margin-top:8px;">' + c.description + '</p>' : '') + (c.imageUrl ? '<img src="' + c.imageUrl + '" alt="Certificate" style="max-height:200px;" />' : '') + (c.rejectReason ? '<p style="color:#ef4444;font-size:0.85rem;margin-top:4px;">سبب الرفض: ' + c.rejectReason + '</p>' : '') + actions + '</div>';
+        });
+      });
+      document.getElementById('certificatesList').innerHTML = html;
+    }
+
+    function renderHistory(history) {
+      if (!history.length) { document.getElementById('historyList').innerHTML = '<div class="empty-state"><h3>لا يوجد سجل تعيين</h3></div>'; return; }
+      // Current first
+      var sorted = history.slice().sort(function(a,b) { return (b.isCurrent ? 1 : 0) - (a.isCurrent ? 1 : 0); });
+      document.getElementById('historyList').innerHTML = sorted.map(function(h) {
+        var from = h.from ? new Date(h.from).toLocaleDateString('ar-EG') : '--';
+        var to = h.to ? new Date(h.to).toLocaleDateString('ar-EG') : 'حتى الآن';
+        var badge = h.isCurrent ? '<span class="badge badge-green">حالي</span>' : '<span class="badge badge-orange">سابق</span>';
+        var ownerName = h.gymOwnerName ? '<br><span style="font-size:0.8rem;color:var(--text-secondary);">المالك: ' + h.gymOwnerName + '</span>' : '';
+        return '<div class="history-item"><div><strong>' + h.gymName + '</strong>' + ownerName + '<br><span style="font-size:0.85rem;color:var(--text-secondary);">من ' + from + ' إلى ' + to + '</span></div>' + badge + '</div>';
+      }).join('');
+    }
+
+    function renderTrainees(trainees) {
+      document.getElementById('traineeCount').textContent = trainees.length;
+      if (!trainees.length) { document.getElementById('traineesList').innerHTML = '<div class="empty-state"><h3>لا يوجد متدربين</h3></div>'; return; }
+      document.getElementById('traineesList').innerHTML = trainees.map(function(t) {
+        var date = t.linkedAt ? new Date(t.linkedAt).toLocaleDateString('ar-EG') : '--';
+        return '<div class="history-item"><div><strong>' + t.name + '</strong><br><span style="font-size:0.85rem;color:var(--text-secondary);">مرتبط منذ ' + date + '</span></div></div>';
+      }).join('');
+    }
+
+    function renderPlans(plans) {
+      document.getElementById('planCount').textContent = plans.length;
+      if (!plans.length) { document.getElementById('plansList').innerHTML = '<div class="empty-state"><h3>لا توجد خطط</h3></div>'; return; }
+      document.getElementById('plansList').innerHTML = plans.map(function(p) {
+        var lastUp = p.lastUpdated ? new Date(p.lastUpdated).toLocaleDateString('ar-EG') : '--';
+        return '<div class="coach-card" style="margin-bottom:12px;"><div style="display:flex;justify-content:space-between;align-items:start;"><div><h3 style="margin:0 0 4px 0;">' + p.title + '</h3><p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">الهدف: ' + p.goal + '</p></div></div><div style="display:flex;gap:16px;margin-top:8px;font-size:0.85rem;color:var(--text-secondary);"><span>' + p.exercisesCount + ' تمرين</span><span>' + p.assignedCount + ' تعيين</span><span>آخر تحديث: ' + lastUp + '</span></div><div style="margin-top:8px;"><a href="coach-manage-plan.html?planId=' + p.id + '" class="coach-btn coach-btn-sm coach-btn-primary">عرض</a></div></div>';
+      }).join('');
+    }
+
+    function renderReviews(reviews, avg, count) {
+      if (!reviews.length) { document.getElementById('reviewsList').innerHTML = '<div class="empty-state"><h3>لا توجد تقييمات</h3></div>'; return; }
+      document.getElementById('reviewsSummary').style.display = 'block';
+      document.getElementById('avgRating').textContent = avg ? avg.toFixed(1) : '0.0';
+      document.getElementById('totalReviews').textContent = count + ' تقييم';
+      var fs = Math.round(avg);
+      var ss = '';
+      for (var i = 0; i < 5; i++) ss += i < fs ? '★' : '☆';
+      document.getElementById('starsDisplay').textContent = ss;
+      document.getElementById('reviewsList').innerHTML = reviews.map(function(r) {
+        var rs = '';
+        for (var j = 0; j < 5; j++) rs += j < r.rating ? '★' : '☆';
+        var date = r.createdAt ? new Date(r.createdAt).toLocaleDateString('ar-EG') : '--';
+        return '<div style="padding:12px;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;align-items:center;"><strong>' + (r.trainee?.name || 'متدرب') + '</strong><span style="color:var(--warning);">' + rs + '</span></div>' + (r.comment ? '<p style="margin:8px 0 0 0;color:var(--text-secondary);">' + r.comment + '</p>' : '') + '<span style="font-size:0.8rem;color:var(--text-secondary);">' + date + '</span></div>';
+      }).join('');
+    }
+
+    function renderStats(data) {
+      var stats = [];
+      if (data.stats?.totalWorkouts) stats.push({ label: 'إجمالي التمارين', value: data.stats.totalWorkouts });
+      if (data.stats?.workoutsThisMonth) stats.push({ label: 'تمارين هذا الشهر', value: data.stats.workoutsThisMonth });
+      if (data.stats?.workoutsThisWeek) stats.push({ label: 'تمارين هذا الأسبوع', value: data.stats.workoutsThisWeek });
+      if (data.currentTrainees) stats.push({ label: 'المتدربين الحاليين', value: data.currentTrainees });
+      if (data.pastTrainees) stats.push({ label: 'المتدربين السابقين', value: data.pastTrainees });
+      if (data.totalTraineesTrained) stats.push({ label: 'إجمالي المتدربين', value: data.totalTraineesTrained });
+      if (data.activePlansCount) stats.push({ label: 'الخطط النشطة', value: data.activePlansCount });
+      if (data.totalPlansCreated) stats.push({ label: 'إجمالي الخطط', value: data.totalPlansCreated });
+      if (data.averageCompliance) stats.push({ label: 'متوسط الالتزام', value: data.averageCompliance + '%' });
+      if (!stats.length) { document.getElementById('statsGrid').innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>لا توجد إحصائيات</h3></div>'; return; }
+      document.getElementById('statsGrid').innerHTML = stats.map(function(s) { return '<div class="coach-stat-card"><span class="coach-stat-label">' + s.label + '</span><strong class="coach-stat-value">' + s.value + '</strong></div>'; }).join('');
+    }
+
+    async function toggleFeatured() {
+      var sw = document.getElementById('featuredSwitch');
+      var newState = !sw.classList.contains('active');
+      try {
+        await apiFetch('/coach/profile/' + coachId + '/featured', { method: 'PUT', body: JSON.stringify({ featured: newState }) });
+        if (newState) { sw.classList.add('active'); document.getElementById('featuredStatus').textContent = 'مفعل'; }
+        else { sw.classList.remove('active'); document.getElementById('featuredStatus').textContent = 'غير مفعل'; }
+        showToast(newState ? 'تم تفعيل المدرب المميز' : 'تم إلغاء التفعيل', 'success');
+      } catch(e) { showToast('فشل تحديث الحالة', 'error'); }
+    }
+
+    async function toggleWebsiteVisibility() {
+      var sw = document.getElementById('websiteSwitch');
+      var newState = !sw.classList.contains('active');
+      try {
+        await apiFetch('/coach/profile/' + coachId + '/website-visibility', { method: 'PUT', body: JSON.stringify({ visible: newState }) });
+        if (newState) { sw.classList.add('active'); document.getElementById('websiteStatus').textContent = 'ظاهر'; }
+        else { sw.classList.remove('active'); document.getElementById('websiteStatus').textContent = 'غير ظاهر'; }
+        showToast(newState ? 'تم تفعيل الظهور في الموقع' : 'تم إخفاء المدرب من الموقع', 'success');
+      } catch(e) { showToast('فشل تحديث الحالة', 'error'); }
+    }
+
+    function toggleEditMode() {
+      var form = document.getElementById('editForm');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function saveProfileEdit() {
+      try {
+        await apiFetch('/coach/profile/' + coachId, {
+          method: 'PUT',
+          body: JSON.stringify({
+            name: document.getElementById('editName').value,
+            email: document.getElementById('editEmail').value,
+            phone: document.getElementById('editPhone').value,
+            specialization: document.getElementById('editSpecialization').value,
+            yearsOfExperience: parseInt(document.getElementById('editExperience').value) || 0,
+            languages: document.getElementById('editLanguages').value,
+            employmentType: document.getElementById('editEmploymentType').value,
+            maxTrainees: parseInt(document.getElementById('editMaxTrainees').value) || 50,
+            acceptingNewTrainees: document.getElementById('editAccepting').value === 'true',
+          })
+        });
+        showToast('تم حفظ التعديلات', 'success');
+        profileData = await apiFetch('/coach/profile/' + coachId);
+        if (profileData) renderProfile(profileData);
+      } catch(e) { showToast('فشل حفظ التعديلات', 'error'); }
+    }
+
+    function showResetPasswordModal() {
+      showModal('إعادة تعيين كلمة المرور', 'سيتم إرسال رابط إعادة تعيين كلمة المرور إلى البريد الإلكتروني للمدرب.', function() {
+        var newPw = prompt('أدخل كلمة المرور الجديدة (6 أحرف على الأقل):');
+        if (!newPw || newPw.length < 6) { showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'warning'); return; }
+        apiFetch('/coach/profile/' + coachId + '/reset-password', { method: 'POST', body: JSON.stringify({ newPassword: newPw }) }).then(function() { showToast('تم إعادة تعيين كلمة المرور', 'success'); }).catch(function() { showToast('فشل إعادة تعيين كلمة المرور', 'error'); });
+      });
+    }
+
+    var rejectCertId = null;
+    function showRejectModal(certId) { rejectCertId = certId; showModal('رفض الشهادة', 'هل أنت متأكد من رفض هذه الشهادة؟', function() { doReject(); }); }
+    async function doReject() {
+      var reason = prompt('سبب الرفض:');
+      if (!reason) return;
+      try { await apiFetch('/admin/certificates/' + rejectCertId + '/reject', { method: 'POST', body: JSON.stringify({ rejectReason: reason }) }); showToast('تم رفض الشهادة', 'success'); profileData = await apiFetch('/coach/profile/' + coachId); if (profileData) renderCertificates(profileData.certificates || []); } catch(e) { showToast('فشل رفض الشهادة', 'error'); }
+    }
+
+    async function approveCertificate(certId) {
+      try { await apiFetch('/admin/certificates/' + certId + '/approve', { method: 'POST' }); showToast('تم قبول الشهادة', 'success'); profileData = await apiFetch('/coach/profile/' + coachId); if (profileData) renderCertificates(profileData.certificates || []); } catch(e) { showToast('فشل قبول الشهادة', 'error'); }
+    }
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

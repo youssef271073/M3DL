@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - Plans</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page" data-m3dl-page="coach-plans">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<main class="page-container">
+
+  <!-- Low-profile Page Control Bar (Zero greetings or welcomes) -->
+  <section class="panel" style="border-radius: 20px; padding: 20px 24px; margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; border: 1px solid rgba(255, 255, 255, 0.1);">
+    <div>
+      <span class="badge" style="background: rgba(56, 189, 248, 0.18); color: #38bdf8; font-weight: 800; font-size: 11px;">إدارة الخطط والتمارين</span>
+      <h1 style="font-size: 22px; font-weight: 900; margin: 6px 0 0 0; color: white;"><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:6px;filter:brightness(0)invert(1);" /> بنك الخطط التدريبية</h1>
+    </div>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <a href="coach-plan-templates.html" class="coach-btn coach-btn-primary" style="border-radius: 12px; font-weight: 800; min-height: unset; height: 44px; padding: 0 20px;">
+        <img src="svg/plans.png" alt="Plans" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الخطط الجاهزة
+      </a>
+      <a href="coach-exercise-library.html" class="coach-btn coach-btn-outline" style="border-radius: 12px; font-weight: 800; min-height: unset; height: 44px; padding: 0 20px; border-color: rgba(255,255,255,0.3);">
+        <img src="svg/exercise.png" alt="Exercises" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> مكتبة التمارين
+      </a>
+    </div>
+  </section>
+
+  <!-- My Plans -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>خططي</h2>
+        <p>الخطط اللي أنشأتها أو عدّلتها</p>
+      </div>
+      <span class="badge badge-primary" id="myPlansCount">0</span>
+    </div>
+
+    <div class="coach-grid" id="myPlansGrid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="empty-state-icon"><img src="svg/plans.png" alt="Plans" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+        <h3>لا توجد خطط</h3>
+        <p>سيتم عرض الخطط عند الربط بالخادم</p>
+        <div style="margin-top:var(--space-4);">
+          <a href="coach-plan-templates.html" class="coach-btn coach-btn-primary">
+            <img src="svg/plans.png" alt="Plans" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> استعرض الخطط الجاهزة
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Assign -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>تعيين خطة سريع</h2>
+        <p>اختر متدرب وخطة لتعيينها مباشرة</p>
+      </div>
+      <span class="badge badge-success">Quick Assign</span>
+    </div>
+
+    <div class="coach-form-grid">
+      <div class="coach-input-group">
+        <label>المتدرب</label>
+        <select id="quickAssignTrainee">
+          <option value="">اختر المتدرب</option>
+        </select>
+      </div>
+      <div class="coach-input-group">
+        <label>الخطة</label>
+        <select id="quickAssignPlan">
+          <option value="">اختر الخطة</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:var(--space-4);">
+      <button class="coach-btn coach-btn-primary coach-btn-full" onclick="showToast('سيتم التعيين عند الربط بالخادم', 'info')">
+        <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تعيين الخطة
+      </button>
+    </div>
+
+    <div class="empty-state" style="padding:var(--space-6) 0 0;">
+      <p style="font-size:0.875rem; color:var(--text-muted);">
+        <img src="svg/ai.png" alt="Tip" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> <strong>تلميح:</strong> سيتم تعبئة القوائم تلقائياً عند الربط بالخادم
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<!-- FAB -->
+<a href="coach-manage-plan.html" class="coach-fab" title="إنشاء خطة جديدة">
+  <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" />
+</a>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+</script>
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

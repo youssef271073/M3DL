@@ -1,0 +1,493 @@
+/* ============================================
+   COACH PROFILE DETAILS - STYLES
+   ============================================ */
+
+.profile-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: var(--transition-fast);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-4);
+}
+
+.profile-back-btn:hover {
+  color: var(--primary);
+  background: var(--bg);
+}
+
+/* ---- Profile Header ---- */
+.coach-profile-header {
+  background: linear-gradient(135deg, #0f172a, #1e3a8a);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  margin-bottom: var(--space-6);
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.coach-profile-header::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.coach-profile-header-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.coach-profile-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.coach-profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 3rem;
+  font-weight: 800;
+  border: 4px solid rgba(255,255,255,0.2);
+  box-shadow: var(--shadow-lg);
+}
+
+.coach-profile-certified-icon {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--success), var(--success-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.875rem;
+  border: 3px solid #0f172a;
+}
+
+.coach-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.coach-profile-name {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: white;
+  margin-bottom: var(--space-2);
+}
+
+.coach-profile-specialty {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: var(--space-3);
+}
+
+.coach-profile-badges {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-4);
+}
+
+.coach-profile-badge {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.coach-profile-actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.coach-profile-actions .btn-primary {
+  background: white;
+  color: var(--primary-dark);
+  border: none;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.coach-profile-actions .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(255,255,255,0.3);
+}
+
+.coach-profile-actions .btn-outline {
+  background: transparent;
+  color: white;
+  border: 1px solid rgba(255,255,255,0.4);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-decoration: none;
+}
+
+.coach-profile-actions .btn-outline:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.6);
+}
+
+@media (max-width: 640px) {
+  .coach-profile-header-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .coach-profile-actions {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .coach-profile-actions .btn-primary,
+  .coach-profile-actions .btn-outline {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+/* ---- Profile Stats Bar ---- */
+.profile-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .profile-stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.profile-stat-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  text-align: center;
+  transition: var(--transition);
+  animation: fadeInUp 0.4s ease both;
+}
+
+.profile-stat-box:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.profile-stat-box .stat-icon {
+  font-size: 1.5rem;
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+.profile-stat-box .stat-value {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--primary);
+  display: block;
+}
+
+.profile-stat-box .stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: var(--space-1);
+}
+
+/* ---- Profile Sections ---- */
+.profile-sections-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 992px) {
+  .profile-sections-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  animation: fadeInUp 0.4s ease both;
+}
+
+.profile-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.profile-section-header h2 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* ---- About Section ---- */
+.profile-about-text {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: var(--space-5);
+}
+
+.profile-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.profile-info-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+}
+
+.profile-info-item .info-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.profile-info-item .info-content {
+  flex: 1;
+}
+
+.profile-info-item .info-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  display: block;
+}
+
+.profile-info-item .info-value {
+  font-size: 0.9375rem;
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ---- Certifications ---- */
+.certifications-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.certification-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  transition: var(--transition-fast);
+}
+
+.certification-item:hover {
+  border-color: var(--primary-light);
+  transform: translateX(-2px);
+}
+
+.certification-item .cert-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--success), var(--success-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.certification-item .cert-content {
+  flex: 1;
+}
+
+.certification-item .cert-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.certification-item .cert-org {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.certification-item .cert-year {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  background: var(--surface);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+/* ---- Availability ---- */
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.availability-day {
+  padding: var(--space-3);
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  text-align: center;
+  transition: var(--transition-fast);
+}
+
+.availability-day.available {
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+
+.availability-day .day-name {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text);
+  display: block;
+  margin-bottom: 2px;
+}
+
+.availability-day .day-hours {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.availability-day.available .day-hours {
+  color: var(--success);
+  font-weight: 700;
+}
+
+/* ---- Rating Summary ---- */
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  background: var(--bg);
+  border-radius: var(--radius);
+}
+
+.rating-big {
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.rating-details {
+  flex: 1;
+}
+
+.rating-details .stars-row {
+  display: flex;
+  gap: 2px;
+  margin-bottom: var(--space-1);
+}
+
+.rating-details .star {
+  font-size: 1.25rem;
+  color: var(--warning);
+}
+
+.rating-details .star.empty {
+  color: var(--border);
+}
+
+.rating-details .rating-count {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* ---- Dark Mode ---- */
+body.dark-mode .profile-stat-box {
+  border-color: var(--border);
+}
+
+body.dark-mode .profile-section {
+  border-color: var(--border);
+}
+
+body.dark-mode .profile-info-item,
+body.dark-mode .certification-item,
+body.dark-mode .availability-day {
+  background: rgba(255,255,255,0.03);
+}
+
+body.dark-mode .availability-day.available {
+  background: rgba(22,163,74,0.1);
+  border-color: rgba(22,163,74,0.3);
+}

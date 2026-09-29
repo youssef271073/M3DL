@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - التقويم</title>
+  <link rel="stylesheet" href="coach.css"/>
+</head>
+<body class="coach-page" data-m3dl-page="coach-calendar">
+
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="page-container">
+
+  <section class="panel" style="border-radius:20px;padding:28px;margin-bottom:32px;">
+    <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px;">
+      <div>
+        <h2 style="font-size:20px;font-weight:800;"><img src="svg/calendar.png" alt="calendar" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التقويم</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:4px;">إدارة المهام والمواعيد للمتدربين</p>
+      </div>
+      <button class="coach-btn coach-btn-primary" onclick="showAddTaskModal()" style="font-weight:800;">
+        <img src="svg/add.png" alt="add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة مهمة
+      </button>
+    </div>
+
+    <!-- Calendar Navigation -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <button class="coach-btn coach-btn-ghost" onclick="navigateMonth(-1)">← السابق</button>
+      <h3 id="calendarMonthTitle" style="font-size:18px;font-weight:700;">--</h3>
+      <button class="coach-btn coach-btn-ghost" onclick="navigateMonth(1)">التالي →</button>
+    </div>
+
+    <!-- Week Days Header -->
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;text-align:center;">
+      <div style="font-size:12px;font-weight:700;color:var(--muted);padding:4px;">السبت</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);padding:4px;">الأحد</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);padding:4px;">الإثنين</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);padding:4px;">الثلاثاء</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);padding:4px;">الأربعاء</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);padding:4px;">الخميس</div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);padding:4px;">الجمعة</div>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:24px;"></div>
+
+    <!-- Tasks for Selected Day -->
+    <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px;">
+      <h3 style="font-size:15px;font-weight:700;" id="selectedDayLabel">المهام لليوم</h3>
+      <span class="badge badge-primary" id="tasksCountBadge">0</span>
+    </div>
+    <div id="tasksList" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="empty-state" style="padding:24px;text-align:center;">
+        <p style="color:var(--muted);">اختر يوماً لعرض المهام</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add Task Modal -->
+  <div id="addTaskModal" class="modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+    <div class="modal-content" style="width:100%;max-width:480px;background:var(--panel);border-radius:20px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.2);">
+      <h2 style="font-size:20px;font-weight:800;margin-bottom:20px;">إضافة مهمة جديدة</h2>
+      
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:13px;font-weight:600;color:var(--muted);">المتدرب</label>
+          <select id="taskTraineeSelect" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;">
+            <option value="">اختر المتدرب</option>
+          </select>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:13px;font-weight:600;color:var(--muted);">نوع المهمة</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;" id="taskTypeOptions">
+            <label style="display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="taskType" value="workout" checked /> تمرين
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="taskType" value="diet" /> دايت
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="taskType" value="reminder" /> تذكير
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="taskType" value="call" /> اتصال
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="taskType" value="checkin" /> متابعة
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;padding:6px 12px;background:var(--bg);border:1px solid var(--border);border-radius:20px;font-size:12px;cursor:pointer;">
+              <input type="radio" name="taskType" value="custom" /> مخصص
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:13px;font-weight:600;color:var(--muted);">العنوان</label>
+          <input type="text" id="taskTitleInput" placeholder="عنوان المهمة" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;" />
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:13px;font-weight:600;color:var(--muted);">التاريخ</label>
+            <input type="date" id="taskDateInput" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;" />
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:13px;font-weight:600;color:var(--muted);">الوقت</label>
+            <input type="time" id="taskTimeInput" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px;" />
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:13px;font-weight:600;color:var(--muted);">ملاحظات</label>
+          <textarea id="taskNotesInput" placeholder="ملاحظات إضافية..." rows="3" style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;resize:vertical;"></textarea>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px;">
+          <button class="coach-btn coach-btn-primary" style="flex:1;" onclick="saveTask()">حفظ المهمة</button>
+          <button class="coach-btn coach-btn-outline" onclick="hideAddTaskModal()">إلغاء</button>
+        </div>
+        <div id="taskSaveMessage" style="display:none;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+(function() {
+  'use strict';
+  const API = () => window.M3DLAPI;
+
+  let currentMonth = new Date().getMonth();
+  let currentYear = new Date().getFullYear();
+  let selectedDate = new Date().toISOString().slice(0, 10);
+  let tasks = [];
+  let trainees = [];
+
+  function showToast(msg, type) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + msg + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  async function init() {
+    if (!API().requireAuth('coach')) return;
+    await loadTrainees();
+    await loadTasks();
+    renderCalendar();
+    renderSelectedDayTasks();
+  }
+
+  async function loadTrainees() {
+    try {
+      const data = await API().fetch('/coach/trainees');
+      trainees = Array.isArray(data) ? data : (data.trainees || []);
+      const select = document.getElementById('taskTraineeSelect');
+      if (select) {
+        select.innerHTML = '<option value="">اختر المتدرب</option>' +
+          trainees.map(t => `<option value="${t.id}">${t.name || t.user?.name || 'متدرب'}</option>`).join('');
+      }
+    } catch (err) {
+      console.error('Failed to load trainees:', err);
+    }
+  }
+
+  async function loadTasks() {
+    try {
+      const data = await API().fetch('/coach/tasks?year=' + currentYear + '&month=' + (currentMonth + 1));
+      tasks = Array.isArray(data) ? data : [];
+    } catch (err) {
+      tasks = [];
+    }
+  }
+
+  function renderCalendar() {
+    const monthNames = ['يناير', 'فبراير', 'مارس', 'إبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    document.getElementById('calendarMonthTitle').textContent = monthNames[currentMonth] + ' ' + currentYear;
+
+    const grid = document.getElementById('calendarGrid');
+    grid.innerHTML = '';
+
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay(); // 0=Sunday
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+    // Adjust for Arabic week (Saturday=0)
+    const satIndex = firstDay === 0 ? 6 : firstDay - 1;
+
+    // Empty cells before first day
+    for (let i = 0; i < satIndex; i++) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:8px;min-height:60px;border-radius:8px;';
+      grid.appendChild(empty);
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = currentYear + '-' + String(currentMonth + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      const isToday = dateStr === today;
+      const isSelected = dateStr === selectedDate;
+      const dayTasks = tasks.filter(t => t.date === dateStr || (t.scheduledAt && t.scheduledAt.startsWith(dateStr)));
+
+      const cell = document.createElement('div');
+      cell.style.cssText = 'padding:8px;min-height:60px;border-radius:8px;background:' + (isSelected ? 'rgba(37,99,235,0.1)' : 'var(--panel-soft)') + ';border:1px solid ' + (isSelected ? 'var(--primary)' : 'var(--border)') + ';cursor:pointer;transition:all 0.2s;position:relative;';
+      cell.onclick = () => { selectedDate = dateStr; renderCalendar(); renderSelectedDayTasks(); };
+
+      cell.innerHTML = '<div style="font-size:14px;font-weight:' + (isToday ? '800' : '600') + ';color:' + (isToday ? 'var(--primary)' : 'var(--text)') + ';">' + day + '</div>';
+
+      if (dayTasks.length > 0) {
+        const dot = document.createElement('div');
+        dot.style.cssText = 'position:absolute;bottom:4px;right:50%;transform:translateX(50%);display:flex;gap:2px;';
+        const colors = { workout: '#22c55e', diet: '#f59e0b', reminder: '#3b82f6', call: '#8b5cf6', checkin: '#ec4899', custom: '#64748b' };
+        dayTasks.slice(0, 3).forEach(t => {
+          const d = document.createElement('div');
+          d.style.cssText = 'width:6px;height:6px;border-radius:50%;background:' + (colors[t.type] || '#64748b') + ';';
+          dot.appendChild(d);
+        });
+        if (dayTasks.length > 3) {
+          const more = document.createElement('span');
+          more.style.cssText = 'font-size:9px;color:var(--muted);';
+          more.textContent = '+' + (dayTasks.length - 3);
+          dot.appendChild(more);
+        }
+        cell.appendChild(dot);
+      }
+
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderSelectedDayTasks() {
+    const label = document.getElementById('selectedDayLabel');
+    if (label) label.textContent = 'المهام ليوم ' + selectedDate;
+
+    const list = document.getElementById('tasksList');
+    const dayTasks = tasks.filter(t => t.date === selectedDate || (t.scheduledAt && t.scheduledAt.startsWith(selectedDate)));
+
+    document.getElementById('tasksCountBadge').textContent = dayTasks.length;
+
+    if (dayTasks.length === 0) {
+      list.innerHTML = '<div class="empty-state" style="padding:24px;text-align:center;"><p style="color:var(--muted);">لا توجد مهام لهذا اليوم</p></div>';
+      return;
+    }
+
+    const typeNames = { workout: 'تمرين', diet: 'دايت', reminder: 'تذكير', call: 'اتصال', checkin: 'متابعة', custom: 'مخصص' };
+    const typeColors = { workout: '#22c55e', diet: '#f59e0b', reminder: '#3b82f6', call: '#8b5cf6', checkin: '#ec4899', custom: '#64748b' };
+
+    list.innerHTML = dayTasks.map(t => {
+      const trainee = trainees.find(tr => tr.id === t.traineeId);
+      const traineeName = trainee ? (trainee.name || trainee.user?.name || 'متدرب') : 'متدرب';
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--panel-soft);border:1px solid var(--border);border-radius:12px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex:1;">' +
+        '<div style="width:8px;height:8px;border-radius:50%;background:' + (typeColors[t.type] || '#64748b') + ';flex-shrink:0;"></div>' +
+        '<div>' +
+        '<div style="font-size:14px;font-weight:600;">' + (t.title || t.type) + '</div>' +
+        '<div style="font-size:11px;color:var(--muted);">' + traineeName + ' · ' + (typeNames[t.type] || t.type) + (t.scheduledAt ? ' · ' + new Date(t.scheduledAt).toLocaleTimeString('ar-EG', { hour:'2-digit', minute:'2-digit' }) : '') + '</div>' +
+        '</div></div>' +
+        '<button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="deleteTask(\'' + (t.id || '') + '\')" style="color:#ef4444;">✕</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  window.navigateMonth = function(delta) {
+    currentMonth += delta;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    loadTasks().then(() => { renderCalendar(); renderSelectedDayTasks(); });
+  };
+
+  window.showAddTaskModal = function() {
+    document.getElementById('addTaskModal').style.display = 'flex';
+    document.getElementById('taskDateInput').value = selectedDate;
+    document.getElementById('taskTimeInput').value = new Date().toTimeString().slice(0, 5);
+    document.getElementById('taskSaveMessage').style.display = 'none';
+  };
+
+  window.hideAddTaskModal = function() {
+    document.getElementById('addTaskModal').style.display = 'none';
+  };
+
+  window.saveTask = async function() {
+    const traineeId = document.getElementById('taskTraineeSelect').value;
+    const taskType = document.querySelector('input[name="taskType"]:checked')?.value || 'custom';
+    const title = document.getElementById('taskTitleInput').value.trim();
+    const date = document.getElementById('taskDateInput').value;
+    const time = document.getElementById('taskTimeInput').value;
+    const notes = document.getElementById('taskNotesInput').value.trim();
+    const msgBox = document.getElementById('taskSaveMessage');
+
+    if (!traineeId) { showMsg('الرجاء اختيار متدرب', 'error'); return; }
+    if (!title) { showMsg('الرجاء إدخال عنوان المهمة', 'error'); return; }
+    if (!date) { showMsg('الرجاء اختيار التاريخ', 'error'); return; }
+
+    try {
+      await API().fetch('/coach/tasks', {
+        method: 'POST',
+        body: JSON.stringify({ traineeId, type: taskType, title, date, time, notes, }),
+      });
+      showMsg('تم إضافة المهمة بنجاح', 'success');
+      await loadTasks();
+      renderCalendar();
+      renderSelectedDayTasks();
+      setTimeout(hideAddTaskModal, 1000);
+    } catch (err) {
+      showMsg(err.message || 'فشل إضافة المهمة', 'error');
+    }
+  };
+
+  window.deleteTask = async function(id) {
+    if (!id) return;
+    try {
+      await API().fetch('/coach/tasks/' + id, { method: 'DELETE' });
+      await loadTasks();
+      renderCalendar();
+      renderSelectedDayTasks();
+      showToast('تم حذف المهمة', 'success');
+    } catch (err) {
+      showToast(err.message || 'فشل حذف المهمة', 'error');
+    }
+  };
+
+  function showMsg(text, type) {
+    const msgBox = document.getElementById('taskSaveMessage');
+    if (!msgBox) return;
+    msgBox.style.display = 'block';
+    msgBox.textContent = text;
+    msgBox.style.background = type === 'success' ? '#dcfce7' : '#fee2e2';
+    msgBox.style.color = type === 'success' ? '#166534' : '#991b1b';
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+<script src="js/navigation.js"></script>
+</body>
+</html>

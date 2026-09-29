@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - تقييمات المدرب</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="coach.css">
+  <link rel="stylesheet" href="css/coach-reviews.css">
+</head>
+<body class="coach-page" data-m3dl-page="coach-reviews">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <!-- Back Button -->
+    <a href="coach-profile.html" class="reviews-back-btn"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> العودة للملف</a>
+
+    <!-- Reviews Header -->
+    <section class="reviews-header">
+      <div class="reviews-header-inner">
+        <div class="reviews-header-avatar" id="coachAvatar">مـ</div>
+        <div class="reviews-header-info">
+          <div class="reviews-header-name" id="coachName">تقييمات المدرب</div>
+          <div class="reviews-header-rating" id="headerRating">
+            <span class="big-rating" id="avgRating">0.0</span>
+            <div>
+              <div class="stars-row" id="headerStars">
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+              </div>
+              <span class="rating-text" id="totalReviewsCount">0 تقييم</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rating Breakdown -->
+    <section class="rating-breakdown" id="ratingBreakdown">
+      <h2>توزيع التقييمات</h2>
+      <div id="breakdownBars">
+        <div class="empty-state" style="padding:var(--space-4) 0;">
+          <h3>جاري تحميل التقييمات...</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews List -->
+    <section class="reviews-list" id="reviewsList">
+      <div class="empty-state" style="padding:var(--space-8) 0;">
+        <h3>جاري تحميل التقييمات...</h3>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    function getToken() {
+      return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+    }
+
+    async function apiFetch(path, options) {
+      var token = getToken();
+      var opts = options || {};
+      opts.headers = opts.headers || {};
+      opts.headers['Content-Type'] = 'application/json';
+      opts.headers['Accept'] = 'application/json';
+      if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+      try {
+        var res = await fetch('http://localhost:5000/api' + path, opts);
+        var body = await res.json().catch(function() { return {}; });
+        return body.data !== undefined ? body.data : body;
+      } catch (e) {
+        console.error('API error:', e);
+        return null;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      try {
+        var me = await apiFetch('/auth/me');
+        var coachUserId = me.user?.id;
+        if (!coachUserId) {
+          document.getElementById('reviewsList').innerHTML = '<div class="empty-state"><h3>تعذر تحميل التقييمات</h3></div>';
+          return;
+        }
+
+        var data = await apiFetch('/coach-reviews/' + coachUserId);
+        if (!data || !data.reviews || !data.reviews.length) {
+          document.getElementById('reviewsList').innerHTML = '<div class="empty-state"><h3>لا توجد تقييمات بعد</h3></div>';
+          document.getElementById('avgRating').textContent = '0.0';
+          document.getElementById('totalReviewsCount').textContent = '0 تقييم';
+          document.getElementById('breakdownBars').innerHTML = '';
+          return;
+        }
+
+        var avg = data.averageRating || 0;
+        var count = data.reviewsCount || data.reviews.length;
+        var reviews = data.reviews;
+
+        // Update header
+        document.getElementById('avgRating').textContent = avg.toFixed(1);
+        document.getElementById('totalReviewsCount').textContent = count + ' تقييم';
+        if (me.user?.name) {
+          document.getElementById('coachName').textContent = 'تقييمات ' + me.user.name;
+          document.getElementById('coachAvatar').textContent = me.user.name.charAt(0);
+        }
+
+        // Update header stars
+        var fullStars = Math.round(avg);
+        var headerStars = document.getElementById('headerStars');
+        headerStars.innerHTML = '';
+        for (var i = 0; i < 5; i++) {
+          var star = document.createElement('span');
+          star.className = 'star' + (i >= fullStars ? ' empty' : '');
+          star.textContent = '★';
+          headerStars.appendChild(star);
+        }
+
+        // Rating breakdown
+        var breakdown = {5:0,4:0,3:0,2:0,1:0};
+        reviews.forEach(function(r) {
+          var rt = Math.round(r.rating);
+          if (breakdown[rt] !== undefined) breakdown[rt]++;
+        });
+        var breakdownHtml = '';
+        for (var s = 5; s >= 1; s--) {
+          var pct = count > 0 ? Math.round((breakdown[s] / count) * 100) : 0;
+          breakdownHtml += '<div class="rating-bar-row">' +
+            '<span class="rating-bar-label">' + s + ' ★</span>' +
+            '<div class="rating-bar-track"><div class="rating-bar-fill" style="width:' + pct + '%;"></div></div>' +
+            '<span class="rating-bar-count">' + breakdown[s] + '</span></div>';
+        }
+        document.getElementById('breakdownBars').innerHTML = breakdownHtml;
+
+        // Reviews list
+        document.getElementById('reviewsList').innerHTML = reviews.map(function(r) {
+          var rStars = '';
+          for (var j = 0; j < 5; j++) {
+            rStars += '<span class="star' + (j >= r.rating ? ' empty' : '') + '">★</span>';
+          }
+          var date = r.createdAt ? new Date(r.createdAt).toLocaleDateString('ar-EG') : '--';
+          var name = r.trainee?.name || 'متدرب';
+          var avatar = name.charAt(0);
+          return '<div class="review-card">' +
+            '<div class="review-card-header">' +
+            '<div class="review-user">' +
+            '<div class="review-user-avatar">' + avatar + '</div>' +
+            '<div class="review-user-info">' +
+            '<div class="review-user-name">' + name + '</div>' +
+            '</div></div>' +
+            '<div class="review-rating">' + rStars + '</div></div>' +
+            (r.comment ? '<p class="review-content">' + r.comment + '</p>' : '') +
+            '<div class="review-footer">' +
+            '<span class="review-date">' + date + '</span></div></div>';
+        }).join('');
+
+      } catch (e) {
+        console.error('Failed to load reviews:', e);
+        document.getElementById('reviewsList').innerHTML = '<div class="empty-state"><h3>تعذر تحميل التقييمات</h3></div>';
+      }
+    });
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

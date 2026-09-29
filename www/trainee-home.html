@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معضل Trainee - Home</title>
+  <link rel="preload" href="m3dl-logo.png" as="image" />
+  <link rel="preload" href="css/theme.css" as="style" />
+  <link rel="preload" href="css/navigation.css" as="style" />
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/avatar.css">
+  <link rel="stylesheet" href="css/leaderboard.css">
+  <link rel="stylesheet" href="trainee-style.css">
+  <style>
+    .offline-badge { position: fixed; top: 0; left: 0; right: 0; z-index: 99999; background: #92400e; color: #fff; text-align: center; padding: 6px 12px; font-size: 12px; font-weight: 700; display: none; }
+    .offline-badge.show { display: block; }
+    .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .quick-action-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.2s; text-decoration: none; color: var(--text); }
+    .quick-action-btn:hover { border-color: var(--primary); background: rgba(37,99,235,0.03); }
+    .quick-action-btn .qa-icon { width: 32px; height: 32px; background: var(--panel-soft); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .quick-action-btn .qa-label { font-size: 10px; font-weight: 600; text-align: center; }
+    .today-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
+    .today-item { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .today-item .ti-value { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .today-item .ti-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .subscription-mini { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; }
+    .subscription-mini .sm-status { font-size: 12px; font-weight: 700; }
+    .subscription-mini .sm-status.active { color: var(--green); }
+    .subscription-mini .sm-status.inactive { color: var(--muted); }
+    .subscription-mini .sm-days { font-size: 11px; color: var(--muted); }
+    .skeleton-pulse { background: linear-gradient(90deg, var(--panel-soft) 25%, var(--border) 50%, var(--panel-soft) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .skeleton-card { height: 80px; margin-bottom: 12px; }
+    .skeleton-line { height: 14px; margin-bottom: 8px; width: 60%; }
+    .skeleton-line.w50 { width: 50%; }
+    .skeleton-line.w80 { width: 80%; }
+    .skeleton-line.w40 { width: 40%; }
+    @media(max-width: 480px) { .quick-actions { grid-template-columns: repeat(3, 1fr); } .today-summary { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-m3dl-page="trainee-home">
+  <div class="offline-badge" id="offlineBadge">Offline Mode</div>
+
+  <main class="page-container">
+    <!-- Skeleton Loading -->
+    <div id="homeSkeleton">
+      <div class="skeleton-card skeleton-pulse"></div>
+      <div class="skeleton-line skeleton-pulse w80"></div>
+      <div class="skeleton-line skeleton-pulse w50"></div>
+      <div class="skeleton-card skeleton-pulse"></div>
+      <div class="skeleton-card skeleton-pulse"></div>
+    </div>
+
+    <!-- Real Content -->
+    <div id="homeContent" style="display:none;">
+      <!-- Hero -->
+      <section class="hero-section">
+        <div>
+          <h1 id="homeGreeting">أهلاً <span id="homeFirstName">--</span></h1>
+          <p id="heroMainText">جاري تحميل حالتك الحالية...</p>
+        </div>
+        <button class="main-btn" id="heroActionBtn" onclick="goToWorkout()">ابدأ التمرين</button>
+      </section>
+
+      <!-- Subscription Status Mini -->
+      <div class="subscription-mini" id="subscriptionMini" style="display:none;">
+        <div>
+          <span class="sm-status" id="subStatus">--</span>
+          <span class="sm-days" id="subDays">--</span>
+        </div>
+        <div style="text-align:left;">
+          <span style="font-size:11px;color:var(--muted);" id="subGym">--</span>
+          <span style="font-size:11px;color:var(--muted);display:block;" id="subCoach">--</span>
+        </div>
+      </div>
+
+      <!-- Today's Summary -->
+      <div class="today-summary" id="todaySummary">
+        <div class="today-item"><div class="ti-value" id="todayCalories">--</div><div class="ti-label">Calories Remaining</div></div>
+        <div class="today-item"><div class="ti-value" id="todayWater">--</div><div class="ti-label">Water Remaining</div></div>
+        <div class="today-item"><div class="ti-value" id="todayWorkout">--</div><div class="ti-label">Today's Workout</div></div>
+        <div class="today-item"><div class="ti-value" id="todayGoal">--</div><div class="ti-label">Current Goal</div></div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <a href="trainee-workout.html" class="quick-action-btn"><div class="qa-icon"><img src="svg/trainee.png" alt="workout" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div><span class="qa-label">Start Workout</span></a>
+        <a href="trainee-diet.html" class="quick-action-btn"><div class="qa-icon"><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div><span class="qa-label">Open Diet</span></a>
+        <a href="trainee-chat.html" class="quick-action-btn"><div class="qa-icon"><img src="svg/chat.png" alt="chat" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div><span class="qa-label">Message Coach</span></a>
+        <a href="trainee-workout-builder.html" class="quick-action-btn"><div class="qa-icon"><img src="svg/plans.png" alt="build" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div><span class="qa-label">Build Workout</span></a>
+        <a href="trainee-diet-builder.html" class="quick-action-btn"><div class="qa-icon"><img src="svg/plans.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div><span class="qa-label">Build Diet</span></a>
+        <a href="trainee-progress.html" class="quick-action-btn"><div class="qa-icon"><img src="svg/bar-chart.png" alt="progress" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div><span class="qa-label">Progress</span></a>
+        <a href="trainee-subscription.html" class="quick-action-btn"><div class="qa-icon"><img src="svg/money.png" alt="subscription" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div><span class="qa-label">My Subscription</span></a>
+      </div>
+
+      <!-- Streak -->
+      <section class="panel-card streak-card-section">
+        <div class="section-head">
+          <h2>الالتزام والستريك <img src="svg/streak.png" alt="Streak" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></h2>
+          <span class="badge orange-badge" id="streakBadge">-- يوم</span>
+        </div>
+        <div class="streak-container-layout">
+          <div class="streak-main-info">
+            <div class="streak-fire-icon"><img src="svg/streak.png" alt="Streak" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+            <div class="streak-numbers">
+              <span class="streak-value" id="currentStreakVal">--</span>
+              <span class="streak-label">الستريك الحالي</span>
+            </div>
+          </div>
+          <div class="streak-details">
+            <div class="streak-detail-item"><span>أطول التزام</span><strong id="maxStreakVal">--</strong></div>
+            <div class="streak-detail-item"><span>التمرين القادم</span><strong id="nextWorkoutTime">--</strong></div>
+          </div>
+          <div class="streak-week-progress">
+            <div class="week-days-grid">
+              <div class="week-day" title="السبت"><span>س</span><span class="day-dot"></span></div>
+              <div class="week-day" title="الأحد"><span>ح</span><span class="day-dot"></span></div>
+              <div class="week-day" title="الاثنين"><span>ن</span><span class="day-dot"></span></div>
+              <div class="week-day" title="الثلاثاء"><span>ث</span><span class="day-dot"></span></div>
+              <div class="week-day" title="الأربعاء"><span>ر</span><span class="day-dot"></span></div>
+              <div class="week-day" title="الخميس"><span>خ</span><span class="day-dot"></span></div>
+              <div class="week-day" title="الجمعة"><span>ج</span><span class="day-dot"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stats Grid -->
+      <section class="stats-grid">
+        <div class="stat-card"><h3>الحالة الحالية</h3><p id="accountMode">--</p></div>
+        <div class="stat-card"><h3>الخطة الحالية</h3><p id="currentPlanText">--</p></div>
+        <div class="stat-card"><h3>نوع التمرين</h3><p id="workoutTypeText">--</p></div>
+        <div class="stat-card"><h3>الاشتراك</h3><p id="subscriptionText">--</p></div>
+      </section>
+
+      <!-- Smart Summary -->
+      <section class="panel-card">
+        <div class="section-head"><h2>ملخص ذكي</h2><span class="badge purple-badge">Smart Status</span></div>
+        <div class="summary-list">
+          <div class="list-row"><span>هدفك</span><strong id="goalText">--</strong></div>
+          <div class="list-row"><span>الأيام في الأسبوع</span><strong id="daysPerWeekText">--</strong></div>
+          <div class="list-row"><span>الكوتش</span><strong id="coachNameText">--</strong></div>
+          <div class="list-row"><span>الجيم</span><strong id="gymNameText">--</strong></div>
+          <div class="list-row"><span>الدايت</span><strong id="dietModeText">--</strong></div>
+        </div>
+      </section>
+
+      <!-- Smart Message -->
+      <section class="panel-card">
+        <div class="section-head"><h2>رسالة الأبلكيشن</h2><span class="badge blue-badge">Guidance</span></div>
+        <div class="feedback-box" id="smartMessageBox">--</div>
+      </section>
+
+      <!-- Warmup -->
+      <section class="panel-card warmup-home-panel">
+        <div class="section-head"><h2>تسخين النهارده</h2><span class="badge green-badge" id="homeWarmupDayBadge">--</span></div>
+        <div class="home-warmup-topline">
+          <div class="home-warmup-day-box"><span>اليوم الحالي</span><strong id="homeWarmupDayTitle">--</strong></div>
+          <div class="home-warmup-note-box"><span>مهم</span><strong id="homeWarmupSmallNote">ابدأ التسخين الخفيف قبل ما تفتح صفحة التمرين.</strong></div>
+        </div>
+        <div class="home-warmup-grid" id="homeWarmupGrid"></div>
+        <div class="home-warmup-footer">
+          <div class="home-warmup-footer-text"><h3>بعد ما تخلص التسخين الخفيف</h3><p>ادخل على صفحة التمرين، وهناك هتلاقي تسخين الأوزان لأول تمرين محسوب تلقائيًا حسب آخر وزن لعبته.</p></div>
+          <button class="main-btn gold-btn" onclick="goToWorkout()">روح للتمرين</button>
+        </div>
+      </section>
+
+      <!-- Exercises -->
+      <section class="panel-card">
+        <div class="section-head"><h2>تمارينك الحالية</h2><span class="badge purple-badge" id="exerciseCountBadge">0</span></div>
+        <div class="exercise-preview-grid" id="exercisePreviewGrid"></div>
+      </section>
+
+      <!-- Leaderboard -->
+      <section class="leaderboard-card" id="leaderboardCard">
+        <div class="leaderboard-header">
+          <h2><span class="trophy-icon"><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span> لوحة المتصدرين</h2>
+          <span class="badge orange-badge" id="leaderboardScopeBadge">--</span>
+        </div>
+        <div class="leaderboard-my-summary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;text-align:center;padding:12px;background:rgba(37,99,235,0.05);border-radius:12px;">
+          <div><span style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">ترتيبي</span><strong id="myRankValHome" style="font-size:16px;color:#d97706;">--</strong></div>
+          <div><span style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">نقاطي</span><strong id="myScoreValHome" style="font-size:16px;color:var(--primary);">--</strong></div>
+          <div><span style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">الإنجازات</span><strong id="myAchievementsValHome" style="font-size:13px;color:#16a34a;display:flex;align-items:center;justify-content:center;gap:4px;">--</strong></div>
+        </div>
+        <div class="leaderboard-categories" id="leaderboardCategories">
+          <span class="category-chip active" data-category="overall">الكل</span>
+          <span class="category-chip" data-category="most_consistent">الأكثر التزاماً</span>
+          <span class="category-chip" data-category="most_improved">الأكثر تطوراً</span>
+          <span class="category-chip" data-category="strongest">الأقوى</span>
+          <span class="category-chip" data-category="best_workout_compliance">التزام التمرين</span>
+          <span class="category-chip" data-category="best_diet_compliance">التزام الدايت</span>
+        </div>
+        <div class="leaderboard-list" id="leaderboardList"><div class="leaderboard-loading">جاري تحميل التصنيف...</div></div>
+        <div class="leaderboard-footer">
+          <button class="leaderboard-view-all" id="viewFullLeaderboardBtn" onclick="window.location.href='trainee-leaderboard.html'">عرض التصنيف الكامل ←</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Fullscreen Welcome -->
+  <div id="advancedWelcomeOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.85);z-index:99999;align-items:center;justify-content:center;padding:24px;">
+    <div style="width:100%;max-width:420px;background:var(--panel);border-radius:20px;padding:32px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.3);animation:fadeInUp 0.4s ease-out;">
+      <div style="font-size:48px;margin-bottom:16px;"><img src="svg/1st place.png" alt="build" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+      <h2 style="font-size:22px;font-weight:800;margin-bottom:8px;color:var(--text);">Build Your First Workout Plan</h2>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.6;">لأنك اخترت بناء خطتك بنفسك، تقدر دلوقتي تبدأ في تصميم برنامجك التدريبي بالسبلت والتمارين المناسبة ليك.</p>
+      <div style="display:flex;gap:12px;">
+        <button class="main-btn" id="startBuildingBtn" style="flex:1;padding:12px;border:none;border-radius:12px;background:var(--primary);color:#fff;font-weight:800;font-size:14px;cursor:pointer;">Start Building</button>
+        <button class="main-btn" id="laterBtn" style="flex:1;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;">Later</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/m3dl-avatar.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    // Offline detection
+    function updateOfflineBadge() {
+      const badge = document.getElementById('offlineBadge');
+      if (badge) badge.classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', updateOfflineBadge);
+    window.addEventListener('offline', updateOfflineBadge);
+    updateOfflineBadge();
+
+    // Time-based greeting
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Good Morning';
+      if (h < 18) return 'Good Afternoon';
+      return 'Good Evening';
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      const API = () => window.M3DLAPI;
+      if (!API().requireAuth('trainee')) return;
+
+      // Show skeleton, hide content
+      document.getElementById('homeSkeleton').style.display = 'block';
+      document.getElementById('homeContent').style.display = 'none';
+
+      try {
+        const me = await API().fetch('/auth/me');
+        const profile = me.traineeProfile || {};
+        const name = me.user?.name || profile.name || '--';
+        const firstName = name.split(' ')[0];
+
+        document.getElementById('homeGreeting').innerHTML = getGreeting() + ', ' + firstName;
+        document.getElementById('homeFirstName').textContent = firstName;
+
+        // Subscription
+        try {
+          const sub = await API().fetch('/payments/subscription');
+          if (sub && sub.status) {
+            document.getElementById('subscriptionMini').style.display = 'flex';
+            const isActive = sub.status.hasActiveSubscription;
+            document.getElementById('subStatus').textContent = isActive ? 'Active' : 'Inactive';
+            document.getElementById('subStatus').className = 'sm-status ' + (isActive ? 'active' : 'inactive');
+            document.getElementById('subDays').textContent = sub.status.daysLeft ? sub.status.daysLeft + ' days left' : '';
+            document.getElementById('subGym').textContent = profile.gymLinks?.[0]?.gym?.name || '';
+            document.getElementById('subCoach').textContent = profile.coachRelations?.[0]?.coach?.user?.name || '';
+          }
+        } catch(e) {}
+
+        // Today's summary
+        try {
+          const diet = await API().fetch('/trainee/diet');
+          const plan = diet.plan;
+          const day = plan?.days?.[0];
+          const meals = day?.meals || [];
+          const doneMeals = meals.filter(m => m.isDone).length;
+          const totalCals = meals.reduce((s, m) => s + ((m.calories || 0) + (m.protein || 0) * 4 + (m.carbs || 0) * 4 + (m.fats || 0) * 9), 0);
+          const doneCals = meals.filter(m => m.isDone).reduce((s, m) => s + ((m.calories || 0) + (m.protein || 0) * 4 + (m.carbs || 0) * 4 + (m.fats || 0) * 9), 0);
+          document.getElementById('todayCalories').textContent = (totalCals - doneCals) + ' kcal';
+          const waterTotal = (diet.waterLogs || []).reduce((s, w) => s + (w.amountLiters || 0), 0);
+          const waterGoal = day?.waterGoalL || 3.0;
+          document.getElementById('todayWater').textContent = Math.max(0, waterGoal - waterTotal).toFixed(1) + 'L';
+        } catch(e) {}
+
+        try {
+          const workout = await API().fetch('/trainee/workout/today');
+          document.getElementById('todayWorkout').textContent = workout.hasPlan ? (workout.plan?.title || 'Today') : 'No Plan';
+          document.getElementById('todayGoal').textContent = profile.goal || '--';
+        } catch(e) {}
+
+        // Hide skeleton, show content
+        document.getElementById('homeSkeleton').style.display = 'none';
+        document.getElementById('homeContent').style.display = 'block';
+
+      } catch(err) {
+        document.getElementById('homeSkeleton').style.display = 'none';
+        document.getElementById('homeContent').style.display = 'block';
+      }
+
+      // Advanced welcome
+      const welcomeShown = localStorage.getItem('m3dl_advanced_welcome_shown');
+      const isAdvancedGymType = localStorage.getItem('m3dl_gym_type') === 'advanced';
+      if (isAdvancedGymType && !welcomeShown) {
+        try {
+          const data = await API().fetch('/trainee/workout/today');
+          if (!data || !data.hasPlan) {
+            setTimeout(function() { document.getElementById('advancedWelcomeOverlay').style.display = 'flex'; }, 600);
+          }
+        } catch(e) {
+          setTimeout(function() { document.getElementById('advancedWelcomeOverlay').style.display = 'flex'; }, 600);
+        }
+      }
+
+      // No plan reminder
+      if (isAdvancedGymType) {
+        try {
+          const data = await API().fetch('/trainee/workout/today');
+          if (!data || !data.hasPlan) {
+            const hero = document.querySelector('.hero-section');
+            if (hero) {
+              const reminder = document.createElement('section');
+              reminder.className = 'panel-card';
+              reminder.style.cssText = 'margin-bottom:16px;border:2px solid #f59e0b;background:linear-gradient(135deg,#fffbeb,#fef3c7);';
+              reminder.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;"><div><h3 style="font-size:14px;font-weight:700;color:#92400e;margin:0 0 2px;">لا توجد خطة تدريبية بعد</h3><p style="font-size:12px;color:#b45309;margin:0;">قوم ببناء خطتك التدريبية الأولى الآن</p></div><button class="main-btn" onclick="window.location.href=\'trainee-workout-builder.html\'" style="padding:8px 16px;border:none;border-radius:8px;background:#d97706;color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;">Build My Plan</button></div>';
+              hero.parentNode.insertBefore(reminder, hero.nextSibling);
+            }
+          }
+        } catch(e) {}
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      var startBtn = document.getElementById('startBuildingBtn');
+      var laterBtn = document.getElementById('laterBtn');
+      if (startBtn) {
+        startBtn.addEventListener('click', function() {
+          localStorage.setItem('m3dl_advanced_welcome_shown', 'true');
+          window.location.href = 'trainee-workout-builder.html';
+        });
+      }
+      if (laterBtn) {
+        laterBtn.addEventListener('click', function() {
+          localStorage.setItem('m3dl_advanced_welcome_shown', 'true');
+          document.getElementById('advancedWelcomeOverlay').style.display = 'none';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - Exercise Library</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page" data-m3dl-page="coach-exercises">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<main class="page-container">
+
+  <!-- Hero -->
+  <section class="coach-hero">
+    <div class="coach-hero-content">
+      <h1><img src="svg/exercise.png" alt="Exercises" style="width:24px;height:24px;vertical-align:middle;margin-left:6px;" /> مكتبة التمارين</h1>
+      <p>استعراض التمارين المتاحة وإضافة تمارين جديدة للمكتبة.</p>
+    </div>
+    <div class="coach-hero-side">
+      <button class="coach-btn coach-btn-primary" onclick="openModal('addExerciseModal')">
+        <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> تمرين جديد
+      </button>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>البحث والتصفية</h2>
+        <p>دور على تمرين معين أو صفّي حسب العضلة</p>
+      </div>
+      <span class="badge badge-primary">Filters</span>
+    </div>
+
+    <div class="coach-filters">
+      <div class="coach-filter-search">
+        <input type="text" id="exerciseSearch" placeholder="بحث باسم التمرين..." />
+      </div>
+      <div class="coach-filter-select">
+        <select id="muscleFilter">
+          <option value="">كل العضلات</option>
+          <option value="chest">صدر</option>
+          <option value="back">ظهر</option>
+          <option value="shoulders">أكتاف</option>
+          <option value="biceps">بايسبس</option>
+          <option value="triceps">ترايسبس</option>
+          <option value="legs">رجلين</option>
+          <option value="core">بطن</option>
+        </select>
+      </div>
+      <div class="coach-filter-select">
+        <select id="typeFilter">
+          <option value="">الكل</option>
+          <option value="gym">Gym</option>
+          <option value="fitness">Fitness</option>
+        </select>
+      </div>
+      <div class="coach-filter-select">
+        <select id="difficultyFilter">
+          <option value="">كل المستويات</option>
+          <option value="beginner">مبتدئ</option>
+          <option value="intermediate">متوسط</option>
+          <option value="advanced">متقدم</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="coach-filter-chips" style="margin-top:var(--space-3);">
+      <button class="coach-chip active" data-filter="all">الكل</button>
+      <button class="coach-chip" data-filter="chest"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> صدر</button>
+      <button class="coach-chip" data-filter="back"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> ظهر</button>
+      <button class="coach-chip" data-filter="legs"><img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> رجلين</button>
+      <button class="coach-chip" data-filter="shoulders"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> أكتاف</button>
+      <button class="coach-chip" data-filter="arms"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> ذراعين</button>
+      <button class="coach-chip" data-filter="core"><img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> بطن</button>
+    </div>
+  </section>
+
+  <!-- Muscles Section -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>العضلات</h2>
+        <p>تصفح التمارين حسب العضلة المستهدفة</p>
+      </div>
+      <span class="badge badge-purple" id="musclesCount">0</span>
+    </div>
+
+    <div class="coach-grid coach-grid-sm" id="musclesGrid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="empty-state-icon"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span>
+        <h3>لا توجد عضلات مسجلة</h3>
+        <p>سيتم عرض العضلات عند الربط بالخادم</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exercises Section -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>التمارين</h2>
+        <p>قائمة التمارين المتاحة في المكتبة</p>
+      </div>
+      <span class="badge badge-blue" id="exercisesCount">0</span>
+    </div>
+
+    <div class="coach-grid" id="exercisesGrid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="empty-state-icon"><img src="svg/exercise.png" alt="Exercises" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /></span>
+        <h3>لا توجد تمارين</h3>
+        <p>سيتم عرض التمارين عند الربط بالخادم</p>
+        <div style="margin-top:var(--space-4);">
+          <button class="coach-btn coach-btn-primary" onclick="openModal('addExerciseModal')">
+            <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> أضف أول تمرين
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Add Exercise Modal -->
+<div class="coach-modal-overlay" id="addExerciseModal">
+  <div class="coach-modal">
+    <div class="coach-modal-header">
+      <h2><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة تمرين</h2>
+      <button class="coach-modal-close" onclick="closeModal('addExerciseModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
+    </div>
+    <div class="coach-modal-body">
+      <div class="coach-form-grid">
+        <div class="coach-input-group">
+          <label>اسم التمرين <span style="color:var(--danger)">*</span></label>
+          <input type="text" placeholder="اسم التمرين" required/>
+        </div>
+        <div class="coach-input-group">
+          <label>العضلة المستهدفة <span style="color:var(--danger)">*</span></label>
+          <select required>
+            <option value="">اختر العضلة</option>
+            <option value="chest">صدر</option>
+            <option value="back">ظهر</option>
+            <option value="shoulders">أكتاف</option>
+            <option value="biceps">بايسبس</option>
+            <option value="triceps">ترايسبس</option>
+            <option value="legs">رجلين</option>
+            <option value="core">بطن</option>
+          </select>
+        </div>
+        <div class="coach-input-group">
+          <label>المود</label>
+          <select>
+            <option value="gym">Gym</option>
+            <option value="fitness">Fitness</option>
+          </select>
+        </div>
+        <div class="coach-input-group">
+          <label>نوع الأداء</label>
+          <select>
+            <option value="bodybuilding">Bodybuilding</option>
+            <option value="strength">Strength</option>
+            <option value="cardio">Cardio</option>
+          </select>
+        </div>
+        <div class="coach-input-group">
+          <label>المعدة / الأدوات</label>
+          <input type="text" placeholder="بار / دمبلز / وزن الجسم"/>
+        </div>
+        <div class="coach-input-group">
+          <label>الصعوبة</label>
+          <select>
+            <option value="beginner">مبتدئ</option>
+            <option value="intermediate">متوسط</option>
+            <option value="advanced">متقدم</option>
+          </select>
+        </div>
+        <div class="coach-input-group">
+          <label>المجموعات الافتراضية</label>
+          <input type="number" value="3" min="1" max="10"/>
+        </div>
+        <div class="coach-input-group">
+          <label>العدات الافتراضية</label>
+          <input type="text" placeholder="مثال: 10-12"/>
+        </div>
+        <div class="coach-input-group">
+          <label>الراحة (ثانية)</label>
+          <input type="number" value="60" min="0" step="15"/>
+        </div>
+        <div class="coach-input-group full-width">
+          <label>ملاحظات</label>
+          <textarea rows="3" placeholder="ملاحظات عن التمرين..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="coach-modal-footer">
+      <button class="coach-btn coach-btn-ghost" onclick="closeModal('addExerciseModal')">إلغاء</button>
+      <button class="coach-btn coach-btn-primary" onclick="saveExercise()"><img src="svg/save.png" alt="Save" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حفظ في المكتبة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.coach-modal-overlay').forEach(function(overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) {
+        overlay.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.coach-modal-overlay.show').forEach(function(m) {
+        m.classList.remove('show');
+      });
+      document.body.style.overflow = '';
+    }
+  });
+
+  function saveExercise() {
+    showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> سيتم الحفظ عند الربط بالخادم', 'success');
+    closeModal('addExerciseModal');
+  }
+
+  // Filter chips
+  document.querySelectorAll('.coach-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      document.querySelectorAll('.coach-chip').forEach(function(c) {
+        c.classList.remove('active');
+      });
+      this.classList.add('active');
+      showToast('سيتم تطبيق الفلتر عند الربط', 'info');
+    });
+  });
+
+</script>
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>معضل - تأكيد البريد الإلكتروني</title>
+  <link rel="stylesheet" href="auth-blue.css" />
+  <script src="js/api-config.js"></script>
+</head>
+<body>
+  <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
+
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>تأكيد البريد الإلكتروني</h1>
+        <p>تم إرسال كود التحقق إلى بريدك الإلكتروني. أدخل الكود لتفعيل حسابك.</p>
+      </div>
+      <div class="hero-badge">
+        <strong>معضل</strong>
+        <span>Email Verification</span>
+      </div>
+    </section>
+
+    <div class="main-grid single-grid">
+      <section class="panel">
+        <div class="section-head">
+          <h2>إدخل كود التحقق</h2>
+          <span class="badge">Verify</span>
+        </div>
+
+        <form id="verifyForm" novalidate>
+          <div class="form-grid">
+            <div class="input-box full">
+              <label for="email">البريد الإلكتروني</label>
+              <div class="input-wrap">
+                <input type="email" id="email" value="" placeholder="your@email.com" readonly />
+              </div>
+            </div>
+
+            <div class="input-box full">
+              <label for="otp">كود التحقق</label>
+              <div class="input-wrap otp-wrap">
+                <input type="text" id="otp" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="000000" required autocomplete="one-time-code" />
+              </div>
+              <span class="field-error" id="otpError"></span>
+              <small class="input-hint">أدخل الكود المكون من 6 أرقام المرسل إلى بريدك</small>
+            </div>
+          </div>
+
+          <div class="submit-wrap">
+            <button type="submit" class="btn btn-primary" id="verifyBtn">
+              <span class="btn-text">تأكيد الحساب</span>
+              <span class="btn-loader" hidden>
+                <span class="m3dl-spinner m3dl-spinner-sm"></span>
+                جاري التحقق...
+              </span>
+            </button>
+          </div>
+
+          <div id="verifyMessage" class="message-box" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="login-links">
+          <button type="button" class="login-link" id="resendBtn">إعادة إرسال الكود</button>
+          <a href="login-trainee.html" class="login-link highlight">تسجيل الدخول</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="alert"></div>
+
+  <script>
+    const form = document.getElementById('verifyForm');
+    const emailInput = document.getElementById('email');
+    const otpInput = document.getElementById('otp');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const verifyMessage = document.getElementById('verifyMessage');
+    const resendBtn = document.getElementById('resendBtn');
+    const toast = document.getElementById('toast');
+
+    // Load email from localStorage if available
+    const storedEmail = localStorage.getItem('pendingEmail') || '';
+    emailInput.value = storedEmail;
+
+    // Offline detection
+    const offlineIndicator = document.getElementById('offlineIndicator');
+    function updateOnlineStatus() {
+      offlineIndicator.classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    function setLoading(loading) {
+      verifyBtn.disabled = loading;
+      verifyBtn.classList.toggle('loading', loading);
+      verifyBtn.querySelector('.btn-text').hidden = loading;
+      verifyBtn.querySelector('.btn-loader').hidden = !loading;
+    }
+
+    function showMessage(msg, type = '') {
+      verifyMessage.textContent = msg;
+      verifyMessage.className = 'message-box ' + type;
+    }
+
+    function showToast(msg, type = '') {
+      toast.textContent = msg;
+      toast.className = 'toast ' + type;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    async function sendVerificationEmail() {
+      const email = emailInput.value;
+      if (!email) {
+        showToast('البريد الإلكتروني مطلوب', 'error');
+        return false;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/auth/send-verification`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'فشل الإرسال');
+        showToast('تم إرسال الكود! تحقق من بريدك', 'success');
+        return true;
+      } catch (err) {
+        showToast(err.message, 'error');
+        return false;
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showMessage('');
+
+      const email = emailInput.value;
+      const otp = otpInput.value.trim();
+
+      if (!/^\d{6}$/.test(otp)) {
+        showMessage('كود التحقق يجب أن يتكون من 6 أرقام', 'error');
+        if (navigator.vibrate) navigator.vibrate([50, 100, 50]);
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/verify-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.message || 'فشل التحقق');
+
+        showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تأكيد الحساب بنجاح!', 'success');
+        showToast('<img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أهلاً بك في معضل!', 'success');
+
+        localStorage.removeItem('pendingEmail');
+
+        setTimeout(() => {
+          window.location.href = 'trainee-home.html';
+        }, 1500);
+
+      } catch (err) {
+        showMessage(err.message, 'error');
+        showToast(err.message, 'error');
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    resendBtn.addEventListener('click', async () => {
+      resendBtn.disabled = true;
+      resendBtn.textContent = 'جاري الإرسال...';
+      await sendVerificationEmail();
+      setTimeout(() => {
+        resendBtn.disabled = false;
+        resendBtn.textContent = 'إعادة إرسال الكود';
+      }, 30000);
+    });
+
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6);
+      const errorEl = document.getElementById('otpError');
+      errorEl.textContent = '';
+      errorEl.classList.remove('show');
+    });
+  </script>
+</body>
+</html>

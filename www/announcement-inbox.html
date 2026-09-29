@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - الإعلانات</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    .announ-inbox-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .announ-filter-chip {
+      padding: 8px 14px;
+      border: 1px solid var(--border, #dbe5f0);
+      background: var(--panel-soft, #f1f5f9);
+      border-radius: 999px;
+      color: var(--text-secondary, #64748b);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.18s ease;
+    }
+    .announ-filter-chip:hover { border-color: var(--accent, #2563eb); }
+    .announ-filter-chip.active { background: var(--primary, #2563eb); color: #fff; border-color: var(--primary, #2563eb); }
+    .announ-card {
+      display: flex;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid var(--border, #dbe5f0);
+      border-radius: 14px;
+      background: var(--panel, #fff);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .announ-card:hover { border-color: var(--accent, #2563eb); box-shadow: var(--shadow-sm, none); }
+    .announ-card.unread { background: #eef4ff; border-color: #bfdbfe; }
+    .announ-card.read { opacity: 0.78; }
+    .announ-icon {
+      width: 44px; height: 44px; border-radius: 12px; font-size: 22px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: #dbeafe; color: var(--primary, #2563eb);
+    }
+    .announ-card .announ-title { font-weight: 800; font-size: 15px; color: var(--text, #0f172a); }
+    .announ-card .announ-body { font-size: 13px; color: var(--text-secondary, #64748b); margin-top: 4px; }
+    .announ-meta { font-size: 11px; color: var(--muted, #64748b); display: flex; flex-wrap: wrap; gap: 8px; }
+    .announ-meta .gym-tag { color: var(--primary, #2563eb); }
+    .announ-type-badge { font-size: 10px; padding: 1px 8px; border-radius: 999px; }
+    .pagination-bar { display: flex; gap: 8px; justify-content: center; margin-top: 18px; align-items: center; }
+    body.dark-mode .announ-card.unread { background: #1e293b; border-color: #334155; }
+  </style>
+</head>
+<body data-m3dl-page="announcements-inbox">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+    <section class="announ-inbox-header" style="margin-bottom: 20px;">
+      <div>
+        <h1>الإعلانات</h1>
+        <p style="font-size:14px; color: var(--muted);">إعلانات المنصة والجيم — رسائل رسمية من الإدارة</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="badge blue-badge" id="unreadBadge">غير مقروء: --</span>
+        <button class="btn" style="padding:8px 14px;" onclick="refreshInbox()">تحديث</button>
+      </div>
+    </section>
+
+    <section class="panel" style="border-radius:18px;">
+      <div class="section-head">
+        <div><h2>صندوق الوارد</h2><p>رسائل موجهة إليك حسب دورك والجيمات التابعة لك</p></div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="announ-filter-chip active" data-read="all">الكل</button>
+        <button class="announ-filter-chip" data-read="unread">غير مقروء</button>
+        <button class="announ-filter-chip" data-read="read">مقروء</button>
+      </div>
+      <div id="inboxList"><div class="empty-state"><h3>جاري تحميل الإعلانات...</h3></div></div>
+      <div class="pagination-bar" id="paginationBar"></div>
+    </section>
+  </main>
+
+  <!-- Announcement detail modal -->
+  <div class="modal-overlay" id="detailModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header"><h2 id="detailTitle">الإعلان</h2><button class="modal-close" onclick="closeDetail()">×</button></div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeDetail()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+<script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+
+  <script>
+  var M3DLAPI = window.M3DLAPI;
+  if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) window.location.href = 'login-trainee.html';
+  var allItems = [];
+  var currentRead = 'all';
+  var currentPage = 1;
+  var hasMore = false;
+  var PAGE_LIMIT = 10;
+  var currentUser = null;
+
+  function toast(msg, type) {
+    var c = document.getElementById('toastContainer');
+    if (!c) return;
+    var t = document.createElement('div');
+    t.className = 'toast ' + (type || 'info');
+    t.innerHTML = '<span>' + msg + '</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>';
+    c.appendChild(t);
+    setTimeout(function () { t.remove(); }, 4200);
+  }
+  function esc(v) { return String(v || '').replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+  function fmtDate(d) { if (!d) return '--'; try { return new Date(d).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d; } }
+  function timeAgo(dateStr) {
+    if (!dateStr) return '';
+    var d = new Date(dateStr).getTime();
+    var diff = Math.floor((Date.now() - d) / 1000);
+    if (diff < 60) return 'الآن';
+    if (diff < 3600) return 'منذ ' + Math.floor(diff / 60) + ' دقيقة';
+    if (diff < 86400) return 'منذ ' + Math.floor(diff / 3600) + ' ساعة';
+    if (diff < 604800) return 'منذ ' + Math.floor(diff / 86400) + ' يوم';
+    return fmtDate(dateStr);
+  }
+  var TYPE_LABELS = { announcement: 'إعلان', maintenance: 'صيانة', policy: 'سياسة', feature: 'ميزة جديدة', alert: 'تنبيه' };
+  var TYPE_STYLES = {
+    announcement: 'background:#dbeafe;color:#1e40af;',
+    maintenance: 'background:#fef3c7;color:#92400e;',
+    policy: 'background:#e0e7ff;color:#3730a3;',
+    feature: 'background:#d1fae5;color:#065f46;',
+    alert: 'background:#fee2e2;color:#991b1b;'
+  };
+function decodeRole() {
+    try {
+      var token = M3DLAPI.getToken();
+      if (!token) return null;
+      var parts = token.split('.');
+      if (parts.length < 2) return null;
+      var payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return payload.role || (payload.user_metadata && payload.user_metadata.role) || null;
+    } catch (e) { return null; }
+  }
+
+  async function ensureUser() {
+    if (currentUser) return currentUser;
+    try {
+      var me = await M3DLAPI.fetch('/auth/me');
+      if (me && me.user) { currentUser = me.user; return currentUser; }
+    } catch (e) { /* fall back to JWT decode */ }
+    var role = decodeRole();
+    currentUser = { role: role };
+    return currentUser;
+  }
+
+  function buildQuery(page, read) {
+    var q = 'limit=' + PAGE_LIMIT + '&page=' + page;
+    if (read && read !== 'all') q += '&read=' + encodeURIComponent(read);
+    return q;
+  }
+
+  async function loadInbox() {
+    var list = document.getElementById('inboxList');
+    list.innerHTML = '<div class="empty-state"><h3>جاري تحميل الإعلانات...</h3></div>';
+    var res = await M3DLAPI.fetch('/announcements/inbox' + ('?' + buildQuery(currentPage, currentRead)));
+    if (!res || res.success === false) {
+      list.innerHTML = '<div class="feedback-box" style="background:#fee2e2;border:1px solid #fda5a5;border-radius:12px;padding:14px;"><p style="margin:0;">' + ((res && res.error && res.error.message) || 'تعذر تحميل الإعلانات') + '</p></div>';
+      return;
+    }
+    var items = Array.isArray(res) ? res : (Array.isArray(res.items) ? res.items : []);
+    allItems = items;
+    hasMore = res.pagination ? res.pagination.hasMore : false;
+    renderInbox();
+    loadUnreadCount();
+  }
+
+  function renderInbox() {
+    var list = document.getElementById('inboxList');
+    if (!allItems || allItems.length === 0) {
+      list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">📣</span><h3>لا توجد إعلانات</h3><p>عندما تُصدر الإدارة إعلاناً جديداً سيظهر هنا</p></div>';
+    } else {
+      list.innerHTML = allItems.map(function (a) {
+        var unread = !a.isRead;
+        var typeBadge = '<span class="announ-type-badge" style="' + (TYPE_STYLES[a.type] || TYPE_STYLES.announcement) + '">' + esc(TYPE_LABELS[a.type] || a.type) + '</span>';
+        var gymTag = a.gym ? '<span class="gym-tag">🏋 ' + esc(a.gym.name) + '</span>' : '<span class="gym-tag">منصة معضل</span>';
+        var unreadDot = unread ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;margin-inline-end:4px;"></span>' : '';
+        return '<div class="announ-card ' + (unread ? 'unread' : 'read') + '" onclick="openDetail(\'' + a.id + '\')">' +
+          '<div class="announ-icon">' + (a.icon ? esc(a.icon) : '📢') + '</div>' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div class="announ-meta">' + unreadDot + typeBadge + gymTag + '<span>' + timeAgo(a.createdAt) + '</span></div>' +
+            '<div class="announ-title">' + esc(a.title) + '</div>' +
+            '<div class="announ-body">' + esc(String(a.body || '').slice(0, 140)) + (a.body && a.body.length > 140 ? '…' : '') + '</div>' +
+          '</div>' +
+          (a.link ? '<div style="color:var(--primary);font-size:12px;flex-shrink:0;">فتح ←</div>' : '') +
+        '</div>';
+      }).join('');
+    }
+    renderPagination();
+  }
+
+  function renderPagination() {
+    var bar = document.getElementById('paginationBar');
+    if (!bar) return;
+    var p = currentPage;
+    var html = '';
+    if (p > 1) html += '<button class="btn" style="padding:6px 12px;" onclick="changePage(' + (p - 1) + ')">السابق</button>';
+    html += '<span style="font-size:13px; color:var(--muted);">صفحة ' + p + '</span>';
+    if (hasMore) {
+      var next = p + 1;
+      html += '<button class="btn" style="padding:6px 12px;" onclick="changePage(' + next + ')">التالي</button>';
+    } else if (p > 1) {
+      html += '<button class="btn" style="padding:6px 12px; visibility:hidden;">التالي</button>';
+    }
+    bar.innerHTML = html;
+  }
+
+  function changePage(page) {
+    currentPage = page;
+    loadInbox();
+  }
+
+  async function loadUnreadCount() {
+    try {
+      var res = await M3DLAPI.fetch('/announcements/inbox/unread-count');
+      var b = document.getElementById('unreadBadge');
+      if (b) b.textContent = 'غير مقروء: ' + (res.unread !== undefined ? res.unread : '--');
+    } catch (e) { /* ignore */ }
+  }
+async function openDetail(id) {
+    var a = allItems.find(function (x) { return x.id === id; });
+    if (!a) return;
+    document.getElementById('detailTitle').textContent = a.title;
+    document.getElementById('detailBody').innerHTML =
+      '<div class="summary-list" style="width:100%;">' +
+        '<div class="list-row"><span style="font-weight:600; color:var(--muted);">النوع</span><strong>' + esc(TYPE_LABELS[a.type] || a.type) + '</strong></div>' +
+        '<div class="list-row"><span style="font-weight:600; color:var(--muted);">المصدر</span><strong>' + (a.gym ? esc(a.gym.name) : 'منصة معضل') + '</strong></div>' +
+        '<div class="list-row"><span style="font-weight:600; color:var(--muted);">التاريخ</span><strong>' + fmtDate(a.createdAt) + '</strong></div>' +
+      '</div>' +
+      '<p style="margin-top:14px; font-size:14px; line-height:1.9; white-space:pre-wrap;">' + esc(a.body) + '</p>' +
+      (a.link ? '<p style="margin-top:10px;"><a class="btn" style="background:#2563eb;color:#fff;" href="' + esc(a.link) + '" target="_blank">فتح الرابط ←</a></p>' : '');
+    document.getElementById('detailModal').style.display = 'flex';
+    if (!a.isRead) {
+      var m = await M3DLAPI.fetch('/announcements/inbox/' + id + '/read', { method: 'POST' });
+      if (m && m.success !== false) {
+        a.isRead = true;
+        a.readAt = new Date().toISOString();
+        renderInbox();
+        loadUnreadCount();
+        try { if (window.معضلNav) window.معضلNav.fetchNotifCount(); } catch (e) {}
+      }
+    }
+  }
+
+  function closeDetail() {
+    document.getElementById('detailModal').style.display = 'none';
+  }
+
+  function refreshInbox() {
+    loadInbox();
+  }
+
+  function initSocket() {
+    try {
+      var token = M3DLAPI.getToken();
+      if (!token || typeof io === 'undefined') return;
+      var socketUrl = window.SOCKET_BASE || 'http://localhost:5000';
+      var socket = io(socketUrl, {
+        path: '/socket.io',
+        auth: { token: token },
+        transports: ['websocket', 'polling']
+      });
+      socket.on('announcement:new', function (payload) {
+        if (!payload || !payload.id) return;
+        toast('📢 إعلان جديد: ' + (payload.title || ''), 'info');
+        loadInbox();
+        loadUnreadCount();
+      });
+      socket.on('connect', function () { console.log('Announcement socket connected'); });
+    } catch (e) { /* realtime is optional */ }
+  }
+
+  // Wire filter chips
+  document.addEventListener('DOMContentLoaded', function () {
+    ensureUser().then(function () {
+      document.querySelectorAll('.announ-filter-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          document.querySelectorAll('.announ-filter-chip').forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+          currentRead = chip.getAttribute('data-read');
+          currentPage = 1;
+          loadInbox();
+        });
+      });
+      loadInbox();
+      initSocket();
+    });
+  });
+  </script>
+</body>
+</html>

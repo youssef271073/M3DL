@@ -1,0 +1,62 @@
+/* ============================================
+   COACH REQUEST HISTORY - STYLES
+   ============================================ */
+
+.coach-container { max-width: 800px; margin: 0 auto; padding: var(--space-4); }
+
+.page-header { text-align: center; margin-bottom: var(--space-6); animation: fadeInUp 0.4s ease; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-2); }
+.page-header p { color: var(--text-secondary); font-size: 0.875rem; }
+
+.filter-tabs {
+  display: flex; gap: var(--space-2); margin-bottom: var(--space-6);
+  overflow-x: auto; padding-bottom: var(--space-2); animation: fadeInUp 0.4s ease;
+}
+.filter-tab {
+  flex-shrink: 0; padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary);
+  font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.filter-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.filter-tab:hover:not(.active) { background: var(--bg); }
+
+.requests-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.request-card {
+  background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  padding: var(--space-4); border: 1px solid var(--border);
+  display: flex; align-items: center; gap: var(--space-4); animation: fadeInUp 0.4s ease;
+}
+.request-avatar { width: 56px; height: 56px; border-radius: var(--radius-full); object-fit: cover; flex-shrink: 0; }
+.request-info { flex: 1; min-width: 0; }
+.request-coach-name { font-size: 1rem; font-weight: 700; margin-bottom: var(--space-1); }
+.request-meta { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.request-meta-item { font-size: 0.75rem; color: var(--text-secondary); display: flex; align-items: center; gap: var(--space-1); }
+.request-status {
+  padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); font-size: 0.75rem;
+  font-weight: 700; flex-shrink: 0;
+}
+.status-accepted { background: rgba(22, 163, 74, 0.1); color: var(--success); }
+.status-rejected { background: rgba(220, 38, 38, 0.1); color: var(--danger); }
+.status-pending { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+.status-cancelled { background: rgba(107, 114, 128, 0.1); color: var(--text-muted); }
+
+.request-actions { display: flex; gap: var(--space-2); margin-top: var(--space-2); }
+.btn-sm {
+  padding: var(--space-1) var(--space-3); border-radius: var(--radius-sm); font-size: 0.75rem;
+  font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary-sm { background: var(--primary); color: #fff; }
+.btn-primary-sm:hover { background: var(--primary-dark); }
+.btn-outline-sm { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-outline-sm:hover { background: var(--bg); }
+
+.empty-state { text-align: center; padding: var(--space-12) var(--space-4); animation: fadeIn 0.5s ease; }
+.empty-state-icon { font-size: 3rem; margin-bottom: var(--space-4); }
+.empty-state h3 { font-size: 1.125rem; font-weight: 700; margin-bottom: var(--space-2); }
+.empty-state p { color: var(--text-secondary); font-size: 0.875rem; }
+
+@media (min-width: 769px) {
+  .coach-container { padding: var(--space-8) var(--space-4); }
+  .request-card { padding: var(--space-5); }
+  .request-avatar { width: 64px; height: 64px; }
+}

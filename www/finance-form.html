@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معضل - تسجيل حركة مالية</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    .message-box { display: none; }
+    .message-box.success,
+    .message-box.error,
+    .message-box.info { display: block; }
+    .type-toggle { display: flex; gap: 0; margin-bottom: var(--space-md); border-radius: var(--radius); overflow: hidden; border: 2px solid var(--border); }
+    .type-toggle button { flex: 1; padding: 10px; border: none; background: var(--panel-soft); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; transition: var(--transition-fast); }
+    .type-toggle button.active { background: var(--primary); color: white; }
+    .type-toggle button.income.active { background: var(--success); }
+    .type-toggle button.expense.active { background: var(--danger); }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="owner-financial">
+
+  <div class="page-container">
+    <div class="form-page">
+      <div class="form-page-header">
+        <a href="owner-financial.html" class="back-btn" style="display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-md);"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> رجوع</a>
+        <h1><img src="svg/money.png" alt="Finance" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> تسجيل حركة مالية</h1>
+        <p>إضافة إيراد أو مصروف للجيم</p>
+      </div>
+
+      <div class="form-card">
+        <div class="type-toggle" id="typeToggle">
+          <button class="income active" data-type="income"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> إيراد</button>
+          <button class="expense" data-type="expense"><img src="svg/money.png" alt="Finance" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> مصروف</button>
+        </div>
+
+        <div class="input-group">
+          <label>المبلغ <span class="required">*</span></label>
+          <input type="number" id="amountInput" placeholder="مثال: 500" min="1" step="0.5" required>
+        </div>
+
+        <div class="input-group">
+          <label>التصنيف</label>
+          <select id="categoryInput">
+            <option value="subscription">اشتراك متدرب</option>
+            <option value="equipment">معدات</option>
+            <option value="salary">مرتبات</option>
+            <option value="maintenance">صيانة</option>
+            <option value="utilities">فواتير</option>
+            <option value="rent">إيجار</option>
+            <option value="marketing">تسويق</option>
+            <option value="other">أخرى</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label>الوصف</label>
+          <textarea id="descriptionInput" rows="3" placeholder="وصف الحركة المالية"></textarea>
+        </div>
+
+        <div class="input-group">
+          <label>مرجع (اختياري)</label>
+          <input type="text" id="referenceInput" placeholder="رقم الفاتورة أو الإيصال">
+        </div>
+
+        <div id="formMessage" class="message-box"></div>
+
+        <div class="form-actions">
+          <a href="owner-financial.html" class="btn btn-outline">إلغاء</a>
+          <button class="btn btn-primary" id="submitBtn">تسجيل الحركة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      let selectedType = 'income';
+
+      // Type toggle
+      document.querySelectorAll('#typeToggle button').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('#typeToggle button').forEach(function(b) {
+            b.classList.remove('active');
+          });
+          btn.classList.add('active');
+          selectedType = btn.dataset.type;
+        });
+      });
+
+      const submitBtn = document.getElementById('submitBtn');
+      const amountInput = document.getElementById('amountInput');
+      const categoryInput = document.getElementById('categoryInput');
+      const descriptionInput = document.getElementById('descriptionInput');
+      const referenceInput = document.getElementById('referenceInput');
+      const messageBox = document.getElementById('formMessage');
+
+      function showMessage(text, type) {
+        messageBox.textContent = text;
+        messageBox.className = 'message-box ' + type;
+      }
+
+      function getToken() {
+        return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+      }
+
+      submitBtn.addEventListener('click', async function() {
+        const amount = parseFloat(amountInput.value);
+
+        if (!amount || amount <= 0) {
+          showMessage('المبلغ مطلوب ويجب أن يكون أكبر من 0', 'error');
+          return;
+        }
+
+        const token = getToken();
+        if (!token) {
+          showMessage('يجب تسجيل الدخول أولاً', 'error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري التسجيل...';
+        showMessage('', '');
+
+        try {
+          const res = await fetch(API_BASE + '/owner/actions/finance-record', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token,
+            },
+            body: JSON.stringify({
+              type: selectedType,
+              category: categoryInput.value,
+              amount: amount,
+              description: descriptionInput.value.trim() || undefined,
+              reference: referenceInput.value.trim() || undefined,
+            }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.message || 'حدث خطأ');
+          }
+
+          const typeLabel = selectedType === 'income' ? 'إيراد' : 'مصروف';
+          showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تسجيل ' + typeLabel + ' بقيمة ' + amount + ' ج.م بنجاح', 'success');
+          amountInput.value = '';
+          descriptionInput.value = '';
+          referenceInput.value = '';
+
+          setTimeout(function() {
+            window.location.href = 'owner-financial.html';
+          }, 2000);
+        } catch (err) {
+          showMessage(err.message || 'فشل تسجيل الحركة المالية', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'تسجيل الحركة';
+        }
+      });
+
+      document.querySelectorAll('.form-card input, .form-card select, .form-card textarea').forEach(function(input) {
+        input.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter' && input.tagName !== 'TEXTAREA') submitBtn.click();
+        });
+      });
+    });
+  </script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

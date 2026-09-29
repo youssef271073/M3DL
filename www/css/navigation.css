@@ -1,0 +1,498 @@
+/* ============================================
+   M3DL - UNIFIED NAVIGATION CSS
+   Top navbar + bottom nav for all roles - Compact
+   ============================================ */
+
+/* ---- Top Navbar (Desktop & Mobile) ---- */
+.top-navbar {
+  background: linear-gradient(135deg, var(--nav-dark), var(--nav-light));
+  color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--space-lg);
+  height: var(--navbar-height);
+  box-shadow: 0 2px 8px rgba(17,24,39,0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  gap: var(--space-md);
+}
+
+.top-navbar .navbar-brand {
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.top-navbar .navbar-brand img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.top-navbar .navbar-brand .brand-text {
+  letter-spacing: 0.3px;
+}
+
+/* Nav links - Desktop */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.nav-links::-webkit-scrollbar { display: none; }
+
+.nav-links a {
+  color: #ffffff !important;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.nav-links a:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.18);
+  color: #ffffff !important;
+}
+
+.nav-links a:visited,
+.nav-links a:focus,
+.nav-links a:active {
+  color: #ffffff !important;
+}
+
+.nav-links a.active-link {
+  background: #ffffff;
+  color: var(--primary-dark) !important;
+  border-color: #ffffff;
+}
+
+.nav-links a img.nav-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.nav-links a.active-link img.nav-icon {
+  filter: none;
+}
+
+/* Notification Bell */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notif-bell-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  line-height: 1;
+}
+
+.notif-bell-btn:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+.notif-bell-btn img {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) invert(1);
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--danger);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Theme Toggle */
+.theme-toggle-btn {
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  line-height: 1;
+  position: relative;
+  width: 34px;
+  height: 34px;
+}
+
+.theme-toggle-btn:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Theme icon images — stacked for crossfade */
+.theme-toggle-btn .theme-icon-light,
+.theme-toggle-btn .theme-icon-dark {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  transition: opacity 300ms ease, transform 300ms ease;
+  pointer-events: none;
+}
+
+/* Light mode: show sun, hide moon */
+.theme-toggle-btn .theme-icon-light {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+.theme-toggle-btn .theme-icon-dark {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+/* Dark mode: show moon, hide sun */
+body.dark-mode .theme-toggle-btn .theme-icon-light {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+body.dark-mode .theme-toggle-btn .theme-icon-dark {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* Icon animation on toggle click */
+.theme-toggle-btn.animating .theme-icon-light,
+.theme-toggle-btn.animating .theme-icon-dark {
+  transition: opacity 300ms ease, transform 300ms ease !important;
+}
+
+/* ---- Bottom Navigation (Mobile) ---- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--bottom-nav-height);
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0 2px;
+  z-index: 999;
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.05);
+}
+
+.bottom-nav .bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  min-width: 48px;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.bottom-nav .bottom-nav-item:hover {
+  color: var(--primary);
+  background: rgba(37,99,235,0.05);
+}
+
+.bottom-nav .bottom-nav-item.active {
+  color: var(--primary);
+  background: rgba(37,99,235,0.08);
+}
+
+.bottom-nav .bottom-nav-item img.nav-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.6;
+}
+
+.bottom-nav .bottom-nav-item.active img.nav-icon {
+  opacity: 1;
+}
+
+.bottom-nav .bottom-nav-item span {
+  font-size: 9px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* ---- Notification Floating Dropdown ---- */
+.notif-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: none;
+}
+.notif-overlay.show {
+  display: block;
+}
+
+.notif-dropdown {
+  position: fixed;
+  top: 56px;
+  left: 12px;
+  width: 380px;
+  max-height: calc(100vh - 80px);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.18);
+  z-index: 1002;
+  display: none;
+  flex-direction: column;
+  animation: notifSlideIn 0.25s ease-out;
+  overflow: hidden;
+}
+
+@keyframes notifSlideIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.notif-dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--panel);
+}
+
+.notif-dropdown-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text);
+}
+
+.notif-dropdown-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-mark-read-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+.notif-mark-read-btn:hover {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.notif-close-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.notif-close-btn:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--danger);
+}
+
+.notif-dropdown-list {
+  overflow-y: auto;
+  max-height: 400px;
+  padding: 8px 0;
+  flex: 1;
+}
+
+.notif-loading,
+.notif-empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.notif-dropdown-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid var(--border-light);
+  position: relative;
+}
+.notif-dropdown-item:last-child {
+  border-bottom: none;
+}
+.notif-dropdown-item:hover {
+  background: var(--bg);
+}
+.notif-dropdown-item.unread {
+  border-right: 3px solid var(--primary);
+}
+.notif-dropdown-item.read {
+  opacity: 0.65;
+}
+
+.notif-dropdown-item .notif-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  flex-shrink: 0;
+}
+
+.notif-item-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+.notif-item-icon.payment { background: rgba(22,163,74,0.1); }
+.notif-item-icon.coach { background: rgba(37,99,235,0.1); }
+.notif-item-icon.system { background: rgba(245,158,11,0.1); }
+.notif-item-icon.alert { background: rgba(220,38,38,0.1); }
+
+.notif-item-content {
+  flex: 1;
+  min-width: 0;
+}
+.notif-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.notif-item-text {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.notif-item-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Fullscreen on mobile */
+@media (max-width: 768px) {
+  .notif-dropdown {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: calc(100vh - 52px);
+    max-height: calc(100vh - 52px);
+    border-radius: 0;
+    border: none;
+  }
+  .notif-dropdown-list {
+    max-height: none;
+    flex: 1;
+  }
+}
+@media (min-width: 769px) {
+  .bottom-nav { display: none; }
+  body { padding-bottom: 0; }
+}
+
+/* ---- Show bottom nav on mobile ---- */
+@media (max-width: 768px) {
+  .top-navbar {
+    padding: 0 var(--space-md);
+    height: 52px;
+  }
+  
+  .nav-links {
+    display: none;
+  }
+  
+  .top-navbar .navbar-brand {
+    font-size: 14px;
+  }
+  
+  .top-navbar .navbar-brand img {
+    width: 22px;
+    height: 22px;
+  }
+  
+  body {
+    padding-bottom: var(--bottom-nav-height);
+  }
+
+  .notif-bell-btn { display: flex; }
+  .theme-toggle-btn { display: flex; }
+}

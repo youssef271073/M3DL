@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - مركز الإشعارات</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    :root {
+      --surface: var(--panel);
+      --space-lg: 24px;
+      --space-md: 16px;
+      --space-sm: 12px;
+      --space-xs: 8px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition-base: var(--transition-normal);
+      --font-size-base: 16px;
+      --font-size-sm: 14px;
+      --font-size-xs: 12px;
+      --text-secondary: var(--muted);
+      --bg: #f8fafc;
+    }
+
+    body.dark-mode { --border-light: var(--border); }
+
+    .owner-page .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .notif-actions {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .notif-actions button {
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-base);
+      white-space: nowrap;
+    }
+
+    .notif-actions button:hover {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    .notif-actions button.danger {
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .notif-actions button.danger:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--danger);
+    }
+
+    /* Toolbar */
+    .notif-toolbar {
+      display: flex;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .notif-search {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .notif-search input {
+      width: 100%;
+      padding: 10px 16px;
+      padding-right: 40px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      background: var(--panel);
+      color: var(--text);
+      font-size: var(--font-size-sm);
+      transition: var(--transition-base);
+      outline: none;
+    }
+
+    .notif-search input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .notif-search .search-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.5;
+    }
+
+    .notif-filters {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .filter-chip:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Sort & Bulk */
+    .notif-sort {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .notif-sort select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--text);
+      font-size: var(--font-size-xs);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .bulk-bar .bulk-count {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      text-align: center;
+      transition: var(--transition-base);
+    }
+
+    .stat-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: var(--font-size-xs);
+      color: var(--muted);
+      margin-bottom: var(--space-xs);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    /* Notification Groups */
+    .notif-group {
+      margin-bottom: var(--space-lg);
+    }
+
+    .notif-group-title {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: var(--space-sm);
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Notification Items */
+    .notification-item {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      transition: var(--transition-base);
+      cursor: pointer;
+      position: relative;
+      margin-bottom: var(--space-sm);
+    }
+
+    .notification-item:hover {
+      border-color: var(--primary);
+      transform: translateX(-4px);
+    }
+
+    .notification-item.unread {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .notification-item.read {
+      opacity: 0.7;
+    }
+
+    .notification-item.archived {
+      opacity: 0.5;
+    }
+
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+      margin-top: 6px;
+      box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+    }
+
+    .notification-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .notification-icon.payments { background: rgba(245, 158, 11, 0.15); }
+    .notification-icon.memberships { background: rgba(22, 163, 74, 0.15); }
+    .notification-icon.coaches { background: rgba(139, 92, 246, 0.15); }
+    .notification-icon.trainees { background: rgba(37, 99, 235, 0.15); }
+    .notification-icon.chat { background: rgba(139, 92, 246, 0.15); }
+    .notification-icon.broadcasts { background: rgba(251, 191, 36, 0.15); }
+    .notification-icon.reports { background: rgba(100, 116, 139, 0.15); }
+    .notification-icon.security { background: rgba(220, 38, 38, 0.15); }
+    .notification-icon.system { background: rgba(100, 116, 139, 0.15); }
+
+    .notification-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notification-title {
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .notification-text {
+      font-size: var(--font-size-xs);
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: var(--space-xs);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .notification-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .notification-time {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .notification-badges {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .notif-cat-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background: var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .notif-priority-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .notif-priority-badge.low { background: #f3f4f6; color: #6b7280; }
+    .notif-priority-badge.normal { background: #dbeafe; color: #1d4ed8; }
+    .notif-priority-badge.high { background: #fef3c7; color: #92400e; }
+    .notif-priority-badge.urgent { background: #fee2e2; color: #991b1b; }
+
+    /* Chat notification (WhatsApp-like) */
+    .notif-chat-item .notif-chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--border-light, #e2e8f0);
+      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--text, #0f172a);
+    }
+    .notif-chat-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .notif-chat-avatar-initial {
+      font-size: 16px;
+    }
+    .notif-chat-name {
+      font-weight: 700;
+    }
+    .notif-chat-preview {
+      color: var(--text-secondary, var(--muted));
+    }
+    .notif-chat-count-badge {
+      background: var(--primary, #2563eb);
+      color: #fff;
+      border-radius: 9999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .notification-actions {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .notif-btn {
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .notif-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .notif-btn.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Checkbox for bulk select */
+    .notif-checkbox {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: var(--primary);
+      margin-top: 4px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-2xl) var(--space-lg);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: var(--space-md);
+      display: block;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+      color: var(--text);
+    }
+
+    .empty-state p {
+      font-size: var(--font-size-sm);
+      color: var(--muted);
+    }
+
+    /* Skeleton */
+    .skeleton-item {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      margin-bottom: var(--space-sm);
+    }
+
+    .skeleton-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      animation: shimmer 1.5s infinite;
+    }
+
+    .skeleton-content {
+      flex: 1;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      background: var(--border);
+      border-radius: 4px;
+      margin-bottom: 6px;
+      animation: shimmer 1.5s infinite;
+    }
+
+    .skeleton-line:last-child {
+      width: 60%;
+    }
+
+    @keyframes shimmer {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    /* Load more */
+    .load-more-wrap {
+      text-align: center;
+      padding: var(--space-md);
+    }
+
+    .load-more-btn {
+      padding: 10px 24px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: var(--font-size-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+
+    .load-more-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .load-more-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Preferences panel */
+    .prefs-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .prefs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .pref-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pref-row:last-child { border-bottom: none; }
+    .pref-row span { font-size: var(--font-size-sm); color: var(--text); }
+    .pref-row small { font-size: var(--font-size-xs); color: var(--muted); display: block; margin-top: 2px; }
+
+    .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--border); border-radius: 99px; transition: 0.3s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 20px; width: 20px;
+      left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
+
+    /* Sprint 17.10.3 — Chat sound preferences */
+    .sound-prefs-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .sound-prefs-row:last-child { border-bottom: none; }
+    .sound-prefs-row span { font-size: var(--font-size-sm); color: var(--text); }
+    .sound-prefs-row small { font-size: var(--font-size-xs); color: var(--muted); display: block; margin-top: 2px; }
+    .sound-prefs-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .sound-prefs-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--text);
+      font-size: var(--font-size-xs);
+      outline: none;
+      cursor: pointer;
+    }
+    .sound-prefs-range {
+      width: 140px;
+      accent-color: var(--primary);
+    }
+    .sound-prefs-test-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-base);
+    }
+    .sound-prefs-test-btn:hover {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.1);
+    }
+    @media (max-width: 768px) {
+      .sound-prefs-row { flex-direction: column; align-items: flex-start; }
+      .sound-prefs-controls { width: 100%; }
+      .sound-prefs-range { flex: 1; }
+    }
+
+    @media (max-width: 768px) {
+      .page-header { flex-direction: column; align-items: flex-start; }
+      .notif-actions { width: 100%; }
+      .notif-actions button { flex: 1; text-align: center; font-size: 11px; padding: 6px 10px; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-sm); }
+      .stat-card { padding: var(--space-sm); }
+      .stat-value { font-size: 1.2rem; }
+      .notification-item { padding: var(--space-sm); }
+      .notif-toolbar { flex-direction: column; }
+      .notif-search { width: 100%; }
+      .notif-filters { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: var(--space-xs); }
+      .filter-chip { flex-shrink: 0; }
+      .notif-sort { width: 100%; }
+      .notif-sort select { flex: 1; }
+    }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="owner">
+<script>
+  // Detect actual role from stored user data so navigation renders correctly
+  (function() {
+    try {
+      var stored = localStorage.getItem('m3dl_user') || sessionStorage.getItem('m3dl_user') || localStorage.getItem('user');
+      if (stored) {
+        var u = JSON.parse(stored);
+        if (u && u.role === 'super_owner') {
+          document.body.setAttribute('data-m3dl-page', 'super_owner');
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<main class="page-container">
+  <div class="page-header">
+    <h1><img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> مركز الإشعارات</h1>
+    <div class="notif-actions">
+      <button onclick="markAllRead()"><img src="svg/notes.png" alt="notes" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحديد الكل مقروء</button>
+      <button onclick="toggleBulkMode()" id="bulkModeBtn"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحديد متعدد</button>
+      <button onclick="deleteAllNotifs()" class="danger"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حذف الكل</button>
+      <button onclick="loadNotifications(true)"><img src="svg/refund.png" alt="refund" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحديث</button>
+    </div>
+  </div>
+
+  <!-- Bulk Action Bar -->
+  <div class="bulk-bar" id="bulkBar" style="display:none;">
+    <span class="bulk-count" id="bulkCount">0 محدد</span>
+    <button class="notif-btn" onclick="bulkMarkRead()">تحديد مقروء</button>
+    <button class="notif-btn" onclick="bulkArchive()">أرشفة</button>
+    <button class="notif-btn danger" onclick="bulkDelete()">حذف</button>
+    <button class="notif-btn" onclick="clearBulkSelection()">إلغاء</button>
+  </div>
+
+  <!-- Toolbar: Search, Filters, Sort -->
+  <div class="notif-toolbar">
+    <div class="notif-search">
+      <span class="search-icon"><img src="svg/search.png" alt="search" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+      <input type="text" id="searchInput" placeholder="بحث في الإشعارات..." oninput="debounceSearch()">
+    </div>
+    <div class="notif-filters" id="filterBar">
+      <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">الكل</button>
+      <button class="filter-chip" data-filter="unread" onclick="setFilter('unread')">غير مقروء</button>
+      <button class="filter-chip" data-filter="read" onclick="setFilter('read')">مقروء</button>
+      <button class="filter-chip" data-filter="today" onclick="setFilter('today')">اليوم</button>
+      <button class="filter-chip" data-filter="week" onclick="setFilter('week')">هذا الأسبوع</button>
+      <button class="filter-chip" data-filter="month" onclick="setFilter('month')">هذا الشهر</button>
+    </div>
+    <div class="notif-sort">
+      <select id="sortSelect" onchange="setSort(this.value)">
+        <option value="newest">الأحدث</option>
+        <option value="oldest">الأقدم</option>
+        <option value="priority">الأولوية</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Category Filters -->
+  <div class="notif-filters" id="categoryBar" style="margin-bottom: var(--space-lg);">
+    <button class="filter-chip active" data-cat="all" onclick="setCategory('all')">الكل</button>
+    <button class="filter-chip" data-cat="system" onclick="setCategory('system')">النظام</button>
+    <button class="filter-chip" data-cat="payments" onclick="setCategory('payments')">المدفوعات</button>
+    <button class="filter-chip" data-cat="memberships" onclick="setCategory('memberships')">الاشتراكات</button>
+    <button class="filter-chip" data-cat="coaches" onclick="setCategory('coaches')">الكوتشز</button>
+    <button class="filter-chip" data-cat="trainees" onclick="setCategory('trainees')">المتدربين</button>
+    <button class="filter-chip" data-cat="chat" onclick="setCategory('chat')">الشات</button>
+    <button class="filter-chip" data-cat="broadcasts" onclick="setCategory('broadcasts')">البث</button>
+    <button class="filter-chip" data-cat="reports" onclick="setCategory('reports')">التقارير</button>
+    <button class="filter-chip" data-cat="security" onclick="setCategory('security')">الأمان</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-label">الكل</span>
+      <span class="stat-value" id="totalCount">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">غير مقروء</span>
+      <span class="stat-value" id="unreadCount" style="color: var(--primary);">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">مقروء</span>
+      <span class="stat-value" id="readCount" style="color: var(--muted);">0</span>
+    </div>
+  </div>
+
+  <!-- Notifications List -->
+  <div id="notificationsContainer"></div>
+  <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+    <button class="load-more-btn" id="loadMoreBtn" onclick="loadMore()">تحميل المزيد</button>
+  </div>
+
+  <!-- Preferences -->
+  <div class="prefs-panel">
+    <div class="section-head"><h2><img src="svg/setting.png" alt="setting" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تفضيلات الإشعارات</h2></div>
+    <div class="prefs-grid">
+      <div class="pref-row">
+        <div><span>البريد الإلكتروني</span><small>إرسال إشعارات عبر البريد</small></div>
+        <label class="switch"><input type="checkbox" id="prefEmail" checked onchange="savePref('email', this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <div><span>الدفع</span><small>إشعارات الدفع الفورية</small></div>
+        <label class="switch"><input type="checkbox" id="prefPush" checked onchange="savePref('push', this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <div><span>المدفوعات</span><small>مدفوعات واشتراكات</small></div>
+        <label class="switch"><input type="checkbox" id="prefPayments" checked onchange="savePref('payments', this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <div><span>الشات</span><small>رسائل المحادثات</small></div>
+        <label class="switch"><input type="checkbox" id="prefChat" checked onchange="savePref('chat', this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <div><span>البث</span><small>إعلانات البث</small></div>
+        <label class="switch"><input type="checkbox" id="prefBroadcast" checked onchange="savePref('broadcast', this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <div><span>الأمان</span><small>تنبيهات الأمان</small></div>
+        <label class="switch"><input type="checkbox" id="prefSecurity" checked onchange="savePref('security', this.checked)" /><span class="slider"></span></label>
+      </div>
+      <div class="pref-row">
+        <div><span>الاشتراكات</span><small>تغييرات الاشتراكات</small></div>
+        <label class="switch"><input type="checkbox" id="prefMembership" checked onchange="savePref('membership', this.checked)" /><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <!-- Sprint 17.10.3 — Chat notification sound preferences -->
+    <div class="section-head" style="margin-top: var(--space-lg);"><h2><img src="svg/chat.png" alt="chat" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> صوت إشعارات الشات</h2></div>
+    <div class="sound-prefs-row">
+      <div><span>صوت إشعار الشات</span><small>تشغيل صوت عند وصول رسالة جديدة</small></div>
+      <label class="switch"><input type="checkbox" id="chatSoundEnabled" checked onchange="saveChatSoundPref('chatSoundEnabled', this.checked)" /><span class="slider"></span></label>
+    </div>
+    <div class="sound-prefs-row">
+      <div><span>الصوت</span><small>اختر نغمة الإشعار</small></div>
+      <div class="sound-prefs-controls">
+        <select class="sound-prefs-select" id="chatSoundId" onchange="saveChatSoundPref('chatSoundId', this.value)">
+          <option value="default">افتراضي</option>
+          <option value="pop">بوب</option>
+          <option value="chime">تشايم</option>
+          <option value="none">بدون</option>
+        </select>
+      </div>
+    </div>
+    <div class="sound-prefs-row">
+      <div><span>مستوى الصوت</span><small>0% إلى 100%</small></div>
+      <div class="sound-prefs-controls">
+        <input type="range" class="sound-prefs-range" id="chatSoundVolume" min="0" max="1" step="0.05" value="0.7" oninput="saveChatSoundPref('chatSoundVolume', parseFloat(this.value))" />
+        <button class="sound-prefs-test-btn" onclick="testChatSound()">🔊 اختبار الصوت</button>
+      </div>
+    </div>
+  </div>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/notification-sound.js"></script>
+<script>
+  // ============ State ============
+  var currentFilter = 'all';
+  var currentCategory = 'all';
+  var currentSort = 'newest';
+  var searchTimeout = null;
+  var allNotifications = [];
+  var currentPage = 1;
+  var totalPages = 1;
+  var totalCount = 0;
+  var unreadTotal = 0;
+  var bulkMode = false;
+  var selectedIds = new Set();
+  var socket = null;
+
+  function getToken() {
+    return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+  }
+
+  // ============ Toast ============
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'toast-container';
+      container.id = 'toastContainer';
+      document.body.appendChild(container);
+    }
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    var icons = { success: '<img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', error: '<img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', warning: '<img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', info: '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' };
+    toast.innerHTML = '<span>' + (icons[type] || '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />') + '</span><span>' + message + '</span>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 3500);
+  }
+
+  // ============ Skeleton ============
+  function showSkeleton() {
+    var container = document.getElementById('notificationsContainer');
+    var skeletons = '';
+    for (var i = 0; i < 5; i++) {
+      skeletons += '<div class="skeleton-item"><div class="skeleton-icon"></div><div class="skeleton-content"><div class="skeleton-line"></div><div class="skeleton-line" style="width:80%;"></div><div class="skeleton-line" style="width:40%;"></div></div></div>';
+    }
+    container.innerHTML = '<div class="notif-group"><div class="notif-group-title">جاري التحميل...</div>' + skeletons + '</div>';
+  }
+
+  // ============ API ============
+  async function apiGet(endpoint) {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    return body.data !== undefined ? body.data : body;
+  }
+
+  async function apiPut(endpoint, data) {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    return body.data !== undefined ? body.data : body;
+  }
+
+  async function apiDelete(endpoint, data) {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    return body.data !== undefined ? body.data : body;
+  }
+
+  // ============ Load Notifications ============
+  async function loadNotifications(reset) {
+    if (reset) {
+      currentPage = 1;
+      allNotifications = [];
+    }
+    showSkeleton();
+
+    try {
+      var params = new URLSearchParams();
+      params.set('page', currentPage);
+      params.set('limit', 20);
+      params.set('sort', currentSort);
+
+      if (currentFilter === 'unread') params.set('read', 'false');
+      else if (currentFilter === 'read') params.set('read', 'true');
+      else if (currentFilter === 'today') params.set('period', 'today');
+      else if (currentFilter === 'week') params.set('period', 'week');
+      else if (currentFilter === 'month') params.set('period', 'month');
+
+      if (currentCategory !== 'all') params.set('category', currentCategory);
+
+      var q = document.getElementById('searchInput').value.trim();
+      if (q) params.set('search', q);
+
+      var data = await apiGet('/notifications?' + params.toString());
+      var notifications = data.notifications || [];
+      totalPages = data.pages || 1;
+      totalCount = data.total || 0;
+      unreadTotal = data.unreadCount || 0;
+
+      if (reset) {
+        allNotifications = notifications;
+      } else {
+        allNotifications = allNotifications.concat(notifications);
+      }
+
+      renderNotifications();
+      updateStats();
+      updateLoadMore();
+    } catch (err) {
+      var container = document.getElementById('notificationsContainer');
+      container.innerHTML = '<div class="empty-state"><span class="empty-state-icon"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><h3>تعذر التحميل</h3><p>يرجى التحقق من الاتصال</p><button onclick="loadNotifications(true)" class="notif-btn" style="margin-top:12px;">إعادة المحاولة</button></div>';
+    }
+  }
+
+  function loadMore() {
+    currentPage++;
+    loadNotifications(false);
+  }
+
+  function updateLoadMore() {
+    var wrap = document.getElementById('loadMoreWrap');
+    if (currentPage < totalPages) {
+      wrap.style.display = 'block';
+    } else {
+      wrap.style.display = 'none';
+    }
+  }
+
+  // ============ Render ============
+  function renderNotifications() {
+    var container = document.getElementById('notificationsContainer');
+
+    if (allNotifications.length === 0) {
+      container.innerHTML = '<div class="empty-state"><span class="empty-state-icon"><img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><h3>لا توجد إشعارات</h3><p>جميع الإشعارات الجديدة ستظهر هنا</p></div>';
+      return;
+    }
+
+    // Group by Today, Yesterday, Earlier
+    var today = [];
+    var yesterday = [];
+    var earlier = [];
+    var now = new Date();
+    var todayStr = now.toDateString();
+    var yesterdayStr = new Date(now.getTime() - 86400000).toDateString();
+
+    allNotifications.forEach(function(n) {
+      var d = new Date(n.createdAt);
+      var dStr = d.toDateString();
+      if (dStr === todayStr) today.push(n);
+      else if (dStr === yesterdayStr) yesterday.push(n);
+      else earlier.push(n);
+    });
+
+    var html = '';
+
+    if (today.length > 0) {
+      html += '<div class="notif-group"><div class="notif-group-title">اليوم</div>';
+      html += today.map(function(n) { return renderNotifItem(n); }).join('');
+      html += '</div>';
+    }
+
+    if (yesterday.length > 0) {
+      html += '<div class="notif-group"><div class="notif-group-title">أمس</div>';
+      html += yesterday.map(function(n) { return renderNotifItem(n); }).join('');
+      html += '</div>';
+    }
+
+    if (earlier.length > 0) {
+      html += '<div class="notif-group"><div class="notif-group-title">سابقاً</div>';
+      html += earlier.map(function(n) { return renderNotifItem(n); }).join('');
+      html += '</div>';
+    }
+
+    container.innerHTML = html;
+  }
+
+  function getNotifIcon(category) {
+    var icons = {
+      payments: '<img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      memberships: '<img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      coaches: '<img src="svg/coaches.png" alt="coaches" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      trainees: '<img src="svg/trainee.png" alt="trainee" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      chat: '<img src="svg/chat.png" alt="chat" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      broadcasts: '<img src="svg/announcment.png" alt="announcment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      reports: '<img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      security: '<img src="svg/locked.png" alt="locked" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      system: '<img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />'
+    };
+    return icons[category] || '<img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />';
+  }
+
+  function getCategoryLabel(category) {
+    var labels = {
+      payments: 'مدفوعات',
+      memberships: 'اشتراكات',
+      coaches: 'كوتشز',
+      trainees: 'متدربين',
+      chat: 'شات',
+      broadcasts: 'بث',
+      reports: 'تقارير',
+      security: 'أمان',
+      system: 'نظام'
+    };
+    return labels[category] || category;
+  }
+
+  function getPriorityLabel(priority) {
+    var labels = { low: 'منخفضة', normal: 'عادية', high: 'عالية', urgent: 'عاجلة' };
+    return labels[priority] || priority;
+  }
+
+  // Safely parse notification metadata JSON (Sprint 17.10.2)
+  function safeParseMetadata(raw) {
+    if (!raw) return {};
+    try {
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  // Escape HTML to prevent injection from message previews.
+  // Uses char codes to avoid formatter re-decoding of entity strings.
+  function escapeHtml(str) {
+    if (!str) return '';
+    var amp = String.fromCharCode(38) + 'amp;';
+    var lt = String.fromCharCode(38) + 'lt;';
+    var gt = String.fromCharCode(38) + 'gt;';
+    var quot = String.fromCharCode(38) + 'quot;';
+    var apos = String.fromCharCode(38) + '#39;';
+    return String(str)
+      .replace(/&/g, amp)
+      .replace(/</g, lt)
+      .replace(/>/g, gt)
+      .replace(/"/g, quot)
+      .replace(/'/g, apos);
+  }
+
+  // Render a WhatsApp-like chat notification (Sprint 17.10.2)
+  function renderChatNotifItem(n) {
+    var meta = safeParseMetadata(n.metadata);
+    var timeAgo = getTimeAgo(n.createdAt);
+    var isSelected = selectedIds.has(n.id);
+    var senderName = meta.senderName || n.title || 'رسالة جديدة';
+    var preview = meta.preview || n.message || '';
+    var count = Number(meta.count) || 1;
+    var senderAvatar = meta.senderAvatar || null;
+    var conversationId = meta.conversationId || null;
+
+    // Avatar: use image if available, otherwise initial
+    var avatarHtml;
+    if (senderAvatar) {
+      avatarHtml = '<img class="notif-chat-avatar-img" src="' + escapeHtml(senderAvatar) + '" alt="" onerror="this.style.display=\'none\';this.parentElement.textContent=\'' + escapeHtml(senderName.charAt(0)) + '\'" />';
+    } else {
+      avatarHtml = '<span class="notif-chat-avatar-initial">' + escapeHtml(senderName.charAt(0)) + '</span>';
+    }
+
+    // Count badge: only show when count > 1
+    var countBadge = count > 1
+      ? '<span class="notif-chat-count-badge">' + count + '</span>'
+      : '';
+
+    return '<div class="notification-item notif-chat-item ' + (n.isRead ? 'read' : 'unread') + (n.isArchived ? ' archived' : '') + '" data-id="' + n.id + '" data-conv-id="' + escapeHtml(conversationId || '') + '" onclick="handleNotifClick(\'' + n.id + '\', \'' + (n.actionUrl || '') + '\')">' +
+      (bulkMode ? '<input type="checkbox" class="notif-checkbox" ' + (isSelected ? 'checked' : '') + ' onclick="event.stopPropagation(); toggleSelect(\'' + n.id + '\', this.checked)" />' : '') +
+      (!n.isRead ? '<span class="unread-dot"></span>' : '') +
+      '<div class="notif-chat-avatar">' + avatarHtml + '</div>' +
+      '<div class="notification-content">' +
+      '<div class="notification-title notif-chat-name">' + escapeHtml(senderName) + '</div>' +
+      '<div class="notification-text notif-chat-preview">' + escapeHtml(preview) + '</div>' +
+      '<div class="notification-meta">' +
+      '<span class="notification-time">' + timeAgo + '</span>' +
+      '<div class="notification-badges">' +
+      '<span class="notif-cat-badge">' + getCategoryLabel('chat') + '</span>' +
+      countBadge +
+      '</div>' +
+      '<div class="notification-actions">' +
+      (!n.isRead ? '<button class="notif-btn" onclick="event.stopPropagation(); markSingleRead(\'' + n.id + '\')">مقروء</button>' : '') +
+      (!n.isArchived ? '<button class="notif-btn" onclick="event.stopPropagation(); archiveSingle(\'' + n.id + '\')">أرشفة</button>' : '') +
+      '<button class="notif-btn danger" onclick="event.stopPropagation(); deleteSingleNotif(\'' + n.id + '\')"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>' +
+      '</div></div></div></div>';
+  }
+
+  function renderNotifItem(n) {
+    // Chat notifications render with a WhatsApp-like layout (Sprint 17.10.2)
+    if (n.category === 'chat') {
+      return renderChatNotifItem(n);
+    }
+
+    var timeAgo = getTimeAgo(n.createdAt);
+    var iconClass = n.category || 'system';
+    var icon = getNotifIcon(n.category);
+    var isSelected = selectedIds.has(n.id);
+    var priorityClass = n.priority || 'normal';
+
+    return '<div class="notification-item ' + (n.isRead ? 'read' : 'unread') + (n.isArchived ? ' archived' : '') + '" data-id="' + n.id + '" onclick="handleNotifClick(\'' + n.id + '\', \'' + (n.actionUrl || '') + '\')">' +
+      (bulkMode ? '<input type="checkbox" class="notif-checkbox" ' + (isSelected ? 'checked' : '') + ' onclick="event.stopPropagation(); toggleSelect(\'' + n.id + '\', this.checked)" />' : '') +
+      (!n.isRead ? '<span class="unread-dot"></span>' : '') +
+      '<div class="notification-icon ' + iconClass + '">' + icon + '</div>' +
+      '<div class="notification-content">' +
+      '<div class="notification-title">' + (n.title || '') + '</div>' +
+      '<div class="notification-text">' + (n.message || '') + '</div>' +
+      '<div class="notification-meta">' +
+      '<span class="notification-time">' + timeAgo + '</span>' +
+      '<div class="notification-badges">' +
+      '<span class="notif-cat-badge">' + getCategoryLabel(n.category) + '</span>' +
+      '<span class="notif-priority-badge ' + priorityClass + '">' + getPriorityLabel(n.priority) + '</span>' +
+      '</div>' +
+      '<div class="notification-actions">' +
+      (!n.isRead ? '<button class="notif-btn" onclick="event.stopPropagation(); markSingleRead(\'' + n.id + '\')">مقروء</button>' : '') +
+      (!n.isArchived ? '<button class="notif-btn" onclick="event.stopPropagation(); archiveSingle(\'' + n.id + '\')">أرشفة</button>' : '') +
+      '<button class="notif-btn danger" onclick="event.stopPropagation(); deleteSingleNotif(\'' + n.id + '\')"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>' +
+      '</div></div></div></div>';
+  }
+
+  // ============ Stats ============
+  function updateStats() {
+    var unread = allNotifications.filter(function(n) { return !n.isRead; }).length;
+    document.getElementById('totalCount').textContent = totalCount;
+    document.getElementById('unreadCount').textContent = unreadTotal;
+    document.getElementById('readCount').textContent = totalCount - unreadTotal;
+  }
+
+  // ============ Actions ============
+  async function markSingleRead(id) {
+    try {
+      await apiPut('/notifications/' + id + '/read');
+      var notif = allNotifications.find(function(n) { return n.id === id; });
+      if (notif) notif.isRead = true;
+      renderNotifications();
+      updateStats();
+      updateNavBadge();
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  async function markAllRead() {
+    try {
+      await apiPut('/notifications/read-all');
+      allNotifications.forEach(function(n) { n.isRead = true; });
+      renderNotifications();
+      updateStats();
+      updateNavBadge();
+      showToast('تم تحديد الكل كمقروء', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  async function archiveSingle(id) {
+    try {
+      await apiPut('/notifications/' + id + '/archive');
+      var notif = allNotifications.find(function(n) { return n.id === id; });
+      if (notif) notif.isArchived = true;
+      renderNotifications();
+      showToast('تمت الأرشفة', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  async function deleteSingleNotif(id) {
+    if (!confirm('حذف هذا الإشعار؟')) return;
+    try {
+      await apiDelete('/notifications/' + id);
+      allNotifications = allNotifications.filter(function(n) { return n.id !== id; });
+      renderNotifications();
+      updateStats();
+      updateNavBadge();
+      showToast('تم حذف الإشعار', 'success');
+    } catch (e) {
+      showToast('حدث خطأ في الحذف', 'error');
+    }
+  }
+
+  async function deleteAllNotifs() {
+    if (!confirm('هل أنت متأكد من حذف جميع الإشعارات؟')) return;
+    try {
+      await apiDelete('/notifications');
+      allNotifications = [];
+      renderNotifications();
+      updateStats();
+      updateNavBadge();
+      showToast('تم حذف جميع الإشعارات', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  // ============ Bulk Actions ============
+  function toggleBulkMode() {
+    bulkMode = !bulkMode;
+    selectedIds.clear();
+    document.getElementById('bulkBar').style.display = bulkMode ? 'flex' : 'none';
+    document.getElementById('bulkModeBtn').style.borderColor = bulkMode ? 'var(--primary)' : '';
+    document.getElementById('bulkModeBtn').style.color = bulkMode ? 'var(--primary)' : '';
+    renderNotifications();
+  }
+
+  function toggleSelect(id, checked) {
+    if (checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    document.getElementById('bulkCount').textContent = selectedIds.size + ' محدد';
+  }
+
+  function clearBulkSelection() {
+    selectedIds.clear();
+    document.getElementById('bulkCount').textContent = '0 محدد';
+    renderNotifications();
+  }
+
+  async function bulkMarkRead() {
+    if (selectedIds.size === 0) return;
+    for (var id of selectedIds) {
+      await apiPut('/notifications/' + id + '/read').catch(function() {});
+    }
+    allNotifications.forEach(function(n) { if (selectedIds.has(n.id)) n.isRead = true; });
+    clearBulkSelection();
+    renderNotifications();
+    updateStats();
+    updateNavBadge();
+    showToast('تم تحديد المحدد كمقروء', 'success');
+  }
+
+  async function bulkArchive() {
+    if (selectedIds.size === 0) return;
+    for (var id of selectedIds) {
+      await apiPut('/notifications/' + id + '/archive').catch(function() {});
+    }
+    allNotifications.forEach(function(n) { if (selectedIds.has(n.id)) n.isArchived = true; });
+    clearBulkSelection();
+    renderNotifications();
+    showToast('تمت أرشفة المحدد', 'success');
+  }
+
+  async function bulkDelete() {
+    if (selectedIds.size === 0) return;
+    if (!confirm('حذف ' + selectedIds.size + ' إشعار؟')) return;
+    try {
+      await apiDelete('/notifications', { ids: Array.from(selectedIds) });
+      allNotifications = allNotifications.filter(function(n) { return !selectedIds.has(n.id); });
+      clearBulkSelection();
+      renderNotifications();
+      updateStats();
+      updateNavBadge();
+      showToast('تم حذف المحدد', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  // ============ Filter & Sort ============
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('#filterBar .filter-chip').forEach(function(chip) {
+      chip.classList.toggle('active', chip.dataset.filter === filter);
+    });
+    loadNotifications(true);
+  }
+
+  function setCategory(cat) {
+    currentCategory = cat;
+    document.querySelectorAll('#categoryBar .filter-chip').forEach(function(chip) {
+      chip.classList.toggle('active', chip.dataset.cat === cat);
+    });
+    loadNotifications(true);
+  }
+
+  function setSort(sort) {
+    currentSort = sort;
+    loadNotifications(true);
+  }
+
+  function debounceSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(function() {
+      loadNotifications(true);
+    }, 300);
+  }
+
+  // ============ Click Handler ============
+  function handleNotifClick(id, link) {
+    if (bulkMode) return;
+    markSingleRead(id);
+
+    // Chat notifications: open the exact conversation (Sprint 17.10.2)
+    var notif = allNotifications.find(function(n) { return n.id === id; });
+    if (notif && notif.category === 'chat') {
+      var meta = safeParseMetadata(notif.metadata);
+      var convId = meta.conversationId;
+      if (convId) {
+        // Mark the conversation as read via existing endpoint (best-effort)
+        apiPut('/conversations/' + encodeURIComponent(convId) + '/read').catch(function() {});
+        // Navigate to the owner chat page with the conversation deep-link
+        window.location.href = 'owner-chat.html?conv=' + encodeURIComponent(convId);
+        return;
+      }
+    }
+
+    if (link) {
+      // Internal deep-links (e.g. freeze/announcement actionUrls) may start with
+      // a leading slash; resolve them relative to the served frontend so links
+      // survive sub-path hosting.
+      var target = link;
+      if (/^\//.test(link) && !/^\/\//.test(link)) {
+        target = link.replace(/^\//, '');
+      }
+      if (/^https?:\/\//i.test(target)) {
+        window.open(target, '_blank');
+      } else {
+        window.location.href = target;
+      }
+    }
+  }
+
+  // ============ Preferences ============
+  async function loadPreferences() {
+    try {
+      var prefs = await apiGet('/notifications/preferences');
+      document.getElementById('prefEmail').checked = !!prefs.email;
+      document.getElementById('prefPush').checked = !!prefs.push;
+      document.getElementById('prefPayments').checked = !!prefs.payments;
+      document.getElementById('prefChat').checked = !!prefs.chat;
+      document.getElementById('prefBroadcast').checked = !!prefs.broadcast;
+      document.getElementById('prefSecurity').checked = !!prefs.security;
+      document.getElementById('prefMembership').checked = !!prefs.membership;
+
+      // Sprint 17.10.3 — chat sound preferences
+      var soundEnabled = prefs.chatSoundEnabled !== undefined ? prefs.chatSoundEnabled : true;
+      var soundVolume = prefs.chatSoundVolume !== undefined ? prefs.chatSoundVolume : 0.7;
+      var soundId = prefs.chatSoundId || 'default';
+      var enabledEl = document.getElementById('chatSoundEnabled');
+      var volumeEl = document.getElementById('chatSoundVolume');
+      var soundEl = document.getElementById('chatSoundId');
+      if (enabledEl) enabledEl.checked = !!soundEnabled;
+      if (volumeEl) volumeEl.value = soundVolume;
+      if (soundEl) soundEl.value = soundId;
+
+      // Sync the sound manager with persisted settings
+      if (window.notificationSound) {
+        window.notificationSound.setEnabled(!!soundEnabled);
+        window.notificationSound.setVolume(soundVolume);
+        window.notificationSound.setSound(soundId);
+      }
+    } catch (e) {
+      // Defaults are already set
+    }
+  }
+
+  async function savePref(key, value) {
+    var data = {};
+    data[key] = value;
+    try {
+      await apiPut('/notifications/preferences', data);
+      showToast('تم تحديث التفضيل', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  // ============ Sprint 17.10.3 — Chat Sound Preferences ============
+  async function saveChatSoundPref(key, value) {
+    var data = {};
+    data[key] = value;
+    // Update the sound manager immediately for real-time behavior
+    if (window.notificationSound) {
+      if (key === 'chatSoundEnabled') window.notificationSound.setEnabled(!!value);
+      else if (key === 'chatSoundVolume') window.notificationSound.setVolume(value);
+      else if (key === 'chatSoundId') window.notificationSound.setSound(value);
+    }
+    try {
+      await apiPut('/notifications/preferences', data);
+      showToast('تم تحديث إعدادات الصوت', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  function testChatSound() {
+    // Unlock audio (user interaction) then play the selected sound
+    if (window.notificationSound) {
+      window.notificationSound.unlock();
+      window.notificationSound.playChatSound(null);
+    }
+  }
+
+  // ============ Real-time (Socket.IO) ============
+  function initSocket() {
+    try {
+      var token = getToken();
+      if (!token) return;
+      var socketUrl = window.SOCKET_BASE || 'http://localhost:5000';
+      socket = io(socketUrl, {
+        path: '/socket.io',
+        auth: { token: token },
+        transports: ['websocket', 'polling']
+      });
+
+      socket.on('connect', function() {
+        console.log('Notifications socket connected');
+      });
+
+      socket.on('notification:new', function(notification) {
+        if (!notification || !notification.id) return;
+        var existingIndex = allNotifications.findIndex(function(n) { return n.id === notification.id; });
+        if (existingIndex >= 0) {
+          // Grouped update: replace in place, keep position (no DOM duplicate)
+          allNotifications[existingIndex] = notification;
+        } else {
+          allNotifications.unshift(notification);
+        }
+        renderNotifications();
+        updateStats();
+        updateNavBadge();
+        showToast('إشعار جديد: ' + (notification.title || notification.message || ''), 'info');
+
+        // Sprint 17.10.3 — play chat sound for chat notifications
+        if (notification.category === 'chat' && window.notificationSound) {
+          var meta = safeParseMetadata(notification.metadata);
+          window.notificationSound.playChatSound(meta.conversationId || null);
+          // Capacitor: schedule a native chat notification (ID 10000+)
+          window.notificationSound.scheduleChatNotification({
+            title: meta.senderName || notification.title || 'رسالة جديدة',
+            body: meta.preview || notification.message || '',
+            conversationId: meta.conversationId || '',
+          });
+        }
+      });
+
+      socket.on('notification:read', function(data) {
+        var notif = allNotifications.find(function(n) { return n.id === data.id; });
+        if (notif) notif.isRead = true;
+        renderNotifications();
+        updateStats();
+        updateNavBadge();
+      });
+
+      socket.on('notification:read-all', function() {
+        allNotifications.forEach(function(n) { n.isRead = true; });
+        renderNotifications();
+        updateStats();
+        updateNavBadge();
+      });
+
+      socket.on('notification:archived', function(data) {
+        var notif = allNotifications.find(function(n) { return n.id === data.id; });
+        if (notif) notif.isArchived = true;
+        renderNotifications();
+      });
+
+      socket.on('notification:deleted', function(data) {
+        allNotifications = allNotifications.filter(function(n) { return n.id !== data.id; });
+        renderNotifications();
+        updateStats();
+        updateNavBadge();
+      });
+
+      socket.on('notification:bulk-deleted', function() {
+        loadNotifications(true);
+        updateNavBadge();
+      });
+
+      socket.on('disconnect', function() {
+        console.log('Notifications socket disconnected');
+      });
+    } catch (e) {
+      console.error('Socket init failed:', e);
+    }
+  }
+
+  // ============ Nav Badge ============
+  function updateNavBadge() {
+    if (window.معضلNav && window.معضلNav.fetchNotifCount) {
+      window.معضلNav.fetchNotifCount();
+    }
+  }
+
+  // ============ Utils ============
+  function getTimeAgo(dateStr) {
+    if (!dateStr) return '';
+    var now = new Date();
+    var date = new Date(dateStr);
+    var diff = Math.floor((now - date) / 1000);
+    if (diff < 60) return 'الآن';
+    if (diff < 3600) return 'منذ ' + Math.floor(diff / 60) + ' دقيقة';
+    if (diff < 86400) return 'منذ ' + Math.floor(diff / 3600) + ' ساعة';
+    if (diff < 604800) return 'منذ ' + Math.floor(diff / 86400) + ' يوم';
+    return date.toLocaleDateString('ar-EG');
+  }
+
+  // ============ Init ============
+  document.addEventListener('DOMContentLoaded', function() {
+    if (!getToken()) { window.location.href = 'login-owner.html'; return; }
+    loadNotifications(true);
+    loadPreferences();
+    initSocket();
+  });
+</script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="js/navigation.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+
+22 migrations found in prisma/migrations
+Following migration have failed:
+20260706000000_add_cms_features
+
+During development if the failed migration(s) have not been deployed to a production database you can then fix the migration(s) and run prisma migrate dev.
+
+The failed migration(s) can be marked as rolled back or applied:
+      
+- If you rolled back the migration(s) manually:
+prisma migrate resolve --rolled-back "20260706000000_add_cms_features"
+
+- If you fixed the database manually (hotfix):
+prisma migrate resolve --applied "20260706000000_add_cms_features"
+
+Read more about how to resolve migration issues in a production database:
+https://pris.ly/d/migrate-resolve

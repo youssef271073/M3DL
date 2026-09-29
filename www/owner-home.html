@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - لوحة تحكم المالك</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    .owner-quick-card {
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="owner-home">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<main class="page-container">
+
+  <!-- Hero Section -->
+  <section class="owner-hero">
+    <div class="owner-hero-text">
+      <h1 id="ownerWelcome">أهلاً بك يا كابتن</h1>
+      <p>لوحة التحكم لإدارة الجيم والمدربين ومتابعة الاشتراكات والتقارير المالية اليومية.</p>
+      <div class="last-updated">
+        الجيم الحالي: <span id="currentGymName" style="font-weight: bold; color: var(--accent);">جاري التحميل...</span>
+      </div>
+    </div>
+    <div class="owner-hero-actions">
+      <a href="owner-charts.html" class="owner-main-btn link-btn">
+        <img src="svg/bar-chart.png" alt="Charts" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> عرض التحليلات الكاملة
+      </a>
+      <a href="owner-financial.html" class="owner-outline-btn link-btn">
+        <img src="svg/money.png" alt="Finance" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الحسابات المالية
+      </a>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <div class="owner-quick-grid">
+    <a href="coach-form.html" class="owner-quick-card">
+      <div class="quick-title"><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة كوتش جديد</div>
+      <small>إنشاء حساب لمدرب جديد بالجيم</small>
+    </a>
+    <a href="trainee-form.html" class="owner-quick-card">
+      <div class="quick-title"><img src="svg/my-account.png" alt="User" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> إضافة متدرب جديد</div>
+      <small>تسجيل مشترك جديد وتفعيل باقته</small>
+    </a>
+    <a href="finance-form.html" class="owner-quick-card">
+      <div class="quick-title"><img src="svg/money.png" alt="Cash" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> تسجيل حركة مالية</div>
+      <small>إضافة إيراد أو مصروف يدوي</small>
+    </a>
+    <a href="owner-settings.html" class="owner-quick-card">
+      <div class="quick-title"><img src="svg/setting.png" alt="Settings" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> إعدادات الجيم</div>
+      <small>تعديل أسعار الاشتراكات والعمولات</small>
+    </a>
+    <a href="owner-freezes.html" class="owner-quick-card">
+      <div class="quick-title"><img src="svg/plans.png" alt="Freeze" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> طلبات التجميد</div>
+      <small>مراجعة واعتماد/رفض طلبات التجميد</small>
+    </a>
+  </div>
+
+  <!-- Stats Grid -->
+  <section class="owner-stats-grid">
+    <div class="owner-stat-card">
+      <h3>إجمالي الكوتشز</h3>
+      <p id="coachesCount">--</p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>إجمالي المشتركين</h3>
+      <p id="traineesCount">--</p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>الاشتراكات النشطة</h3>
+      <p id="activeSubsCount">--</p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>الإيراد الإجمالي</h3>
+      <p id="totalRevenueDisplay">--</p>
+    </div>
+  </section>
+
+  <!-- Main Grid -->
+  <section class="owner-main-grid">
+    <div class="panel">
+      <div class="section-head">
+        <h2>نظرة عامة على الجيم</h2>
+        <span class="badge owner-badge">Gym Overview</span>
+      </div>
+      <div class="owner-summary-list">
+        <div class="list-row">
+          <span>موقع الجيم</span>
+          <strong id="gymLocation">--</strong>
+        </div>
+        <div class="list-row">
+          <span>رقم التواصل</span>
+          <strong id="gymPhone">--</strong>
+        </div>
+        <div class="list-row">
+          <span>البريد الإلكتروني للفرع</span>
+          <strong id="gymEmail">--</strong>
+        </div>
+        <div class="list-row">
+          <span>كود تفعيل الجيم للمشتركين</span>
+          <strong id="gymCode" style="color:var(--nav-light); font-family:monospace; font-size:16px;">--</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="owner-side-column">
+      <div class="owner-panel small-panel">
+        <div class="section-head">
+          <h2>الملخص المالي اليومي</h2>
+          <span class="badge green-badge">Finance</span>
+        </div>
+        <div class="owner-summary-list">
+          <div class="list-row">
+            <span>سعر الاشتراك الافتراضي</span>
+            <strong id="defaultFee">--</strong>
+          </div>
+          <div class="list-row">
+            <span>عمولة الكوتش الافتراضية</span>
+            <strong id="coachCommission">--</strong>
+          </div>
+          <div class="list-row">
+            <span>طرق الدفع المفعلة</span>
+            <strong id="paymentMethod">محفظة إلكترونية / نقدي</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- <img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Leaderboards Section -->
+  <section class="owner-main-grid" style="margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+    <div class="panel">
+      <div class="section-head">
+        <h2><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أفضل المتدربين</h2>
+        <span class="badge gold-badge">Top Trainees</span>
+      </div>
+      <div id="ownerTopTraineesList" style="display:flex; flex-direction:column; gap:10px; margin-top: 12px;">
+        <div style="color:var(--muted); text-align:center; padding:16px;">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-head">
+        <h2><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أفضل المدربين</h2>
+        <span class="badge purple-badge">Top Coaches</span>
+      </div>
+      <div id="ownerTopCoachesList" style="display:flex; flex-direction:column; gap:10px; margin-top: 12px;">
+        <div style="color:var(--muted); text-align:center; padding:16px;">جاري التحميل...</div>
+      </div>
+    </div>
+  </section>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/api-cache.js"></script>
+<script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

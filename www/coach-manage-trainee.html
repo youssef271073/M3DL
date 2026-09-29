@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - Manage Trainee</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page" data-m3dl-page="coach-manage-trainee">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<main class="page-container">
+
+  <!-- Sub Page Header -->
+  <div class="sub-page-header">
+    <a href="coach-trainees.html" class="back-btn">
+      <img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> رجوع للمتدربين
+    </a>
+    <h1><img src="svg/my-account.png" alt="User" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> إدارة المتدرب</h1>
+  </div>
+
+  <!-- Trainee Selector -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>اختيار المتدرب</h2>
+        <p>اختر المتدرب اللي عايز تديره</p>
+      </div>
+      <span class="badge badge-primary">Select</span>
+    </div>
+
+    <div class="coach-form-grid">
+      <div class="coach-input-group">
+        <label>المتدرب</label>
+        <select id="traineeSelect">
+          <option value="">اختر المتدرب</option>
+        </select>
+      </div>
+      <div class="coach-input-group">
+        <label>الحالة الحالية</label>
+        <input type="text" id="traineeStatus" readonly placeholder="--" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Actions -->
+  <div style="display:flex; gap:var(--space-3); margin-bottom:var(--space-6); flex-wrap:wrap;">
+    <a href="coach-messages.html" class="coach-btn coach-btn-outline-dark">
+      <img src="svg/chat.png" alt="Chat" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> فتح الشات
+    </a>
+    <a href="coach-progress.html" class="coach-btn coach-btn-outline-dark">
+      <img src="svg/bar-chart.png" alt="Progress" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> التطور
+    </a>
+    <button class="coach-btn coach-btn-primary" onclick="saveTraineeChanges()">
+      <img src="svg/save.png" alt="Save" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حفظ التعديلات
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="coach-tabs">
+    <button class="coach-tab active" data-tab="overview"><img src="svg/my-account.png" alt="User" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> نظرة عامة</button>
+    <button class="coach-tab" data-tab="plan"><img src="svg/plans.png" alt="List" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الخطط</button>
+    <button class="coach-tab" data-tab="diet"><img src="svg/diet.png" alt="Diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الدايت</button>
+    <button class="coach-tab" data-tab="progress"><img src="svg/bar-chart.png" alt="Progress" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> التقدم</button>
+    <button class="coach-tab" data-tab="activity"><img src="svg/bar-chart.png" alt="Activity" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> النشاط</button>
+    <button class="coach-tab" data-tab="reviews"><img src="svg/best.png" alt="Reviews" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> التقييمات</button>
+    <button class="coach-tab" data-tab="stats"><img src="svg/bar-chart.png" alt="Stats" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الإحصائيات</button>
+    <button class="coach-tab" data-tab="notes"><img src="svg/notes.png" alt="Notes" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> ملاحظات</button>
+  </div>
+
+  <!-- Tab: Overview -->
+  <div class="coach-tab-content active" id="tab-overview">
+    <section class="panel">
+      <div class="section-head">
+        <h2>البيانات الأساسية</h2>
+        <span class="badge badge-green">Basic</span>
+      </div>
+
+      <div class="coach-form-grid">
+        <div class="coach-input-group">
+          <label>الاسم</label>
+          <input type="text" id="traineeName" placeholder="اسم المتدرب" />
+        </div>
+        <div class="coach-input-group">
+          <label>العمر</label>
+          <input type="number" id="traineeAge" min="10" max="80" placeholder="--" />
+        </div>
+        <div class="coach-input-group">
+          <label>الوزن (كجم)</label>
+          <input type="number" id="traineeWeight" step="0.1" min="30" max="300" placeholder="--" />
+        </div>
+        <div class="coach-input-group">
+          <label>الطول (سم)</label>
+          <input type="number" id="traineeHeight" placeholder="--" />
+        </div>
+        <div class="coach-input-group">
+          <label>الهدف</label>
+          <select id="traineeGoal">
+            <option value="">اختر الهدف</option>
+            <option value="muscle">زيادة كتلة عضلية</option>
+            <option value="fatloss">خسارة دهون</option>
+            <option value="recomp">شد الجسم</option>
+            <option value="strength">زيادة قوة</option>
+            <option value="fitness">تحسين اللياقة</option>
+          </select>
+        </div>
+        <div class="coach-input-group">
+          <label>الحالة</label>
+          <select id="traineeStatusSelect">
+            <option value="active">نشط</option>
+            <option value="inactive">غير نشط</option>
+            <option value="review">متابعة</option>
+          </select>
+        </div>
+        <div class="coach-input-group">
+          <label>الخطة الحالية</label>
+          <input type="text" id="currentPlan" readonly placeholder="--" />
+        </div>
+        <div class="coach-input-group">
+          <label>نوع المتدرب</label>
+          <input type="text" id="traineeType" readonly placeholder="--" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab: Plans -->
+  <div class="coach-tab-content" id="tab-plan">
+    <section class="panel">
+      <div class="section-head">
+        <h2><img src="svg/plans.png" alt="List" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> خطط التمرين</h2>
+        <span class="badge badge-primary">Plans</span>
+      </div>
+
+      <div id="plansList">
+        <div class="empty-state" style="padding:var(--space-8) 0;">
+          <span class="empty-state-icon"><img src="svg/plans.png" alt="List" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span>
+          <h3>جاري تحميل الخطط...</h3>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab: Diet -->
+  <div class="coach-tab-content" id="tab-diet">
+    <section class="panel">
+      <div class="section-head">
+        <h2><img src="svg/diet.png" alt="Diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الدايت والماكروز</h2>
+        <span class="badge badge-orange">Diet</span>
+      </div>
+
+      <div class="coach-form-grid">
+        <div class="coach-input-group">
+          <label>خطة الدايت</label>
+          <input type="text" id="dietPlan" placeholder="اسم خطة الدايت" />
+        </div>
+        <div class="coach-input-group">
+          <label>تفعيل الدايت</label>
+          <select id="dietEnabled">
+            <option value="yes">مفعل</option>
+            <option value="no">غير مفعل</option>
+          </select>
+        </div>
+        <div class="coach-input-group">
+          <label>هدف المياه (لتر)</label>
+          <input type="number" step="0.5" id="waterGoal" placeholder="--" />
+        </div>
+        <div class="coach-input-group">
+          <label>بروتين يومي (g)</label>
+          <input type="number" id="proteinTarget" placeholder="--" />
+        </div>
+        <div class="coach-input-group">
+          <label>كارب يومي (g)</label>
+          <input type="number" id="carbsTarget" placeholder="--" />
+        </div>
+        <div class="coach-input-group">
+          <label>دهون يومي (g)</label>
+          <input type="number" id="fatsTarget" placeholder="--" />
+        </div>
+      </div>
+
+      <div style="margin-top:var(--space-5);">
+        <h3 style="font-size:1rem; font-weight:700; margin-bottom:var(--space-3);">الوجبات اليومية</h3>
+        <div id="dietMealsList">
+          <div class="empty-state" style="padding:var(--space-6) 0;">
+            <span class="empty-state-icon"><img src="svg/diet.png" alt="Meals" style="width:32px;height:32px;opacity:0.6;" /></span>
+            <h3>لا توجد وجبات مسجلة</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab: Progress -->
+  <div class="coach-tab-content" id="tab-progress">
+    <section class="panel">
+      <div class="section-head">
+        <h2><img src="svg/bar-chart.png" alt="Progress" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> التقدم الحالي</h2>
+        <span class="badge badge-blue">Progress</span>
+      </div>
+
+      <div class="coach-stats-grid" style="margin-bottom:0;">
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">وزن البداية</span>
+          <strong class="coach-stat-value" id="startWeight">--</strong>
+        </div>
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">الوزن الحالي</span>
+          <strong class="coach-stat-value" id="currentWeight">--</strong>
+        </div>
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">نسبة التغيير</span>
+          <strong class="coach-stat-value" id="weightChange">--</strong>
+        </div>
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">أيام الالتزام</span>
+          <strong class="coach-stat-value" id="commitmentDays">--</strong>
+        </div>
+      </div>
+
+      <div id="progressChart" style="margin-top:var(--space-5);">
+        <div class="empty-state">
+          <span class="empty-state-icon"><img src="svg/bar-chart.png" alt="Chart" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span>
+          <h3>الرسم البياني</h3>
+          <p>سيتم عرض الرسم البياني عند توفر بيانات التمرين</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab: Activity -->
+  <div class="coach-tab-content" id="tab-activity">
+    <section class="panel">
+      <div class="section-head">
+        <h2><img src="svg/bar-chart.png" alt="Activity" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> النشاط الأخير</h2>
+        <span class="badge badge-blue">Activity</span>
+      </div>
+
+      <div id="activityList">
+        <div class="empty-state" style="padding:var(--space-8) 0;">
+          <span class="empty-state-icon"><img src="svg/bar-chart.png" alt="Activity" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span>
+          <h3>جاري تحميل النشاط...</h3>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab: Reviews -->
+  <div class="coach-tab-content" id="tab-reviews">
+    <section class="panel">
+      <div class="section-head">
+        <h2><img src="svg/best.png" alt="Reviews" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> التقييمات</h2>
+        <span class="badge badge-purple">Reviews</span>
+      </div>
+
+      <div id="reviewsSummary" style="text-align:center; padding:var(--space-6); margin-bottom:var(--space-4); background:var(--bg); border-radius:12px;">
+        <div style="font-size:2.5rem; font-weight:900; color:var(--primary);" id="averageRating">--</div>
+        <div style="font-size:1.5rem; margin:var(--space-2) 0;" id="starsDisplay">★★★★★</div>
+        <div style="color:var(--text-secondary);" id="totalReviews">-- تقييم</div>
+      </div>
+
+      <div id="reviewsList">
+        <div class="empty-state" style="padding:var(--space-8) 0;">
+          <span class="empty-state-icon"><img src="svg/best.png" alt="Reviews" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span>
+          <h3>جاري تحميل التقييمات...</h3>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab: Stats -->
+  <div class="coach-tab-content" id="tab-stats">
+    <section class="panel">
+      <div class="section-head">
+        <h2><img src="svg/bar-chart.png" alt="Stats" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الإحصائيات</h2>
+        <span class="badge badge-green">Stats</span>
+      </div>
+
+      <div class="coach-stats-grid">
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">النمو الشهري</span>
+          <strong class="coach-stat-value" id="monthlyGrowth">--</strong>
+        </div>
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">الاستمرارية</span>
+          <strong class="coach-stat-value" id="retention">--%</strong>
+        </div>
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">نشط هذا الأسبوع</span>
+          <strong class="coach-stat-value" id="activeThisWeek">--</strong>
+        </div>
+        <div class="coach-stat-card">
+          <span class="coach-stat-label">إجمالي التمارين</span>
+          <strong class="coach-stat-value" id="totalWorkouts">--</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tab: Notes -->
+  <div class="coach-tab-content" id="tab-notes">
+    <section class="panel">
+      <div class="section-head">
+        <h2><img src="svg/notes.png" alt="Notes" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> ملاحظات خاصة</h2>
+        <span class="badge badge-purple">Notes</span>
+      </div>
+
+      <div id="notesContainer">
+        <div class="coach-input-group full-width" style="margin-bottom:var(--space-4);">
+          <label>ملاحظة خاصة (تظهر للمالك فقط)</label>
+          <textarea id="privateNoteInput" rows="4" placeholder="اكتب ملاحظة خاصة هنا..."></textarea>
+        </div>
+        <div style="display:flex; gap:var(--space-3); flex-wrap:wrap;">
+          <button class="coach-btn coach-btn-primary" onclick="savePrivateNote()">
+            <img src="svg/save.png" alt="Save" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حفظ
+          </button>
+          <button class="coach-btn coach-btn-outline-dark" onclick="editPrivateNote()">
+            <img src="svg/setting.png" alt="Edit" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> تعديل
+          </button>
+          <button class="coach-btn coach-btn-danger" onclick="deletePrivateNote()">
+            <img src="svg/close.png" alt="Delete" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حذف
+          </button>
+        </div>
+        <div id="savedNotes" style="margin-top:var(--space-5);"></div>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  // Tab switching
+  document.querySelectorAll('.coach-tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var targetTab = this.getAttribute('data-tab');
+      document.querySelectorAll('.coach-tab').forEach(function(t) { t.classList.remove('active'); });
+      this.classList.add('active');
+      document.querySelectorAll('.coach-tab-content').forEach(function(c) { c.classList.remove('active'); });
+      document.getElementById('tab-' + targetTab).classList.add('active');
+    });
+  });
+
+  var currentTraineeId = null;
+  var currentTraineeUserId = null;
+
+  function getToken() {
+    return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+  }
+
+  async function apiFetch(path, options) {
+    var token = getToken();
+    var opts = options || {};
+    opts.headers = opts.headers || {};
+    opts.headers['Content-Type'] = 'application/json';
+    opts.headers['Accept'] = 'application/json';
+    if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+    try {
+      var res = await fetch('http://localhost:5000/api' + path, opts);
+      var body = await res.json().catch(function() { return {}; });
+      return body.data !== undefined ? body.data : body;
+    } catch (e) {
+      console.error('API error:', e);
+      return null;
+    }
+  }
+
+  async function loadTraineeData(traineeId) {
+    currentTraineeId = traineeId;
+    if (!traineeId) return;
+
+    // Load plans
+    loadTraineePlans(traineeId);
+    // Load stats
+    loadTraineeStats(traineeId);
+    // Load activity
+    loadTraineeActivity(traineeId);
+    // Load reviews
+    loadTraineeReviews(traineeId);
+    // Load notes
+    loadPrivateNotes(traineeId);
+  }
+
+  async function loadTraineePlans(traineeId) {
+    var container = document.getElementById('plansList');
+    try {
+      var plans = await apiFetch('/coach/trainees/' + traineeId + '/plans');
+      if (!plans || !plans.length) {
+        container.innerHTML = '<div class="empty-state" style="padding:var(--space-8) 0;"><span class="empty-state-icon"><img src="svg/plans.png" alt="List" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span><h3>لا توجد خطط</h3><p>لم يتم تعيين أي خطة لهذا المتدرب بعد</p></div>';
+        return;
+      }
+      container.innerHTML = plans.map(function(p) {
+        var statusBadge = p.status === 'published' ? '<span class="badge badge-green">منشورة</span>' : '<span class="badge badge-orange">مسودة</span>';
+        var lastUp = p.lastUpdated ? new Date(p.lastUpdated).toLocaleDateString('ar-EG') : '--';
+        return '<div class="coach-card" style="margin-bottom:var(--space-4);">' +
+          '<div style="display:flex; justify-content:space-between; align-items:start;">' +
+          '<div><h3 style="margin:0 0 4px 0;">' + p.name + '</h3>' +
+          '<p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">الهدف: ' + p.goal + '</p></div>' +
+          statusBadge + '</div>' +
+          '<div style="display:flex; gap:var(--space-4); margin-top:var(--space-3); font-size:0.85rem; color:var(--text-secondary);">' +
+          '<span>' + p.daysCount + ' أيام</span>' +
+          '<span>' + p.exercisesCount + ' تمرين</span>' +
+          '<span>آخر تحديث: ' + lastUp + '</span></div>' +
+          '<div style="margin-top:var(--space-3);"><a href="coach-manage-plan.html?planId=' + p.id + '" class="coach-btn coach-btn-sm coach-btn-primary">عرض الخطة</a></div>' +
+          '</div>';
+      }).join('');
+    } catch (e) {
+      container.innerHTML = '<div class="empty-state" style="padding:var(--space-8) 0;"><h3>تعذر تحميل الخطط</h3></div>';
+    }
+  }
+
+  async function loadTraineeStats(traineeId) {
+    try {
+      var stats = await apiFetch('/coach/trainees/' + traineeId + '/stats');
+      if (stats) {
+        document.getElementById('monthlyGrowth').textContent = stats.monthlyGrowth || 0;
+        document.getElementById('retention').textContent = (stats.retention || 0) + '%';
+        document.getElementById('activeThisWeek').textContent = stats.activeThisWeek || 0;
+        document.getElementById('totalWorkouts').textContent = stats.totalWorkouts || 0;
+        document.getElementById('commitmentDays').textContent = (stats.currentStreak || 0) + ' يوم';
+      }
+    } catch (e) {
+      console.error('Failed to load stats:', e);
+    }
+  }
+
+  async function loadTraineeActivity(traineeId) {
+    var container = document.getElementById('activityList');
+    try {
+      var data = await apiFetch('/coach/trainees/' + traineeId + '/activity');
+      if (!data || !data.hasActivity || !data.activity.length) {
+        container.innerHTML = '<div class="empty-state" style="padding:var(--space-8) 0;"><span class="empty-state-icon"><img src="svg/bar-chart.png" alt="Activity" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span><h3>لا يوجد نشاط حديث</h3><p>لم يسجل المتدرب أي تمارين بعد</p></div>';
+        return;
+      }
+      container.innerHTML = data.activity.map(function(a) {
+        var time = a.time ? new Date(a.time).toLocaleDateString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '--';
+        return '<div style="display:flex; justify-content:space-between; align-items:center; padding:var(--space-3); border-bottom:1px solid var(--border);">' +
+          '<div><strong>' + a.exerciseName + '</strong><br><span style="font-size:0.85rem;color:var(--text-secondary);">' + a.detail + '</span></div>' +
+          '<span style="font-size:0.8rem;color:var(--text-secondary);">' + time + '</span></div>';
+      }).join('');
+    } catch (e) {
+      container.innerHTML = '<div class="empty-state" style="padding:var(--space-8) 0;"><h3>تعذر تحميل النشاط</h3></div>';
+    }
+  }
+
+  async function loadTraineeReviews(traineeId) {
+    var summaryEl = document.getElementById('reviewsSummary');
+    var listEl = document.getElementById('reviewsList');
+    try {
+      // Get the coach's user ID from the trainee's coach relation
+      var trainees = await apiFetch('/coach/trainees');
+      var trainee = trainees.find(function(t) { return t.traineeId === traineeId; });
+      if (!trainee || !trainee.userId) {
+        summaryEl.innerHTML = '<div style="font-size:2.5rem; font-weight:900; color:var(--primary);">--</div><div style="color:var(--text-secondary);">لا توجد تقييمات</div>';
+        listEl.innerHTML = '<div class="empty-state"><h3>لا توجد تقييمات</h3></div>';
+        return;
+      }
+      // Get coach profile to find coach user ID
+      var me = await apiFetch('/auth/me');
+      var coachUserId = me.user?.id;
+      if (!coachUserId) {
+        summaryEl.innerHTML = '<div style="font-size:2.5rem; font-weight:900; color:var(--primary);">--</div><div style="color:var(--text-secondary);">لا توجد تقييمات</div>';
+        listEl.innerHTML = '<div class="empty-state"><h3>لا توجد تقييمات</h3></div>';
+        return;
+      }
+      var reviewsData = await apiFetch('/coach-reviews/' + coachUserId);
+      if (!reviewsData || !reviewsData.reviews || !reviewsData.reviews.length) {
+        summaryEl.innerHTML = '<div style="font-size:2.5rem; font-weight:900; color:var(--primary);">0.0</div><div style="font-size:1.5rem; margin:var(--space-2) 0; color:var(--text-secondary);">☆☆☆☆☆</div><div style="color:var(--text-secondary);">0 تقييم</div>';
+        listEl.innerHTML = '<div class="empty-state"><h3>لا توجد تقييمات بعد</h3></div>';
+        return;
+      }
+      var avg = reviewsData.averageRating || 0;
+      var count = reviewsData.reviewsCount || reviewsData.reviews.length;
+      var fullStars = Math.round(avg);
+      var starsStr = '';
+      for (var i = 0; i < 5; i++) {
+        starsStr += i < fullStars ? '★' : '☆';
+      }
+      summaryEl.innerHTML = '<div style="font-size:2.5rem; font-weight:900; color:var(--primary);">' + avg.toFixed(1) + '</div>' +
+        '<div style="font-size:1.5rem; margin:var(--space-2) 0; color:var(--warning);">' + starsStr + '</div>' +
+        '<div style="color:var(--text-secondary);">' + count + ' تقييم</div>';
+
+      listEl.innerHTML = reviewsData.reviews.map(function(r) {
+        var rStars = '';
+        for (var j = 0; j < 5; j++) {
+          rStars += j < r.rating ? '★' : '☆';
+        }
+        var date = r.createdAt ? new Date(r.createdAt).toLocaleDateString('ar-EG') : '--';
+        return '<div style="padding:var(--space-4); border-bottom:1px solid var(--border);">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+          '<strong>' + (r.trainee?.name || 'متدرب') + '</strong>' +
+          '<span style="color:var(--warning);">' + rStars + '</span></div>' +
+          (r.comment ? '<p style="margin:var(--space-2) 0 0 0; color:var(--text-secondary);">' + r.comment + '</p>' : '') +
+          '<span style="font-size:0.8rem; color:var(--text-secondary);">' + date + '</span></div>';
+      }).join('');
+    } catch (e) {
+      summaryEl.innerHTML = '<div style="font-size:2.5rem; font-weight:900; color:var(--primary);">--</div><div style="color:var(--text-secondary);">لا توجد تقييمات</div>';
+      listEl.innerHTML = '<div class="empty-state"><h3>لا توجد تقييمات</h3></div>';
+    }
+  }
+
+  async function loadPrivateNotes(traineeId) {
+    var container = document.getElementById('savedNotes');
+    try {
+      var notes = await apiFetch('/coach/private-notes/' + traineeId);
+      if (!notes || !notes.length) {
+        container.innerHTML = '<div class="empty-state" style="padding:var(--space-4) 0;"><h3>لا توجد ملاحظات محفوظة</h3></div>';
+        return;
+      }
+      container.innerHTML = notes.map(function(n) {
+        var date = n.createdAt ? new Date(n.createdAt).toLocaleDateString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '--';
+        return '<div style="padding:var(--space-3); border-bottom:1px solid var(--border);">' +
+          '<p style="margin:0 0 4px 0;">' + n.message + '</p>' +
+          '<span style="font-size:0.8rem; color:var(--text-secondary);">' + date + '</span></div>';
+      }).join('');
+    } catch (e) {
+      container.innerHTML = '<div class="empty-state" style="padding:var(--space-4) 0;"><h3>تعذر تحميل الملاحظات</h3></div>';
+    }
+  }
+
+  async function savePrivateNote() {
+    var note = document.getElementById('privateNoteInput').value.trim();
+    if (!note) { showToast('يرجى كتابة ملاحظة أولاً', 'warning'); return; }
+    try {
+      await apiFetch('/coach/private-note', {
+        method: 'POST',
+        body: JSON.stringify({ traineeUserId: currentTraineeId, message: note })
+      });
+      showToast('تم حفظ الملاحظة', 'success');
+      document.getElementById('privateNoteInput').value = '';
+      loadPrivateNotes(currentTraineeId);
+    } catch (e) {
+      showToast('فشل حفظ الملاحظة', 'error');
+    }
+  }
+
+  function editPrivateNote() {
+    var note = document.getElementById('privateNoteInput');
+    if (note.disabled) {
+      note.disabled = false;
+      note.focus();
+      showToast('يمكنك الآن تعديل الملاحظة', 'info');
+    } else {
+      savePrivateNote();
+    }
+  }
+
+  async function deletePrivateNote() {
+    var note = document.getElementById('privateNoteInput').value.trim();
+    if (!note) { showToast('لا توجد ملاحظة للحذف', 'warning'); return; }
+    if (!confirm('هل أنت متأكد من حذف الملاحظة؟')) return;
+    document.getElementById('privateNoteInput').value = '';
+    showToast('تم حذف الملاحظة', 'success');
+    loadPrivateNotes(currentTraineeId);
+  }
+
+  async function saveTraineeChanges() {
+    if (!currentTraineeId) { showToast('اختر متدرب أولاً', 'warning'); return; }
+    try {
+      await apiFetch('/coach/trainees/' + currentTraineeId, {
+        method: 'PUT',
+        body: JSON.stringify({
+          goal: document.getElementById('traineeGoal').value,
+          weightKg: parseFloat(document.getElementById('traineeWeight').value) || null,
+          heightCm: parseFloat(document.getElementById('traineeHeight').value) || null,
+        })
+      });
+      showToast('تم حفظ التعديلات', 'success');
+    } catch (e) {
+      showToast('فشل حفظ التعديلات', 'error');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var urlParams = new URLSearchParams(window.location.search);
+    var traineeId = urlParams.get('traineeId');
+
+    // Load trainees into select
+    apiFetch('/coach/trainees').then(function(trainees) {
+      var select = document.getElementById('traineeSelect');
+      select.innerHTML = '<option value="">اختر المتدرب</option>' +
+        trainees.map(function(t) {
+          return '<option value="' + t.traineeId + '" ' + (t.traineeId === traineeId ? 'selected' : '') + '>' + t.name + '</option>';
+        }).join('');
+
+      select.addEventListener('change', function(e) {
+        if (e.target.value) {
+          window.location.href = 'coach-manage-trainee.html?traineeId=' + e.target.value;
+        }
+      });
+
+      if (traineeId) {
+        var trainee = trainees.find(function(t) { return t.traineeId === traineeId; });
+        if (trainee) {
+          document.getElementById('traineeStatus').value = trainee.status || 'نشط';
+          document.getElementById('traineeName').value = trainee.name || '';
+          document.getElementById('traineeAge').value = trainee.age || '';
+          document.getElementById('traineeWeight').value = trainee.weightKg || '';
+          document.getElementById('traineeHeight').value = trainee.heightCm || '';
+          if (trainee.goal) document.getElementById('traineeGoal').value = trainee.goal;
+          document.getElementById('currentPlan').value = trainee.activePlan?.title || 'بدون خطة';
+          document.getElementById('traineeType').value = trainee.experience || 'عام';
+          currentTraineeUserId = trainee.userId;
+        }
+        loadTraineeData(traineeId);
+      }
+    }).catch(function(e) {
+      console.error('Failed to load trainees:', e);
+    });
+  });
+</script>
+
+  <script src="js/navigation.js"></script>
+</body>
+</html>

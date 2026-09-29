@@ -1,0 +1,86 @@
+/* ============================================
+   VOLUNTEER COACHES - STYLES
+   ============================================ */
+
+.coach-container { max-width: 900px; margin: 0 auto; padding: var(--space-4); }
+
+.page-header { text-align: center; margin-bottom: var(--space-6); animation: fadeInUp 0.4s ease; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-2); }
+.page-header p { color: var(--text-secondary); font-size: 0.875rem; }
+
+.volunteer-badge {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  background: rgba(139, 92, 246, 0.1); color: var(--purple);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+  font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-6);
+  animation: fadeInUp 0.4s ease;
+}
+
+.search-bar {
+  display: flex; gap: var(--space-2); margin-bottom: var(--space-6); animation: fadeInUp 0.4s ease;
+}
+.search-input {
+  flex: 1; padding: var(--space-3) var(--space-4); border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 0.875rem; font-family: inherit;
+}
+.search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+.search-btn {
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius);
+  background: var(--primary); color: #fff; border: none; font-size: 0.875rem;
+  font-weight: 600; cursor: pointer; transition: background 0.2s;
+}
+.search-btn:hover { background: var(--primary-dark); }
+
+.coaches-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+.coach-card {
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  border: 1px solid var(--border); overflow: hidden; animation: fadeInUp 0.4s ease;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.coach-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.coach-card-header {
+  position: relative; padding: var(--space-4); display: flex; align-items: center; gap: var(--space-4);
+}
+.coach-card-avatar {
+  width: 72px; height: 72px; border-radius: var(--radius-full); object-fit: cover;
+  border: 3px solid var(--purple); flex-shrink: 0;
+}
+.coach-card-info { flex: 1; }
+.coach-card-name { font-size: 1.125rem; font-weight: 700; margin-bottom: var(--space-1); }
+.coach-card-specialty { font-size: 0.875rem; color: var(--text-secondary); }
+.volunteer-tag {
+  position: absolute; top: var(--space-3); left: var(--space-3);
+  background: var(--purple); color: #fff; padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full); font-size: 0.625rem; font-weight: 700;
+}
+.coach-card-body { padding: 0 var(--space-4) var(--space-4); }
+.coach-card-stats { display: flex; gap: var(--space-4); margin-bottom: var(--space-3); }
+.coach-stat { text-align: center; }
+.coach-stat-value { font-size: 1rem; font-weight: 700; color: var(--text); }
+.coach-stat-label { font-size: 0.625rem; color: var(--text-muted); }
+.coach-card-bio { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--space-3); line-height: 1.5; }
+.coach-card-tags { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-3); }
+.coach-tag {
+  background: var(--bg); color: var(--text-secondary); padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 500;
+}
+.coach-card-actions { display: flex; gap: var(--space-2); }
+.btn {
+  flex: 1; padding: var(--space-3) var(--space-4); border-radius: var(--radius);
+  font-size: 0.875rem; font-weight: 600; border: none; cursor: pointer;
+  transition: all 0.2s; text-align: center; text-decoration: none; display: inline-flex;
+  align-items: center; justify-content: center; gap: var(--space-2);
+}
+.btn-purple { background: var(--purple); color: #fff; }
+.btn-purple:hover { background: #7c3aed; }
+.btn-outline { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--bg); }
+
+@media (min-width: 769px) {
+  .coach-container { padding: var(--space-8) var(--space-4); }
+  .coaches-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .coaches-grid { grid-template-columns: repeat(3, 1fr); }
+}

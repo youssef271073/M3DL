@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - Customize Plan</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<main class="page-container">
+
+  <!-- Sub Page Header -->
+  <div class="sub-page-header">
+    <a href="coach-plans.html" class="back-btn">
+      <img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> رجوع للخطط
+    </a>
+    <h1><img src="svg/plans.png" alt="Customize" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> تخصيص خطة</h1>
+  </div>
+
+  <!-- Customize Form -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>بيانات التخصيص</h2>
+        <p>عدّل الخطة حسب احتياجات المتدرب</p>
+      </div>
+      <span class="badge badge-primary">Customize</span>
+    </div>
+
+    <div class="coach-form-grid">
+      <div class="coach-input-group">
+        <label>الخطة الأساسية</label>
+        <input type="text" readonly placeholder="اسم الخطة الأساسية" />
+      </div>
+      <div class="coach-input-group">
+        <label>اختر المتدرب</label>
+        <select id="customizeTrainee">
+          <option value="">اختر المتدرب</option>
+        </select>
+      </div>
+      <div class="coach-input-group">
+        <label>اسم النسخة المخصصة</label>
+        <input type="text" placeholder="مثال: Push Pull Legs - Advanced" />
+      </div>
+      <div class="coach-input-group">
+        <label>ملاحظة</label>
+        <input type="text" placeholder="ملاحظات للتخصيص..." />
+      </div>
+    </div>
+  </section>
+
+  <!-- Plan Days -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2><img src="svg/plans.png" alt="Date" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" /> أيام الخطة</h2>
+        <p>تعديل الأيام والتمارين حسب احتياجات المتدرب</p>
+      </div>
+      <span class="badge badge-purple">Days</span>
+    </div>
+
+    <div class="empty-state">
+      <span class="empty-state-icon"><img src="svg/plans.png" alt="Date" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" /></span>
+      <h3>لا توجد أيام مسجلة</h3>
+      <p>سيتم عرض أيام الخطة عند الربط بالخادم</p>
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <div style="display:flex; gap:var(--space-3); margin-bottom:var(--space-6);">
+    <button class="coach-btn coach-btn-primary coach-btn-full" onclick="showToast('سيتم الحفظ عند الربط بالخادم', 'success')">
+      <img src="svg/save.png" alt="Save" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حفظ النسخة المخصصة
+    </button>
+    <button class="coach-btn coach-btn-outline-dark" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+      <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة يوم
+    </button>
+  </div>
+
+</main>
+
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('<img src="svg/my-account.png" alt="user" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> خصّص الخطة حسب احتياجات المتدرب', 'info');
+  });
+</script>
+
+  <script src="js/navigation.js"></script>
+</body>
+</html>

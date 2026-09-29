@@ -1,0 +1,323 @@
+/* ============================================
+   M3DL — Terms & Conditions Agreement Component
+   Reusable across all registration pages
+   ============================================ */
+
+/* ---- Agreement Section ---- */
+.agreement-section {
+  margin-top: 20px;
+  padding: 16px 18px;
+  background: var(--panel-soft);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  transition: border-color 250ms ease, box-shadow 250ms ease;
+}
+
+.agreement-section:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+.agreement-section.error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.08);
+}
+
+/* ---- Custom Checkbox ---- */
+.agreement-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.agreement-checkbox input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.checkbox-visual {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.checkbox-visual::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.1);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 250ms ease;
+  pointer-events: none;
+}
+
+/* Ripple effect on click */
+.checkbox-visual.ripple::after {
+  opacity: 1;
+  transform: scale(1);
+  animation: checkboxRipple 400ms ease-out forwards;
+}
+
+@keyframes checkboxRipple {
+  0% { opacity: 0.4; transform: scale(0.5); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+/* Check icon */
+.checkbox-visual .check-icon {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transform: scale(0) rotate(-45deg);
+  transition: all 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  color: #ffffff;
+  stroke-width: 3;
+}
+
+/* Checked state */
+.agreement-checkbox input[type="checkbox"]:checked + .checkbox-visual {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+
+.agreement-checkbox input[type="checkbox"]:checked + .checkbox-visual .check-icon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* Bounce animation on check */
+.agreement-checkbox input[type="checkbox"]:checked + .checkbox-visual {
+  animation: checkboxBounce 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes checkboxBounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.15); }
+  50% { transform: scale(0.95); }
+  70% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Shake animation on error */
+.agreement-checkbox.shake .checkbox-visual {
+  animation: checkboxShake 400ms ease;
+}
+
+@keyframes checkboxShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-6px); }
+  30% { transform: translateX(6px); }
+  45% { transform: translateX(-4px); }
+  60% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  90% { transform: translateX(2px); }
+}
+
+/* ---- Agreement Text ---- */
+.agreement-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.agreement-text .terms-link {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 200ms ease;
+  font-family: inherit;
+}
+
+.agreement-text .terms-link:hover {
+  color: var(--primary-dark);
+}
+
+/* ---- Helper Text ---- */
+.agreement-helper {
+  font-size: 12px;
+  color: var(--danger);
+  font-weight: 600;
+  margin-top: 8px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 300ms ease, opacity 300ms ease, margin 300ms ease;
+  opacity: 0;
+}
+
+.agreement-helper.show {
+  max-height: 40px;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+/* ---- Create Button States ---- */
+.submit-wrap .btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.submit-wrap .btn:not([disabled]) {
+  opacity: 1;
+  transition: opacity 300ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+/* ---- Terms Modal (M3DL style) ---- */
+.terms-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 20000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.terms-modal-overlay.show {
+  display: flex;
+}
+
+.terms-modal-box {
+  width: 100%;
+  max-width: 560px;
+  background: var(--panel);
+  border-radius: 16px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  animation: termsModalIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes termsModalIn {
+  from { transform: scale(0.92) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.terms-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.terms-modal-header h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+}
+
+.terms-modal-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: all 200ms ease;
+  font-size: 18px;
+}
+
+.terms-modal-close:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.terms-modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.terms-modal-body h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 20px 0 8px;
+}
+
+.terms-modal-body h3:first-child {
+  margin-top: 0;
+}
+
+.terms-modal-body p {
+  margin-bottom: 12px;
+}
+
+.terms-modal-footer {
+  display: flex;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.terms-agree-btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  transition: all 200ms ease;
+}
+
+.terms-agree-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+/* ---- Reduced motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  .checkbox-visual,
+  .checkbox-visual .check-icon,
+  .agreement-checkbox input[type="checkbox"]:checked + .checkbox-visual,
+  .agreement-checkbox.shake .checkbox-visual,
+  .terms-modal-box {
+    animation: none !important;
+    transition: none !important;
+  }
+}

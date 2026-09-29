@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - Workout Builder</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .builder-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .builder-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .builder-header h1 { font-size: 24px; font-weight: 800; }
+    .builder-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .config-field { display: flex; flex-direction: column; gap: 4px; }
+    .config-field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .config-field input, .config-field select { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 14px; }
+    .config-field .readonly-value { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-soft); color: var(--text); font-size: 14px; font-weight: 600; }
+    .day-tabs { display: flex; gap: 4px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; flex-wrap: wrap; }
+    .day-tab { padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+    .day-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .day-tab:hover:not(.active) { border-color: var(--primary); }
+    .day-tab .day-name-input { background: transparent; border: none; color: inherit; font-size: 13px; font-weight: 600; width: 60px; text-align: center; outline: none; }
+    .day-tab.active .day-name-input { color: #fff; }
+    .day-tab .clone-day-btn { font-size: 11px; padding: 2px 6px; border: 1px solid currentColor; border-radius: 4px; background: transparent; cursor: pointer; opacity: 0.6; }
+    .day-tab .clone-day-btn:hover { opacity: 1; }
+    .exercise-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .exercise-builder-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: all 0.2s; }
+    .exercise-builder-card:hover { border-color: var(--primary); }
+    .exercise-builder-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; cursor: pointer; user-select: none; }
+    .exercise-builder-header .drag-handle { cursor: grab; color: var(--muted); font-size: 16px; padding: 2px; }
+    .exercise-builder-header .ex-name { font-size: 14px; font-weight: 700; flex: 1; }
+    .exercise-builder-header .ex-muscle { font-size: 11px; color: var(--muted); background: var(--panel-soft); padding: 2px 8px; border-radius: 4px; }
+    .exercise-builder-header .collapse-icon { font-size: 12px; color: var(--muted); transition: transform 0.2s; }
+    .exercise-builder-header .collapse-icon.collapsed { transform: rotate(-90deg); }
+    .exercise-builder-actions { display: flex; gap: 4px; }
+    .exercise-builder-actions button { padding: 3px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .exercise-builder-actions button:hover { border-color: var(--primary); }
+    .exercise-builder-actions .delete-btn { color: #ef4444; border-color: #fca5a5; }
+    .exercise-builder-actions .delete-btn:hover { background: #fee2e2; }
+    .exercise-builder-body { padding: 0 16px 16px; }
+    .exercise-builder-body.hidden { display: none; }
+    .exercise-builder-details { display: flex; flex-wrap: wrap; gap: 8px; }
+    .detail-field { display: flex; flex-direction: column; gap: 2px; min-width: 55px; }
+    .detail-field label { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .detail-field input, .detail-field select { padding: 5px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 11px; width: 50px; text-align: center; }
+    .detail-field input[type="text"] { width: 90px; text-align: right; }
+    .detail-field select { width: auto; min-width: 50px; }
+    .add-exercise-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+    .add-exercise-bar input { flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 13px; }
+    .builder-footer { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    .builder-footer button { flex: 1; min-width: 120px; padding: 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .btn-publish { background: var(--primary); color: #fff; }
+    .btn-draft { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+    .btn-preview { background: var(--green); color: #fff; }
+    .btn-undo { background: var(--panel); border: 1px solid var(--border); color: var(--muted); }
+    .search-results { position: absolute; top: 100%; left: 0; right: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; max-height: 280px; overflow-y: auto; z-index: 100; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .search-result-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; cursor: pointer; transition: background 0.2s; border-bottom: 1px solid var(--border); }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: rgba(37,99,235,0.05); }
+    .search-result-item .sr-name { font-size: 12px; font-weight: 600; }
+    .search-result-item .sr-meta { font-size: 10px; color: var(--muted); }
+    .search-result-item .sr-add { padding: 3px 8px; border: none; border-radius: 5px; background: var(--primary); color: #fff; font-size: 10px; font-weight: 600; cursor: pointer; }
+    .search-wrapper { position: relative; flex: 1; }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-chip { padding: 3px 10px; border: 1px solid var(--border); border-radius: 20px; font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s; background: var(--panel); color: var(--text); }
+    .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .empty-state-section { text-align: center; padding: 48px 20px; }
+    .empty-state-section .empty-icon { width: 64px; height: 64px; margin: 0 auto 16px; background: var(--panel-soft); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .empty-state-section h3 { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .empty-state-section p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .empty-day { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; }
+    .undo-redo-bar { display: flex; gap: 8px; margin-bottom: 16px; }
+    .undo-redo-bar button { padding: 6px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--text); }
+    .undo-redo-bar button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .undo-redo-bar button:hover:not(:disabled) { border-color: var(--primary); }
+    .confirm-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .confirm-box { width: 100%; max-width: 400px; background: var(--panel); border-radius: 20px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); text-align: center; }
+    .confirm-box h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .confirm-box p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .confirm-actions { display: flex; gap: 12px; }
+    .confirm-actions button { flex: 1; padding: 10px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .confirm-yes { background: var(--primary); color: #fff; }
+    .confirm-no { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+    .preview-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.8); z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .preview-box { width: 100%; max-width: 600px; max-height: 80vh; overflow-y: auto; background: var(--panel); border-radius: 20px; padding: 32px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    .preview-box h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .preview-box .preview-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    .preview-day { margin-bottom: 16px; }
+    .preview-day h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--primary); }
+    .preview-ex { display: flex; justify-content: space-between; padding: 6px 10px; background: var(--panel-soft); border-radius: 6px; margin-bottom: 4px; font-size: 12px; }
+    .preview-ex .pe-name { font-weight: 600; }
+    .preview-ex .pe-detail { color: var(--muted); }
+    .preview-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .preview-stat { text-align: center; padding: 12px; background: var(--panel-soft); border-radius: 10px; }
+    .preview-stat .pv { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .preview-stat .pl { font-size: 11px; color: var(--muted); }
+    .replace-reason { font-size: 11px; color: var(--muted); padding: 6px 10px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; margin-top: 4px; display: none; }
+    .warmup-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); cursor: pointer; }
+    .failure-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); cursor: pointer; }
+    .my-plans-section { margin-bottom: 24px; }
+    .plan-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; transition: all 0.2s; }
+    .plan-card:hover { border-color: var(--primary); }
+    .plan-card .pc-info { flex: 1; }
+    .plan-card .pc-name { font-size: 14px; font-weight: 700; }
+    .plan-card .pc-meta { font-size: 11px; color: var(--muted); }
+    .plan-card .pc-status { font-size: 10px; padding: 2px 8px; border-radius: 20px; }
+    .plan-card .pc-status.draft { background: #fef3c7; color: #92400e; }
+    .plan-card .pc-status.published { background: #dcfce7; color: #166534; }
+    .plan-card .pc-actions { display: flex; gap: 4px; }
+    .plan-card .pc-actions button { padding: 4px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 10px; font-weight: 600; cursor: pointer; }
+    .plan-card .pc-actions button:hover { border-color: var(--primary); }
+    @media(max-width: 768px) {
+      .builder-config { grid-template-columns: 1fr 1fr; }
+      .exercise-builder-details { flex-wrap: wrap; }
+      .builder-footer { flex-direction: column; }
+      .builder-footer button { width: 100%; }
+      .preview-stats { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-workout-builder">
+  <main class="page-container">
+    <div class="builder-container">
+
+      <!-- My Plans Section -->
+      <section class="panel" style="border-radius:16px;padding:20px;margin-bottom:24px;">
+        <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
+          <h2 style="font-size:18px;font-weight:800;">My Plans</h2>
+          <button class="main-btn" onclick="showNewPlanForm()" style="padding:8px 16px;font-size:12px;">Create New Plan</button>
+        </div>
+        <div id="myPlansList">
+          <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No plans yet. Create your first plan.</div>
+        </div>
+      </section>
+
+      <!-- Builder Panel -->
+      <section class="panel" id="builderPanel" style="border-radius:16px;padding:20px;display:none;">
+        <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
+          <h2 style="font-size:18px;font-weight:800;">Workout Builder</h2>
+          <span class="badge purple-badge" id="builderStatusBadge">New</span>
+        </div>
+
+        <!-- Workout Info Section -->
+        <div class="builder-config">
+          <div class="config-field">
+            <label>Plan Name</label>
+            <input type="text" id="planName" placeholder="My Workout Plan" />
+          </div>
+          <div class="config-field">
+            <label>Training Goal</label>
+            <select id="trainingGoal">
+              <option value="muscle_gain">Muscle Gain</option>
+              <option value="fat_loss">Fat Loss</option>
+              <option value="strength">Strength</option>
+              <option value="endurance">Endurance</option>
+              <option value="general">General Fitness</option>
+            </select>
+          </div>
+          <div class="config-field">
+            <label>Experience</label>
+            <div class="readonly-value" id="experienceDisplay">--</div>
+          </div>
+          <div class="config-field">
+            <label>Days</label>
+            <div class="readonly-value" id="daysDisplay">3</div>
+          </div>
+        </div>
+
+        <div class="builder-config" style="grid-template-columns:1fr 1fr;">
+          <div class="config-field">
+            <label>Split Type</label>
+            <select id="splitType">
+              <option value="ppl">Push Pull Legs</option>
+              <option value="arnold">Arnold</option>
+              <option value="bro">Bro Split</option>
+              <option value="upper_lower">Upper Lower</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="config-field">
+            <label>Training Days</label>
+            <select id="trainingDays">
+              <option value="2">2 Days</option>
+              <option value="3" selected>3 Days</option>
+              <option value="4">4 Days</option>
+              <option value="5">5 Days</option>
+              <option value="6">6 Days</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Undo/Redo Bar -->
+        <div class="undo-redo-bar">
+          <button id="undoBtn" disabled onclick="undo()">Undo</button>
+          <button id="redoBtn" disabled onclick="redo()">Redo</button>
+        </div>
+
+        <!-- Day Tabs -->
+        <div class="day-tabs" id="dayTabs"></div>
+
+        <!-- Filter Row -->
+        <div class="filter-row" id="filterRow">
+          <span class="filter-chip active" data-filter="all">All Muscles</span>
+          <span class="filter-chip" data-filter="chest">Chest</span>
+          <span class="filter-chip" data-filter="back">Back</span>
+          <span class="filter-chip" data-filter="shoulders">Shoulders</span>
+          <span class="filter-chip" data-filter="biceps">Biceps</span>
+          <span class="filter-chip" data-filter="triceps">Triceps</span>
+          <span class="filter-chip" data-filter="legs">Legs</span>
+          <span class="filter-chip" data-filter="abs">Abs</span>
+        </div>
+
+        <!-- Add Exercise Bar -->
+        <div class="add-exercise-bar">
+          <div class="search-wrapper">
+            <input type="text" id="exerciseSearch" placeholder="Search exercises..." />
+            <div class="search-results" id="searchResults"></div>
+          </div>
+          <button onclick="clearDay()">Clear Day</button>
+        </div>
+
+        <!-- Exercise List -->
+        <div class="exercise-list" id="exerciseList">
+          <div class="empty-day">Select a day and add exercises to build your workout.</div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="builder-footer">
+          <button class="btn-draft" onclick="saveDraft()">Save Draft</button>
+          <button class="btn-publish" onclick="publishPlan()">Publish Plan</button>
+          <button class="btn-preview" onclick="previewWorkout()">Preview Plan</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Confirm Publish Overlay -->
+  <div class="confirm-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="confirm-box">
+      <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;" /></div>
+      <h3 id="confirmTitle">Publish this workout plan?</h3>
+      <p id="confirmMessage">Published plans will appear in My Plans and become available for your workouts.</p>
+      <div class="confirm-actions">
+        <button class="confirm-yes" id="confirmYesBtn" tabindex="0">Publish</button>
+        <button class="confirm-no" id="confirmNoBtn" tabindex="0">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Overlay -->
+  <div class="confirm-overlay" id="deleteConfirmOverlay" role="dialog" aria-modal="true">
+    <div class="confirm-box">
+      <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;" /></div>
+      <h3 id="deleteConfirmTitle">Delete this plan?</h3>
+      <p id="deleteConfirmMessage">This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="confirm-yes" id="deleteConfirmYes" tabindex="0" style="background:#ef4444;">Delete</button>
+        <button class="confirm-no" id="deleteConfirmNo" tabindex="0">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Leave Overlay -->
+  <div class="confirm-overlay" id="leaveConfirmOverlay" role="dialog" aria-modal="true">
+    <div class="confirm-box">
+      <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;" /></div>
+      <h3>Unsaved Changes</h3>
+      <p>You have unsaved changes. Are you sure you want to leave?</p>
+      <div class="confirm-actions">
+        <button class="confirm-yes" id="leaveConfirmYes" tabindex="0">Leave</button>
+        <button class="confirm-no" id="leaveConfirmNo" tabindex="0">Stay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Draft Recovery Overlay -->
+  <div class="confirm-overlay" id="draftRecoveryOverlay" role="dialog" aria-modal="true">
+    <div class="confirm-box">
+      <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;" /></div>
+      <h3>Unfinished Workout Found</h3>
+      <p>We found an unfinished workout. Would you like to continue editing or discard it?</p>
+      <div class="confirm-actions">
+        <button class="confirm-yes" id="draftRecoveryContinue" tabindex="0">Continue Editing</button>
+        <button class="confirm-no" id="draftRecoveryDiscard" tabindex="0">Discard Draft</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Overlay -->
+  <div class="preview-overlay" id="previewOverlay" role="dialog" aria-modal="true">
+    <div class="preview-box">
+      <h2 id="previewName">--</h2>
+      <div class="preview-sub" id="previewSub">--</div>
+      <div class="preview-stats">
+        <div class="preview-stat"><div class="pv" id="previewDays">0</div><div class="pl">Days</div></div>
+        <div class="preview-stat"><div class="pv" id="previewExercises">0</div><div class="pl">Exercises</div></div>
+        <div class="preview-stat"><div class="pv" id="previewSets">0</div><div class="pl">Weekly Sets</div></div>
+      </div>
+      <div id="previewDaysList"></div>
+      <div class="confirm-actions" style="margin-top:20px;">
+        <button class="confirm-no" onclick="closePreview()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    (function() {
+      'use strict';
+      const API = () => window.M3DLAPI;
+
+      let state = {
+        planName: '',
+        trainingGoal: 'muscle_gain',
+        splitType: 'ppl',
+        totalDays: 3,
+        currentDay: 0,
+        days: [],
+        editingPlanId: null,
+        isDraft: true,
+      };
+
+      let undoStack = [];
+      let redoStack = [];
+      let profileData = null;
+      let isDirty = false;
+      let pendingDeleteId = null;
+
+      // Dirty state tracking
+      function markDirty() {
+        if (!isDirty) {
+          isDirty = true;
+          document.getElementById('builderStatusBadge').textContent = 'Unsaved Changes';
+          document.getElementById('builderStatusBadge').style.background = '#f59e0b';
+        }
+      }
+
+      // Warn before leaving
+      window.addEventListener('beforeunload', function(e) {
+        if (isDirty) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      // Keyboard: Escape closes modals, Enter confirms
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.confirm-overlay, .preview-overlay').forEach(el => {
+            if (el.style.display === 'flex') el.style.display = 'none';
+          });
+        }
+        if (e.key === 'Enter') {
+          const visibleConfirm = document.querySelector('.confirm-overlay[style*="flex"]');
+          if (visibleConfirm) {
+            const yesBtn = visibleConfirm.querySelector('.confirm-yes');
+            if (yesBtn) yesBtn.click();
+          }
+        }
+      });
+
+      // Draft recovery on load
+      function checkDraftRecovery() {
+        try {
+          const saved = localStorage.getItem('m3dl_builder_draft');
+          if (saved) {
+            const draft = JSON.parse(saved);
+            if (draft && draft.days && draft.days.some(d => d.exercises.length > 0)) {
+              document.getElementById('draftRecoveryOverlay').style.display = 'flex';
+            }
+          }
+        } catch(e) {}
+      }
+
+      function saveDraftToLocal() {
+        try {
+          const data = collectPlanData();
+          localStorage.setItem('m3dl_builder_draft', JSON.stringify(data));
+        } catch(e) {}
+      }
+
+      function clearLocalDraft() {
+        localStorage.removeItem('m3dl_builder_draft');
+      }
+
+      function pushUndo() {
+        undoStack.push(JSON.stringify(state.days));
+        redoStack = [];
+        document.getElementById('undoBtn').disabled = false;
+        document.getElementById('redoBtn').disabled = true;
+        markDirty();
+        saveDraftToLocal();
+      }
+
+      window.undo = function() {
+        if (undoStack.length === 0) return;
+        redoStack.push(JSON.stringify(state.days));
+        state.days = JSON.parse(undoStack.pop());
+        document.getElementById('undoBtn').disabled = undoStack.length === 0;
+        document.getElementById('redoBtn').disabled = false;
+        renderDayTabs();
+        renderExercises();
+      };
+
+      window.redo = function() {
+        if (redoStack.length === 0) return;
+        undoStack.push(JSON.stringify(state.days));
+        state.days = JSON.parse(redoStack.pop());
+        document.getElementById('redoBtn').disabled = redoStack.length === 0;
+        document.getElementById('undoBtn').disabled = false;
+        renderDayTabs();
+        renderExercises();
+      };
+
+      async function init() {
+        if (!API().requireAuth('trainee')) return;
+        await loadProfile();
+        await loadMyPlans();
+        state.totalDays = parseInt(document.getElementById('trainingDays').value);
+        state.splitType = document.getElementById('splitType').value;
+        buildDays();
+        renderDayTabs();
+        renderExercises();
+        bindEvents();
+        updatePlanNameDefault();
+      }
+
+      async function loadProfile() {
+        try {
+          const me = await API().fetch('/auth/me');
+          profileData = me.traineeProfile || me.profile || {};
+          const exp = profileData.experienceLevel || profileData.fitnessLevel || 'intermediate';
+          const expMap = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
+          document.getElementById('experienceDisplay').textContent = expMap[exp] || exp;
+        } catch (e) {
+          document.getElementById('experienceDisplay').textContent = 'Intermediate';
+        }
+      }
+
+      async function loadMyPlans() {
+        try {
+          const data = await API().fetch('/plans/mine');
+          const plans = Array.isArray(data) ? data : (data.plans || []);
+          const container = document.getElementById('myPlansList');
+          if (plans.length === 0) {
+            container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No plans yet. Create your first plan.</div>';
+            return;
+          }
+          container.innerHTML = plans.map(p => {
+            const statusClass = p.status === 'published' ? 'published' : 'draft';
+            const statusText = p.status === 'published' ? 'Published' : 'Draft';
+            return '<div class="plan-card">' +
+              '<div class="pc-info"><div class="pc-name">' + (p.name || 'Unnamed') + '</div><div class="pc-meta">' + (p.splitType || '--') + ' · ' + (p.totalDays || 0) + ' days · ' + new Date(p.createdAt || p.createdDate).toLocaleDateString('ar-EG') + '</div></div>' +
+              '<span class="pc-status ' + statusClass + '">' + statusText + '</span>' +
+              '<div class="pc-actions">' +
+              '<button onclick="openPlan(\'' + p.id + '\')">Open</button>' +
+              '<button onclick="duplicatePlan(\'' + p.id + '\')">Duplicate</button>' +
+              '<button onclick="renamePlan(\'' + p.id + '\')">Rename</button>' +
+              '<button onclick="deletePlan(\'' + p.id + '\')" style="color:#ef4444;">Delete</button>' +
+              '<button onclick="archivePlan(\'' + p.id + '\')">Archive</button>' +
+              '</div></div>';
+          }).join('');
+        } catch (e) {
+          // No plans yet
+        }
+      }
+
+      function buildDays() {
+        state.days = [];
+        const defaultNames = { ppl: ['Push', 'Pull', 'Legs'], arnold: ['Chest/Back', 'Shoulders/Arms', 'Legs'], bro: ['Chest', 'Back', 'Shoulders', 'Arms', 'Legs'], upper_lower: ['Upper', 'Lower'], custom: [] };
+        const names = defaultNames[state.splitType] || [];
+        for (let i = 0; i < state.totalDays; i++) {
+          state.days.push({ dayNumber: i + 1, name: names[i] || 'Day ' + (i + 1), exercises: [] });
+        }
+        state.currentDay = 0;
+      }
+
+      function updatePlanNameDefault() {
+        const nameMap = { ppl: 'Push Pull Legs', arnold: 'Arnold Split', bro: 'Bro Split', upper_lower: 'Upper Lower', custom: 'Custom Split' };
+        const input = document.getElementById('planName');
+        if (!input.value || input.value === nameMap[state.splitType] || undoStack.length === 0) {
+          input.value = nameMap[state.splitType] || 'My Workout Plan';
+          state.planName = input.value;
+        }
+      }
+
+      function renderDayTabs() {
+        const container = document.getElementById('dayTabs');
+        container.innerHTML = state.days.map((d, i) =>
+          '<div class="day-tab ' + (i === state.currentDay ? 'active' : '') + '" onclick="selectDay(' + i + ')">' +
+          '<input class="day-name-input" value="' + d.name + '" onchange="renameDay(' + i + ', this.value)" onclick="event.stopPropagation()" />' +
+          '<span>(' + d.exercises.length + ')</span>' +
+          '<button class="clone-day-btn" onclick="event.stopPropagation();cloneDay(' + i + ')">Clone</button>' +
+          '</div>'
+        ).join('');
+        document.getElementById('daysDisplay').textContent = state.totalDays;
+      }
+
+      window.selectDay = function(index) {
+        state.currentDay = index;
+        document.querySelectorAll('.day-tab').forEach((t, i) => t.classList.toggle('active', i === index));
+        renderExercises();
+      };
+
+      window.renameDay = function(index, value) {
+        state.days[index].name = value || 'Day ' + (index + 1);
+      };
+
+      window.cloneDay = function(index) {
+        if (state.days.length >= 7) { showToast('Maximum 7 days', 'error'); return; }
+        pushUndo();
+        const original = state.days[index];
+        const clone = { dayNumber: state.days.length + 1, name: original.name + ' Copy', exercises: JSON.parse(JSON.stringify(original.exercises)) };
+        state.days.splice(index + 1, 0, clone);
+        state.totalDays = state.days.length;
+        document.getElementById('trainingDays').value = state.totalDays;
+        renderDayTabs();
+        renderExercises();
+        showToast('Day duplicated', 'success');
+      };
+
+      function getCurrentDayExercises() {
+        return state.days[state.currentDay]?.exercises || [];
+      }
+
+      function renderExercises() {
+        const container = document.getElementById('exerciseList');
+        const exercises = getCurrentDayExercises();
+
+        if (exercises.length === 0) {
+          container.innerHTML = '<div class="empty-day">No exercises for this day. Search and add exercises above.</div>';
+          return;
+        }
+
+        container.innerHTML = exercises.map((ex, idx) => {
+          const collapsed = ex._collapsed ? 'collapsed' : '';
+          const bodyHidden = ex._collapsed ? 'hidden' : '';
+          return '<div class="exercise-builder-card" data-index="' + idx + '" draggable="true">' +
+            '<div class="exercise-builder-header" onclick="toggleCollapse(' + idx + ')">' +
+            '<span class="drag-handle">&#9776;</span>' +
+            '<span class="ex-name">' + ex.name + '</span>' +
+            '<span class="ex-muscle">' + (ex.muscle || '--') + '</span>' +
+            '<span class="collapse-icon ' + collapsed + '">&#9660;</span>' +
+            '<div class="exercise-builder-actions" onclick="event.stopPropagation()">' +
+            '<button onclick="duplicateExercise(' + idx + ')">Dup</button>' +
+            '<button onclick="replaceExercise(' + idx + ')">Replace</button>' +
+            '<button class="delete-btn" onclick="deleteExercise(' + idx + ')">Del</button>' +
+            '</div></div>' +
+            '<div class="exercise-builder-body ' + bodyHidden + '">' +
+            '<div class="exercise-builder-details">' +
+            '<div class="detail-field"><label>Sets</label><input type="number" class="ex-sets" value="' + (ex.sets || 3) + '" min="1" max="10" data-idx="' + idx + '" /></div>' +
+            '<div class="detail-field"><label>Reps</label><input type="text" class="ex-reps" value="' + (ex.reps || '8-12') + '" data-idx="' + idx + '" /></div>' +
+            '<div class="detail-field"><label>Rest</label><input type="number" class="ex-rest" value="' + (ex.rest || 90) + '" min="0" max="300" step="15" data-idx="' + idx + '" /></div>' +
+            '<div class="detail-field"><label>RPE</label><select class="ex-rpe" data-idx="' + idx + '"><option value="">--</option>' + [6,7,8,9,10].map(r => '<option value="' + r + '" ' + (ex.rpe == r ? 'selected' : '') + '>' + r + '</option>').join('') + '</select></div>' +
+            '<div class="detail-field"><label>Tempo</label><input type="text" class="ex-tempo" value="' + (ex.tempo || '') + '" placeholder="e.g. 3010" data-idx="' + idx + '" style="width:60px;" /></div>' +
+            '<div class="detail-field" style="min-width:100px;"><label>Note</label><input type="text" class="ex-note" value="' + (ex.note || '') + '" placeholder="Optional" data-idx="' + idx + '" style="width:100%;" /></div>' +
+            '</div>' +
+            '<div style="display:flex;gap:12px;margin-top:8px;">' +
+            '<label class="warmup-toggle"><input type="checkbox" class="ex-warmup" data-idx="' + idx + '" ' + (ex.warmupSets ? 'checked' : '') + ' /> Warm-up Sets</label>' +
+            '<label class="failure-toggle"><input type="checkbox" class="ex-failure" data-idx="' + idx + '" ' + (ex.failureSet ? 'checked' : '') + ' /> Failure Set</label>' +
+            '</div>' +
+            '<div class="replace-reason" id="replaceReason_' + idx + '">' + (ex.replaceReason ? 'Replaced: ' + ex.replaceReason : '') + '</div>' +
+            '</div></div>';
+        }).join('');
+
+        // Bind detail changes
+        container.querySelectorAll('.ex-sets').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].sets = parseInt(this.value) || 3; });
+        });
+        container.querySelectorAll('.ex-reps').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].reps = this.value || '8-12'; });
+        });
+        container.querySelectorAll('.ex-rest').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].rest = parseInt(this.value) || 90; });
+        });
+        container.querySelectorAll('.ex-rpe').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].rpe = this.value || null; });
+        });
+        container.querySelectorAll('.ex-tempo').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].tempo = this.value || ''; });
+        });
+        container.querySelectorAll('.ex-note').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].note = this.value || ''; });
+        });
+        container.querySelectorAll('.ex-warmup').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].warmupSets = this.checked ? 2 : 0; });
+        });
+        container.querySelectorAll('.ex-failure').forEach(inp => {
+          inp.addEventListener('change', function() { const idx = parseInt(this.dataset.idx); state.days[state.currentDay].exercises[idx].failureSet = this.checked; });
+        });
+
+        // Drag & drop
+        container.querySelectorAll('.exercise-builder-card').forEach(card => {
+          card.addEventListener('dragstart', function(e) { e.dataTransfer.setData('text/plain', this.dataset.index); this.style.opacity = '0.5'; });
+          card.addEventListener('dragend', function() { this.style.opacity = '1'; });
+          card.addEventListener('dragover', function(e) { e.preventDefault(); this.style.borderColor = 'var(--primary)'; });
+          card.addEventListener('dragleave', function() { this.style.borderColor = ''; });
+          card.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.borderColor = '';
+            const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
+            const toIdx = parseInt(this.dataset.index);
+            if (fromIdx !== toIdx) {
+              pushUndo();
+              const exs = state.days[state.currentDay].exercises;
+              const [moved] = exs.splice(fromIdx, 1);
+              exs.splice(toIdx, 0, moved);
+              renderExercises();
+            }
+          });
+        });
+      }
+
+      window.toggleCollapse = function(idx) {
+        const ex = state.days[state.currentDay].exercises[idx];
+        if (ex) ex._collapsed = !ex._collapsed;
+        renderExercises();
+      };
+
+      window.duplicateExercise = function(idx) {
+        pushUndo();
+        const ex = state.days[state.currentDay].exercises[idx];
+        if (ex) {
+          state.days[state.currentDay].exercises.splice(idx + 1, 0, { ...ex, name: ex.name + ' (copy)', _collapsed: false });
+          renderExercises();
+          renderDayTabs();
+        }
+      };
+
+      window.deleteExercise = function(idx) {
+        pushUndo();
+        state.days[state.currentDay].exercises.splice(idx, 1);
+        renderExercises();
+        renderDayTabs();
+      };
+
+      window.replaceExercise = function(idx) {
+        const ex = state.days[state.currentDay].exercises[idx];
+        const reason = prompt('Why are you replacing this exercise?\n(Equipment unavailable, Injury/Pain, Gym crowded, Personal preference, Other)', 'Equipment unavailable');
+        if (reason === null) return;
+        pushUndo();
+        window._replaceIdx = idx;
+        window._replaceReason = reason;
+        document.getElementById('exerciseSearch').value = '';
+        document.getElementById('exerciseSearch').focus();
+        showToast('Search for a replacement exercise', 'info');
+      };
+
+      window.clearDay = function() {
+        if (!confirm('Clear all exercises for this day?')) return;
+        pushUndo();
+        state.days[state.currentDay].exercises = [];
+        renderExercises();
+        renderDayTabs();
+      };
+
+      function bindEvents() {
+        document.getElementById('trainingDays').addEventListener('change', function() {
+          state.totalDays = parseInt(this.value);
+          buildDays();
+          renderDayTabs();
+          renderExercises();
+          updatePlanNameDefault();
+        });
+
+        document.getElementById('splitType').addEventListener('change', function() {
+          state.splitType = this.value;
+          buildDays();
+          renderDayTabs();
+          renderExercises();
+          updatePlanNameDefault();
+        });
+
+        document.getElementById('planName').addEventListener('input', function() {
+          state.planName = this.value;
+        });
+
+        document.getElementById('trainingGoal').addEventListener('change', function() {
+          state.trainingGoal = this.value;
+        });
+
+        document.getElementById('exerciseSearch').addEventListener('input', function() {
+          clearTimeout(state.searchTimeout);
+          const q = this.value.trim();
+          if (q.length < 2) { document.getElementById('searchResults').style.display = 'none'; return; }
+          state.searchTimeout = setTimeout(() => searchExercises(q), 300);
+        });
+
+        document.querySelectorAll('#filterRow .filter-chip').forEach(chip => {
+          chip.addEventListener('click', function() {
+            document.querySelectorAll('#filterRow .filter-chip').forEach(c => c.classList.remove('active'));
+            this.classList.add('active');
+            const q = document.getElementById('exerciseSearch').value.trim();
+            if (q.length >= 2) searchExercises(q);
+          });
+        });
+
+        document.addEventListener('click', function(e) {
+          if (!e.target.closest('.search-wrapper')) {
+            document.getElementById('searchResults').style.display = 'none';
+          }
+        });
+      }
+
+      async function searchExercises(q) {
+        const activeFilter = document.querySelector('#filterRow .filter-chip.active');
+        const muscle = activeFilter?.dataset?.filter || 'all';
+        try {
+          const params = new URLSearchParams({ q, limit: 20 });
+          if (muscle !== 'all') params.set('muscle', muscle);
+          const data = await API().fetch('/exercises/search?' + params.toString());
+          const results = Array.isArray(data) ? data : [];
+          const container = document.getElementById('searchResults');
+          if (results.length === 0) {
+            container.innerHTML = '<div style="padding:12px;text-align:center;color:var(--muted);font-size:12px;">No exercises found</div>';
+          } else {
+            container.innerHTML = results.map(ex =>
+              '<div class="search-result-item" onclick="addExerciseToDay(\'' + ex.id + '\',\'' + (ex.nameAr || ex.name).replace(/'/g, "\\'") + '\',\'' + (ex.primaryMuscle?.name || ex.muscle || '--').replace(/'/g, "\\'") + '\')">' +
+              '<div><div class="sr-name">' + (ex.nameAr || ex.name) + '</div><div class="sr-meta">' + (ex.primaryMuscle?.name || ex.muscle || '--') + ' · ' + (ex.equipment?.name || 'Bodyweight') + '</div></div>' +
+              '<button class="sr-add">Add</button></div>'
+            ).join('');
+          }
+          container.style.display = 'block';
+        } catch (err) { console.error('Search failed:', err); }
+      }
+
+      window.addExerciseToDay = function(id, name, muscle) {
+        pushUndo();
+        const ex = { exerciseId: id, name: name, muscle: muscle, sets: 3, reps: '8-12', rest: 90, rpe: null, tempo: '', note: '', warmupSets: 0, failureSet: false, _collapsed: false };
+
+        // If replacing
+        if (window._replaceIdx !== undefined && window._replaceReason) {
+          ex.replaceReason = window._replaceReason;
+          state.days[state.currentDay].exercises[window._replaceIdx] = ex;
+          window._replaceIdx = undefined;
+          window._replaceReason = undefined;
+        } else {
+          state.days[state.currentDay].exercises.push(ex);
+        }
+
+        document.getElementById('searchResults').style.display = 'none';
+        document.getElementById('exerciseSearch').value = '';
+        renderExercises();
+        renderDayTabs();
+      };
+
+      function collectPlanData() {
+        return {
+          name: document.getElementById('planName').value.trim() || 'My Workout Plan',
+          trainingGoal: state.trainingGoal,
+          splitType: state.splitType,
+          totalDays: state.totalDays,
+          days: state.days.map(d => ({
+            dayNumber: d.dayNumber,
+            name: d.name,
+            exercises: d.exercises.map(ex => ({
+              exerciseId: ex.exerciseId,
+              name: ex.name,
+              muscle: ex.muscle,
+              sets: ex.sets,
+              reps: ex.reps,
+              restSeconds: ex.rest,
+              rpe: ex.rpe,
+              tempo: ex.tempo,
+              note: ex.note,
+              warmupSets: ex.warmupSets || 0,
+              failureSet: ex.failureSet || false,
+              replaceReason: ex.replaceReason || null,
+            })),
+          })),
+        };
+      }
+
+      window.saveDraft = async function() {
+        try {
+          const data = collectPlanData();
+          data.status = 'draft';
+          await API().fetch('/plans/draft', { method: 'POST', body: JSON.stringify(data) });
+          showToast('Draft saved', 'success');
+          await loadMyPlans();
+        } catch (err) {
+          showToast(err.message || 'Failed to save draft', 'error');
+        }
+      };
+
+      window.publishPlan = function() {
+        const data = collectPlanData();
+        const hasExercises = data.days.some(d => d.exercises.length > 0);
+        if (!hasExercises) { showToast('Add at least one exercise before publishing', 'error'); return; }
+        document.getElementById('confirmOverlay').style.display = 'flex';
+      };
+
+      window.confirmPublish = async function() {
+        try {
+          const data = collectPlanData();
+          data.status = 'published';
+          await API().fetch('/plans', { method: 'POST', body: JSON.stringify(data) });
+          closeConfirm();
+          showToast('Plan published!', 'success');
+          await loadMyPlans();
+          document.getElementById('builderPanel').style.display = 'none';
+        } catch (err) {
+          showToast(err.message || 'Failed to publish', 'error');
+        }
+      };
+
+      window.closeConfirm = function() {
+        document.getElementById('confirmOverlay').style.display = 'none';
+      };
+
+      window.previewWorkout = function() {
+        const data = collectPlanData();
+        const totalExercises = data.days.reduce((sum, d) => sum + d.exercises.length, 0);
+        const totalSets = data.days.reduce((sum, d) => sum + d.exercises.reduce((s, e) => s + (e.sets || 0), 0), 0);
+        document.getElementById('previewName').textContent = data.name;
+        document.getElementById('previewSub').textContent = data.splitType + ' · ' + data.totalDays + ' days · ' + data.trainingGoal;
+        document.getElementById('previewDays').textContent = data.totalDays;
+        document.getElementById('previewExercises').textContent = totalExercises;
+        document.getElementById('previewSets').textContent = totalSets;
+        document.getElementById('previewDaysList').innerHTML = data.days.map(d =>
+          '<div class="preview-day"><h4>' + (d.name || 'Day ' + d.dayNumber) + '</h4>' +
+          (d.exercises.length === 0 ? '<div style="font-size:12px;color:var(--muted);">No exercises</div>' :
+            d.exercises.map(ex => '<div class="preview-ex"><span class="pe-name">' + ex.name + '</span><span class="pe-detail">' + ex.sets + 'x' + ex.reps + (ex.restSeconds ? ' · ' + ex.restSeconds + 's' : '') + '</span></div>').join('')) +
+          '</div>'
+        ).join('');
+        document.getElementById('previewOverlay').style.display = 'flex';
+      };
+
+      window.closePreview = function() {
+        document.getElementById('previewOverlay').style.display = 'none';
+      };
+
+      window.showNewPlanForm = function() {
+        document.getElementById('builderPanel').style.display = 'block';
+        document.getElementById('builderStatusBadge').textContent = 'New';
+        state.editingPlanId = null;
+        buildDays();
+        renderDayTabs();
+        renderExercises();
+        updatePlanNameDefault();
+        window.scrollTo({ top: document.getElementById('builderPanel').offsetTop - 20, behavior: 'smooth' });
+      };
+
+      window.openPlan = async function(id) {
+        try {
+          const data = await API().fetch('/plans/' + id);
+          const p = data.plan || data;
+          document.getElementById('builderPanel').style.display = 'block';
+          document.getElementById('builderStatusBadge').textContent = p.status === 'published' ? 'Published' : 'Draft';
+          document.getElementById('planName').value = p.name || '';
+          document.getElementById('trainingGoal').value = p.trainingGoal || 'muscle_gain';
+          document.getElementById('splitType').value = p.splitType || 'custom';
+          document.getElementById('trainingDays').value = p.totalDays || 3;
+          state.splitType = p.splitType || 'custom';
+          state.totalDays = p.totalDays || 3;
+          state.editingPlanId = id;
+          state.days = (p.days || []).map(d => ({
+            dayNumber: d.dayNumber,
+            name: d.name || 'Day ' + d.dayNumber,
+            exercises: (d.exercises || []).map(ex => ({
+              exerciseId: ex.exerciseId,
+              name: ex.name,
+              muscle: ex.muscle,
+              sets: ex.sets || 3,
+              reps: ex.reps || '8-12',
+              rest: ex.restSeconds || 90,
+              rpe: ex.rpe || null,
+              tempo: ex.tempo || '',
+              note: ex.note || '',
+              warmupSets: ex.warmupSets || 0,
+              failureSet: ex.failureSet || false,
+              replaceReason: ex.replaceReason || null,
+              _collapsed: false,
+            })),
+          }));
+          state.currentDay = 0;
+          renderDayTabs();
+          renderExercises();
+          window.scrollTo({ top: document.getElementById('builderPanel').offsetTop - 20, behavior: 'smooth' });
+        } catch (err) {
+          showToast('Failed to load plan', 'error');
+        }
+      };
+
+      window.duplicatePlan = async function(id) {
+        try {
+          await API().fetch('/plans/' + id + '/duplicate', { method: 'POST' });
+          showToast('Plan duplicated', 'success');
+          await loadMyPlans();
+        } catch (err) {
+          showToast(err.message || 'Failed to duplicate', 'error');
+        }
+      };
+
+      window.renamePlan = async function(id) {
+        const newName = prompt('Enter new name:');
+        if (!newName) return;
+        try {
+          await API().fetch('/plans/' + id, { method: 'PUT', body: JSON.stringify({ name: newName }) });
+          showToast('Plan renamed', 'success');
+          await loadMyPlans();
+        } catch (err) {
+          showToast(err.message || 'Failed to rename', 'error');
+        }
+      };
+
+      window.deletePlan = function(id) {
+        pendingDeleteId = id;
+        document.getElementById('deleteConfirmOverlay').style.display = 'flex';
+      };
+
+      window.archivePlan = async function(id) {
+        try {
+          await API().fetch('/plans/' + id + '/archive', { method: 'PUT' });
+          showToast('Plan archived', 'success');
+          await loadMyPlans();
+        } catch (err) {
+          showToast(err.message || 'Failed to archive', 'error');
+        }
+      };
+
+      function showToast(msg, type) {
+        const existing = document.querySelector('.m3dl-toast');
+        if (existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'm3dl-toast';
+        toast.style.cssText = 'position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:' + (type === 'success' ? '#22c55e' : type === 'error' ? '#ef4444' : '#1d4ed8') + ';color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:99999;max-width:90vw;text-align:center;';
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
+      }
+
+      // Bind overlay buttons
+      document.getElementById('deleteConfirmYes')?.addEventListener('click', async function() {
+        if (pendingDeleteId) {
+          const id = pendingDeleteId;
+          pendingDeleteId = null;
+          try {
+            await API().fetch('/plans/' + id, { method: 'DELETE' });
+            showToast('Plan deleted', 'success');
+            await loadMyPlans();
+          } catch (err) { showToast(err.message || 'Failed to delete', 'error'); }
+        }
+        document.getElementById('deleteConfirmOverlay').style.display = 'none';
+      });
+      document.getElementById('deleteConfirmNo')?.addEventListener('click', function() {
+        pendingDeleteId = null;
+        document.getElementById('deleteConfirmOverlay').style.display = 'none';
+      });
+      document.getElementById('leaveConfirmYes')?.addEventListener('click', function() {
+        document.getElementById('leaveConfirmOverlay').style.display = 'none';
+        isDirty = false;
+        window.location.href = 'trainee-home.html';
+      });
+      document.getElementById('leaveConfirmNo')?.addEventListener('click', function() {
+        document.getElementById('leaveConfirmOverlay').style.display = 'none';
+      });
+      document.getElementById('draftRecoveryContinue')?.addEventListener('click', function() {
+        document.getElementById('draftRecoveryOverlay').style.display = 'none';
+        try {
+          const saved = localStorage.getItem('m3dl_builder_draft');
+          if (saved) {
+            const draft = JSON.parse(saved);
+            document.getElementById('builderPanel').style.display = 'block';
+            document.getElementById('planName').value = draft.name || '';
+            document.getElementById('trainingGoal').value = draft.trainingGoal || 'muscle_gain';
+            document.getElementById('splitType').value = draft.splitType || 'custom';
+            document.getElementById('trainingDays').value = draft.totalDays || 3;
+            state.splitType = draft.splitType || 'custom';
+            state.totalDays = draft.totalDays || 3;
+            state.days = (draft.days || []).map(d => ({
+              dayNumber: d.dayNumber, name: d.name || 'Day ' + d.dayNumber,
+              exercises: (d.exercises || []).map(ex => ({
+                exerciseId: ex.exerciseId, name: ex.name, muscle: ex.muscle,
+                sets: ex.sets || 3, reps: ex.reps || '8-12', rest: ex.restSeconds || 90,
+                rpe: ex.rpe || null, tempo: ex.tempo || '', note: ex.note || '',
+                warmupSets: ex.warmupSets || 0, failureSet: ex.failureSet || false,
+                replaceReason: ex.replaceReason || null, _collapsed: false,
+              })),
+            }));
+            state.currentDay = 0;
+            renderDayTabs();
+            renderExercises();
+            window.scrollTo({ top: document.getElementById('builderPanel').offsetTop - 20, behavior: 'smooth' });
+          }
+        } catch(e) {}
+      });
+      document.getElementById('draftRecoveryDiscard')?.addEventListener('click', function() {
+        clearLocalDraft();
+        document.getElementById('draftRecoveryOverlay').style.display = 'none';
+      });
+
+      document.addEventListener('DOMContentLoaded', function() {
+        init();
+        checkDraftRecovery();
+      });
+    })();
+  </script>
+</body>
+</html>

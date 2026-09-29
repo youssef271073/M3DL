@@ -1,0 +1,387 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - إدارة الإعلانات</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    .announ-filter-chip {
+      padding: 8px 14px;
+      border: 1px solid var(--border, #dbe5f0);
+      background: var(--panel-soft, #f1f5f9);
+      border-radius: 999px;
+      color: var(--text-secondary, #64748b);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.18s ease;
+    }
+    .announ-filter-chip:hover { border-color: var(--accent, #2563eb); }
+    .announ-filter-chip.active { background: var(--primary, #2563eb); color: #fff; border-color: var(--primary, #2563eb); }
+    .manage-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .manage-select {
+      padding: 8px 12px; border: 1px solid var(--border, #dbe5f0); border-radius: 10px;
+      background: var(--panel, #fff); color: var(--text, #0f172a); font-size: 13px;
+    }
+    body.dark-mode .manage-select { background: var(--panel, #1e293b); color: #e2e8f0; }
+    .announ-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .announ-table th { text-align: right; padding: 10px; border-bottom: 1px solid var(--border, #dbe5f0); color: var(--muted, #64748b); }
+    .announ-table td { padding: 10px; border-bottom: 1px solid var(--border-light, #f3f4f6); vertical-align: middle; }
+    .announ-table tr:hover td { background: rgba(37,99,235,0.04); }
+    .form-grid { display: grid; gap: 14px; }
+    body.dark-mode .announ-table tr:hover td { background: rgba(37,99,235,0.06); }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="announcements-management">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+
+    <section class="payment-page-header">
+      <h1 id="pageTitle">إدارة الإعلانات</h1>
+      <button class="btn" style="background:#2563eb;color:#fff;" onclick="openCreate()">+ إعلان جديد</button>
+    </section>
+
+    <section class="owner-stats-grid">
+      <div class="stat-card"><div class="stat-icon blue">📢</div><div class="stat-label">إجمالي الإعلانات</div><div class="stat-value" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="stat-icon green">✅</div><div class="stat-label">مفعلة</div><div class="stat-value" id="statActive">0</div></div>
+      <div class="stat-card"><div class="stat-icon amber">👁️</div><div class="stat-label">قراءات (هذه الصفحة)</div><div class="stat-value" id="statReads">0</div></div>
+      <div class="stat-card"><div class="stat-icon red">⏸️</div><div class="stat-label">موقوفة</div><div class="stat-value" id="statInactive">0</div></div>
+    </section>
+
+    <section class="panel" style="border-radius:18px;">
+      <div class="section-head">
+        <div><h2>قائمة الإعلانات</h2><p>إدارة إعلانات المنصة والجيمات</p></div>
+      </div>
+      <div class="manage-row">
+        <span style="font-size:13px; color:var(--muted);">الفلترة:</span>
+        <button class="announ-filter-chip active" data-status="all">الكل</button>
+        <button class="announ-filter-chip" data-status="active">مفعلة</button>
+        <button class="announ-filter-chip" data-status="inactive">موقوفة</button>
+        <select class="manage-select" id="typeFilter">
+          <option value="all">كل الأنواع</option>
+          <option value="announcement">إعلان</option>
+          <option value="maintenance">صيانة</option>
+          <option value="policy">سياسة</option>
+          <option value="feature">ميزة جديدة</option>
+          <option value="alert">تنبيه</option>
+        </select>
+      </div>
+      <div id="manageList"><div class="empty-state"><h3>جاري تحميل الإعلانات...</h3></div></div>
+<!-- Create / Edit modal -->
+  <div class="modal-overlay" id="createModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header"><h2 id="createTitle">إعلان جديد</h2><button class="modal-close" onclick="closeCreate()">×</button></div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label>العنوان <span style="color:#dc2626;">*</span></label>
+          <input type="text" id="fTitle" maxlength="200" placeholder="عنوان الإعلان" />
+          <label>المحتوى <span style="color:#dc2626;">*</span></label>
+          <textarea id="fBody" rows="4" maxlength="5000" placeholder="نص الإعلان..."></textarea>
+          <label>النوع</label>
+          <select id="fType">
+            <option value="announcement">إعلان</option>
+            <option value="maintenance">صيانة</option>
+            <option value="policy">سياسة</option>
+            <option value="feature">ميزة جديدة</option>
+            <option value="alert">تنبيه</option>
+          </select>
+          <label>الاستهداف حسب الدور</label>
+          <select id="fTargetRole">
+            <option value="all">الكل</option>
+            <option value="trainee">المتدربين</option>
+            <option value="coach">الكوتشز</option>
+            <option value="owner">الملاك</option>
+          </select>
+          <label id="gymLabel">الجيم المستهدف</label>
+          <select id="fGymId"><option value="">جاري التحميل...</option></select>
+          <label>رابط اختياري</label>
+          <input type="text" id="fLink" maxlength="500" placeholder="https://..." />
+          <label>انتهاء الصلاحية (اختياري)</label>
+          <input type="datetime-local" id="fExpiresAt" />
+          <label>جدولة النشر (اختياري)</label>
+          <input type="datetime-local" id="fScheduledAt" />
+          <label><input type="checkbox" id="fIsActive" checked /> مفعل فوراً</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeCreate()">إلغاء</button>
+        <button class="btn" id="createSubmitBtn" style="background:#2563eb;color:#fff;" onclick="submitCreate()">إنشاء الإعلان</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats modal -->
+  <div class="modal-overlay" id="statsModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header"><h2>إحصائيات الإعلان</h2><button class="modal-close" onclick="closeStats()">×</button></div>
+      <div class="modal-body" id="statsBody"></div>
+      <div class="modal-footer"><button class="btn" onclick="closeStats()">إغلاق</button></div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+<script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+
+  <script>
+  var M3DLAPI = window.M3DLAPI;
+  if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) window.location.href = 'login-owner.html';
+  var currentRole = null;
+  var allItems = [];
+  var currentStatus = 'all';
+  var currentPage = 1;
+  var hasMore = false;
+  var PAGE_LIMIT = 12;
+  var gymsCache = [];
+  var editingId = null;
+
+  function toast(msg, type) {
+    var c = document.getElementById('toastContainer');
+    if (!c) return;
+    var t = document.createElement('div');
+    t.className = 'toast ' + (type || 'info');
+    t.innerHTML = '<span>' + msg + '</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>';
+    c.appendChild(t);
+    setTimeout(function () { t.remove(); }, 4200);
+  }
+  function esc(v) { return String(v || '').replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+  function fmtDate(d) { if (!d) return '--'; try { return new Date(d).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return d; } }
+  var TYPE_LABELS = { announcement: 'إعلان', maintenance: 'صيانة', policy: 'سياسة', feature: 'ميزة جديدة', alert: 'تنبيه' };
+  var ROLE_LABELS = { all: 'الكل', trainee: 'المتدربين', coach: 'الكوتشز', owner: 'الملاك' };
+
+  function decodeRole() {
+    try {
+      var token = M3DLAPI.getToken();
+      if (!token) return null;
+      var parts = token.split('.');
+      if (parts.length < 2) return null;
+      var payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return payload.role || (payload.user_metadata && payload.user_metadata.role) || null;
+    } catch (e) { return null; }
+  }
+
+  function buildQuery(page) {
+    var q = 'limit=' + PAGE_LIMIT + '&page=' + page;
+    if (currentStatus && currentStatus !== 'all') q += '&status=' + encodeURIComponent(currentStatus);
+    var type = document.getElementById('typeFilter').value;
+    if (type && type !== 'all') q += '&type=' + encodeURIComponent(type);
+    return q;
+  }
+
+  async function loadGyms() {
+    try {
+      var res = await M3DLAPI.fetch('/gyms');
+      if (Array.isArray(res)) gymsCache = res.map(function (g) { return { id: g.id, name: g.name }; });
+      else if (res && Array.isArray(res.items)) gymsCache = res.items.map(function (g) { return { id: g.id, name: g.name }; });
+    } catch (e) { /* optional */ }
+    if (gymsCache.length === 0 && currentRole === 'super_owner') {
+      try {
+        var res2 = await M3DLAPI.fetch('/super-owner/gyms/list?limit=200&page=1');
+        if (Array.isArray(res2)) gymsCache = res2.map(function (g) { return { id: g.id, name: g.name }; });
+        else if (res2 && Array.isArray(res2.items)) gymsCache = res2.items.map(function (g) { return { id: g.id, name: g.name }; });
+      } catch (e) { /* optional */ }
+    }
+    var sel = document.getElementById('fGymId');
+    if (!sel) return;
+    var opts = '';
+    if (currentRole === 'super_owner') opts += '<option value="">منصة معضل — لكل المنصة</option>';
+    gymsCache.forEach(function (g) { opts += '<option value="' + esc(g.id) + '">' + esc(g.name) + '</option>'; });
+    if (opts === '') opts = '<option value="">لا توجد جيمات</option>';
+    sel.innerHTML = opts;
+  }
+
+  async function load(showLoading) {
+    var list = document.getElementById('manageList');
+    if (showLoading) list.innerHTML = '<div class="empty-state"><h3>جاري تحميل الإعلانات...</h3></div>';
+    var res = await M3DLAPI.fetch('/announcements' + ('?' + buildQuery(currentPage)));
+    if (!res || res.success === false) {
+      list.innerHTML = '<div class="feedback-box" style="background:#fee2e2;border:1px solid #fda5a5;border-radius:12px;padding:14px;"><p style="margin:0;">' + ((res && res.error && res.error.message) || 'تعذر تحميل الإعلانات') + '</p></div>';
+      return;
+    }
+    allItems = Array.isArray(res) ? res : (Array.isArray(res.items) ? res.items : []);
+    hasMore = res.pagination ? res.pagination.hasMore : false;
+    renderList();
+    updateStats();
+  }
+
+  function renderList() {
+    var list = document.getElementById('manageList');
+    if (!allItems || allItems.length === 0) {
+      list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">📣</span><h3>لا توجد إعلانات</h3><p>أنشئ أول إعلان لك من زر "+ إعلان جديد"</p></div>';
+    } else {
+      var rows = allItems.map(function (a) {
+        var statusBadge = a.isActive
+          ? '<span class="badge" style="background:#d1fae5;color:#065f46;">مفعل</span>'
+          : '<span class="badge" style="background:#fee2e2;color:#991b1b;">موقوف</span>';
+        var gymName = a.gym ? a.gym.name : 'المنصة';
+        var reads = a._count ? a._count.reads : '--';
+        return '<tr>' +
+          '<td><strong>' + esc(a.title) + '</strong><div style="font-size:11px;color:var(--muted);">' + esc(String(a.body || '').slice(0, 60)) + (a.body && a.body.length > 60 ? '…' : '') + '</div></td>' +
+          '<td>' + esc(TYPE_LABELS[a.type] || a.type) + '</td>' +
+          '<td>' + esc(ROLE_LABELS[a.targetRole] || a.targetRole || 'الكل') + '</td>' +
+          '<td>' + esc(gymName) + '</td>' +
+          '<td style="text-align:center;">' + reads + '</td>' +
+          '<td>' + statusBadge + '<div style="font-size:11px;color:var(--muted);">' + fmtDate(a.createdAt) + '</div></td>' +
+          '<td style="text-align:center;">' +
+            '<button class="btn" style="padding:4px 10px; font-size:12px;" onclick="openStats(\'' + a.id + '\')">إحصائيات</button> ' +
+            '<button class="btn" style="padding:4px 10px; font-size:12px;" onclick="openEdit(\'' + a.id + '\')">تعديل</button> ' +
+            '<button class="btn" style="padding:4px 10px; font-size:12px; background:#dc2626; color:#fff;" onclick="removeAnnouncement(\'' + a.id + '\')">حذف</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+      list.innerHTML = '<div style="overflow-x:auto;"><table class="announ-table">' +
+        '<thead><tr><th>العنوان</th><th>النوع</th><th>المستهدف</th><th>النطاق</th><th style="text-align:center;">قراءات</th><th>الحالة</th><th style="text-align:center;">إجراءات</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody></table></div>';
+    }
+    document.getElementById('loadMoreBtn').style.display = hasMore ? 'inline-block' : 'none';
+  }
+
+  function updateStats() {
+    var total = allItems.length, active = 0, reads = 0, inactive = 0;
+    allItems.forEach(function (a) {
+      if (a.isActive) active++; else inactive++;
+      reads += (a._count && a._count.reads) || 0;
+    });
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statActive').textContent = active;
+    document.getElementById('statInactive').textContent = inactive;
+    document.getElementById('statReads').textContent = reads;
+  }
+
+  function loadMore() { currentPage++; load(false); }
+
+  function openCreate() {
+    editingId = null;
+    document.getElementById('createTitle').textContent = 'إعلان جديد';
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fBody').value = '';
+    document.getElementById('fType').value = 'announcement';
+    document.getElementById('fTargetRole').value = 'all';
+    document.getElementById('fLink').value = '';
+    document.getElementById('fExpiresAt').value = '';
+    document.getElementById('fScheduledAt').value = '';
+    document.getElementById('fIsActive').checked = true;
+    document.getElementById('createSubmitBtn').textContent = 'إنشاء الإعلان';
+    var gymSel = document.getElementById('fGymId');
+    if (gymsCache.length === 1 && currentRole !== 'super_owner' && gymSel) gymSel.value = gymsCache[0].id;
+    document.getElementById('createModal').style.display = 'flex';
+  }
+
+  function closeCreate() { document.getElementById('createModal').style.display = 'none'; }
+
+  async function openEdit(id) {
+    var a = await M3DLAPI.fetch('/announcements/' + id);
+    if (!a || a.success === false) { toast('تعذر تحميل الإعلان', 'error'); return; }
+    editingId = id;
+    document.getElementById('createTitle').textContent = 'تعديل الإعلان';
+    document.getElementById('fTitle').value = a.title || '';
+    document.getElementById('fBody').value = a.body || '';
+    document.getElementById('fType').value = a.type || 'announcement';
+    document.getElementById('fTargetRole').value = a.targetRole || 'all';
+    document.getElementById('fLink').value = a.link || '';
+    document.getElementById('fScheduledAt').value = a.scheduledAt ? a.scheduledAt.slice(0, 16) : '';
+    document.getElementById('fExpiresAt').value = a.expiresAt ? a.expiresAt.slice(0, 16) : '';
+    document.getElementById('fIsActive').checked = a.isActive;
+    var gymSel = document.getElementById('fGymId');
+    if (a.gymId && gymsCache.some(function (g) { return g.id === a.gymId; })) gymSel.value = a.gymId;
+    document.getElementById('createSubmitBtn').textContent = 'حفظ التعديلات';
+    document.getElementById('createModal').style.display = 'flex';
+  }
+
+  async function submitCreate() {
+    var title = document.getElementById('fTitle').value.trim();
+    var body = document.getElementById('fBody').value.trim();
+    if (!title || !body) { toast('العنوان والمحتوى مطلوبان', 'error'); return; }
+    var payload = {
+      title: title,
+      body: body,
+      type: document.getElementById('fType').value,
+      targetRole: document.getElementById('fTargetRole').value,
+      link: document.getElementById('fLink').value.trim() || null,
+      isActive: document.getElementById('fIsActive').checked,
+    };
+    var expires = document.getElementById('fExpiresAt').value;
+    var scheduled = document.getElementById('fScheduledAt').value;
+    if (expires) payload.expiresAt = new Date(expires).toISOString();
+    if (scheduled) payload.scheduledAt = new Date(scheduled).toISOString();
+    var gymSel = document.getElementById('fGymId');
+    var gymId = gymSel.value;
+    if (currentRole !== 'super_owner' && !gymId && gymsCache.length > 0) gymId = gymsCache[0].id;
+    if (gymId) payload.gymId = gymId;
+
+    var btn = document.getElementById('createSubmitBtn');
+    btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+    var res;
+    if (editingId) res = await M3DLAPI.fetch('/announcements/' + editingId, { method: 'PUT', body: JSON.stringify(payload) });
+    else res = await M3DLAPI.fetch('/announcements', { method: 'POST', body: JSON.stringify(payload) });
+    btn.disabled = false; btn.textContent = editingId ? 'حفظ التعديلات' : 'إنشاء الإعلان';
+    if (!res || res.success === false) { toast((res && res.error && res.error.message) || 'حدث خطأ', 'error'); return; }
+    toast(editingId ? 'تم حفظ التعديلات ✔' : 'تم إنشاء الإعلان ✔', 'success');
+    closeCreate();
+    currentPage = 1;
+    load(true);
+  }
+
+  async function removeAnnouncement(id) {
+    if (!confirm('هل تريد حذف هذا الإعلان؟ لن يظهر للمستخدمين بعد الآن.')) return;
+    var res = await M3DLAPI.fetch('/announcements/' + id, { method: 'DELETE' });
+    if (!res || res.success === false) { toast((res && res.error && res.error.message) || 'حدث خطأ', 'error'); return; }
+    toast('تم حذف الإعلان', 'success');
+    load(true);
+  }
+
+  async function openStats(id) {
+    var res = await M3DLAPI.fetch('/announcements/' + id + '/stats');
+    if (!res || res.success === false) { toast('تعذر تحميل الإحصائيات', 'error'); return; }
+    var recipients = res.recipients !== undefined ? res.recipients : '--';
+    var readCount = res.readCount !== undefined ? res.readCount : '--';
+    var unread = res.unreadCount !== undefined ? res.unreadCount : '--';
+    document.getElementById('statsBody').innerHTML =
+      '<div class="summary-list" style="width:100%;">' +
+        '<div class="list-row"><span style="font-weight:600; color:var(--muted);">المستلمون المتوقعون</span><strong>' + recipients + '</strong></div>' +
+        '<div class="list-row"><span style="font-weight:600; color:var(--muted);">تمت القراءة</span><strong>' + readCount + '</strong></div>' +
+        '<div class="list-row"><span style="font-weight:600; color:var(--muted);">لم تُقرأ</span><strong>' + unread + '</strong></div>' +
+      '</div>';
+    document.getElementById('statsModal').style.display = 'flex';
+  }
+  function closeStats() { document.getElementById('statsModal').style.display = 'none'; }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    currentRole = decodeRole();
+    if (currentRole !== 'super_owner' && currentRole !== 'owner') {
+      window.location.href = 'login-owner.html'; return;
+    }
+    document.getElementById('pageTitle').textContent = currentRole === 'owner' ? 'إعلانات جيمك' : 'إعلانات المنصة';
+    document.getElementById('gymLabel').textContent = currentRole === 'owner' ? 'الجيم (تابع لك)' : 'الجيم المستهدف';
+    if (currentRole === 'owner') {
+      var gymSel = document.getElementById('fGymId');
+      gymSel.innerHTML = '';
+      var placeholder = document.createElement('option');
+      placeholder.value = ''; placeholder.textContent = 'جاري تحميل جيمك...';
+      gymSel.appendChild(placeholder);
+    }
+    loadGyms().then(function () {
+      document.querySelectorAll('.announ-filter-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          document.querySelectorAll('.announ-filter-chip').forEach(function (c) { c.classList.remove('active'); });
+          chip.classList.add('active');
+          currentStatus = chip.getAttribute('data-status');
+          currentPage = 1;
+          load(true);
+        });
+      });
+      document.getElementById('typeFilter').addEventListener('change', function () { currentPage = 1; load(true); });
+      load(true);
+    });
+  });
+  </script>
+</body>
+</html>

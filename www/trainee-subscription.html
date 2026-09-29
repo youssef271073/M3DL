@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - الاشتراك</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="trainee-style.css">
+</head>
+<body data-m3dl-page="trainee-subscription">
+
+  <main class="page-container" style="max-width: 1200px; margin: 0 auto; padding: 24px 16px;">
+    <!-- Hero Section -->
+    <section class="hero-section" style="margin-bottom: 32px; padding: 40px 32px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px;">
+      <h1 id="subscriptionHeroTitle" style="font-size: 32px; font-weight: 800; letter-spacing: -0.5px;">الاشتراك</h1>
+      <p id="subscriptionHeroText" style="font-size: 16px; opacity: 0.9; max-width: 600px;">جاري تحميل حالة اشتراكك الحالية...</p>
+    </section>
+
+    <!-- Unified Account Status and Payment Instructions Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 32px;">
+      
+      <!-- Account Status Panel -->
+      <section class="panel" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; border-radius: 20px;">
+        <div class="section-head" style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+          <h2 style="font-size: 20px; font-weight: 800;">حالة حسابك</h2>
+          <span class="badge purple-badge" style="font-size: 11px;">Subscription Status</span>
+        </div>
+
+        <div class="summary-list" style="gap: 0;">
+          <div class="list-row" style="padding: 12px 0;">
+            <span style="font-weight: 600; color: var(--muted);">اسم المتدرب</span>
+            <strong id="subscriptionTraineeName" style="color: var(--text);">--</strong>
+          </div>
+
+          <div class="list-row" style="padding: 12px 0;">
+            <span style="font-weight: 600; color: var(--muted);">الحالة الحالية</span>
+            <strong id="subscriptionStatusText" style="color: var(--nav-light); font-weight: 700;">--</strong>
+          </div>
+
+          <div class="list-row" style="padding: 12px 0; border-bottom: none;">
+            <span style="font-weight: 600; color: var(--muted);">الباقة الحالية</span>
+            <strong id="subscriptionCurrentPackageText" style="color: var(--text);">--</strong>
+          </div>
+        </div>
+
+        <!-- Freeze management -> contextual entry (not a Navbar tab) -->
+        <div style="margin-top: 16px; padding: 12px 14px; background: var(--panel-soft); border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; gap: 8px;">
+          <p style="margin: 0; font-size: 13px; color: var(--muted);"><span style="display:inline-block;width:10px;height:10px;background:#8b5cf6;border-radius:50%;vertical-align:middle;margin-left:3px;"></span> إدارة التجميد — رصيدك يُحسب تلقائياً حسب باقتك، ويمكنك أيضاً شراء تجميد إضافي عند نفاد الرصيد.</p>
+          <a href="trainee-freeze.html" class="btn btn-primary" style="padding: 10px; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; cursor: pointer; text-align: center;">
+            <img src="svg/plans.png" alt="Freeze" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> صفحة التجميد
+          </a>
+        </div>
+      </section>
+
+      <!-- Payment Methods Panel -->
+      <section class="panel" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between; border-radius: 20px; border-right: 4px solid var(--nav-light);">
+        <div class="section-head" style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+          <h2 style="font-size: 20px; font-weight: 800;">بيانات الدفع والتحويل</h2>
+          <span class="badge blue-badge" style="font-size: 11px;">Payment Methods</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; flex-grow: 1;">
+          <div class="feedback-box" style="background: var(--panel-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: unset; display: flex; flex-direction: column; gap: 4px;">
+            <p style="margin: 0; font-size: 13px; color: var(--text);"><span style="display:inline-block;width:10px;height:10px;background:#ef4444;border-radius:50%;vertical-align:middle;margin-left:3px;"></span> <strong>فودافون كاش:</strong></p>
+            <p style="margin: 0; font-size: 14px; color: var(--text);">رقم التحويل: <span style="font-family: monospace; font-size: 15px; letter-spacing: 1px; color: var(--nav-light); font-weight: 700;">01023877924</span></p>
+          </div>
+          
+          <div class="feedback-box" style="background: var(--panel-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: unset; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;">
+            <p style="margin: 0; font-size: 13px; color: var(--text); align-self: flex-start;"><span style="display:inline-block;width:10px;height:10px;background:#8b5cf6;border-radius:50%;vertical-align:middle;margin-left:3px;"></span> <strong>انستا باي (InstaPay):</strong></p>
+            <p style="margin: 0; font-size: 14px; color: var(--text); align-self: flex-start;">عنوان الدفع: <span style="font-family: monospace; font-size: 14px; color: var(--purple); font-weight: 700;">m3dl@instapay</span></p>
+            <p style="margin: 4px 0 0 0; font-size: 11px; color: var(--muted);">أو امسح رمز الاستجابة السريع للتحويل المباشر:</p>
+            <img src="instapay for payment.jpeg" alt="InstaPay QR Code" style="max-width: 130px; border-radius: 8px; border: 1px solid var(--border); margin-top: 4px;" />
+          </div>
+
+          <!-- Cash Inside Gym (only for Partner Gym trainees) -->
+          <div id="cashPaymentSection" style="display:none;">
+            <div class="feedback-box" style="background: var(--panel-soft); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: unset; display: flex; flex-direction: column; gap: 4px; border-right: 4px solid var(--green);">
+              <p style="margin: 0; font-size: 13px; color: var(--text);"><span style="display:inline-block;width:10px;height:10px;background:#22c55e;border-radius:50%;vertical-align:middle;margin-left:3px;"></span> <strong>الدفع نقداً داخل الجيم:</strong></p>
+              <p style="margin: 0; font-size: 13px; color: var(--muted);">يمكنك الدفع نقداً في الجيم الخاص بك. سيتم إنشاء طلب دفع معلق بانتظار موافقة المالك.</p>
+              
+              <!-- Cash Payment Status Display -->
+              <div id="cashPaymentStatusDisplay" style="display:none;padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;"></div>
+              
+              <button class="btn btn-primary" id="cashPaymentBtn" style="margin-top:8px;padding:10px;border:none;border-radius:8px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;">تأكيد الدفع نقداً</button>
+              <div id="cashPaymentMessage" style="display:none;margin-top:8px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+
+      <!-- Promo Code Section -->
+      <section class="panel" style="margin-top: 24px; border-radius: 20px; border-right: 4px solid var(--green);">
+        <div class="section-head" style="border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+          <h2 style="font-size: 20px; font-weight: 800;"><img src="svg/discount.png" alt="Promo" style="width:22px;height:22px;vertical-align:middle;margin-left:6px;" /> كود خصم</h2>
+          <span class="badge green-badge" style="font-size: 11px;">Promo Code</span>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <input type="text" id="promoCodeInput" placeholder="أدخل كود الخصم..." style="flex: 1; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel-soft); color: var(--text); font-size: 14px; outline: none; font-family: monospace; letter-spacing: 2px; text-transform: uppercase;" />
+          <button class="btn btn-primary" onclick="applyPromoCode()" style="white-space: nowrap; flex-shrink: 0;">تطبيق</button>
+        </div>
+        <div id="promoMessageBox" class="feedback-box" style="display:none; margin-top:12px; text-align: center; font-weight: bold; border-radius: 12px; padding: 12px;"></div>
+      </section>
+    <!-- Pricing Packages Section -->
+    <section class="panel" style="border-radius: 20px;">
+      <div class="section-head" style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 24px;">
+        <div>
+          <h2 style="font-size: 22px; font-weight: 800;">اختر باقتك المفضلة</h2>
+          <p style="font-size: 14px; color: var(--muted); margin-top: 4px;">اختر العرض المناسب لأهدافك الرياضية والمتابعة</p>
+        </div>
+        <span class="badge green-badge" style="font-size: 11px;">Packages</span>
+      </div>
+
+      <div id="subscriptionPackagesGrid" class="pricing-grid"></div>
+
+      <div id="subscriptionMessageBox" class="feedback-box" style="display:none; margin-top:24px; text-align: center; font-weight: bold; border-radius: 12px; padding: 16px;"></div>
+    </section>
+  </main>
+
+
+  // Cash Payment
+  async function initCashPayment() {
+    try {
+      const M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI) return;
+      const me = await M3DLAPI.fetch('/auth/me');
+      const gymLinks = me.traineeProfile?.gymLinks || [];
+      const isPartnerGym = gymLinks.some(link => link.gym?.isPartner === true);
+      if (isPartnerGym) {
+        document.getElementById('cashPaymentSection').style.display = 'block';
+      }
+    } catch (e) {
+      // Not a partner gym, hide cash option
+    }
+  }
+
+  // Check for existing cash payment status on page load
+  async function checkCashPaymentStatus() {
+    try {
+      const M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI) return;
+      const data = await M3DLAPI.fetch('/payments/cash/status');
+      if (data && data.status === 'pending') {
+        const statusDisplay = document.getElementById('cashPaymentStatusDisplay');
+        const cashBtn = document.getElementById('cashPaymentBtn');
+        if (statusDisplay) {
+          statusDisplay.style.display = 'block';
+          statusDisplay.style.background = '#fef3c7';
+          statusDisplay.style.color = '#92400e';
+          statusDisplay.style.border = '1px solid #fde68a';
+          statusDisplay.innerHTML = '<img src="svg/timer.png" alt="timer" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> في انتظار موافقة المالك';
+        }
+        if (cashBtn) {
+          cashBtn.disabled = true;
+          cashBtn.textContent = 'بانتظار الموافقة';
+        }
+      }
+    } catch (e) {
+      // No pending payment
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    initCashPayment();
+    checkCashPaymentStatus();
+    var cashBtn = document.getElementById('cashPaymentBtn');
+    if (cashBtn) {
+      cashBtn.addEventListener('click', async function() {
+        var msgBox = document.getElementById('cashPaymentMessage');
+        cashBtn.disabled = true;
+        cashBtn.textContent = 'جاري التأكيد...';
+        msgBox.style.display = 'none';
+        try {
+          var M3DLAPI = window.M3DLAPI;
+          if (!M3DLAPI) throw new Error('يجب تسجيل الدخول');
+          var result = await M3DLAPI.fetch('/payments/cash', { method: 'POST' });
+          msgBox.style.display = 'block';
+          msgBox.style.background = '#dcfce7';
+          msgBox.style.color = '#166534';
+          msgBox.innerHTML = '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم إنشاء طلب الدفع النقدي بنجاح. الاشتراك سيبقى غير نشط حتى موافقة المالك.';
+          cashBtn.textContent = 'تم التأكيد ✓';
+          // Show pending status
+          var statusDisplay = document.getElementById('cashPaymentStatusDisplay');
+          if (statusDisplay) {
+            statusDisplay.style.display = 'block';
+            statusDisplay.style.background = '#fef3c7';
+            statusDisplay.style.color = '#92400e';
+            statusDisplay.style.border = '1px solid #fde68a';
+            statusDisplay.innerHTML = '<img src="svg/timer.png" alt="timer" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> في انتظار موافقة المالك';
+          }
+        } catch (err) {
+          msgBox.style.display = 'block';
+          msgBox.style.background = '#fee2e2';
+          msgBox.style.color = '#991b1b';
+          msgBox.innerHTML = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل إنشاء طلب الدفع');
+          cashBtn.disabled = false;
+          cashBtn.textContent = 'تأكيد الدفع نقداً';
+        }
+      });
+    }
+  });
+
+  // Promo Code
+  async function applyPromoCode() {
+    var code = document.getElementById('promoCodeInput').value.trim();
+    var msgBox = document.getElementById('promoMessageBox');
+    if (!code) {
+      msgBox.style.display = 'block';
+      msgBox.innerHTML = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> يرجى إدخال كود الخصم';
+      msgBox.style.background = '#fee2e2';
+      msgBox.style.color = '#991b1b';
+      return;
+    }
+    try {
+      var M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI) {
+        msgBox.innerHTML = '<img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> يرجى تسجيل الدخول أولاً';
+        msgBox.style.display = 'block';
+        return;
+      }
+      var result = await M3DLAPI.fetch('/subscriptions/apply-promo?code=' + encodeURIComponent(code));
+      if (result && result.success) {
+        msgBox.style.display = 'block';
+        msgBox.innerHTML = '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (result.message || 'تم تطبيق كود الخصم بنجاح!');
+        msgBox.style.background = '#dcfce7';
+        msgBox.style.color = '#166534';
+        if (result.discountPercent) {
+          document.getElementById('promoCodeInput').value = '';
+        }
+      } else {
+        msgBox.style.display = 'block';
+        msgBox.innerHTML = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + ((result && result.message) || 'كود خصم غير صالح');
+        msgBox.style.background = '#fee2e2';
+        msgBox.style.color = '#991b1b';
+      }
+    } catch (e) {
+      msgBox.style.display = 'block';
+      msgBox.innerHTML = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (e.message || 'حدث خطأ أثناء التحقق من الكود');
+      msgBox.style.background = '#fee2e2';
+      msgBox.style.color = '#991b1b';
+    }
+  }
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

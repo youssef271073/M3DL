@@ -1,0 +1,49 @@
+{
+  "name": "m3dl-backend",
+  "version": "2.0.0",
+  "description": "معضل Backend API - Production Ready",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:seed": "node prisma/seed-exercise.js",
+    "db:studio": "prisma studio"
+  },
+  "keywords": [
+    "gym",
+    "fitness",
+    "api",
+    "workout"
+  ],
+  "author": "معضل Team",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@sentry/node": "^10.72.0",
+    "@sentry/profiling-node": "^10.72.0",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "@supabase/supabase-js": "^2.0.0",
+    "@upstash/redis": "^1.38.3",
+    "axios": "^1.17.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.2.0",
+    "ioredis": "^6.0.0",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.8.3",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^6.19.3",
+    "socket.io-client": "^4.8.3"
+  }
+}

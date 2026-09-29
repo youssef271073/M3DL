@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - إدارة الكوتشز</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    :root {
+      --surface: var(--panel);
+      --border-light: var(--border);
+      --space-lg: 24px;
+      --space-md: 16px;
+      --space-sm: 12px;
+      --space-xs: 8px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition-base: var(--transition-normal);
+      --font-size-base: 16px;
+      --font-size-sm: 14px;
+      --font-size-xs: 12px;
+      --text-secondary: var(--muted);
+      --bg: #f8fafc;
+    }
+
+    body.dark-mode { --border-light: var(--border); }
+
+    .coach-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      border: 1px solid var(--border-light);
+      margin-bottom: var(--space-md);
+      transition: all var(--transition-base);
+      animation: fadeInUp 0.4s ease-out both;
+    }
+    .coach-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .coach-header { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
+    .coach-avatar { width: 56px; height: 56px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--secondary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 24px; color: white; flex-shrink: 0; }
+    .coach-info h3 { font-size: var(--font-size-base); font-weight: var(--font-weight-bold); margin-bottom: 2px; color: var(--text); }
+    .coach-info p { font-size: var(--font-size-sm); color: var(--text-secondary); }
+    .coach-meta { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
+    .coach-meta-item { display: flex; align-items: center; gap: 4px; font-size: var(--font-size-xs); color: var(--text-secondary); background: var(--bg); padding: 4px 10px; border-radius: var(--radius-full); }
+    body.dark-mode .coach-meta-item { background: rgba(255,255,255,0.05); }
+    .coach-actions { display: flex; gap: var(--space-sm); }
+    .coach-actions .btn { flex: 1; }
+
+    .stat-card.clickable { cursor: pointer; transition: all 0.2s; }
+    .stat-card.clickable:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .stat-card.clickable.active { border: 2px solid var(--primary); }
+
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filter-pill { padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; font-size: 13px; transition: all 0.2s; }
+    .filter-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .filter-pill:hover { border-color: var(--primary); }
+
+    .bulk-bar { display: none; position: sticky; bottom: 0; background: var(--panel); border-top: 2px solid var(--primary); padding: 12px 16px; z-index: 100; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .bulk-bar.visible { display: flex; }
+    .coach-checkbox { width: 20px; height: 20px; cursor: pointer; margin-left: 8px; }
+    .select-all-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+  </style>
+<base target="_blank">
+</head>
+<body class="owner-page" data-m3dl-page="owner-coaches">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+
+    <section class="page-header">
+      <h1>إدارة الكوتشز</h1>
+      <a href="coach-form.html" class="btn btn-primary"><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة كوتش</a>
+    </section>
+
+    <!-- Dashboard Cards -->
+    <section class="stats-grid" id="statsGrid">
+      <div class="stat-card clickable active" data-filter="all" onclick="filterCoaches('all')">
+        <div class="stat-icon blue"><img src="svg/trainee.png" alt="People" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+        <div class="stat-label">إجمالي الكوتشز</div>
+        <div class="stat-value" id="totalCoaches">--</div>
+      </div>
+      <div class="stat-card clickable" data-filter="volunteer" onclick="filterCoaches('volunteer')">
+        <div class="stat-icon purple"><img src="svg/coaches.png" alt="coaches" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <div class="stat-label">المتطوعين</div>
+        <div class="stat-value" id="volunteerCoaches">--</div>
+      </div>
+      <div class="stat-card clickable" data-filter="assigned" onclick="filterCoaches('assigned')">
+        <div class="stat-icon green"><span style="display:inline-block;width:10px;height:10px;background:#22c55e;border-radius:50%;vertical-align:middle;margin-left:3px;"></span></div>
+        <div class="stat-label">المعينين</div>
+        <div class="stat-value" id="assignedCoaches">--</div>
+      </div>
+      <div class="stat-card clickable" data-filter="featured" onclick="filterCoaches('featured')">
+        <div class="stat-icon amber"><img src="svg/best.png" alt="Featured" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+        <div class="stat-label">المميزين</div>
+        <div class="stat-value" id="featuredCoaches">--</div>
+      </div>
+      <div class="stat-card clickable" data-filter="inactive" onclick="filterCoaches('inactive')">
+        <div class="stat-icon red"><span style="display:inline-block;width:10px;height:10px;background:#ef4444;border-radius:50%;vertical-align:middle;margin-left:3px;"></span></div>
+        <div class="stat-label">غير النشطين</div>
+        <div class="stat-value" id="inactiveCoaches">--</div>
+      </div>
+    </section>
+
+    <!-- Filters -->
+    <section class="content-section">
+      <div class="section-head">
+        <h2>تصفية الكوتشز</h2>
+        <span class="badge badge-blue">Filters</span>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-pill active" data-filter="all" onclick="filterCoaches('all')">الكل</button>
+        <button class="filter-pill" data-filter="volunteer" onclick="filterCoaches('volunteer')">متطوع</button>
+        <button class="filter-pill" data-filter="featured" onclick="filterCoaches('featured')">مميز</button>
+        <button class="filter-pill" data-filter="verified" onclick="filterCoaches('verified')">معتمد</button>
+        <button class="filter-pill" data-filter="inactive" onclick="filterCoaches('inactive')">غير نشط</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <select id="experienceFilter" onchange="applyFilters()" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);">
+          <option value="">كل الخبرات</option>
+          <option value="0-1">أقل من سنة</option>
+          <option value="1-3">1-3 سنوات</option>
+          <option value="3-5">3-5 سنوات</option>
+          <option value="5+">5+ سنوات</option>
+        </select>
+        <select id="verificationFilter" onchange="applyFilters()" style="padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:var(--panel);">
+          <option value="">كل الحالات</option>
+          <option value="verified">معتمد</option>
+          <option value="unverified">غير معتمد</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Coaches List -->
+    <section class="content-section">
+      <div class="section-head">
+        <h2>قائمة الكوتشز</h2>
+        <span class="badge badge-blue" id="coachesCount">0</span>
+      </div>
+
+      <!-- Select All -->
+      <div class="select-all-row">
+        <input type="checkbox" class="coach-checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()" />
+        <span>تحديد الكل</span>
+        <span style="font-size:0.85rem;color:var(--text-secondary);" id="selectedCount">0 مختار</span>
+      </div>
+
+      <div id="coachesList">
+        <div class="empty-state">
+          <div class="empty-state-icon"><img src="svg/exercise.png" alt="Exercise" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+          <div class="empty-state-title">جاري تحميل الكوتشز...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bulk Action Bar -->
+    <div class="bulk-bar" id="bulkBar">
+      <span style="font-weight:700;font-size:14px;" id="bulkCount">0 مختار</span>
+      <button class="btn btn-sm btn-warning" onclick="bulkAction('suspend')">تعليق</button>
+      <button class="btn btn-sm btn-success" onclick="bulkAction('reactivate')">إعادة تفعيل</button>
+      <button class="btn btn-sm btn-primary" onclick="bulkAction('assignGym')">تعيين لجيم</button>
+      <button class="btn btn-sm btn-danger" onclick="bulkAction('removeGym')">إزالة من جيم</button>
+      <button class="btn btn-sm btn-outline" onclick="clearSelection()">إلغاء</button>
+    </div>
+
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+
+  <script>
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    function getToken() {
+      return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+    }
+
+    async function apiFetch(path, options) {
+      var token = getToken();
+      var opts = options || {};
+      opts.headers = opts.headers || {};
+      opts.headers['Content-Type'] = 'application/json';
+      opts.headers['Accept'] = 'application/json';
+      if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+      try {
+        var res = await fetch('http://localhost:5000/api' + path, opts);
+        var body = await res.json().catch(function() { return {}; });
+        return body.data !== undefined ? body.data : body;
+      } catch (e) {
+        console.error('API error:', e);
+        return null;
+      }
+    }
+
+    var allCoaches = [];
+    var filteredCoaches = [];
+    var selectedCoachIds = [];
+    var currentFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      await loadCoaches();
+    });
+
+    async function loadCoaches() {
+      try {
+        var gym = await apiFetch('/gyms');
+        var primaryGym = Array.isArray(gym) ? gym[0] : gym;
+        if (!primaryGym) {
+          document.getElementById('coachesList').innerHTML = '<div class="empty-state"><div class="empty-state-title">لا يوجد جيم</div></div>';
+          return;
+        }
+        var gymDetail = await apiFetch('/gyms/' + primaryGym.id);
+        var coaches = gymDetail?.coaches || [];
+
+        allCoaches = coaches.map(function(link) {
+          var c = link.coach?.user || {};
+          var cp = link.coach || {};
+          return {
+            id: c.id,
+            name: c.name || 'غير معروف',
+            email: c.email || '',
+            specialization: cp.specialization || '',
+            yearsOfExperience: cp.yearsOfExperience || 0,
+            verifiedCoach: cp.verifiedCoach || false,
+            featuredVolunteer: cp.featuredVolunteer || false,
+            coachType: cp.coachType || 'gym_coach',
+            gymId: link.gymId,
+            gymName: link.gym?.name || '',
+            linkedAt: link.createdAt,
+            isActive: link.isActive !== false,
+          };
+        });
+
+        updateStats();
+        applyFilters();
+      } catch (e) {
+        console.error('Failed to load coaches:', e);
+        document.getElementById('coachesList').innerHTML = '<div class="empty-state"><div class="empty-state-title">تعذر تحميل الكوتشز</div></div>';
+      }
+    }
+
+    function updateStats() {
+      var total = allCoaches.length;
+      var volunteer = allCoaches.filter(function(c) { return c.coachType === 'volunteer' || c.featuredVolunteer; }).length;
+      var assigned = allCoaches.filter(function(c) { return c.coachType === 'gym_coach' || c.gymId; }).length;
+      var featured = allCoaches.filter(function(c) { return c.featuredVolunteer; }).length;
+      var inactive = allCoaches.filter(function(c) { return !c.isActive; }).length;
+
+      document.getElementById('totalCoaches').textContent = total;
+      document.getElementById('volunteerCoaches').textContent = volunteer;
+      document.getElementById('assignedCoaches').textContent = assigned;
+      document.getElementById('featuredCoaches').textContent = featured;
+      document.getElementById('inactiveCoaches').textContent = inactive;
+    }
+
+    function filterCoaches(filter) {
+      currentFilter = filter;
+      // Update stat cards
+      document.querySelectorAll('.stat-card.clickable').forEach(function(c) {
+        c.classList.toggle('active', c.dataset.filter === filter);
+      });
+      // Update filter pills
+      document.querySelectorAll('.filter-pill').forEach(function(p) {
+        p.classList.toggle('active', p.dataset.filter === filter);
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      var expFilter = document.getElementById('experienceFilter').value;
+      var verFilter = document.getElementById('verificationFilter').value;
+
+      filteredCoaches = allCoaches.filter(function(c) {
+        // Main filter
+        if (currentFilter === 'volunteer' && c.coachType !== 'volunteer' && !c.featuredVolunteer) return false;
+        if (currentFilter === 'featured' && !c.featuredVolunteer) return false;
+        if (currentFilter === 'verified' && !c.verifiedCoach) return false;
+        if (currentFilter === 'inactive' && c.isActive) return false;
+        if (currentFilter === 'assigned' && c.coachType !== 'gym_coach') return false;
+
+        // Experience filter
+        if (expFilter) {
+          var exp = c.yearsOfExperience || 0;
+          if (expFilter === '0-1' && exp >= 1) return false;
+          if (expFilter === '1-3' && (exp < 1 || exp > 3)) return false;
+          if (expFilter === '3-5' && (exp < 3 || exp > 5)) return false;
+          if (expFilter === '5+' && exp < 5) return false;
+        }
+
+        // Verification filter
+        if (verFilter === 'verified' && !c.verifiedCoach) return false;
+        if (verFilter === 'unverified' && c.verifiedCoach) return false;
+
+        return true;
+      });
+
+      renderCoaches();
+    }
+
+    function renderCoaches() {
+      var container = document.getElementById('coachesList');
+      document.getElementById('coachesCount').textContent = filteredCoaches.length;
+
+      if (!filteredCoaches.length) {
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-title">لا يوجد كوتشز</div><div class="empty-state-text">لا يوجد كوتشز مطابقين للفلتر</div></div>';
+        return;
+      }
+
+      container.innerHTML = filteredCoaches.map(function(c) {
+        var isSelected = selectedCoachIds.indexOf(c.id) !== -1;
+        var metaItems = [];
+        if (c.specialization) metaItems.push('<span class="coach-meta-item">' + c.specialization + '</span>');
+        if (c.yearsOfExperience) metaItems.push('<span class="coach-meta-item">' + c.yearsOfExperience + ' سنوات</span>');
+        if (c.verifiedCoach) metaItems.push('<span class="coach-meta-item" style="color:#22c55e;">✓ معتمد</span>');
+        if (c.featuredVolunteer) metaItems.push('<span class="coach-meta-item" style="color:#f59e0b;">★ مميز</span>');
+        if (c.gymName) metaItems.push('<span class="coach-meta-item">' + c.gymName + '</span>');
+        if (!c.isActive) metaItems.push('<span class="coach-meta-item" style="color:#ef4444;">غير نشط</span>');
+
+        var avatar = (c.name || 'ك').charAt(0);
+        return '<div class="coach-card" data-coach-id="' + c.id + '">' +
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
+          '<input type="checkbox" class="coach-checkbox" data-coach-id="' + c.id + '" ' + (isSelected ? 'checked' : '') + ' onchange="toggleCoach(\'' + c.id + '\')" />' +
+          '<div class="coach-header" style="flex:1;margin-bottom:0;cursor:pointer;" onclick="window.location.href=\'coach-profile.html?id=' + c.id + '\'">' +
+          '<div class="coach-avatar">' + avatar + '</div>' +
+          '<div class="coach-info"><h3>' + c.name + '</h3><p>' + (c.email || '') + '</p></div></div></div>' +
+          '<div class="coach-meta">' + metaItems.join('') + '</div>' +
+          '<div class="coach-actions">' +
+          '<a href="coach-profile.html?id=' + c.id + '" class="btn btn-sm btn-primary">الملف الشخصي</a>' +
+          '</div></div>';
+      }).join('');
+
+      updateBulkBar();
+    }
+
+    function toggleCoach(coachId) {
+      var idx = selectedCoachIds.indexOf(coachId);
+      if (idx === -1) {
+        selectedCoachIds.push(coachId);
+      } else {
+        selectedCoachIds.splice(idx, 1);
+      }
+      updateBulkBar();
+    }
+
+    function toggleSelectAll() {
+      var checked = document.getElementById('selectAllCheckbox').checked;
+      if (checked) {
+        selectedCoachIds = filteredCoaches.map(function(c) { return c.id; });
+      } else {
+        selectedCoachIds = [];
+      }
+      // Update all checkboxes
+      document.querySelectorAll('.coach-checkbox[data-coach-id]').forEach(function(cb) {
+        cb.checked = checked;
+      });
+      updateBulkBar();
+    }
+
+    function updateBulkBar() {
+      var bar = document.getElementById('bulkBar');
+      var count = selectedCoachIds.length;
+      document.getElementById('bulkCount').textContent = count + ' مختار';
+      document.getElementById('selectedCount').textContent = count + ' مختار';
+      if (count > 0) {
+        bar.classList.add('visible');
+      } else {
+        bar.classList.remove('visible');
+      }
+    }
+
+    function clearSelection() {
+      selectedCoachIds = [];
+      document.querySelectorAll('.coach-checkbox[data-coach-id]').forEach(function(cb) { cb.checked = false; });
+      document.getElementById('selectAllCheckbox').checked = false;
+      updateBulkBar();
+    }
+
+    async function bulkAction(action) {
+      if (!selectedCoachIds.length) {
+        showToast('اختر كوتشز أولاً', 'warning');
+        return;
+      }
+
+      if (action === 'suspend') {
+        if (!confirm('هل أنت متأكد من تعليق ' + selectedCoachIds.length + ' كوتش؟')) return;
+        for (var i = 0; i < selectedCoachIds.length; i++) {
+          await apiFetch('/owner/actions/coach-status', {
+            method: 'PUT',
+            body: JSON.stringify({ coachId: selectedCoachIds[i], status: 'suspended' })
+          }).catch(function() {});
+        }
+        showToast('تم تعليق ' + selectedCoachIds.length + ' كوتش', 'success');
+      } else if (action === 'reactivate') {
+        if (!confirm('هل أنت متأكد من إعادة تفعيل ' + selectedCoachIds.length + ' كوتش؟')) return;
+        for (var i = 0; i < selectedCoachIds.length; i++) {
+          await apiFetch('/owner/actions/coach-status', {
+            method: 'PUT',
+            body: JSON.stringify({ coachId: selectedCoachIds[i], status: 'active' })
+          }).catch(function() {});
+        }
+        showToast('تم إعادة تفعيل ' + selectedCoachIds.length + ' كوتش', 'success');
+      } else if (action === 'assignGym') {
+        var gymId = prompt('أدخل معرف الجيم:');
+        if (!gymId) return;
+        for (var i = 0; i < selectedCoachIds.length; i++) {
+          await apiFetch('/gym/coaches/link', {
+            method: 'POST',
+            body: JSON.stringify({ coachId: selectedCoachIds[i], gymId: gymId })
+          }).catch(function() {});
+        }
+        showToast('تم تعيين الكوتشز للجيم', 'success');
+      } else if (action === 'removeGym') {
+        if (!confirm('هل أنت متأكد من إزالة ' + selectedCoachIds.length + ' كوتش من الجيم؟')) return;
+        for (var i = 0; i < selectedCoachIds.length; i++) {
+          await apiFetch('/gym/coaches/unlink', {
+            method: 'POST',
+            body: JSON.stringify({ coachId: selectedCoachIds[i] })
+          }).catch(function() {});
+        }
+        showToast('تم إزالة الكوتشز من الجيم', 'success');
+      }
+
+      clearSelection();
+      await loadCoaches();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل Trainee - الإعدادات</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .settings-section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .settings-section h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .settings-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+    .settings-row .label {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .settings-row .description {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .toggle-switch {
+      position: relative;
+      width: 52px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--border);
+      border-radius: 99px;
+      transition: 0.3s;
+    }
+    .toggle-slider:before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--primary);
+    }
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+    .water-goal-input {
+      width: 80px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      text-align: center;
+    }
+    .profile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .profile-form .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .profile-form .form-group label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .profile-form .form-group input,
+    .profile-form .form-group select {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .profile-form .form-group input:focus,
+    .profile-form .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .save-btn {
+      padding: 14px 32px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .save-btn:hover { opacity: 0.9; }
+    .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .message-box {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+    .message-box.success {
+      background: #d1fae5;
+      color: #065f46;
+      display: block;
+    }
+    .message-box.error {
+      background: #fee2e2;
+      color: #991b1b;
+      display: block;
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-myacc">
+  <main class="page-container">
+    <section class="hero-section">
+      <div>
+        <h1><img src="svg/setting.png" alt="setting" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الإعدادات</h1>
+        <p>إدارة حسابك وتفضيلات التطبيق</p>
+      </div>
+    </section>
+
+    <!-- Profile Settings -->
+    <section class="settings-section">
+      <h2><img src="svg/trainee.png" alt="trainee" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الملف الشخصي</h2>
+      <div class="profile-form">
+        <div class="form-group">
+          <label>الاسم</label>
+          <input type="text" id="nameInput" placeholder="الاسم الكامل" />
+        </div>
+        <div class="form-group">
+          <label>العمر</label>
+          <input type="number" id="ageInput" placeholder="العمر" />
+        </div>
+        <div class="form-group">
+          <label>الطول (سم)</label>
+          <input type="number" id="heightInput" placeholder="الطول" />
+        </div>
+        <div class="form-group">
+          <label>الوزن (كجم)</label>
+          <input type="number" id="weightInput" placeholder="الوزن" />
+        </div>
+        <div class="form-group">
+          <label>الهدف</label>
+          <select id="goalInput">
+            <option value="">اختر الهدف</option>
+            <option value="muscle">بناء عضلات</option>
+            <option value="fat_loss">خسارة دهون</option>
+            <option value="strength">قوة</option>
+            <option value="fitness">لياقة</option>
+          </select>
+        </div>
+        <button class="save-btn" id="saveProfileBtn"><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حفظ البيانات</button>
+        <div id="profileMessageBox" class="message-box"></div>
+      </div>
+    </section>
+
+    <!-- Water Tracking Settings -->
+    <section class="settings-section" id="waterSettingsSection">
+      <h2><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تتبع المياه</h2>
+      <div class="settings-row">
+        <div>
+          <div class="label">تفعيل تتبع المياه</div>
+          <div class="description">إظهار قسم المياه والتذكيرات والتقدم</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="waterTrackingToggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="settings-row" id="waterGoalRow">
+        <div>
+          <div class="label">هدف المياه اليومي</div>
+          <div class="description">الكمية المستهدفة يومياً باللتر</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <input type="number" class="water-goal-input" id="waterGoalInput" min="0.5" max="10" step="0.5" value="3.0" />
+          <span style="font-size:14px;color:var(--muted);">لتر</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="label">تذكير المياه</div>
+          <div class="description">إرسال تذكيرات لشرب المياه</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="reminderToggle" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <button class="save-btn" id="saveWaterSettingsBtn" style="margin-top:16px;"><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حفظ إعدادات المياه</button>
+      <div id="waterMessageBox" class="message-box"></div>
+    </section>
+
+    <!-- Account Info -->
+    <section class="settings-section">
+      <h2><img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> معلومات الحساب</h2>
+      <div class="settings-row">
+        <div>
+          <div class="label">حالة الخطة</div>
+        </div>
+        <span id="statusPlan" style="font-weight:600;">--</span>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="label">حالة الحساب</div>
+        </div>
+        <span id="statusAccount" style="font-weight:600;">--</span>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="label">إجمالي التمارين المسجلة</div>
+        </div>
+        <span id="summaryExercises" style="font-weight:600;">--</span>
+      </div>
+    <!-- M3DL Tips Widget (Bottom Card with ℹ️ icon) -->
+    <section class="settings-section" style="background: linear-gradient(135deg, rgba(37,99,235,0.06), rgba(56,189,248,0.04)); border: 1px solid rgba(37,99,235,0.2); cursor: pointer;" onclick="if(window.m3dlTips) window.m3dlTips.openTipsExplorerModal()">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:40px; height:40px; border-radius:12px; background:var(--primary); color:white; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800; flex-shrink:0;">ℹ️</div>
+          <div>
+            <h3 style="font-size:16px; font-weight:800; color:var(--text); margin:0 0 2px 0;">نصائح من معضل</h3>
+            <div style="font-size:13px; color:var(--text-secondary);">إرشادات التغذية والتمارين والتعافي المحدثة من فريق معضل</div>
+          </div>
+        </div>
+        <div style="font-size:13px; font-weight:700; color:var(--primary); display:flex; align-items:center; gap:4px;">
+          تصفح النصائح 👈
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/m3dl-tips.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    // Water settings management
+    document.addEventListener('DOMContentLoaded', async () => {
+      const API = () => window.M3DLAPI;
+      if (!API().requireAuth('trainee')) return;
+
+      // Load water settings
+      try {
+        const settings = await API().fetch('/trainee/settings');
+        document.getElementById('waterTrackingToggle').checked = settings.waterTrackingEnabled !== false;
+        document.getElementById('waterGoalInput').value = settings.waterGoalL || 3.0;
+        document.getElementById('reminderToggle').checked = settings.reminderEnabled !== false;
+      } catch (e) {
+        console.error('Failed to load settings:', e);
+      }
+
+      // Save water settings
+      document.getElementById('saveWaterSettingsBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('saveWaterSettingsBtn');
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          await API().fetch('/trainee/settings', {
+            method: 'PUT',
+            body: JSON.stringify({
+              waterTrackingEnabled: document.getElementById('waterTrackingToggle').checked,
+              waterGoalL: parseFloat(document.getElementById('waterGoalInput').value) || 3.0,
+              reminderEnabled: document.getElementById('reminderToggle').checked,
+            }),
+          });
+          const box = document.getElementById('waterMessageBox');
+          box.textContent = '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم حفظ إعدادات المياه';
+          box.className = 'message-box success';
+        } catch (err) {
+          const box = document.getElementById('waterMessageBox');
+          box.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل الحفظ');
+          box.className = 'message-box error';
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '<img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حفظ إعدادات المياه';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

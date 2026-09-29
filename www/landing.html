@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3DL — المنصة المتكاملة لإدارة الجيم والتدريب</title>
+  <style>
+    :root {
+      --bg: #08101f;
+      --surface: rgba(255, 255, 255, 0.05);
+      --surface-hover: rgba(255, 255, 255, 0.08);
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.7);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-hover: rgba(255, 255, 255, 0.2);
+      --accent-green: #16a34a;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Header & Navigation */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(8, 16, 31, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-container {
+      max-width: 1200px; margin: 0 auto;
+      padding: 16px 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; color: #fff; }
+    .brand span { color: var(--primary-light); }
+    
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links button {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      padding: 8px 0; border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .nav-links button:hover, .nav-links button.active {
+      color: #fff; border-bottom-color: var(--primary-light);
+    }
+
+    .btn-cta {
+      background: var(--primary); color: #fff;
+      padding: 10px 22px; border-radius: 99px;
+      font-weight: 700; font-size: 14px;
+      transition: all 0.2s ease;
+    }
+    .btn-cta:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+    /* Main Container & Tab System */
+    main { max-width: 1200px; margin: 40px auto; padding: 0 24px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+    /* Hero Unit */
+    .hero-section { text-align: center; margin: 40px 0 60px; }
+    .hero-tag {
+      display: inline-block; background: rgba(37, 99, 235, 0.15);
+      color: var(--primary-light); padding: 6px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; margin-bottom: 20px;
+    }
+    .hero-title { font-size: 46px; font-weight: 900; line-height: 1.2; margin-bottom: 16px; }
+    .hero-desc { font-size: 18px; color: var(--text-muted); max-width: 700px; margin: 0 auto 32px; }
+
+    /* Grid Layouts */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 24px; }
+
+    /* Clean Card System */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      transition: all 0.2s ease;
+    }
+    .card:hover { border-color: var(--border-hover); background: var(--surface-hover); }
+    .card-title { font-size: 20px; font-weight: 800; margin-bottom: 12px; }
+    .card-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+
+    /* Pricing Cards */
+    .price-tag { font-size: 38px; font-weight: 900; margin: 16px 0; color: #fff; }
+    .price-tag span { font-size: 14px; color: var(--text-muted); font-weight: 400; }
+    .feature-list { list-style: none; margin: 24px 0; }
+    .feature-list li { padding: 8px 0; font-size: 14px; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+    /* Clean Forms */
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #fff; }
+    .form-control {
+      width: 100%; padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px; color: #fff; outline: none;
+      font-size: 14px; transition: border-color 0.2s;
+    }
+    .form-control:focus { border-color: var(--primary-light); }
+
+    /* Transformations Gallery (2 Before & 2 After) */
+    .transform-container {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 16px;
+    }
+    .transform-item {
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px; text-align: center;
+    }
+    .transform-item img { width: 100%; height: 100px; object-fit: cover; border-radius: 6px; }
+    .transform-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-weight: 700; }
+
+    /* Buttons */
+    .btn-submit {
+      background: var(--primary); color: #fff; border: none;
+      padding: 14px 28px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      width: 100%; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-submit:hover { background: var(--primary-light); }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 768px) {
+      .hero-title { font-size: 32px; }
+      .transform-container { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">M3DL <span>(معضل)</span></div>
+      <div class="nav-links">
+        <button class="active" onclick="showTab('home')">الرئيسية</button>
+        <button onclick="showTab('pricing')">التسعير والباقات</button>
+        <button onclick="showTab('coaches')">الكباتن والمتطوعين</button>
+        <button onclick="showTab('register')">تسجيل الكوتش</button>
+        <button onclick="showTab('trainees')">بوابة اللاعب</button>
+      </div>
+      <a href="#download" onclick="showTab('download')" class="btn-cta">تحميل التطبيق</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- TAB 1: HOME (الرئيسية والحلول) -->
+    <div id="tab-home" class="tab-content active">
+      <div class="hero-section">
+        <div class="hero-tag">المنصة الشاملة لإدارة الجيم والتدريب</div>
+        <h1 class="hero-title">المنظومة الرقمية التي تجمع صاحب الجيم، الكوتش، والمتدرب</h1>
+        <p class="hero-desc">حلول ذكية لأتمتة المالية ومتابعة الاشتراكات بدعم الدفع المحلي (فودافون كاش و InstaPay)، وتتبع دقيق للتمارين والتغذية.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title" style="color: #ef4444;">المشكلة والتحدي</div>
+          <p class="card-subtitle">الاعتماد على الدفاتر الورقية والواتساب يسبب تسرب في الاشتراكات وعدم دقة في المالية وتشتت المتدربين.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color: #22c55e;">الحل المالي والتشغيلي</div>
+          <p class="card-subtitle">أتمتة كاملة للاشتراكات والتحصيل المالي والرقابة الفورية على الفروع لمنع الاختلاس والتلاعب.</p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color: #3b82f6;">التدريب المستمر والالتزام</div>
+          <p class="card-subtitle">تتبع الأحمال التدريبية (Progressive Overload)، الدايت، والـ Streaks لمنع تسرب المتدربين.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PRICING (استراتيجية التسعير النظيفة) -->
+    <div id="tab-pricing" class="tab-content">
+      <div class="hero-section">
+        <h1 class="hero-title">خطط التسعير الواضحة</h1>
+        <p class="hero-desc">خيارات مرنة مصممة خصيصاً لخدمة الجيمات المستقلة والسلاسل الكبيرة والمدربين.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="border-color: var(--primary-light);">
+          <span style="font-size: 12px; background: rgba(34,197,94,0.2); color: #86efac; padding: 4px 12px; border-radius: 99px; font-weight: 700;">مجاني للأبد</span>
+          <div class="card-title" style="margin-top: 12px;">الجيم (فرع واحد)</div>
+          <div class="price-tag">0 <span>ج.م / شهرياً</span></div>
+          <p class="card-subtitle">صُممت خصيصاً للجيمات والصالات الرياضية المكونة من فرع واحد بدون أي تكاليف مخفية.</p>
+          <ul class="feature-list">
+            <li>عدد متدربين وكوتشز غير محدود</li>
+            <li>أتمتة المالية ومتابعة الكاونتر</li>
+            <li>إدارة الأجهزة والمعدات والصيانة</li>
+            <li>دعم تحويل فودافون كاش و InstaPay</li>
+            <li>تطبيق جوال لكافة الأعضاء</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">سلاسل الجيمات (فروع متعددة)</div>
+          <div class="price-tag">7,000 <span>ج.م / شهرياً لكل فرع</span></div>
+          <p class="card-subtitle">للسلاسل الرياضية التي تمتلك فرعين أو أكثر لربط وإدارة الفروع مركزياً.</p>
+          <ul class="feature-list">
+            <li>جميع ميزات باقة الفرع المجاني</li>
+            <li>ربط وتحكم مركزي بين كافة الفروع</li>
+            <li>منع التلاعب بالاختراقات والرقابة اللحظية</li>
+            <li>تطبيق مخصص باسم وهوية الجيم</li>
+            <li>مدير حساب ودعم فني مخصص 24/7</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">الكوتشز والمتدربين الأفراد</div>
+          <div class="price-tag">مجاني <span>مع ميزات Premium</span></div>
+          <p class="card-subtitle">للمدربين الأونلاين والأفراد الراغبين بالتطور والمتابعة المستمرة.</p>
+          <ul class="feature-list">
+            <li>للكوتش: إدارة حتى 5 متدربين مجاناً</li>
+            <li>للمتدرب: تتبع التمارين والدايت مجاناً</li>
+            <li>نظام الـ Streaks ولوحة المتصدرين</li>
+            <li>ميزات AI متقدمة لاقتراح الأحمال والوجبات</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: COACHES DIRECTORY (عرض الكباتن وتجارب التحول) -->
+    <div id="tab-coaches" class="tab-content">
+      <div class="hero-section">
+        <h1 class="hero-title">دليل الكباتن والمدربين المتطوعين</h1>
+        <p class="hero-desc">استعرض ملفات الكباتن المعتمدين وتجارب التحول الحقيقية للمتدربين لديهم (2 قبل + 2 بعد).</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">كابتن / محمد علي</div>
+          <div class="card-subtitle">مدرب لياقة بدنية وكمال أجسام — 5 سنوات خبرة (متطوع معتمد)</div>
+          <p style="font-size: 14px; color: var(--text-muted);">متخصص في تصميم البرامج التدريبية المخصصة والزيادة التدريجية للأحمال.</p>
+
+          <div style="margin-top: 16px; font-weight: 700; font-size: 13px;">صور التحول للمتدربين (2 قبل + 2 بعد):</div>
+          <div class="transform-container">
+            <div class="transform-item">
+              <img src="Leg Extension.jpg" alt="" />
+              <div class="transform-label">قبل (1)</div>
+            </div>
+            <div class="transform-item">
+              <img src="Chest Press Machine.webp" alt="" />
+              <div class="transform-label">بعد (1)</div>
+            </div>
+            <div class="transform-item">
+              <img src="Hack Squat.jpg" alt="" />
+              <div class="transform-label">قبل (2)</div>
+            </div>
+            <div class="transform-item">
+              <img src="smith.jpg" alt="" />
+              <div class="transform-label">بعد (2)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">كابتن / سارة أحمد</div>
+          <div class="card-subtitle">أخصائية تغذية رياضية ويوجا — 3 سنوات خبرة (كوتش أونلاين)</div>
+          <p style="font-size: 14px; color: var(--text-muted);">مساعدة المتدربات على تحسين الحرق وإعادة تشكيل الجسم بأفضل الأساليب.</p>
+
+          <div style="margin-top: 16px; font-weight: 700; font-size: 13px;">صور التحول للمتدربين (2 قبل + 2 بعد):</div>
+          <div class="transform-container">
+            <div class="transform-item">
+              <img src="orbitrek.jpg" alt="" />
+              <div class="transform-label">قبل (1)</div>
+            </div>
+            <div class="transform-item">
+              <img src="treadmill.jpg" alt="" />
+              <div class="transform-label">بعد (1)</div>
+            </div>
+            <div class="transform-item">
+              <img src="stair master.jpg" alt="" />
+              <div class="transform-label">قبل (2)</div>
+            </div>
+            <div class="transform-item">
+              <img src="Rope.webp" alt="" />
+              <div class="transform-label">بعد (2)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: REGISTER (استمارة تسجيل الكوتش المتطوع) -->
+    <div id="tab-register" class="tab-content">
+      <div class="hero-section">
+        <h1 class="hero-title">انضم كـ كوتش متطوع</h1>
+        <p class="hero-desc">سجل بياناتك وشهاداتك وسوف تصل مباشرة للسوبر أونر (Super Owner) للمراجعة والتفعيل الظاهر بالموقع.</p>
+      </div>
+
+      <div class="card" style="max-width: 750px; margin: 0 auto;">
+        <form onsubmit="event.preventDefault(); alert('تم إرسال طلبك بنجاح للسوبر أونر! سيتم مراجعة البيانات والشهادات والتفعيل فوراً.');">
+          <div class="form-group">
+            <label>الاسم بالكامل</label>
+            <input type="text" class="form-control" required placeholder="الكابتن / ..." />
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني ورقم الواتساب</label>
+            <input type="text" class="form-control" required placeholder="010... / email@example.com" />
+          </div>
+          <div class="form-group">
+            <label>التخصص وسنوات الخبرة</label>
+            <input type="text" class="form-control" required placeholder="كمال أجسام، فتنس، تغذية..." />
+          </div>
+          <div class="form-group">
+            <label>صور التحول (ارفق 4 صور: 2 قبل + 2 بعد للمتدربين لديك)</label>
+            <input type="file" multiple class="form-control" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label>الشهادات والاعتمادات</label>
+            <textarea class="form-control" rows="3" placeholder="اكتب الشهادات الحاصل عليها..."></textarea>
+          </div>
+          <button type="submit" class="btn-submit">إرسال الطلب للمراجعة</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 5: TRAINEES (بوابة اللاعبين) -->
+    <div id="tab-trainees" class="tab-content">
+      <div class="hero-section">
+        <h1 class="hero-title">بوابة اللاعب والمتدرب</h1>
+        <p class="hero-desc">سواء كنت مشتركاً في جيم شريك أو تتدرب بشكل مستقل أو في المنزل.</p>
+      </div>
+
+      <div class="card" style="max-width: 650px; margin: 0 auto;">
+        <div class="form-group">
+          <label>حالة التدريب الحالية:</label>
+          <select class="form-control">
+            <option>مشترك في جيم شريك بـ M3DL</option>
+            <option>أتدرب بشكل مستقل / جيم غير شريك</option>
+            <option>أتدرب في المنزل (Home Workout)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الهدف الرياضي:</label>
+          <select class="form-control">
+            <option>بناء عضلات (Hypertrophy)</option>
+            <option>خسارة دهون وتخسيس</option>
+            <option>لياقة بدنية عامة</option>
+          </select>
+        </div>
+        <button class="btn-submit" onclick="alert('تم تسجيل هدفك! يمكنك تحميل التطبيق وتوليد جدولك الرياضي الآن.');">تسجيل وابدأ التمارين</button>
+      </div>
+    </div>
+
+    <!-- TAB 6: DOWNLOAD (تحميل التطبيق) -->
+    <div id="tab-download" class="tab-content">
+      <div class="hero-section">
+        <h1 class="hero-title">تحميل تطبيق M3DL (معضل)</h1>
+        <p class="hero-desc">التطبيق متاح الآن لأجهزة الأندرويد، وقريباً على متجر أبل آيفون.</p>
+        <div style="display: flex; justify-content: center; gap: 16px; margin-top: 24px;">
+          <a href="#" class="btn-cta" style="padding: 14px 28px; font-size: 16px;">تحميل لأجهزة Android (Google Play)</a>
+          <span class="btn-cta" style="padding: 14px 28px; font-size: 16px; background: rgba(255,255,255,0.1); color: var(--text-muted); cursor: not-allowed;">App Store (iOS) — قريباً</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.nav-links button').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById('tab-' + tabId).classList.add('active');
+      
+      // Update active nav button
+      const buttons = document.querySelectorAll('.nav-links button');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('onclick').includes(tabId)) {
+          btn.classList.add('active');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

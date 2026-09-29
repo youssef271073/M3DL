@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - طلب المدرب المعلق</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="coach.css">
+  <link rel="stylesheet" href="css/trainee-pending-request.css">
+</head>
+<body class="coach-page" data-m3dl-page="trainee-pending-request">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <h1>⏳ طلبك قيد الانتظار</h1>
+      <p>تم إرسال طلبك للمدرب، سيتم إشعارك فور الرد</p>
+    </div>
+
+    <div class="pending-card">
+      <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=coach_ahmed" alt="المدرب" class="pending-avatar">
+      <div class="pending-coach-name">أحمد محمد</div>
+      <div class="pending-coach-specialty">مدرب لياقة بدنية متخصص في كمال الأجسام</div>
+      <div class="pending-status">
+        <span class="m3dl-spinner"></span>
+        <span>في انتظار الموافقة</span>
+      </div>
+
+      <div class="pending-info">
+        <div class="pending-info-item">
+          <span class="pending-info-label">تاريخ الإرسال</span>
+          <span class="pending-info-value">19 يونيو 2026</span>
+        </div>
+        <div class="pending-info-item">
+          <span class="pending-info-label">نوع الاشتراك</span>
+          <span class="pending-info-value">شهري</span>
+        </div>
+        <div class="pending-info-item">
+          <span class="pending-info-label">السعر</span>
+          <span class="pending-info-value">500 ج.م</span>
+        </div>
+        <div class="pending-info-item">
+          <span class="pending-info-label">المدة المتوقعة</span>
+          <span class="pending-info-value">24-48 ساعة</span>
+        </div>
+      </div>
+
+      <div class="pending-actions">
+        <button class="btn btn-danger" onclick="cancelRequest()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> إلغاء الطلب</button>
+        <a href="coach-browse.html" class="btn btn-outline"><img src="svg/back-button.png" alt="back-button" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تصفح مدربين آخرين</a>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-title">حالة الطلب</div>
+      <div class="timeline-list">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-step">تم إرسال الطلب</div>
+            <div class="timeline-desc">تم إرسال طلبك بنجاح إلى المدرب</div>
+            <div class="timeline-time">19 يونيو 2026 - 10:30 ص</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot pending"></div>
+          <div class="timeline-content">
+            <div class="timeline-step">في انتظار الرد</div>
+            <div class="timeline-desc">المدرب يقوم بمراجعة طلبك حالياً</div>
+            <div class="timeline-time">قيد الانتظار...</div>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot future"></div>
+          <div class="timeline-content">
+            <div class="timeline-step">البدء في التدريب</div>
+            <div class="timeline-desc">بمجرد الموافقة يمكنك البدء في برنامجك التدريبي</div>
+            <div class="timeline-time">قريباً</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast ' + (type || '');
+      const icons = { success: '<img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', error: '<img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', warning: '<img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' };
+      toast.innerHTML = '<span class="toast-icon">' + (icons[type] || '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />') + '</span><span class="toast-message">' + message + '</span>';
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    function cancelRequest() {
+      if (confirm('هل أنت متأكد من إلغاء الطلب؟')) {
+        showToast('تم إلغاء الطلب بنجاح', 'success');
+        setTimeout(() => window.location.href = 'coach-browse.html', 1500);
+      }
+    }
+  </script>
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

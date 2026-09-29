@@ -1,0 +1,401 @@
+/* ============================================
+   EQUIPMENT MANAGEMENT - STYLES
+   ============================================ */
+
+.equipment-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.equipment-page-header h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* ---- Muscle Filter ---- */
+.muscle-filter-bar {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-5);
+  -webkit-overflow-scrolling: touch;
+}
+
+.muscle-filter-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.muscle-filter-chip {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.muscle-filter-chip:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.muscle-filter-chip.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ---- Equipment Grid ---- */
+.equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 480px) {
+  .equipment-grid {
+    gap: var(--space-3);
+  }
+}
+
+/* ---- Equipment Card (Vertical Rectangle) ---- */
+.equipment-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: var(--transition);
+  animation: fadeInUp 0.4s ease both;
+  cursor: pointer;
+  position: relative;
+}
+
+.equipment-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  border-color: var(--primary-light);
+}
+
+.equipment-card:active {
+  transform: scale(0.98);
+}
+
+.equipment-card-image {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Placeholder for equipment image - user will add images */
+.equipment-card-image .img-placeholder {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--space-4);
+  line-height: 1.6;
+}
+
+.equipment-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.equipment-card-body {
+  padding: var(--space-4);
+}
+
+.equipment-card-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: var(--space-1);
+  text-align: center;
+}
+
+.equipment-card-muscle {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-weight: 600;
+}
+
+.equipment-card-badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  background: var(--success);
+  color: white;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+/* ---- Equipment Modal (Plates Input) ---- */
+.equipment-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+}
+
+.equipment-modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.equipment-modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-6);
+  transform: scale(0.95);
+  transition: var(--transition);
+}
+
+.equipment-modal-overlay.show .equipment-modal {
+  transform: scale(1);
+}
+
+.equipment-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.equipment-modal-header h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.equipment-modal-close {
+  background: var(--bg);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+
+.equipment-modal-close:hover {
+  background: var(--border-light);
+  color: var(--text);
+}
+
+.equipment-modal-image {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equipment-modal-image .img-placeholder {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.equipment-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.equipment-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.equipment-form-group label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.equipment-form-group input,
+.equipment-form-group textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  outline: none;
+  color: var(--text);
+  font-size: 0.9375rem;
+  min-height: 48px;
+  transition: var(--transition-fast);
+  font-family: inherit;
+}
+
+.equipment-form-group input:focus,
+.equipment-form-group textarea:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.equipment-form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.equipment-form-group .input-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.equipment-modal-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.equipment-modal-actions .btn-save {
+  flex: 1;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.equipment-modal-actions .btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37,99,235,0.4);
+}
+
+.equipment-modal-actions .btn-cancel {
+  flex: 1;
+  background: var(--bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.equipment-modal-actions .btn-cancel:hover {
+  background: var(--border-light);
+  color: var(--text);
+}
+
+/* ---- Plates Grid (50 slots) ---- */
+.plates-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .plates-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.plate-slot {
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.plate-slot:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.plate-slot.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ---- Grip Card Badge ---- */
+.equipment-card.grip-card .grip-badge {
+  background: var(--purple);
+  top: var(--space-3);
+  right: var(--space-3);
+  left: auto;
+}
+
+.equipment-card.grip-card:hover {
+  border-color: var(--purple);
+}
+
+/* ---- Dark Mode ---- */
+body.dark-mode .equipment-card-image {
+  background: linear-gradient(135deg, #0F1115, #1D212A);
+}
+
+body.dark-mode .equipment-modal-image {
+  background: linear-gradient(135deg, #0F1115, #1D212A);
+}
+
+body.dark-mode .plate-slot {
+  background: var(--bg);
+}

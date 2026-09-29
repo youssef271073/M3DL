@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - Messages</title>
+  <link rel="stylesheet" href="coach.css"/>
+</head>
+<body class="coach-page" data-m3dl-page="coach-messages">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<!-- Chat Page -->
+<div class="chat-page">
+
+  <!-- Sidebar: Conversations List -->
+  <aside class="chat-sidebar" id="chatSidebar">
+    <div class="chat-sidebar-header">
+      <h2><img src="svg/chat.png" alt="Chat" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> المحادثات</h2>
+      <span class="badge badge-primary" id="conversationsCount">0</span>
+    </div>
+
+    <!-- Search in conversations -->
+    <div style="padding:0 var(--space-4) var(--space-3);">
+      <div class="coach-filter-search">
+        <input type="text" id="chatSearch" placeholder="ابحث في المحادثات..." />
+      </div>
+    </div>
+
+    <!-- Conversations List -->
+    <div class="chat-list" id="chatList">
+      <!-- Empty State -->
+      <div class="empty-state" style="padding:var(--space-8) var(--space-4);">
+        <span class="empty-state-icon"><img src="svg/chat.png" alt="Chat" style="width:36px;height:36px;vertical-align:middle;opacity:0.6;" /></span>
+        <h3>لا توجد محادثات</h3>
+        <p>سيتم عرض المحادثات عند الربط بالخادم</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main: Chat Area -->
+  <section class="chat-main" id="chatMain">
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <button class="coach-btn coach-btn-ghost hide-desktop" onclick="showSidebar()" style="padding:var(--space-2);">
+        ←
+      </button>
+      <div class="coach-avatar coach-avatar-sm" id="chatAvatar">
+        <span>?</span>
+      </div>
+      <div class="chat-header-info">
+        <h3 id="chatWithName">اختر محادثة</h3>
+        <span id="chatWithStatus">--</span>
+      </div>
+      <div style="margin-right:auto; display:flex; gap:var(--space-2);">
+        <button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+          <img src="svg/attach file.png" alt="Attach" style="width:16px;height:16px;vertical-align:middle;transform:scaleX(-1);" />
+        </button>
+        <button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+          ⋮
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Area -->
+    <div class="chat-messages" id="chatMessages">
+      <!-- Empty State -->
+      <div class="empty-state" style="height:100%; display:flex; flex-direction:column; justify-content:center;">
+        <span class="empty-state-icon"><img src="svg/chat.png" alt="Chat" style="width:36px;height:36px;vertical-align:middle;opacity:0.6;" /></span>
+        <h3>اختر متدرب للمحادثة</h3>
+        <p>اختار متدرب من القائمة على اليسار عشان تبدأ المحادثة</p>
+        <div style="margin-top:var(--space-6); text-align:center; max-width:400px;">
+          <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:var(--space-4);">
+            <strong>المميزات القادمة:</strong>
+          </p>
+          <div class="coach-list" style="text-align:right;">
+            <div class="coach-list-row">
+              <span>رسائل نصية فورية</span>
+              <span class="badge badge-success"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+            </div>
+            <div class="coach-list-row">
+              <span>إرسال صور وفيديوهات</span>
+              <span class="badge badge-gray">قريباً</span>
+            </div>
+            <div class="coach-list-row">
+              <span>تسجيل صوتي</span>
+              <span class="badge badge-gray">قريباً</span>
+            </div>
+            <div class="coach-list-row">
+              <span>مشاركة يوميات التمرين</span>
+              <span class="badge badge-gray">قريباً</span>
+            </div>
+            <div class="coach-list-row">
+              <span>قراءة الإيصالات والتسليم</span>
+              <span class="badge badge-gray">قريباً</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typing Indicator (Hidden by default) -->
+    <div class="typing-indicator" id="typingIndicator" style="display:none;">
+      <div class="typing-dots">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+      <span>يكتب الآن...</span>
+    </div>
+
+    <!-- Chat Input -->
+    <div class="chat-input-box">
+      <button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+        <img src="svg/attach file.png" alt="Attach" style="width:16px;height:16px;vertical-align:middle;" />
+      </button>
+      <input type="text" id="chatInput" placeholder="اكتب رسالتك..." disabled />
+      <button class="coach-btn coach-btn-primary coach-btn-sm" id="sendBtn" disabled><img src="svg/send.png" alt="Send" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;transform:scaleX(-1);" /> إرسال
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // Toast System
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  // Mobile sidebar toggle
+  function showSidebar() {
+    document.getElementById('chatSidebar').classList.remove('hidden');
+    document.getElementById('chatMain').classList.add('hidden');
+  }
+
+  function hideSidebar() {
+    if (window.innerWidth <= 768) {
+      document.getElementById('chatSidebar').classList.add('hidden');
+      document.getElementById('chatMain').classList.remove('hidden');
+    }
+  }
+
+  // Search conversations (client-side filter)
+  document.getElementById('chatSearch').addEventListener('input', function() {
+    var q = this.value.trim().toLowerCase();
+    document.querySelectorAll('#chatList .chat-list-item').forEach(function(item) {
+      var name = (item.querySelector('.chat-list-item-name span')?.textContent || '').toLowerCase();
+      item.style.display = !q || name.includes(q) ? '' : 'none';
+    });
+  });
+
+  // Init
+  document.addEventListener('DOMContentLoaded', function() {
+    if (window.innerWidth <= 768) {
+      document.getElementById('chatMain').classList.add('hidden');
+    }
+  });
+
+  // Handle resize
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+      document.getElementById('chatSidebar').classList.remove('hidden');
+      document.getElementById('chatMain').classList.remove('hidden');
+    }
+  });
+</script>
+<script src="js/api-config.js"></script>
+<script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+<script src="js/m3dl-chat-utils.js"></script>
+<script src="js/m3dl-chat.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    M3DLChat.init({
+      expectedRole: 'coach',
+      listEl: 'chatList',
+      messagesEl: 'chatMessages',
+      inputEl: 'chatInput',
+      sendBtnEl: 'sendBtn',
+      nameEl: 'chatWithName',
+      roleEl: 'chatWithStatus',
+      statusEl: 'chatWithStatus',
+      avatarEl: 'chatAvatar',
+      conversationsCountEl: 'conversationsCount',
+      onError: function(msg) { showToast(msg, 'error'); },
+      onMobileSelect: hideSidebar,
+    });
+  });
+</script>
+
+  <script src="js/navigation.js"></script>
+</body>
+</html>

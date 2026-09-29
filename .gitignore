@@ -1,3 +1,23 @@
-"android/"  
-"android/wrapper/"  
-"android/.gradle/"  
+﻿# Android / Capacitor - heavy generated artifacts
+android/wrapper/dists/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+
+# Dependencies
+node_modules/
+
+# Environment and secrets -- never commit real keys
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Test artifacts
+test-results/
+playwright-report/
+

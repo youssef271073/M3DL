@@ -1,0 +1,103 @@
+{
+  "movementPatterns": [
+    {
+      "name": "Horizontal Push",
+      "category": "push",
+      "description": "Pushing movements in the horizontal plane (e.g., bench press, machine press)",
+      "priority": 1,
+      "primaryMuscles": ["Chest", "Shoulders"],
+      "secondaryMuscles": ["Triceps"],
+      "exerciseFamilies": ["Bench Press", "Machine Press", "Dumbbell Press", "Push-up"]
+    },
+    {
+      "name": "Incline Push",
+      "category": "push",
+      "description": "Pushing movements at an incline angle (e.g., incline bench press, shoulder press)",
+      "priority": 2,
+      "primaryMuscles": ["Chest", "Shoulders"],
+      "secondaryMuscles": ["Triceps"],
+      "exerciseFamilies": ["Incline Press", "Shoulder Press", "Machine Shoulder Press"]
+    },
+    {
+      "name": "Vertical Push",
+      "category": "push",
+      "description": "Overhead pushing movements (e.g., overhead press, handstand push-up)",
+      "priority": 3,
+      "primaryMuscles": ["Shoulders"],
+      "secondaryMuscles": ["Triceps", "Chest"],
+      "exerciseFamilies": ["Overhead Press", "Arnold Press", "Lateral Raise"]
+    },
+    {
+      "name": "Horizontal Pull",
+      "category": "pull",
+      "description": "Pulling movements in the horizontal plane (e.g., rows, cable rows)",
+      "priority": 1,
+      "primaryMuscles": ["Back"],
+      "secondaryMuscles": ["Biceps", "Rear Delts"],
+      "exerciseFamilies": ["Barbell Row", "Dumbbell Row", "Cable Row", "Machine Row", "T-Bar Row"]
+    },
+    {
+      "name": "Vertical Pull",
+      "category": "pull",
+      "description": "Pulling movements in the vertical plane (e.g., pull-ups, lat pulldowns)",
+      "priority": 2,
+      "primaryMuscles": ["Back"],
+      "secondaryMuscles": ["Biceps"],
+      "exerciseFamilies": ["Pull-up", "Lat Pulldown", "Chin-up", "Straight Arm Pulldown"]
+    },
+    {
+      "name": "Hip Hinge",
+      "category": "legs",
+      "description": "Hip-dominant movements (e.g., deadlifts, hip thrusts)",
+      "priority": 1,
+      "primaryMuscles": ["Hamstrings", "Glutes"],
+      "secondaryMuscles": ["Lower Back", "Core"],
+      "exerciseFamilies": ["Deadlift", "Hip Thrust", "Good Morning", "Romanian Deadlift"]
+    },
+    {
+      "name": "Squat",
+      "category": "legs",
+      "description": "Knee-dominant movements (e.g., squats, leg press)",
+      "priority": 2,
+      "primaryMuscles": ["Quads", "Glutes"],
+      "secondaryMuscles": ["Hamstrings", "Core"],
+      "exerciseFamilies": ["Barbell Squat", "Goblet Squat", "Leg Press", "Hack Squat", "Bulgarian Split Squat"]
+    },
+    {
+      "name": "Isolation Arms",
+      "category": "arms",
+      "description": "Isolated arm movements (e.g., curls, triceps extensions)",
+      "priority": 1,
+      "primaryMuscles": ["Biceps", "Triceps"],
+      "secondaryMuscles": [],
+      "exerciseFamilies": ["Bicep Curl", "Triceps Extension", "Hammer Curl", "Skull Crusher", "Cable Curl"]
+    },
+    {
+      "name": "Isolation Shoulders",
+      "category": "shoulders",
+      "description": "Isolated shoulder movements (e.g., lateral raises, face pulls)",
+      "priority": 1,
+      "primaryMuscles": ["Shoulders"],
+      "secondaryMuscles": ["Traps"],
+      "exerciseFamilies": ["Lateral Raise", "Front Raise", "Face Pull", "Reverse Fly", "Upright Row"]
+    },
+    {
+      "name": "Core",
+      "category": "core",
+      "description": "Core and abdominal movements (e.g., planks, crunches)",
+      "priority": 1,
+      "primaryMuscles": ["Core", "Abs"],
+      "secondaryMuscles": [],
+      "exerciseFamilies": ["Plank", "Cable Crunch", "Leg Raise", "Russian Twist", "Ab Wheel"]
+    },
+    {
+      "name": "Calves",
+      "category": "legs",
+      "description": "Calf-specific movements (e.g., calf raises)",
+      "priority": 3,
+      "primaryMuscles": ["Calves"],
+      "secondaryMuscles": [],
+      "exerciseFamilies": ["Standing Calf Raise", "Seated Calf Raise", "Donkey Calf Raise"]
+    }
+  ]
+}

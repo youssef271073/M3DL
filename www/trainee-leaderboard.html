@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معضل - التصنيف الكامل</title>
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="css/avatar.css">
+  <link rel="stylesheet" href="css/leaderboard.css">
+  <link rel="stylesheet" href="trainee-style.css">
+
+  <style>
+    .leaderboard-page-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .leaderboard-page-hero h1 {
+      font-size: 24px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .leaderboard-page-hero .scope-badge {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .leaderboard-page .leaderboard-item {
+      padding: 12px 16px;
+      cursor: default;
+    }
+
+    .leaderboard-page .leaderboard-item .leaderboard-rank {
+      font-size: 16px;
+      min-width: 32px;
+    }
+
+    .leaderboard-page .leaderboard-item .leaderboard-name {
+      font-size: 14px;
+    }
+
+    .leaderboard-page .leaderboard-item .leaderboard-score {
+      font-size: 14px;
+    }
+
+    .leaderboard-stats {
+      display: flex;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .leaderboard-item.current-user {
+      background: rgba(37, 99, 235, 0.08);
+      border-color: var(--primary);
+      border-width: 2px;
+    }
+
+    .leaderboard-item.current-user .leaderboard-name::after {
+      content: ' (أنت)';
+      color: var(--primary);
+      font-size: 11px;
+    }
+
+    .leaderboard-skeleton {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+      border: 1px solid var(--border-light);
+      animation: shimmer 1.5s infinite;
+    }
+
+    .leaderboard-skeleton-rank {
+      width: 32px; height: 16px; background: var(--border); border-radius: 4px;
+    }
+
+    .leaderboard-skeleton-avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--border);
+    }
+
+    .leaderboard-skeleton-name {
+      flex: 1; height: 14px; background: var(--border); border-radius: 4px;
+    }
+
+    .leaderboard-skeleton-score {
+      width: 50px; height: 14px; background: var(--border); border-radius: 4px;
+    }
+
+    @keyframes shimmer {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+
+    .leaderboard-retry-btn {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 8px 20px;
+      border-radius: var(--radius-full);
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-leaderboard">
+
+  <main class="page-container leaderboard-page">
+
+    <div class="leaderboard-page-hero">
+      <h1>التصنيف الكامل</h1>
+      <span class="scope-badge" id="leaderboardPageScope">--</span>
+      <button class="back-btn" onclick="history.back()">← رجوع</button>
+    </div>
+
+    <!-- Dynamic Scope Filter Tabs (Sprint 17.1.5) -->
+    <div class="leaderboard-categories" id="leaderboardScopeTabs" style="margin-bottom: 12px; border-bottom: 1px solid var(--border-light); padding-bottom: 8px;">
+      <!-- Dynamically populated without emojis or default tab -->
+    </div>
+
+    <!-- Last Updated Label (Sprint 17.1.5) -->
+    <div id="leaderboardLastUpdated" style="font-size: 11px; color: var(--muted); margin-bottom: 8px;">
+      آخر تحديث: <span id="lastUpdatedText">الآن</span>
+    </div>
+
+    <!-- Category Chips -->
+    <div class="leaderboard-categories" id="leaderboardPageCategories">
+      <span class="category-chip active" data-category="overall">الكل</span>
+      <span class="category-chip" data-category="most_consistent">الأكثر التزاماً</span>
+      <span class="category-chip" data-category="most_improved">الأكثر تطوراً</span>
+      <span class="category-chip" data-category="strongest">الأقوى</span>
+      <span class="category-chip" data-category="best_workout_compliance">التزام التمرين</span>
+      <span class="category-chip" data-category="best_diet_compliance">التزام الدايت</span>
+    </div>
+
+    <div class="leaderboard-list" id="leaderboardPageList">
+      <div class="leaderboard-loading">جاري تحميل التصنيف...</div>
+    </div>
+
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/m3dl-avatar.js"></script>
+  <script src="js/navigation.js"></script>
+
+  <script>
+    (function () {
+      const API = () => window.M3DLAPI;
+      const safeFetch = async (path, options = {}) => {
+        const res = await window.M3DLAPI.fetch(path, options);
+        if (res && res.success === false) throw res;
+        return res;
+      };
+
+      let currentCategory = 'overall';
+      let currentScope = 'global';
+      let currentUserId = null;
+      let scopeAvailability = { hasCoach: false, hasGym: false, defaultScope: 'global' };
+
+      function getCurrentUserId() {
+        try {
+          const user = JSON.parse(localStorage.getItem('m3dl_user') || sessionStorage.getItem('m3dl_user') || '{}');
+          return user.id || user.userId || null;
+        } catch { return null; }
+      }
+
+      function formatRelativeTimeAr(timestampStr) {
+        if (!timestampStr) return 'الآن';
+        const updatedDate = new Date(timestampStr);
+        const now = new Date();
+        const diffSec = Math.max(0, Math.floor((now - updatedDate) / 1000));
+
+        if (diffSec < 60) return 'الآن';
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin === 1) return 'منذ دقيقة';
+        if (diffMin === 2) return 'منذ دقيقتين';
+        if (diffMin >= 3 && diffMin <= 10) return `منذ ${diffMin} دقائق`;
+        if (diffMin > 10 && diffMin < 60) return `منذ ${diffMin} دقيقة`;
+
+        const diffHours = Math.floor(diffMin / 60);
+        if (diffHours === 1) return 'منذ ساعة';
+        if (diffHours === 2) return 'منذ ساعتين';
+        if (diffHours >= 3 && diffHours <= 10) return `منذ ${diffHours} ساعات`;
+        
+        return 'منذ فترة قريبة';
+      }
+
+      function renderSkeleton(count) {
+        return Array(count).fill(0).map(() => `
+          <div class="leaderboard-skeleton">
+            <div class="leaderboard-skeleton-rank"></div>
+            <div class="leaderboard-skeleton-avatar"></div>
+            <div class="leaderboard-skeleton-name"></div>
+            <div class="leaderboard-skeleton-score"></div>
+          </div>
+        `).join('');
+      }
+
+      function renderScopeTabs() {
+        const tabsContainer = document.getElementById('leaderboardScopeTabs');
+        if (!tabsContainer) return;
+
+        const tabs = [];
+
+        // Hide unavailable scopes, clean text only (no emojis), no "Default" tab
+        if (scopeAvailability.hasCoach) {
+          tabs.push({ scope: 'coach', label: 'كوتشي' });
+        }
+        if (scopeAvailability.hasGym) {
+          tabs.push({ scope: 'gym', label: 'الجيم' });
+        }
+        tabs.push({ scope: 'global', label: 'العام' });
+
+        tabsContainer.innerHTML = tabs.map(tab => `
+          <span class="category-chip ${tab.scope === currentScope ? 'active' : ''}" data-scope="${tab.scope}">${tab.label}</span>
+        `).join('');
+      }
+
+      async function loadScopeMetadata() {
+        try {
+          const res = await window.M3DLAPI.fetch('/leaderboard/scope');
+          if (res) {
+            scopeAvailability.hasCoach = !!res.hasCoach;
+            scopeAvailability.hasGym = !!res.hasGym;
+            scopeAvailability.defaultScope = res.defaultScope || 'global';
+            currentScope = scopeAvailability.defaultScope;
+          }
+        } catch (e) {
+          // fallback to global
+          currentScope = 'global';
+        }
+        renderScopeTabs();
+      }
+
+      async function loadFullLeaderboard(category = currentCategory, scope = currentScope) {
+        currentCategory = category;
+        currentScope = scope;
+        currentUserId = getCurrentUserId();
+
+        // Update active category chip
+        document.querySelectorAll('#leaderboardPageCategories .category-chip').forEach(chip => {
+          chip.classList.toggle('active', chip.dataset.category === category);
+        });
+
+        // Update active scope chip
+        document.querySelectorAll('#leaderboardScopeTabs .category-chip').forEach(chip => {
+          chip.classList.toggle('active', chip.dataset.scope === scope);
+        });
+
+        const listEl = document.getElementById('leaderboardPageList');
+        listEl.innerHTML = renderSkeleton(8);
+
+        try {
+          const scopeQuery = scope ? `&scope=${scope}` : '';
+          const data = await window.M3DLAPI.fetch(`/leaderboard/full?category=${category}&limit=50${scopeQuery}`);
+          const entries = data?.entries || [];
+
+          // Update Last Updated timestamp label
+          const lastUpdatedEl = document.getElementById('lastUpdatedText');
+          if (lastUpdatedEl) {
+            lastUpdatedEl.textContent = formatRelativeTimeAr(data?.updatedAt);
+          }
+
+          if (entries.length === 0) {
+            listEl.innerHTML = '<div class="leaderboard-empty"><span class="empty-icon"><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><p>لا توجد بيانات تصنيف بعد في هذا النطاق</p></div>';
+            return;
+          }
+
+          // Track ties: same score = same rank
+          let lastScore = null;
+          let lastDisplayedRank = 0;
+
+          listEl.innerHTML = entries.map((entry) => {
+            const rank = entry.rank;
+            const isTie = lastScore !== null && entry.score === lastScore;
+            const displayRank = isTie ? lastDisplayedRank : rank;
+            lastScore = entry.score;
+            lastDisplayedRank = displayRank;
+
+            const topClass = displayRank === 1 ? 'top-1' : displayRank === 2 ? 'top-2' : displayRank === 3 ? 'top-3' : '';
+            const medal = displayRank === 1 ? '<img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' : displayRank === 2 ? '<img src="svg/2nd place.png" alt="2nd place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' : displayRank === 3 ? '<img src="svg/3rd place.png" alt="3rd place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' : `#${displayRank}`;
+            const isCurrentUser = entry.userId === currentUserId;
+
+            // Privacy Audit: Strict use of displayName only
+            const avatarHtml = `<div class="m3dl-avatar-placeholder" data-user-id="${entry.userId}" data-name="${entry.displayName}" data-avatar-url="${entry.avatarUrl || ''}" data-size="medium"></div>`;
+
+            const currentUserClass = isCurrentUser ? 'current-user' : '';
+
+            return `
+              <div class="leaderboard-item ${topClass} ${currentUserClass}">
+                <span class="leaderboard-rank">${medal}</span>
+                ${avatarHtml}
+                <div style="flex: 1; display: flex; flex-direction: column;">
+                  <span class="leaderboard-name">${entry.displayName}</span>
+                  <div class="leaderboard-stats">
+                    ${entry.currentStreak ? `<span>${entry.currentStreak} يوم التزام</span>` : ''}
+                    ${entry.totalWorkouts ? `<span>${entry.totalWorkouts} تمرين</span>` : ''}
+                  </div>
+                </div>
+                <span class="leaderboard-score">${entry.score.toLocaleString('ar-EG')}</span>
+              </div>
+            `;
+          }).join('');
+
+          // Initialize avatars
+          if (typeof M3DLAvatar !== 'undefined') {
+            M3DLAvatar.autoInit();
+          }
+
+          // Load scope count badge
+          const badge = document.getElementById('leaderboardPageScope');
+          if (badge) {
+            badge.textContent = `${entries.length} متدرب`;
+          }
+
+        } catch (err) {
+          listEl.innerHTML = `
+            <div class="leaderboard-empty">
+              <span class="empty-icon"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+              <p>تعذر تحميل التصنيف</p>
+              <button class="leaderboard-retry-btn" onclick="loadFullLeaderboard('${currentCategory}', '${currentScope}')">إعادة المحاولة</button>
+            </div>`;
+          console.error('Leaderboard load error:', err);
+        }
+      }
+
+      // Attach category chip click listeners
+      document.getElementById('leaderboardPageCategories')?.addEventListener('click', (e) => {
+        const chip = e.target.closest('.category-chip');
+        if (chip && chip.dataset.category) {
+          loadFullLeaderboard(chip.dataset.category, currentScope);
+        }
+      });
+
+      // Attach scope tab click listeners
+      document.getElementById('leaderboardScopeTabs')?.addEventListener('click', (e) => {
+        const chip = e.target.closest('.category-chip');
+        if (chip && chip.dataset.scope) {
+          loadFullLeaderboard(currentCategory, chip.dataset.scope);
+        }
+      });
+
+      // Initial load sequence
+      document.addEventListener('DOMContentLoaded', async () => {
+        if (typeof API !== 'undefined' && API()?.requireAuth) {
+          if (!API().requireAuth('trainee')) return;
+        }
+        await loadScopeMetadata();
+        await loadFullLeaderboard(currentCategory, currentScope);
+      });
+    })();
+  </script>
+</body>
+</html>

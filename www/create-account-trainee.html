@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>معضل - إنشاء حساب متدرب</title>
+  <link rel="stylesheet" href="auth-blue.css" />
+  <link rel="stylesheet" href="css/terms-agreement.css" />
+  <script src="js/api-config.js"></script>
+  <style>
+    /* ============ VERIFY MODAL ============ */
+    .verify-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(8px); z-index: 9999; display: none;
+      align-items: center; justify-content: center; padding: 20px;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .verify-overlay.show { display: flex; }
+    .verify-card {
+      background: var(--panel); border-radius: var(--radius-xl);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3); padding: 32px 28px;
+      max-width: 400px; width: 100%; text-align: center;
+      animation: fadeInUp 0.4s ease-out;
+      position: relative; overflow: hidden;
+    }
+    .verify-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 4px; background: linear-gradient(90deg, #2563eb, #60a5fa, #2563eb);
+    }
+    .verify-icon {
+      width: 64px; height: 64px; margin: 0 auto 16px;
+      background: linear-gradient(135deg, #dbeafe, #eff6ff);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+    }
+    .verify-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+    .verify-card p { color: var(--muted); font-size: 13px; line-height: 1.7; margin-bottom: 20px; }
+    .verify-card .email-display {
+      background: #f1f5f9; border-radius: var(--radius-md); padding: 10px 16px;
+      font-size: 14px; font-weight: 600; color: var(--primary); margin-bottom: 20px;
+      direction: ltr; text-align: center;
+    }
+    .otp-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; direction: ltr; }
+    .otp-input {
+      width: 42px; height: 48px; text-align: center; font-size: 20px; font-weight: 700;
+      border: 2px solid var(--border); border-radius: var(--radius-md); outline: none;
+      transition: var(--transition-fast); caret-color: var(--primary);
+    }
+    .otp-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+    .otp-input.filled { border-color: var(--success); background: #f0fdf4; }
+    .verify-actions { display: flex; flex-direction: column; gap: 10px; }
+    .verify-actions .btn { width: 100%; }
+    .resend-link {
+      background: none; border: none; color: var(--primary); font-weight: 600;
+      cursor: pointer; font-size: 13px; padding: 4px 0;
+      transition: var(--transition-fast);
+    }
+    .resend-link:disabled { opacity: 0.5; cursor: not-allowed; }
+    .resend-link:hover:not(:disabled) { color: var(--bg-mid); }
+    .resend-timer { font-size: 12px; color: var(--muted); }
+    .verify-error {
+      color: var(--danger); font-size: 13px; font-weight: 600; padding: 8px;
+      border-radius: var(--radius-md); background: var(--danger-light); margin-bottom: 12px;
+      display: none;
+    }
+    .verify-error.show { display: block; }
+    .verify-success {
+      display: none; flex-direction: column; align-items: center; gap: 12px;
+      padding: 20px 0;
+    }
+    .verify-success.show { display: flex; }
+    .verify-success .check {
+      width: 56px; height: 56px; background: var(--success); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; color: #fff; animation: scaleUp 0.4s ease-out;
+    }
+    @keyframes scaleUp {
+      0% { transform: scale(0); }
+      60% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+    .verify-success h3 { font-size: 18px; font-weight: 800; color: var(--success); }
+    .verify-success p { color: var(--muted); font-size: 13px; }
+
+    /* ============ TABS STYLES ============ */
+    .form-tabs { display: flex; gap: 4px; background: var(--panel-soft); border-radius: var(--radius-md); padding: 4px; margin-bottom: 20px; }
+    .form-tab { flex: 1; padding: 10px; text-align: center; border: none; background: none; border-radius: var(--radius-sm); font-weight: 600; cursor: pointer; transition: var(--transition-fast); font-size: 13px; color: var(--muted); }
+    .form-tab.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-sm); }
+    .form-tab:hover:not(.active) { color: var(--text); }
+    .form-tab-content { display: none; animation: fadeInUp 0.3s ease-out; }
+    .form-tab-content.active { display: block; }
+
+    .auth-footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center; font-size: 13px; color: var(--muted); }
+    .auth-footer a { color: var(--primary); font-weight: 600; text-decoration: none; }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    /* ============ GYM TYPE CARDS (Horizontal Row) ============ */
+    .gym-type-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .gym-type-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 16px;
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      text-align: center;
+      min-height: 120px;
+    }
+    .gym-type-card:hover {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.03);
+    }
+    .gym-type-card.selected {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.06);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .gym-type-card .gym-card-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      background: var(--panel-soft);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .gym-type-card.selected .gym-card-icon {
+      background: rgba(37, 99, 235, 0.1);
+    }
+    .gym-type-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .gym-card-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .gym-type-card .gym-card-check {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+    .gym-type-card.selected .gym-card-check {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+    .gym-type-card.selected .gym-card-check::after {
+      content: '';
+      width: 8px;
+      height: 4px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-right: none;
+      transform: rotate(-45deg);
+      margin-top: -2px;
+    }
+
+    @media(max-width: 768px) {
+      .gym-type-cards {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .gym-type-card {
+        padding: 16px 10px;
+        min-height: 100px;
+      }
+      .gym-type-card h3 {
+        font-size: 12px;
+      }
+    }
+
+    @media(max-width: 480px) {
+      .gym-type-cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .gym-type-card:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
+
+  <button class="page-back-btn" type="button" onclick="window.location.href='index.html'" aria-label="العودة">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>انضم لـ معضل</h1>
+        <p>أنشئ حسابك وابدأ رحلة اللياقة البدنية بخطة ذكية مخصصة ليك.</p>
+      </div>
+      <div class="hero-badge">
+        <strong>معضل Trainee</strong>
+        <span>Smart Registration</span>
+      </div>
+    </section>
+
+    <div class="main-grid single-grid">
+      <section class="panel">
+        <div class="section-head">
+          <h2>معلومات الحساب</h2>
+          <span class="badge">جديد</span>
+        </div>
+
+        <!-- Three Card Selection - Simplified Titles Only -->
+        <div class="gym-type-cards" id="gymTypeCards">
+          <div class="gym-type-card" data-type="partner" onclick="selectGymType('partner')">
+            <div class="gym-card-icon"><img src="svg/gym.png" alt="gym" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+            <div class="gym-card-text">
+              <h3>Partner Gym</h3>
+            </div>
+            <div class="gym-card-check"></div>
+          </div>
+          <div class="gym-type-card" data-type="nonpartner" onclick="selectGymType('nonpartner')">
+            <div class="gym-card-icon"><img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+            <div class="gym-card-text">
+              <h3>Other Gym</h3>
+            </div>
+            <div class="gym-card-check"></div>
+          </div>
+          <div class="gym-type-card" data-type="advanced" onclick="selectGymType('advanced')">
+            <div class="gym-card-icon"><img src="svg/1st place.png" alt="advanced" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+            <div class="gym-card-text">
+              <h3>Build Your Own Plan</h3>
+            </div>
+            <div class="gym-card-check"></div>
+          </div>
+        </div>
+
+        <form id="registerForm" novalidate>
+          <!-- Basic Account Fields (shared across all types) -->
+          <div id="accountFields" style="display:none;">
+            <div style="margin-bottom:16px;padding:12px 16px;background:var(--panel-soft);border-radius:var(--radius-md);font-size:13px;color:var(--muted);">
+              <img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> معلومات الحساب الأساسية مطلوبة أولاً.
+            </div>
+            <div class="form-grid">
+              <div class="input-box">
+                <label for="regName">الاسم بالكامل <span class="required">*</span></label>
+                <input type="text" id="regName" name="name" placeholder="محمد أحمد" required autocomplete="name" />
+                <span class="field-error" id="regNameError"></span>
+              </div>
+              <div class="input-box">
+                <label for="regEmail">البريد الإلكتروني <span class="required">*</span></label>
+                <input type="email" id="regEmail" name="email" placeholder="you@example.com" required autocomplete="email" inputmode="email" />
+                <span class="field-error" id="regEmailError"></span>
+              </div>
+              <div class="input-box">
+                <label for="regPhone">رقم الموبايل <span class="required">*</span></label>
+                <input type="tel" id="regPhone" name="phone" placeholder="01012345678" required autocomplete="tel" pattern="01[0-9]{9}" />
+                <span class="field-error" id="regPhoneError"></span>
+              </div>
+              <div class="input-box">
+                <label for="regPassword">كلمة السر <span class="required">*</span></label>
+                <div class="input-wrap">
+                  <input type="password" id="regPassword" name="password" placeholder="••••••••" required minlength="6" autocomplete="new-password" />
+                </div>
+                <span class="field-error" id="regPasswordError"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Partner Gym Fields -->
+          <div id="partnerFields" style="display:none;">
+            <div style="margin-bottom:12px;padding:10px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--radius-md);font-size:13px;color:#166534;">
+              <img src="svg/gym.png" alt="gym" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> اختر الجيم الشريك وحدد بياناتك عشان نطلع الخطة المظبوطة.
+            </div>
+            <div class="form-grid">
+              <div class="input-box full">
+                <label for="pGym">اختر الجيم الشريك <span class="required">*</span></label>
+                <select id="pGym" required>
+                  <option value="">اختر الجيم</option>
+                </select>
+                <span class="field-error" id="pGymError"></span>
+              </div>
+              <div class="input-box">
+                <label for="pWeight">الوزن (كجم) <span class="required">*</span></label>
+                <input type="number" id="pWeight" placeholder="78" min="20" max="300" step="0.1" required inputmode="decimal" />
+                <span class="field-error" id="pWeightError"></span>
+              </div>
+              <div class="input-box">
+                <label for="pHeight">الطول (سم) <span class="required">*</span></label>
+                <input type="number" id="pHeight" placeholder="175" min="50" max="300" required inputmode="numeric" />
+                <span class="field-error" id="pHeightError"></span>
+              </div>
+              <div class="input-box full">
+                <label for="pGoal">الهدف الأساسي <span class="required">*</span></label>
+                <select id="pGoal" required>
+                  <option value="">اختر الهدف</option>
+                  <option value="muscle">زيادة كتلة عضلية</option>
+                  <option value="fatloss">إنقاص وزن</option>
+                  <option value="recomp">شد الجسم</option>
+                  <option value="strength">زيادة القوة</option>
+                  <option value="fitness">تحسين اللياقة</option>
+                </select>
+                <span class="field-error" id="pGoalError"></span>
+              </div>
+              <div class="input-box">
+                <label for="pDays">أيام التمرين في الأسبوع <span class="required">*</span></label>
+                <select id="pDays" required>
+                  <option value="">اختر</option>
+                  <option value="2">2 أيام</option>
+                  <option value="3">3 أيام</option>
+                  <option value="4">4 أيام</option>
+                  <option value="5">5 أيام</option>
+                  <option value="6">6 أيام</option>
+                </select>
+                <span class="field-error" id="pDaysError"></span>
+              </div>
+              <div class="input-box">
+                <label for="pInjuries">إصابات (اختياري)</label>
+                <input type="text" id="pInjuries" placeholder="إصابة في الركبة..." />
+              </div>
+              <div class="input-box">
+                <label for="pPriority">عضلة أولوية (اختياري)</label>
+                <input type="text" id="pPriority" placeholder="الصدر، الظهر..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Non-Partner Gym Fields -->
+          <div id="nonpartnerFields" style="display:none;">
+            <div style="margin-bottom:12px;padding:10px 14px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius-md);font-size:13px;color:#92400e;">
+              <img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حدد اسم الجيم وبياناتك عشان نبني الخطة على المعدات المتوفرة.
+            </div>
+            <div class="form-grid">
+              <div class="input-box full">
+                <label for="npGym">اسم الجيم <span class="required">*</span></label>
+                <input type="text" id="npGym" placeholder="اسم الجيم" required />
+                <span class="field-error" id="npGymError"></span>
+              </div>
+              <div class="input-box">
+                <label for="npWeight">الوزن (كجم) <span class="required">*</span></label>
+                <input type="number" id="npWeight" placeholder="78" min="20" max="300" step="0.1" required inputmode="decimal" />
+                <span class="field-error" id="npWeightError"></span>
+              </div>
+              <div class="input-box">
+                <label for="npHeight">الطول (سم) <span class="required">*</span></label>
+                <input type="number" id="npHeight" placeholder="175" min="50" max="300" required inputmode="numeric" />
+                <span class="field-error" id="npHeightError"></span>
+              </div>
+              <div class="input-box full">
+                <label for="npGoal">الهدف الأساسي <span class="required">*</span></label>
+                <select id="npGoal" required>
+                  <option value="">اختر الهدف</option>
+                  <option value="muscle">زيادة كتلة عضلية</option>
+                  <option value="fatloss">إنقاص وزن</option>
+                  <option value="recomp">شد الجسم</option>
+                  <option value="strength">زيادة القوة</option>
+                  <option value="fitness">تحسين اللياقة</option>
+                </select>
+                <span class="field-error" id="npGoalError"></span>
+              </div>
+              <div class="input-box">
+                <label for="npDays">أيام التمرين في الأسبوع <span class="required">*</span></label>
+                <select id="npDays" required>
+                  <option value="">اختر</option>
+                  <option value="2">2 أيام</option>
+                  <option value="3">3 أيام</option>
+                  <option value="4">4 أيام</option>
+                  <option value="5">5 أيام</option>
+                  <option value="6">6 أيام</option>
+                </select>
+                <span class="field-error" id="npDaysError"></span>
+              </div>
+              <div class="input-box full">
+                <label for="npExp">مستوى الخبرة <span class="required">*</span></label>
+                <select id="npExp" required>
+                  <option value="">اختر</option>
+                  <option value="beginner">مبتدئ</option>
+                  <option value="intermediate">متوسط</option>
+                </select>
+                <span class="field-error" id="npExpError"></span>
+              </div>
+              <div class="input-box">
+                <label for="npInjuries">إصابات (اختياري)</label>
+                <input type="text" id="npInjuries" placeholder="إصابة في الركبة..." />
+              </div>
+              <div class="input-box">
+                <label for="npPriority">عضلة أولوية (اختياري)</label>
+                <input type="text" id="npPriority" placeholder="الصدر، الظهر..." />
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced User Message -->
+          <div id="advancedMessage" style="display:none;">
+            <div style="padding:16px 20px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;border-radius:var(--radius-lg);text-align:center;margin-bottom:16px;">
+              <div style="font-size:36px;margin-bottom:8px;"><img src="svg/1st place.png" alt="advanced" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+              <h3 style="font-size:16px;font-weight:800;color:#166534;margin-bottom:4px;">تم إنشاء الحساب!</h3>
+              <p style="font-size:13px;color:#15803d;">لأنك لاعب متقدم، هتتقدر تبني خطتك بنفسك بعد ما تكمل التسجيل.</p>
+            </div>
+            <div class="form-grid">
+              <div class="input-box">
+                <label for="aWeight">الوزن (كجم) <span class="required">*</span></label>
+                <input type="number" id="aWeight" placeholder="78" min="20" max="300" step="0.1" required inputmode="decimal" />
+              </div>
+              <div class="input-box">
+                <label for="aHeight">الطول (سم) <span class="required">*</span></label>
+                <input type="number" id="aHeight" placeholder="175" min="50" max="300" required inputmode="numeric" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Terms & Agreement Section (Reusable Component) -->
+          <div class="agreement-section" id="agreementSection">
+            <label class="agreement-checkbox">
+              <input type="checkbox" id="termsCheckbox" />
+              <span class="checkbox-visual">
+                <svg class="check-icon" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 6l2.5 2.5 4.5-5"/>
+                </svg>
+              </span>
+              <span class="agreement-text">
+                أوافق على <button type="button" class="terms-link" id="termsLink">الشروط والأحكام</button> وسياسة الخصوصية.
+              </span>
+            </label>
+            <div class="agreement-helper" id="agreementHelper">يجب الموافقة على الشروط والأحكام أولاً.</div>
+          </div>
+
+          <div class="submit-wrap">
+            <button type="submit" class="btn btn-primary" id="createBtn" disabled>
+              <span class="btn-text">إنشاء الحساب</span>
+              <span class="btn-loader" hidden>
+                <span class="m3dl-spinner m3dl-spinner-sm"></span>
+                جاري الإنشاء...
+              </span>
+            </button>
+          </div>
+
+          <div id="formMessage" class="message-box" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="auth-footer">
+          عندك حساب؟ <a href="login-trainee.html">سجل دخول</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- VERIFY EMAIL OVERLAY (embedded in same page) -->
+  <div class="verify-overlay" id="verifyOverlay">
+    <div class="verify-card">
+      <div class="verify-icon"><img src="svg/bell.png" alt="Email" style="width:14px;height:14px;vertical-align:middle;" /></div>
+      <h2>تحقق من بريدك</h2>
+      <p>أرسلنا كود تحقق مكون من 6 أرقام إلى</p>
+      <div class="email-display" id="verifyEmailDisplay">---</div>
+
+      <div class="verify-error" id="verifyError"></div>
+
+      <!-- OTP Input -->
+      <div id="verifyOtpSection">
+        <div class="otp-row" id="otpRow">
+          <input class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="0" autofocus />
+          <input class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="1" />
+          <input class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="2" />
+          <input class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="3" />
+          <input class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="4" />
+          <input class="otp-input" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="5" />
+        </div>
+        <div class="verify-actions">
+          <button class="btn btn-primary" id="verifyBtn">تأكيد الحساب</button>
+          <button class="resend-link" id="resendBtn">إعادة إرسال الكود</button>
+          <span class="resend-timer" id="resendTimer" style="display:none;"></span>
+        </div>
+      </div>
+
+      <!-- Success State -->
+      <div class="verify-success" id="verifySuccess">
+        <div class="check"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <h3>تم التحقق بنجاح! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></h3>
+        <p>جاري تحويلك إلى صفحتك الشخصية...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms Modal (M3DL Component) -->
+  <div class="terms-modal-overlay" id="termsModal">
+    <div class="terms-modal-box">
+      <div class="terms-modal-header">
+        <h2>الشروط والأحكام</h2>
+        <button class="terms-modal-close" id="termsModalClose">✕</button>
+      </div>
+      <div class="terms-modal-body" id="termsModalBody">
+        <div class="skeleton" style="height:200px;"></div>
+      </div>
+      <div class="terms-modal-footer">
+        <button class="terms-agree-btn" id="termsModalAgree">أوافق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="alert"></div>
+
+  <script src="js/m3dl-password-toggle.js"></script>
+  <script src="js/terms-agreement.js"></script>
+  <script>
+    // ===== DOM =====
+    const form = document.getElementById('registerForm');
+    const createBtn = document.getElementById('createBtn');
+    const formMessage = document.getElementById('formMessage');
+    const toast = document.getElementById('toast');
+    const verifyOverlay = document.getElementById('verifyOverlay');
+    const verifyEmailDisplay = document.getElementById('verifyEmailDisplay');
+    const verifyError = document.getElementById('verifyError');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const resendBtn = document.getElementById('resendBtn');
+    const resendTimer = document.getElementById('resendTimer');
+    const verifySuccess = document.getElementById('verifySuccess');
+    const verifyOtpSection = document.getElementById('verifyOtpSection');
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const offlineIndicator = document.getElementById('offlineIndicator');
+
+    let pendingEmail = '';
+    let pendingPassword = '';
+    let selectedGymType = ''; // 'partner', 'nonpartner', 'advanced'
+
+    // ===== OFFLINE =====
+    function updateOnlineStatus() { offlineIndicator.classList.toggle('show', !navigator.onLine); }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // ===== GYM TYPE CARD SELECTION =====
+    window.selectGymType = function(type) {
+      selectedGymType = type;
+      document.querySelectorAll('.gym-type-card').forEach(c => c.classList.remove('selected'));
+      document.querySelector(`.gym-type-card[data-type="${type}"]`).classList.add('selected');
+
+      // Hide all conditional fields first
+      document.getElementById('accountFields').style.display = 'none';
+      document.getElementById('partnerFields').style.display = 'none';
+      document.getElementById('nonpartnerFields').style.display = 'none';
+      document.getElementById('advancedMessage').style.display = 'none';
+
+      // Clear required attributes on hidden fields
+      document.querySelectorAll('#partnerFields [required], #nonpartnerFields [required], #advancedMessage [required], #accountFields [required]').forEach(el => el.required = false);
+
+      // Show basic account fields always
+      document.getElementById('accountFields').style.display = 'block';
+      document.querySelectorAll('#accountFields [required]').forEach(el => el.required = true);
+
+      if (type === 'partner') {
+        document.getElementById('partnerFields').style.display = 'block';
+        document.querySelectorAll('#partnerFields [required]').forEach(el => el.required = true);
+        loadPartnerGyms();
+      } else if (type === 'nonpartner') {
+        document.getElementById('nonpartnerFields').style.display = 'block';
+        document.querySelectorAll('#nonpartnerFields [required]').forEach(el => el.required = true);
+      } else if (type === 'advanced') {
+        document.getElementById('advancedMessage').style.display = 'block';
+        document.querySelectorAll('#advancedMessage [required]').forEach(el => el.required = true);
+      }
+
+      // Enable submit button
+      document.getElementById('createBtn').disabled = false;
+    };
+
+    async function loadPartnerGyms() {
+      try {
+        const M3DLAPI = window.M3DLAPI;
+        if (!M3DLAPI) {
+          const token = localStorage.getItem('token');
+          if (!token) return;
+          const res = await fetch(`${API_BASE}/partner-gyms`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          const data = await res.json();
+          const select = document.getElementById('pGym');
+          select.innerHTML = '<option value="">اختر الجيم</option>' +
+            (data || []).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+        } else {
+          const data = await M3DLAPI.fetch('/partner-gyms');
+          const select = document.getElementById('pGym');
+          select.innerHTML = '<option value="">اختر الجيم</option>' +
+            (data || []).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+        }
+      } catch (e) {
+        console.error('Failed to load partner gyms:', e);
+      }
+    }
+
+    // ===== TOGGLE PASSWORD =====
+    function togglePw(id, btn) {
+      const pw = document.getElementById(id);
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+      btn.setAttribute('aria-label', pw.type === 'password' ? 'إظهار' : 'إخفاء');
+    }
+
+    // ===== TERMS MODAL (handled by terms-agreement.js) =====
+    // Load terms content into modal when link is clicked
+    document.getElementById('termsLink').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/content/terms`);
+        const data = await res.json();
+        document.getElementById('termsModalBody').innerHTML = data.content || data.data?.body || '<p>الشروط العامة لاستخدام المنصة...</p>';
+      } catch (e) {
+        document.getElementById('termsModalBody').innerHTML = '<p>تعذر تحميل الشروط.</p>';
+      }
+    });
+
+    // ===== TOAST =====
+    function showToast(msg, type = '') {
+      toast.textContent = msg;
+      toast.className = 'toast ' + type;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ===== VALIDATION HELPERS =====
+    function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+    function validatePhone(v) { return /^01[0-9]{9}$/.test(v); }
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.classList.add('show'); }
+    }
+    function clearErrors() {
+      document.querySelectorAll('.field-error').forEach(e => { e.textContent = ''; e.classList.remove('show'); });
+      document.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
+    }
+
+    // ===== SET LOADING =====
+    function setLoading(loading) {
+      createBtn.disabled = loading;
+      createBtn.classList.toggle('loading', loading);
+      createBtn.querySelector('.btn-text').hidden = loading;
+      createBtn.querySelector('.btn-loader').hidden = !loading;
+    }
+
+    function showMessage(msg, type = '') {
+      formMessage.textContent = msg;
+      formMessage.className = 'message-box ' + type;
+    }
+
+    // ===== OTP INPUT LOGIC =====
+    otpInputs.forEach((input, idx) => {
+      input.addEventListener('input', function() {
+        this.value = this.value.replace(/\D/g, '').slice(0, 1);
+        if (this.value) {
+          this.classList.add('filled');
+          if (idx < 5) otpInputs[idx + 1].focus();
+        }
+        verifyError.classList.remove('show');
+      });
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace' && !this.value && idx > 0) {
+          otpInputs[idx - 1].focus();
+          otpInputs[idx - 1].classList.remove('filled');
+        }
+      });
+      input.addEventListener('paste', function(e) {
+        e.preventDefault();
+        const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+        paste.split('').forEach((char, i) => {
+          if (otpInputs[i]) {
+            otpInputs[i].value = char;
+            otpInputs[i].classList.add('filled');
+          }
+        });
+        const nextIdx = Math.min(paste.length, 5);
+        otpInputs[nextIdx]?.focus();
+      });
+    });
+
+    function getOtpValue() {
+      return Array.from(otpInputs).map(i => i.value).join('');
+    }
+
+    function resetOtp() {
+      otpInputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
+      otpInputs[0].focus();
+    }
+
+    // ===== SHOW VERIFY MODAL =====
+    function showVerifyModal(email) {
+      pendingEmail = email;
+      verifyEmailDisplay.textContent = email;
+      verifyError.classList.remove('show');
+      verifySuccess.classList.remove('show');
+      verifyOtpSection.style.display = 'block';
+      verifyOverlay.classList.add('show');
+      resetOtp();
+      startResendTimer();
+    }
+
+    // ===== RESEND TIMER =====
+    let resendCooldown = 0;
+    function startResendTimer() {
+      resendCooldown = 30;
+      resendBtn.disabled = true;
+      resendTimer.style.display = 'inline';
+      resendTimer.textContent = `إعادة الإرسال بعد ${resendCooldown} ثانية`;
+      const interval = setInterval(() => {
+        resendCooldown--;
+        if (resendCooldown <= 0) {
+          clearInterval(interval);
+          resendBtn.disabled = false;
+          resendTimer.style.display = 'none';
+          resendTimer.textContent = '';
+        } else {
+          resendTimer.textContent = `إعادة الإرسال بعد ${resendCooldown} ثانية`;
+        }
+      }, 1000);
+    }
+
+    // ===== VERIFY EMAIL =====
+    verifyBtn.addEventListener('click', async () => {
+      const otp = getOtpValue();
+      if (otp.length !== 6) {
+        verifyError.textContent = 'أدخل كود التحقق كاملاً (6 أرقام)';
+        verifyError.classList.add('show');
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = 'جاري التحقق...';
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/verify-email`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: pendingEmail, otp })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'كود غير صحيح');
+
+        // Success
+        verifyOtpSection.style.display = 'none';
+        verifySuccess.classList.add('show');
+
+        // Save token
+        const token = data.data?.token || localStorage.getItem('token');
+        if (token) localStorage.setItem('token', token);
+
+        setTimeout(() => {
+          window.location.href = 'trainee-home.html';
+        }, 2000);
+
+      } catch (err) {
+        verifyError.textContent = err.message;
+        verifyError.classList.add('show');
+        resetOtp();
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'تأكيد الحساب';
+      }
+    });
+
+    // ===== RESEND =====
+    resendBtn.addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/auth/send-verification`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: pendingEmail })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'فشل الإرسال');
+        showToast('تم إعادة إرسال الكود <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
+        startResendTimer();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    // ===== FORM SUBMIT =====
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+      showMessage('');
+
+      if (!selectedGymType) {
+        showMessage('الرجاء اختيار نوع الجيم أولاً', 'error');
+        return;
+      }
+
+      let payload = {};
+      let errors = 0;
+
+      // Basic account fields (always required)
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (!name || name.length < 2) { showError('regNameError', 'الاسم مطلوب'); errors++; }
+      if (!email || !validateEmail(email)) { showError('regEmailError', 'بريد غير صحيح'); errors++; }
+      if (!phone || !validatePhone(phone)) { showError('regPhoneError', 'رقم غير صحيح'); errors++; }
+      if (!password || password.length < 6) { showError('regPasswordError', '6 أحرف على الأقل'); errors++; }
+
+      if (errors > 0) { if (navigator.vibrate) navigator.vibrate([50,100,50]); return; }
+
+      payload = { name, email, phone, password, role: 'trainee', gymType: selectedGymType };
+      pendingPassword = password;
+
+      if (selectedGymType === 'partner') {
+        const gymId = document.getElementById('pGym').value;
+        const weight = parseFloat(document.getElementById('pWeight').value);
+        const height = parseFloat(document.getElementById('pHeight').value);
+        const goal = document.getElementById('pGoal').value;
+        const days = parseInt(document.getElementById('pDays').value);
+        const injuries = document.getElementById('pInjuries').value.trim();
+        const priority = document.getElementById('pPriority').value.trim();
+
+        if (!gymId) { showError('pGymError', 'اختر الجيم'); errors++; }
+        if (!weight || weight < 20) { showError('pWeightError', 'أدخل وزناً صحيحاً'); errors++; }
+        if (!height || height < 50) { showError('pHeightError', 'أدخل طولاً صحيحاً'); errors++; }
+        if (!goal) { showError('pGoalError', 'اختر الهدف'); errors++; }
+        if (!days) { showError('pDaysError', 'اختر الأيام'); errors++; }
+
+        if (errors > 0) { if (navigator.vibrate) navigator.vibrate([50,100,50]); return; }
+
+        Object.assign(payload, { gymId, weightKg: weight, heightCm: height, goal, daysPerWeek: days, injuries: injuries || undefined, priorityMuscle: priority || undefined });
+      } else if (selectedGymType === 'nonpartner') {
+        const gymName = document.getElementById('npGym').value.trim();
+        const weight = parseFloat(document.getElementById('npWeight').value);
+        const height = parseFloat(document.getElementById('npHeight').value);
+        const goal = document.getElementById('npGoal').value;
+        const days = parseInt(document.getElementById('npDays').value);
+        const exp = document.getElementById('npExp').value;
+        const injuries = document.getElementById('npInjuries').value.trim();
+        const priority = document.getElementById('npPriority').value.trim();
+
+        if (!gymName) { showError('npGymError', 'أدخل اسم الجيم'); errors++; }
+        if (!weight || weight < 20) { showError('npWeightError', 'أدخل وزناً صحيحاً'); errors++; }
+        if (!height || height < 50) { showError('npHeightError', 'أدخل طولاً صحيحاً'); errors++; }
+        if (!goal) { showError('npGoalError', 'اختر الهدف'); errors++; }
+        if (!days) { showError('npDaysError', 'اختر الأيام'); errors++; }
+        if (!exp) { showError('npExpError', 'اختر مستوى الخبرة'); errors++; }
+
+        if (errors > 0) { if (navigator.vibrate) navigator.vibrate([50,100,50]); return; }
+
+        Object.assign(payload, { gymName, weightKg: weight, heightCm: height, goal, daysPerWeek: days, experienceLevel: exp, injuries: injuries || undefined, priorityMuscle: priority || undefined });
+      } else if (selectedGymType === 'advanced') {
+        const weight = parseFloat(document.getElementById('aWeight').value);
+        const height = parseFloat(document.getElementById('aHeight').value);
+
+        if (!weight || weight < 20) { showError('aWeightError', 'أدخل وزناً صحيحاً'); errors++; }
+        if (!height || height < 50) { showError('aHeightError', 'أدخل طولاً صحيحاً'); errors++; }
+
+        if (errors > 0) { if (navigator.vibrate) navigator.vibrate([50,100,50]); return; }
+
+        Object.assign(payload, { weightKg: weight, heightCm: height, isAdvanced: true });
+      }
+
+      if (!window.validateTermsAgreement()) {
+        errors++;
+        return;
+      }
+
+      if (navigator.vibrate) navigator.vibrate(40);
+      setLoading(true);
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'فشل إنشاء الحساب');
+
+        // Save token and gym type for later use
+        localStorage.setItem('token', data.data?.token || data.token);
+        localStorage.setItem('m3dl_gym_type', selectedGymType);
+
+        // Show verify modal instead of redirect
+        showMessage('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحقق من بريدك الإلكتروني.', 'success');
+        showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحقق من بريدك الإلكتروني', 'success');
+
+        setTimeout(() => {
+          showVerifyModal(payload.email);
+        }, 800);
+
+      } catch (err) {
+        showMessage(err.message, 'error');
+        showToast(err.message, 'error');
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // ===== CLEAR ERRORS ON INPUT =====
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        const errId = el.getAttribute('aria-describedby');
+        if (errId) {
+          errId.split(' ').forEach(id => {
+            const errEl = document.getElementById(id);
+            if (errEl && errEl.classList.contains('field-error')) { errEl.textContent = ''; errEl.classList.remove('show'); }
+          });
+        }
+        el.classList.remove('input-error');
+      });
+    });
+
+    // Init - focus first name field after card selection
+    document.querySelectorAll('.gym-type-card').forEach((el, i) => {
+      if (i === 0) setTimeout(() => el.focus(), 300);
+    });
+  </script>
+</body>
+</html>

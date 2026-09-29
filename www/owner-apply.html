@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قدم لجيمك — معضل | M3DL</title>
+  <meta name="description" content="قدم طلباً لفتح جيمك على منصة معضل." />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .apply-page { max-width: 700px; margin: 100px auto; padding: 0 var(--space-md); }
+    .apply-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: var(--space-xl); box-shadow: var(--shadow-lg); }
+    .apply-card h1 { font-size: 24px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+    .apply-card p { color: var(--text-secondary); font-size: 14px; margin-bottom: var(--space-lg); }
+    .form-group { margin-bottom: var(--space-md); }
+    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .form-group label .required { color: var(--danger); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none; transition: all 0.2s; font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .form-group textarea { min-height: 100px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); }
+    .submit-btn {
+      width: 100%; padding: 14px; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 700;
+      background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #ffffff; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.25); transition: all 0.2s;
+    }
+    .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.35); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .success-msg { display: none; text-align: center; padding: var(--space-xl); }
+    .success-msg h2 { font-size: 20px; font-weight: 800; color: var(--success); margin-bottom: var(--space-md); }
+    .success-msg p { color: var(--text-secondary); font-size: 14px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } .apply-page { margin: 80px auto; } }
+  </style>
+</head>
+<body>
+  <main class="apply-page">
+    <div class="apply-card">
+      <div id="applyForm">
+        <h1>قدم لجيمك 🏋️</h1>
+        <p>املأ النموذج أدناه وسيتم مراجعة طلبك من قبل الإدارة. سيتم إنشاء حساب المالك بعد الموافقة.</p>
+        <form onsubmit="submitApplication(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>اسم المالك <span class="required">*</span></label>
+              <input type="text" id="ownerName" required placeholder="الاسم الكامل" />
+            </div>
+            <div class="form-group">
+              <label>اسم الجيم <span class="required">*</span></label>
+              <input type="text" id="gymName" required placeholder="اسم الجيم" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>البريد الإلكتروني <span class="required">*</span></label>
+              <input type="email" id="email" required placeholder="example@email.com" />
+            </div>
+            <div class="form-group">
+              <label>رقم الهاتف <span class="required">*</span></label>
+              <input type="tel" id="phone" required placeholder="01xxxxxxxxx" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>الدولة <span class="required">*</span></label>
+              <input type="text" id="country" required placeholder="مصر" />
+            </div>
+            <div class="form-group">
+              <label>المدينة <span class="required">*</span></label>
+              <input type="text" id="city" required placeholder="القاهرة" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>عدد الفروع</label>
+              <input type="number" id="numberOfBranches" value="1" min="1" max="100" />
+            </div>
+            <div class="form-group">
+              <label>حجم الجيم</label>
+              <select id="gymSize">
+                <option value="">اختر الحجم</option>
+                <option value="small">صغير (أقل من ١٠٠ متر)</option>
+                <option value="medium">متوسط (١٠٠ - ٣٠٠ متر)</option>
+                <option value="large">كبير (٣٠٠ - ٥٠٠ متر)</option>
+                <option value="xlarge">ضخم (أكثر من ٥٠٠ متر)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>عدد المتدربين المتوقع</label>
+            <input type="number" id="expectedMembers" placeholder="مثلاً: ٢٠٠" min="0" />
+          </div>
+          <div class="form-group">
+            <label>ملاحظات إضافية</label>
+            <textarea id="additionalNotes" placeholder="أي معلومات إضافية تريد إضافتها..."></textarea>
+          </div>
+          <button type="submit" class="submit-btn" id="submitBtn">إرسال الطلب</button>
+        </form>
+      </div>
+      <div class="success-msg" id="successMsg">
+        <h2>✅ تم استلام طلبك!</h2>
+        <p>شكراً لتقديم طلبك. سيتم مراجعة طلبك من قبل الإدارة وسنقوم بالتواصل معك عبر البريد الإلكتروني عند الموافقة.</p>
+        <br />
+        <a href="index.html" class="submit-btn" style="display:inline-block; text-decoration:none; width:auto; padding:12px 24px;">العودة للرئيسية</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    async function submitApplication(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+
+      try {
+        const API_BASE = window.location.origin + '/api';
+        const res = await fetch(API_BASE + '/owner-applications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ownerName: document.getElementById('ownerName').value,
+            gymName: document.getElementById('gymName').value,
+            email: document.getElementById('email').value,
+            phone: document.getElementById('phone').value,
+            country: document.getElementById('country').value,
+            city: document.getElementById('city').value,
+            numberOfBranches: parseInt(document.getElementById('numberOfBranches').value) || 1,
+            gymSize: document.getElementById('gymSize').value || null,
+            expectedMembers: parseInt(document.getElementById('expectedMembers').value) || null,
+            additionalNotes: document.getElementById('additionalNotes').value || null
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('applyForm').style.display = 'none';
+          document.getElementById('successMsg').style.display = 'block';
+        } else {
+          alert(data.error?.message || 'حدث خطأ أثناء الإرسال');
+          btn.disabled = false;
+          btn.textContent = 'إرسال الطلب';
+        }
+      } catch (err) {
+        alert('تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت.');
+        btn.disabled = false;
+        btn.textContent = 'إرسال الطلب';
+      }
+    }
+  </script>
+</body>
+</html>

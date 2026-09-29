@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلبات الملاك — معضل Super Owner</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <style>
+    .apps-page { max-width: 1200px; margin: 80px auto; padding: 0 var(--space-md); }
+    .apps-header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-lg); flex-wrap: wrap; }
+    .apps-header h1 { font-size: 24px; font-weight: 900; color: var(--text); }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-md); margin-bottom: var(--space-lg); }
+    .stat-box { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-md); text-align: center; }
+    .stat-box .num { font-size: 28px; font-weight: 900; display: block; }
+    .stat-box .lbl { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+    .stat-box.pending .num { color: var(--warning); }
+    .stat-box.approved .num { color: var(--success); }
+    .stat-box.rejected .num { color: var(--danger); }
+    .stat-box.total .num { color: var(--primary); }
+    .filter-bar { display: flex; gap: var(--space-sm); margin-bottom: var(--space-md); flex-wrap: wrap; }
+    .filter-btn { padding: 6px 16px; border: 1px solid var(--border); border-radius: var(--radius-full); background: var(--panel); color: var(--text-secondary); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .filter-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .apps-table-wrap { overflow-x: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); background: var(--panel); }
+    .apps-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .apps-table th { background: var(--bg); padding: 12px 14px; font-weight: 700; color: var(--text); border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    .apps-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-light); color: var(--text-secondary); }
+    .apps-table tr:last-child td { border-bottom: none; }
+    .apps-table tr:hover td { background: var(--bg); }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; }
+    .status-badge.pending { background: #fef3c7; color: #92400e; }
+    .status-badge.approved { background: #dcfce7; color: #166534; }
+    .status-badge.rejected { background: #fee2e2; color: #991b1b; }
+    .action-btn { padding: 4px 12px; border: none; border-radius: var(--radius); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .action-btn.view { background: rgba(37,99,235,0.1); color: var(--primary); }
+    .action-btn.view:hover { background: rgba(37,99,235,0.2); }
+    .empty-state { padding: 60px 20px; text-align: center; color: var(--text-muted); font-size: 14px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 20000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+    .modal-overlay.show { display: flex; }
+    .modal-box { width: 100%; max-width: 600px; background: var(--panel); border-radius: var(--radius-xl); box-shadow: 0 25px 60px rgba(0,0,0,0.3); overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .modal-header h2 { font-size: 18px; font-weight: 800; color: var(--text); }
+    .modal-close { width: 32px; height: 32px; border: none; background: none; border-radius: 6px; cursor: pointer; font-size: 18px; color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { background: var(--bg); }
+    .modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+    .detail-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+    .detail-row .label { color: var(--text-secondary); font-weight: 600; }
+    .detail-row .value { color: var(--text); font-weight: 700; }
+    .modal-footer { display: flex; gap: var(--space-sm); padding: 16px 20px; border-top: 1px solid var(--border); justify-content: flex-end; flex-wrap: wrap; }
+    .modal-footer .btn { padding: 10px 20px; border: none; border-radius: var(--radius); font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .modal-footer .btn.approve { background: var(--success); color: #ffffff; }
+    .modal-footer .btn.approve:hover { background: #15803d; }
+    .modal-footer .btn.reject { background: var(--danger); color: #ffffff; }
+    .modal-footer .btn.reject:hover { background: #b91c1c; }
+    .modal-footer .btn.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .modal-footer .btn.secondary:hover { background: var(--border-light); }
+    .approve-form { display: none; margin-top: var(--space-md); padding: var(--space-md); background: var(--bg); border-radius: var(--radius); }
+    .approve-form.show { display: block; }
+    .approve-form .form-group { margin-bottom: var(--space-sm); }
+    .approve-form label { font-size: 12px; font-weight: 700; color: var(--text); display: block; margin-bottom: 4px; }
+    .approve-form input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); color: var(--text); font-size: 13px; outline: none; }
+    .approve-form input:focus { border-color: var(--primary); }
+    .gen-btn { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); cursor: pointer; color: var(--text-secondary); }
+    .gen-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .reject-form { display: none; margin-top: var(--space-md); }
+    .reject-form.show { display: block; }
+    .reject-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); font-size: 13px; min-height: 60px; resize: vertical; outline: none; font-family: inherit; }
+    .reject-form textarea:focus { border-color: var(--primary); }
+    @media (max-width: 768px) { .stats-row { grid-template-columns: repeat(2, 1fr); } .apps-page { margin: 60px auto; } }
+  </style>
+</head>
+<body data-m3dl-page="super-owner-applications">
+  <main class="apps-page">
+    <div class="apps-header">
+      <h1>طلبات الملاك</h1>
+      <button class="btn btn-outline btn-sm" onclick="loadApplications()">تحديث</button>
+    </div>
+
+    <div class="stats-row" id="statsRow">
+      <div class="stat-box total"><span class="num" id="totalCount">--</span><span class="lbl">الكل</span></div>
+      <div class="stat-box pending"><span class="num" id="pendingCount">--</span><span class="lbl">قيد المراجعة</span></div>
+      <div class="stat-box approved"><span class="num" id="approvedCount">--</span><span class="lbl">مقبول</span></div>
+      <div class="stat-box rejected"><span class="num" id="rejectedCount">--</span><span class="lbl">مرفوض</span></div>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="" onclick="filterApps(this)">الكل</button>
+      <button class="filter-btn" data-filter="pending" onclick="filterApps(this)">قيد المراجعة</button>
+      <button class="filter-btn" data-filter="approved" onclick="filterApps(this)">مقبول</button>
+      <button class="filter-btn" data-filter="rejected" onclick="filterApps(this)">مرفوض</button>
+    </div>
+
+    <div class="apps-table-wrap">
+      <table class="apps-table">
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>المالك</th>
+            <th>الجيم</th>
+            <th>الفروع</th>
+            <th>الهاتف</th>
+            <th>الدولة</th>
+            <th>الحالة</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="appsTableBody">
+          <tr><td colspan="8"><div class="empty-state">جاري تحميل الطلبات...</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modalTitle">تفاصيل الطلب</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    let currentApp = null;
+    let currentFilter = '';
+
+    async function loadApplications() {
+      const tbody = document.getElementById('appsTableBody');
+      tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">جاري تحميل الطلبات...</div></td></tr>';
+      
+      try {
+        const M3DLAPI = window.M3DLAPI;
+        if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) {
+          tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">يرجى تسجيل الدخول أولاً</div></td></tr>';
+          return;
+        }
+
+        const [appsRes, statsRes] = await Promise.all([
+          M3DLAPI.fetch('/owner-applications' + (currentFilter ? '?status=' + currentFilter : '')),
+          M3DLAPI.fetch('/owner-applications/stats')
+        ]);
+
+        // Update stats
+        if (statsRes?.data) {
+          document.getElementById('totalCount').textContent = statsRes.data.total || 0;
+          document.getElementById('pendingCount').textContent = statsRes.data.pending || 0;
+          document.getElementById('approvedCount').textContent = statsRes.data.approved || 0;
+          document.getElementById('rejectedCount').textContent = statsRes.data.rejected || 0;
+        }
+
+        const apps = appsRes?.data || [];
+        if (apps.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">لا توجد طلبات</div></td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = apps.map(a => {
+          const date = new Date(a.createdAt).toLocaleDateString('ar-EG');
+          const statusClass = a.status === 'approved' ? 'approved' : a.status === 'rejected' ? 'rejected' : 'pending';
+          const statusText = a.status === 'approved' ? 'مقبول' : a.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة';
+          return `<tr>
+            <td>${date}</td>
+            <td><strong>${a.ownerName}</strong></td>
+            <td>${a.gymName}</td>
+            <td>${a.numberOfBranches}</td>
+            <td>${a.phone}</td>
+            <td>${a.country}</td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+            <td><button class="action-btn view" onclick="viewApplication('${a.id}')">عرض</button></td>
+          </tr>`;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state">تعذر تحميل الطلبات</div></td></tr>';
+      }
+    }
+
+    function filterApps(btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      loadApplications();
+    }
+
+    async function viewApplication(id) {
+      try {
+        const M3DLAPI = window.M3DLAPI;
+        const res = await M3DLAPI.fetch('/owner-applications/' + id);
+        currentApp = res?.data;
+        if (!currentApp) return;
+
+        const statusText = currentApp.status === 'approved' ? 'مقبول' : currentApp.status === 'rejected' ? 'مرفوض' : 'قيد المراجعة';
+        const sizeMap = { small: 'صغير', medium: 'متوسط', large: 'كبير', xlarge: 'ضخم' };
+
+        document.getElementById('modalTitle').textContent = 'طلب ' + currentApp.ownerName;
+        document.getElementById('modalBody').innerHTML = `
+          <div class="detail-row"><span class="label">المالك</span><span class="value">${currentApp.ownerName}</span></div>
+          <div class="detail-row"><span class="label">الجيم</span><span class="value">${currentApp.gymName}</span></div>
+          <div class="detail-row"><span class="label">البريد</span><span class="value">${currentApp.email}</span></div>
+          <div class="detail-row"><span class="label">الهاتف</span><span class="value">${currentApp.phone}</span></div>
+          <div class="detail-row"><span class="label">الدولة</span><span class="value">${currentApp.country}</span></div>
+          <div class="detail-row"><span class="label">المدينة</span><span class="value">${currentApp.city}</span></div>
+          <div class="detail-row"><span class="label">عدد الفروع</span><span class="value">${currentApp.numberOfBranches}</span></div>
+          <div class="detail-row"><span class="label">حجم الجيم</span><span class="value">${sizeMap[currentApp.gymSize] || currentApp.gymSize || '--'}</span></div>
+          <div class="detail-row"><span class="label">المتدربين المتوقع</span><span class="value">${currentApp.expectedMembers || '--'}</span></div>
+          <div class="detail-row"><span class="label">ملاحظات</span><span class="value">${currentApp.additionalNotes || 'لا يوجد'}</span></div>
+          <div class="detail-row"><span class="label">الحالة</span><span class="value"><span class="status-badge ${currentApp.status}">${statusText}</span></span></div>
+          ${currentApp.rejectionNote ? `<div class="detail-row"><span class="label">سبب الرفض</span><span class="value" style="color:var(--danger)">${currentApp.rejectionNote}</span></div>` : ''}
+          <div class="detail-row"><span class="label">تاريخ التقديم</span><span class="value">${new Date(currentApp.createdAt).toLocaleDateString('ar-EG')}</span></div>
+        `;
+
+        let footerHtml = '<button class="btn secondary" onclick="closeModal()">إغلاق</button>';
+        if (currentApp.status === 'pending') {
+          footerHtml += `
+            <button class="btn approve" onclick="showApproveForm()">قبول</button>
+            <button class="btn reject" onclick="showRejectForm()">رفض</button>
+          `;
+        }
+        document.getElementById('modalFooter').innerHTML = footerHtml;
+        document.getElementById('detailModal').classList.add('show');
+      } catch (err) {
+        alert('تعذر تحميل تفاصيل الطلب');
+      }
+    }
+
+    function showApproveForm() {
+      const body = document.getElementById('modalBody');
+      body.innerHTML += `
+        <div class="approve-form show" id="approveForm">
+          <h3 style="font-size:15px; font-weight:800; margin-bottom:var(--space-sm); color:var(--success);">إنشاء حساب المالك</h3>
+          <div class="form-group">
+            <label>اسم المستخدم</label>
+            <input type="text" id="approveUsername" value="${currentApp.email.split('@')[0]}" />
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور <button class="gen-btn" onclick="generatePassword()">توليد</button></label>
+            <input type="text" id="approvePassword" value="M3dl@${Math.random().toString(36).slice(2,8)}" />
+          </div>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `
+        <button class="btn secondary" onclick="closeModal()">إلغاء</button>
+        <button class="btn approve" onclick="approveApplication()">إنشاء الحساب</button>
+      `;
+    }
+
+    function generatePassword() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$';
+      let pwd = '';
+      for (let i = 0; i < 12; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+      document.getElementById('approvePassword').value = pwd;
+    }
+
+    async function approveApplication() {
+      const username = document.getElementById('approveUsername').value;
+      const password = document.getElementById('approvePassword').value;
+      if (!username || !password) { alert('يرجى إدخال اسم المستخدم وكلمة المرور'); return; }
+
+      try {
+        const M3DLAPI = window.M3DLAPI;
+        const res = await M3DLAPI.fetch('/owner-applications/' + currentApp.id + '/approve', {
+          method: 'POST',
+          body: JSON.stringify({ username, password })
+        });
+
+        if (res?.success) {
+          alert('✅ تم إنشاء حساب المالك بنجاح!\n\nاسم المستخدم: ' + username + '\nكلمة المرور: ' + password);
+          closeModal();
+          loadApplications();
+        } else {
+          alert(res?.error?.message || 'فشل إنشاء الحساب');
+        }
+      } catch (err) {
+        alert('فشل إنشاء الحساب: ' + err.message);
+      }
+    }
+
+    function showRejectForm() {
+      const body = document.getElementById('modalBody');
+      body.innerHTML += `
+        <div class="reject-form show" id="rejectForm">
+          <h3 style="font-size:15px; font-weight:800; margin-bottom:var(--space-sm); color:var(--danger);">رفض الطلب</h3>
+          <div class="form-group">
+            <label>ملاحظة داخلية (اختياري)</label>
+            <textarea id="rejectionNote" placeholder="سبب الرفض..."></textarea>
+          </div>
+        </div>
+      `;
+      document.getElementById('modalFooter').innerHTML = `
+        <button class="btn secondary" onclick="closeModal()">إلغاء</button>
+        <button class="btn reject" onclick="rejectApplication()">تأكيد الرفض</button>
+      `;
+    }
+
+    async function rejectApplication() {
+      const note = document.getElementById('rejectionNote')?.value || '';
+      if (!confirm('هل أنت متأكد من رفض هذا الطلب؟')) return;
+
+      try {
+        const M3DLAPI = window.M3DLAPI;
+        const res = await M3DLAPI.fetch('/owner-applications/' + currentApp.id + '/reject', {
+          method: 'POST',
+          body: JSON.stringify({ rejectionNote: note })
+        });
+
+        if (res?.success) {
+          alert('✅ تم رفض الطلب');
+          closeModal();
+          loadApplications();
+        } else {
+          alert(res?.error?.message || 'فشل رفض الطلب');
+        }
+      } catch (err) {
+        alert('فشل رفض الطلب: ' + err.message);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('show');
+      currentApp = null;
+    }
+
+    // Load on page ready
+    document.addEventListener('DOMContentLoaded', loadApplications);
+  </script>
+</body>
+</html>

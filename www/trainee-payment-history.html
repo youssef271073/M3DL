@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - Payment History</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .payment-container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+    .payment-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .payment-header h1 { font-size: 24px; font-weight: 800; }
+    .payment-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .payment-filter { padding: 6px 14px; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; background: var(--panel); color: var(--text); }
+    .payment-filter.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .payment-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .payment-stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .payment-stat-card .ps-value { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .payment-stat-card .ps-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .payment-search { margin-bottom: 20px; }
+    .payment-search input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 13px; }
+    .payment-table-wrap { overflow-x: auto; }
+    .payment-table { width: 100%; border-collapse: collapse; }
+    .payment-table th { text-align: right; padding: 10px 12px; font-size: 11px; font-weight: 700; color: var(--muted); border-bottom: 2px solid var(--border); white-space: nowrap; }
+    .payment-table td { padding: 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+    .payment-table tr:hover td { background: rgba(37,99,235,0.02); }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .status-paid { background: #dcfce7; color: #166534; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+    .method-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; background: var(--panel-soft); border-radius: 4px; font-size: 11px; }
+    .receipt-btn { padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .receipt-btn:hover { border-color: var(--primary); }
+    .empty-payments { text-align: center; padding: 60px 20px; color: var(--muted); }
+    .empty-payments h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .empty-payments p { font-size: 13px; }
+    @media(max-width: 768px) {
+      .payment-table th, .payment-table td { padding: 8px 6px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-payment-history">
+  <main class="page-container">
+    <div class="payment-container">
+      <div class="payment-header">
+        <h1>Payment History</h1>
+        <span class="badge purple-badge" id="paymentCountBadge">0 payments</span>
+      </div>
+
+      <!-- Stats -->
+      <div class="payment-stats">
+        <div class="payment-stat-card">
+          <div class="ps-value" id="statTotal">--</div>
+          <div class="ps-label">Total Spent</div>
+        </div>
+        <div class="payment-stat-card">
+          <div class="ps-value" id="statPaid">0</div>
+          <div class="ps-label">Paid</div>
+        </div>
+        <div class="payment-stat-card">
+          <div class="ps-value" id="statPending">0</div>
+          <div class="ps-label">Pending</div>
+        </div>
+        <div class="payment-stat-card">
+          <div class="ps-value" id="statRejected">0</div>
+          <div class="ps-label">Rejected</div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="payment-filters" id="paymentFilters">
+        <span class="payment-filter active" data-filter="all">All</span>
+        <span class="payment-filter" data-filter="paid">Paid</span>
+        <span class="payment-filter" data-filter="pending">Pending</span>
+        <span class="payment-filter" data-filter="rejected">Rejected</span>
+        <span class="payment-filter" data-filter="cash">Cash</span>
+        <span class="payment-filter" data-filter="card">Card</span>
+        <span class="payment-filter" data-filter="wallet">Wallet</span>
+      </div>
+
+      <!-- Search -->
+      <div class="payment-search">
+        <input type="text" id="paymentSearch" placeholder="Search by invoice, method, or amount..." />
+      </div>
+
+      <!-- Table -->
+      <div class="payment-table-wrap">
+        <table class="payment-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Invoice</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Status</th>
+              <th>Period</th>
+              <th>Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="paymentTableBody">
+            <tr><td colspan="7"><div class="empty-payments"><h3>No payments found</h3><p>Your payment history will appear here.</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    (function() {
+      const API = () => window.M3DLAPI;
+      let allPayments = [];
+      let currentFilter = 'all';
+
+      async function loadPayments() {
+        if (!API().requireAuth('trainee')) return;
+        try {
+          const data = await API().fetch('/payments/history');
+          allPayments = Array.isArray(data) ? data : (data.payments || []);
+          renderStats();
+          renderPayments();
+        } catch (err) {
+          document.getElementById('paymentTableBody').innerHTML = '<tr><td colspan="7"><div class="empty-payments"><h3>Failed to load payments</h3><p>' + (err.message || '') + '</p></div></td></tr>';
+        }
+      }
+
+      function renderStats() {
+        const total = allPayments.reduce((s, p) => s + (p.amount || 0), 0);
+        document.getElementById('statTotal').textContent = total.toLocaleString() + ' EGP';
+        document.getElementById('statPaid').textContent = allPayments.filter(p => p.status === 'paid' || p.status === 'completed').length;
+        document.getElementById('statPending').textContent = allPayments.filter(p => p.status === 'pending').length;
+        document.getElementById('statRejected').textContent = allPayments.filter(p => p.status === 'rejected' || p.status === 'failed').length;
+        document.getElementById('paymentCountBadge').textContent = allPayments.length + ' payments';
+      }
+
+      function renderPayments() {
+        const tbody = document.getElementById('paymentTableBody');
+        let filtered = allPayments;
+
+        if (currentFilter === 'paid') filtered = filtered.filter(p => p.status === 'paid' || p.status === 'completed');
+        else if (currentFilter === 'pending') filtered = filtered.filter(p => p.status === 'pending');
+        else if (currentFilter === 'rejected') filtered = filtered.filter(p => p.status === 'rejected' || p.status === 'failed');
+        else if (currentFilter === 'cash') filtered = filtered.filter(p => (p.method || '').toLowerCase() === 'cash');
+        else if (currentFilter === 'card') filtered = filtered.filter(p => (p.method || '').toLowerCase() === 'card');
+        else if (currentFilter === 'wallet') filtered = filtered.filter(p => (p.method || '').toLowerCase() === 'wallet' || (p.method || '').toLowerCase() === 'vodafone');
+
+        // Search
+        const q = document.getElementById('paymentSearch').value.trim().toLowerCase();
+        if (q) {
+          filtered = filtered.filter(p =>
+            (p.invoiceNumber || p.invoice || '').toLowerCase().includes(q) ||
+            (p.method || '').toLowerCase().includes(q) ||
+            (p.amount || '').toString().includes(q)
+          );
+        }
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7"><div class="empty-payments"><h3>No payments match your search</h3><p>Try different filter or search term.</p></div></td></tr>';
+          return;
+        }
+
+        const statusMap = { paid: '<span class="status-badge status-paid">Paid</span>', completed: '<span class="status-badge status-paid">Paid</span>', pending: '<span class="status-badge status-pending">Pending</span>', rejected: '<span class="status-badge status-rejected">Rejected</span>', failed: '<span class="status-badge status-rejected">Failed</span>' };
+        const methodMap = { cash: 'Cash', card: 'Card', vodafone: 'Vodafone Cash', instapay: 'InstaPay', wallet: 'Wallet' };
+
+        tbody.innerHTML = filtered.map(p => {
+          const method = methodMap[(p.method || '').toLowerCase()] || p.method || '--';
+          const status = statusMap[p.status] || '<span class="status-badge">' + (p.status || '--') + '</span>';
+          const invoice = p.invoiceNumber || p.invoice || '--';
+          const date = p.createdAt || p.date ? new Date(p.createdAt || p.date).toLocaleDateString('ar-EG') : '--';
+          const period = p.periodStart && p.periodEnd ? new Date(p.periodStart).toLocaleDateString('ar-EG') + ' - ' + new Date(p.periodEnd).toLocaleDateString('ar-EG') : '--';
+          return '<tr>' +
+            '<td>' + date + '</td>' +
+            '<td style="font-family:monospace;font-size:12px;">' + invoice + '</td>' +
+            '<td style="font-weight:700;">' + (p.amount || 0).toLocaleString() + ' EGP</td>' +
+            '<td><span class="method-tag">' + method + '</span></td>' +
+            '<td>' + status + '</td>' +
+            '<td style="font-size:11px;color:var(--muted);">' + period + '</td>' +
+            '<td>' + (p.receiptUrl ? '<button class="receipt-btn" onclick="window.open(\'' + p.receiptUrl + '\',\'_blank\')">Download</button>' : '--') + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      // Filter clicks
+      document.querySelectorAll('#paymentFilters .payment-filter').forEach(chip => {
+        chip.addEventListener('click', function() {
+          document.querySelectorAll('#paymentFilters .payment-filter').forEach(c => c.classList.remove('active'));
+          this.classList.add('active');
+          currentFilter = this.dataset.filter;
+          renderPayments();
+        });
+      });
+
+      // Search
+      document.getElementById('paymentSearch').addEventListener('input', function() {
+        renderPayments();
+      });
+
+      document.addEventListener('DOMContentLoaded', loadPayments);
+    })();
+  </script>
+</body>
+</html>

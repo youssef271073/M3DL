@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - Plan Templates</title>
+  <link rel="stylesheet" href="coach.css"/>
+<base target="_blank">
+</head>
+<body class="coach-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<main class="page-container">
+
+  <!-- Sub Page Header -->
+  <div class="sub-page-header">
+    <a href="coach-plans.html" class="back-btn">
+      <img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> رجوع للخطط
+    </a>
+    <h1><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> الخطط الجاهزة</h1>
+  </div>
+
+  <!-- Hero -->
+  <section class="coach-hero" style="background:linear-gradient(135deg, #1e3a5f, var(--primary));">
+    <div class="coach-hero-content">
+      <div class="coach-hero-badge">Templates Library</div>
+      <h1><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> خطط جاهزة للاستخدام</h1>
+      <p>اختَر من الخطط الجاهزة للجيم أو الـ fitness، وشوف تفاصيل الأيام والتمارين قبل ما تستخدمها.</p>
+    </div>
+  </section>
+
+  <!-- Mode Selection -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>التقسيم السريع</h2>
+        <p>اختار نوع الخطط اللي عايز تستعرضها</p>
+      </div>
+      <span class="badge badge-purple">Modes</span>
+    </div>
+
+    <div class="coach-quick-actions">
+      <button class="coach-action-btn active" style="background:linear-gradient(135deg, var(--primary), var(--primary-light)); color:white; border-color:var(--primary);">
+        <strong><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> كل الخطط</strong>
+        <span>عرض كل الـ Templates</span>
+      </button>
+      <button class="coach-action-btn">
+        <strong><img src="svg/exercise.png" alt="Exercises" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> Gym Templates</strong>
+        <span>خطط الجيم وبناء العضلات والقوة</span>
+      </button>
+      <button class="coach-action-btn">
+        <strong><img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Fitness Templates</strong>
+        <span>خطط اللياقة والـ bodyweight والـ home</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>التصفية</h2>
+        <p>دور على الخطة المناسبة</p>
+      </div>
+      <span class="badge badge-primary">Filters</span>
+    </div>
+
+    <div class="coach-filters">
+      <div class="coach-filter-search">
+        <input type="text" id="templateSearch" placeholder="ابحث باسم الخطة..." />
+      </div>
+      <div class="coach-filter-select">
+        <select id="templateMode">
+          <option value="">الكل</option>
+          <option value="gym">Gym</option>
+          <option value="fitness">Fitness</option>
+        </select>
+      </div>
+      <div class="coach-filter-select">
+        <select id="templateGoal">
+          <option value="">كل الأهداف</option>
+          <option value="muscle">زيادة عضل</option>
+          <option value="fatloss">خسارة دهون</option>
+          <option value="strength">قوة</option>
+          <option value="fitness">لياقة</option>
+        </select>
+      </div>
+      <div class="coach-filter-select">
+        <select id="templateLevel">
+          <option value="">كل المستويات</option>
+          <option value="beginner">مبتدئ</option>
+          <option value="intermediate">متوسط</option>
+          <option value="advanced">متقدم</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Templates List -->
+  <section class="panel">
+    <div class="section-head">
+      <div>
+        <h2>قائمة الخطط الجاهزة</h2>
+        <p>جميع الخطط المتاحة في المكتبة</p>
+      </div>
+      <span class="badge badge-blue" id="templatesCount">0</span>
+    </div>
+
+    <div class="coach-grid" id="templatesGrid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <span class="empty-state-icon"><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /></span>
+        <h3>لا توجد خطط جاهزة</h3>
+        <p>سيتم عرض الخطط عند الربط بالخادم</p>
+        <div style="margin-top:var(--space-4); text-align:center;">
+          <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:var(--space-3);">
+            <strong>أنواع الخطط القادمة:</strong>
+          </p>
+          <div class="coach-list" style="text-align:right; display:inline-block;">
+            <div class="coach-list-row">
+              <span>Push Pull Legs (PPL)</span>
+              <span class="badge badge-success">Gym</span>
+            </div>
+            <div class="coach-list-row">
+              <span>Upper Lower Split</span>
+              <span class="badge badge-success">Gym</span>
+            </div>
+            <div class="coach-list-row">
+              <span>Full Body</span>
+              <span class="badge badge-blue">Gym/Fitness</span>
+            </div>
+            <div class="coach-list-row">
+              <span>Strength Focus</span>
+              <span class="badge badge-success">Gym</span>
+            </div>
+            <div class="coach-list-row">
+              <span>Home Fitness</span>
+              <span class="badge badge-purple">Fitness</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  async function loadTemplates() {
+    if (!window.M3DLAPI) return;
+    if (!M3DLAPI.requireAuth('coach')) return;
+    try {
+      const plans = await M3DLAPI.fetch('/plans');
+      renderTemplates(plans || []);
+    } catch (err) {
+      console.error(err);
+      showToast('خطأ في جلب الخطط', 'error');
+    }
+  }
+
+  function renderTemplates(plans) {
+    const grid = document.getElementById('templatesGrid');
+    document.getElementById('templatesCount').textContent = plans.length;
+    
+    if (plans.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <span class="empty-state-icon"><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /></span>
+          <h3>لا توجد خطط جاهزة</h3>
+          <p>قم بإضافة خطط جديدة من لوحة التحكم لتظهر هنا.</p>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = plans.map(p => `
+      <div class="coach-card">
+        <h3>${p.title || 'خطة'}</h3>
+        <p>${p.description || '--'}</p>
+        <span class="badge badge-purple">${p.level || '—'}</span>
+      </div>
+    `).join('');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    showToast('<img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> جاري تحميل الخطط الجاهزة...', 'info');
+    loadTemplates();
+  });
+</script>
+
+  <script src="js/navigation.js"></script>
+</body>
+</html>

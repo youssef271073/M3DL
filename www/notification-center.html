@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - مركز الإشعارات</title>
+  <link rel="stylesheet" href="css/notification-center.css">
+</head>
+<body data-m3dl-page="notification-center">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <h1><img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> مركز الإشعارات</h1>
+      <div class="notif-actions">
+        <button onclick="markAllRead()"><img src="svg/notes.png" alt="notes" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحديد الكل مقروء</button>
+        <button onclick="deleteAllNotifs()" class="danger"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حذف الكل</button>
+        <button onclick="refreshNotifs()"><img src="svg/refund.png" alt="refund" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحديث</button>
+      </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="notif-toolbar">
+      <div class="notif-search">
+        <span class="search-icon"><img src="svg/back-button.png" alt="back-button" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+        <input type="text" id="searchInput" placeholder="بحث في الإشعارات..." oninput="debounceSearch()">
+      </div>
+      <div class="notif-filters" id="filterBar">
+        <button class="filter-chip active" data-filter="all" onclick="setFilter('all')">الكل</button>
+        <button class="filter-chip" data-filter="unread" onclick="setFilter('unread')">غير مقروء</button>
+        <button class="filter-chip" data-filter="read" onclick="setFilter('read')">مقروء</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">الكل</span>
+        <span class="stat-value" id="totalCount">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">غير مقروء</span>
+        <span class="stat-value" id="unreadCount" style="color: var(--color-accent);">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">مقروء</span>
+        <span class="stat-value" id="readCount" style="color: var(--color-text-muted);">0</span>
+      </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div id="notificationsContainer"></div>
+  </main>
+
+  <script>
+  // ============ State ============
+  var currentFilter = 'all';
+  var searchTimeout = null;
+  var allNotifications = [];
+
+  // ============ Toast ============
+  function showToast(message, type) {
+    var container = document.getElementById('toastContainer');
+    var toast = document.createElement('div');
+    toast.className = 'toast ' + (type || 'info');
+    var icons = { success: '<img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', error: '<img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', warning: '<img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', info: '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' };
+    toast.innerHTML = '<span class="toast-icon">' + (icons[type] || '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />') + '</span><span class="toast-message">' + message + '</span>';
+    container.appendChild(toast);
+    setTimeout(function() { toast.remove(); }, 3500);
+  }
+
+  // ============ Skeleton Loading ============
+  function showSkeleton() {
+    var container = document.getElementById('notificationsContainer');
+    var skeletons = '';
+    for (var i = 0; i < 5; i++) {
+      skeletons += '<div class="skeleton-item"><div class="skeleton-dot"></div><div class="skeleton-icon"></div><div class="skeleton-content"><div class="skeleton-line"></div><div class="skeleton-line" style="width:80%;"></div><div class="skeleton-line" style="width:40%;"></div></div></div>';
+    }
+    container.innerHTML = '<div class="notif-group"><div class="notif-group-title">جاري التحميل...</div>' + skeletons + '</div>';
+  }
+
+  // ============ Load Notifications ============
+  async function loadNotifications() {
+    if (!window.M3DLAPI) return;
+    showSkeleton();
+    
+    try {
+      var notifications = await M3DLAPI.fetch('/notifications/mine');
+      allNotifications = notifications || [];
+      renderNotifications();
+    } catch (err) {
+      var container = document.getElementById('notificationsContainer');
+      container.innerHTML = '<div class="empty-state"><span class="empty-state-icon"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><h3>تعذر التحميل</h3><p>يرجى التحقق من الاتصال</p><button onclick="loadNotifications()" class="notif-btn" style="margin-top:12px;">إعادة المحاولة</button></div>';
+    }
+  }
+
+  // ============ Render ============
+  function renderNotifications() {
+    var container = document.getElementById('notificationsContainer');
+    
+    // Filter
+    var filtered = allNotifications;
+    if (currentFilter === 'unread') filtered = filtered.filter(function(n) { return !n.isRead; });
+    else if (currentFilter === 'read') filtered = filtered.filter(function(n) { return n.isRead; });
+    
+    // Update counts
+    var unread = allNotifications.filter(function(n) { return !n.isRead; }).length;
+    document.getElementById('totalCount').textContent = allNotifications.length;
+    document.getElementById('unreadCount').textContent = unread;
+    document.getElementById('readCount').textContent = allNotifications.length - unread;
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state"><span class="empty-state-icon"><img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><h3>' + (currentFilter === 'unread' ? 'لا توجد إشعارات غير مقروءة' : 'لا توجد إشعارات') + '</h3><p>جميع الإشعارات الجديدة ستظهر هنا</p></div>';
+      return;
+    }
+
+    // Group by Today, Yesterday, Earlier
+    var today = [];
+    var yesterday = [];
+    var earlier = [];
+    var now = new Date();
+    var todayStr = now.toDateString();
+    var yesterdayStr = new Date(now.getTime() - 86400000).toDateString();
+
+    filtered.forEach(function(n) {
+      var d = new Date(n.createdAt);
+      var dStr = d.toDateString();
+      if (dStr === todayStr) today.push(n);
+      else if (dStr === yesterdayStr) yesterday.push(n);
+      else earlier.push(n);
+    });
+
+    var html = '';
+    
+    if (today.length > 0) {
+      html += '<div class="notif-group"><div class="notif-group-title">اليوم</div>';
+      html += today.map(function(n) { return renderNotifItem(n); }).join('');
+      html += '</div>';
+    }
+    
+    if (yesterday.length > 0) {
+      html += '<div class="notif-group"><div class="notif-group-title">أمس</div>';
+      html += yesterday.map(function(n) { return renderNotifItem(n); }).join('');
+      html += '</div>';
+    }
+    
+    if (earlier.length > 0) {
+      html += '<div class="notif-group"><div class="notif-group-title">سابقاً</div>';
+      html += earlier.map(function(n) { return renderNotifItem(n); }).join('');
+      html += '</div>';
+    }
+
+    container.innerHTML = html;
+  }
+
+  function getNotifIcon(type) {
+    var icons = {
+      workout_reminder: '<img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      meal_reminder: '<img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      coach_message: '<img src="svg/chat.png" alt="chat" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      payment_approved: '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      refund_approved: '<img src="svg/discount.png" alt="discount" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      plan_assigned: '<img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      progressive_overload_approved: '<img src="svg/progress.png" alt="progress" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      achievement: '<img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      leaderboard_position_changed: '<img src="svg/best.png" alt="best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />',
+      system_announcement: '<img src="svg/announcment.png" alt="announcment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />'
+    };
+    return icons[type] || '<img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />';
+  }
+
+  function getNotifClass(type) {
+    var classes = {
+      workout_reminder: 'workout',
+      meal_reminder: 'meal',
+      coach_message: 'message',
+      payment_approved: 'payment',
+      refund_approved: 'payment',
+      plan_assigned: 'system',
+      progressive_overload_approved: 'workout',
+      achievement: 'achievement',
+      leaderboard_position_changed: 'achievement',
+      system_announcement: 'system'
+    };
+    return classes[type] || 'system';
+  }
+
+  function renderNotifItem(n) {
+    var timeAgo = getTimeAgo(n.createdAt);
+    var iconClass = getNotifClass(n.type);
+    var icon = getNotifIcon(n.type);
+    
+    return '<div class="notification-item ' + (n.isRead ? 'read' : 'unread') + '" data-id="' + n.id + '" onclick="handleNotifClick(\'' + n.id + '\', \'' + (n.link || '') + '\')">' +
+      (!n.isRead ? '<span class="unread-dot"></span>' : '') +
+      '<div class="notification-icon ' + iconClass + '">' + icon + '</div>' +
+      '<div class="notification-content">' +
+      '<div class="notification-title">' + (n.title || '') + '</div>' +
+      '<div class="notification-text">' + (n.body || '') + '</div>' +
+      '<div class="notification-meta">' +
+      '<span class="notification-time">' + timeAgo + '</span>' +
+      '<div class="notification-actions">' +
+      (!n.isRead ? '<button class="notif-btn" onclick="event.stopPropagation(); markSingleRead(\'' + n.id + '\')">تحديد مقروء</button>' : '') +
+      '<button class="notif-btn danger" onclick="event.stopPropagation(); deleteSingleNotif(\'' + n.id + '\')"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>' +
+      '</div></div></div></div>';
+  }
+
+  // ============ Actions ============
+  async function markSingleRead(id) {
+    try {
+      await M3DLAPI.fetch('/notifications/' + id + '/read', { method: 'PUT' });
+      var notif = allNotifications.find(function(n) { return n.id === id; });
+      if (notif) notif.isRead = true;
+      renderNotifications();
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  async function markAllRead() {
+    try {
+      await M3DLAPI.fetch('/notifications/read-all', { method: 'PUT' });
+      allNotifications.forEach(function(n) { n.isRead = true; });
+      renderNotifications();
+      showToast('تم تحديد الكل كمقروء', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  async function deleteSingleNotif(id) {
+    try {
+      await M3DLAPI.fetch('/notifications/' + id, { method: 'DELETE' });
+      allNotifications = allNotifications.filter(function(n) { return n.id !== id; });
+      renderNotifications();
+      showToast('تم حذف الإشعار', 'success');
+    } catch (e) {
+      showToast('حدث خطأ في الحذف', 'error');
+    }
+  }
+
+  async function deleteAllNotifs() {
+    if (!confirm('هل أنت متأكد من حذف جميع الإشعارات؟')) return;
+    try {
+      await M3DLAPI.fetch('/notifications/all', { method: 'DELETE' });
+      allNotifications = [];
+      renderNotifications();
+      showToast('تم حذف جميع الإشعارات', 'success');
+    } catch (e) {
+      showToast('حدث خطأ', 'error');
+    }
+  }
+
+  function getNotifPage(type) {
+    var pages = {
+      workout_reminder: 'trainee-workout.html',
+      meal_reminder: 'trainee-diet.html',
+      coach_message: 'trainee-chat.html',
+      payment_approved: 'owner-financial.html',
+      refund_approved: 'owner-financial.html',
+      plan_assigned: 'trainee-workout.html',
+      progressive_overload_approved: 'trainee-workout.html',
+      achievement: 'trainee-progress.html',
+      leaderboard_position_changed: 'trainee-progress.html',
+      system_announcement: 'trainee-home.html'
+    };
+    return pages[type] || '';
+  }
+
+  function handleNotifClick(id, link) {
+    markSingleRead(id);
+    var target = link || getNotifPage(getNotifType(id));
+    if (target) {
+      window.open(target, '_blank');
+    }
+  }
+
+  function getNotifType(id) {
+    var notif = allNotifications.find(function(n) { return n.id === id; });
+    return notif ? notif.type : '';
+  }
+
+  function refreshNotifs() {
+    loadNotifications();
+    showToast('جاري التحديث...', 'info');
+  }
+
+  // ============ Filter & Search ============
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('#filterBar .filter-chip').forEach(function(chip) {
+      chip.classList.toggle('active', chip.dataset.filter === filter);
+    });
+    renderNotifications();
+  }
+
+  function debounceSearch() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(function() {
+      var q = document.getElementById('searchInput').value.trim();
+      if (q.length > 0) {
+        // Client-side search
+        var filtered = allNotifications.filter(function(n) {
+          return (n.title && n.title.includes(q)) || (n.body && n.body.includes(q));
+        });
+        renderFiltered(filtered);
+      } else {
+        renderNotifications();
+      }
+    }, 300);
+  }
+
+  function renderFiltered(list) {
+    var container = document.getElementById('notificationsContainer');
+    if (list.length === 0) {
+      container.innerHTML = '<div class="empty-state"><span class="empty-state-icon"><img src="svg/back-button.png" alt="back-button" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><h3>لا توجد نتائج</h3><p>حاول بكلمات بحث أخرى</p></div>';
+      return;
+    }
+    container.innerHTML = '<div class="notif-group"><div class="notif-group-title">نتائج البحث</div>' +
+      list.map(function(n) { return renderNotifItem(n); }).join('') + '</div>';
+  }
+
+  // ============ Utils ============
+  function getTimeAgo(dateStr) {
+    if (!dateStr) return '';
+    var now = new Date();
+    var date = new Date(dateStr);
+    var diff = Math.floor((now - date) / 1000);
+    if (diff < 60) return 'الآن';
+    if (diff < 3600) return 'منذ ' + Math.floor(diff / 60) + ' دقيقة';
+    if (diff < 86400) return 'منذ ' + Math.floor(diff / 3600) + ' ساعة';
+    if (diff < 604800) return 'منذ ' + Math.floor(diff / 86400) + ' يوم';
+    return date.toLocaleDateString('ar-EG');
+  }
+
+  // ============ Init ============
+  document.addEventListener('DOMContentLoaded', loadNotifications);
+  </script>
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

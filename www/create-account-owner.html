@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>معضل - إنشاء حساب مالك</title>
+  <link rel="stylesheet" href="auth-blue.css" />
+  <script src="js/api-config.js"></script>
+</head>
+<body>
+  <!-- Offline Indicator -->
+  <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
+
+  <!-- Back Button -->
+  <button class="page-back-btn" type="button" onclick="window.location.href='index.html'" aria-label="العودة">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <div class="page-shell">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-text">
+        <h1>إنشاء حساب مالك</h1>
+        <p>سجل جيمك وابدأ في إدارته من خلال معضل.</p>
+      </div>
+      <div class="hero-badge">
+        <strong>معضل Owner</strong>
+        <span>Owner Registration</span>
+      </div>
+    </section>
+
+    <!-- Form -->
+    <div class="main-grid single-grid">
+      <section class="panel">
+        <form id="ownerForm" novalidate>
+          <!-- Step 1: Basic Info -->
+          <div class="section-head">
+            <h2>بيانات المالك</h2>
+            <span class="badge">Owner</span>
+          </div>
+
+          <div class="form-grid">
+            <!-- Gender -->
+            <div class="input-box full">
+              <label>الجنس <span class="required">*</span></label>
+              <div class="radio-group" id="genderGroup">
+                <label class="radio-label">
+                  <input type="radio" name="gender" value="male" required />
+                  <span class="radio-box">ذكر</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="gender" value="female" required />
+                  <span class="radio-box">أنثى</span>
+                </label>
+              </div>
+              <span class="field-error" id="genderError"></span>
+            </div>
+
+            <div class="input-box full">
+              <label for="ownerName">الاسم الكامل <span class="required">*</span></label>
+              <input type="text" id="ownerName" name="name" placeholder="محمد أحمد" required autocomplete="name" />
+              <span class="field-error" id="ownerNameError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="ownerEmail">البريد الإلكتروني <span class="required">*</span></label>
+              <input type="email" id="ownerEmail" name="email" placeholder="owner@example.com" required autocomplete="email" inputmode="email" />
+              <span class="field-error" id="ownerEmailError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="ownerPhone">رقم الموبايل <span class="required">*</span></label>
+              <input type="tel" id="ownerPhone" name="phone" placeholder="01012345678" required autocomplete="tel" inputmode="tel" pattern="01[0-9]{9}" />
+              <span class="field-error" id="ownerPhoneError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="ownerPassword">كلمة السر <span class="required">*</span></label>
+              <div class="input-wrap">
+                <input type="password" id="ownerPassword" name="password" placeholder="••••••••" required minlength="6" autocomplete="new-password" />
+                <button type="button" class="toggle-password" id="togglePassword" aria-label="إظهار كلمة السر">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-error" id="ownerPasswordError"></span>
+              <small class="input-hint">6 أحرف على الأقل</small>
+            </div>
+
+            <div class="input-box">
+              <label for="confirmOwnerPassword">تأكيد كلمة السر <span class="required">*</span></label>
+              <input type="password" id="confirmOwnerPassword" name="confirmPassword" placeholder="••••••••" required autocomplete="new-password" />
+              <span class="field-error" id="confirmOwnerPasswordError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="ownerDob">تاريخ الميلاد <span class="required">*</span></label>
+              <input type="date" id="ownerDob" name="dob" required max="2006-01-01" />
+              <span class="field-error" id="ownerDobError"></span>
+            </div>
+          </div>
+
+          <!-- Step 2: Gym Info -->
+          <div class="section-head" style="margin-top:24px;">
+            <h2>بيانات الجيم</h2>
+            <span class="badge">Gym</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-box full">
+              <label for="gymName">اسم الجيم <span class="required">*</span></label>
+              <input type="text" id="gymName" name="gymName" placeholder="معضل Fitness" required />
+              <span class="field-error" id="gymNameError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="gymAddress">العنوان <span class="required">*</span></label>
+              <input type="text" id="gymAddress" name="gymAddress" placeholder="القاهرة، مصر الجديدة" required />
+              <span class="field-error" id="gymAddressError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="gymPhone">رقم تليفون الجيم</label>
+              <input type="tel" id="gymPhone" name="gymPhone" placeholder="0223456789" />
+            </div>
+
+            <div class="input-box full">
+              <label for="gymDescription">وصف الجيم (اختياري)</label>
+              <textarea id="gymDescription" name="gymDescription" rows="2" placeholder="نبذة عن الجيم والخدمات اللي بتقدمها..."></textarea>
+            </div>
+          </div>
+
+          <!-- Approval Info -->
+          <div class="info-card" style="margin-top: 20px;">
+            <h3>⏳ موافقة Super Owner</h3>
+            <p>بعد إنشاء الحساب:</p>
+            <ul style="margin-top: 10px; padding-right: 20px; color: var(--muted); line-height: 2;">
+              <li>طلبك هيتحول لـ <strong>Pending</strong></li>
+              <li>Super Owner هيراجع بياناتك والجيم</li>
+              <li>هتجيلك إشعار بالموافقة أو الرفض</li>
+              <li>لو تمت الموافقة، تقدر تبدأ إدارة الجيم</li>
+            </ul>
+          </div>
+
+          <!-- Terms -->
+          <div class="terms-box" id="termsBox" style="margin-top: 24px;">
+            <label class="checkbox-label">
+              <input type="checkbox" id="terms" name="terms" required />
+              <span class="check-box"></span>
+              <span class="terms-text">
+                أوافق على 
+                <button type="button" class="terms-link" id="termsLink">شروط الاستخدام</button>
+                و
+                <button type="button" class="terms-link" id="privacyLink">سياسة الخصوصية</button>
+              </span>
+            </label>
+            <span class="field-error" id="termsError"></span>
+          </div>
+
+          <!-- Submit -->
+          <div class="submit-wrap">
+            <button type="submit" class="btn btn-primary" id="createOwnerBtn">
+              <span class="btn-text">إنشاء الحساب</span>
+              <span class="btn-loader" hidden>
+                <span class="m3dl-spinner m3dl-spinner-sm"></span>
+                جاري الإنشاء...
+              </span>
+            </button>
+            <button type="button" class="btn btn-soft" onclick="window.location.href='login-owner.html'">تسجيل الدخول</button>
+          </div>
+
+          <div id="ownerFormMessage" class="message-box" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Terms Modal -->
+  <div class="modal" id="termsModal" hidden>
+    <div class="modal-overlay" id="termsOverlay"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">شروط الاستخدام</h3>
+        <button type="button" class="modal-close" id="modalClose" aria-label="إغلاق"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        <div class="skeleton" style="height: 200px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert"></div>
+
+  <script>
+    const form = document.getElementById('ownerForm');
+    const submitBtn = document.getElementById('createOwnerBtn');
+    const formMessage = document.getElementById('ownerFormMessage');
+    const toast = document.getElementById('toast');
+
+    // Offline
+    const offlineIndicator = document.getElementById('offlineIndicator');
+    function updateOnlineStatus() {
+      offlineIndicator.classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // Toggle Password
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const pw = document.getElementById('ownerPassword');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+      this.setAttribute('aria-label', pw.type === 'password' ? 'إظهار' : 'إخفاء');
+      if (navigator.vibrate) navigator.vibrate(30);
+    });
+
+    // Terms Modal
+    function openModal(title, content) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = content;
+      document.getElementById('termsModal').hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('termsModal').hidden = true;
+      document.body.style.overflow = '';
+    }
+    document.getElementById('termsLink').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/content/terms`);
+        const data = await res.json();
+        openModal('شروط الاستخدام', data.content);
+      } catch (e) {
+        openModal('شروط الاستخدام', '<p>تعذر التحميل.</p>');
+      }
+    });
+    document.getElementById('privacyLink').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/content/privacy`);
+        const data = await res.json();
+        openModal('سياسة الخصوصية', data.content);
+      } catch (e) {
+        openModal('سياسة الخصوصية', '<p>تعذر التحميل.</p>');
+      }
+    });
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('termsOverlay').addEventListener('click', closeModal);
+
+    // Validation
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+    function validatePhone(phone) {
+      return /^01[0-9]{9}$/.test(phone);
+    }
+    function showFieldError(id, msg) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.textContent = msg;
+        el.classList.add('show');
+        const input = document.querySelector(`[aria-describedby="${id}"]`);
+        if (input) input.classList.add('input-error');
+      }
+    }
+    function clearErrors() {
+      document.querySelectorAll('.field-error').forEach(e => {
+        e.textContent = '';
+        e.classList.remove('show');
+      });
+      document.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
+    }
+
+    // UI States
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitBtn.classList.toggle('loading', loading);
+      submitBtn.querySelector('.btn-text').hidden = loading;
+      submitBtn.querySelector('.btn-loader').hidden = !loading;
+    }
+    function showToast(msg, type = '') {
+      toast.textContent = msg;
+      toast.className = 'toast ' + type;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Form Submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      let errors = 0;
+      const gender = document.querySelector('input[name="gender"]:checked');
+      if (!gender) {
+        showFieldError('genderError', 'اختر الجنس');
+        errors++;
+      }
+
+      const fields = [
+        { id: 'ownerName', required: true, min: 3 },
+        { id: 'ownerEmail', required: true, validator: validateEmail, msg: 'بريد غير صحيح' },
+        { id: 'ownerPhone', required: true, validator: validatePhone, msg: 'رقم غير صحيح' },
+        { id: 'ownerPassword', required: true, min: 6 },
+        { id: 'confirmOwnerPassword', required: true, match: 'ownerPassword', msg: 'غير متطابقة' },
+        { id: 'ownerDob', required: true },
+        { id: 'gymName', required: true, min: 2 },
+        { id: 'gymAddress', required: true, min: 5 }
+      ];
+
+      fields.forEach(f => {
+        const el = document.getElementById(f.id);
+        const val = el ? el.value.trim() : '';
+        if (f.required && !val) {
+          showFieldError(f.id + 'Error', 'هذا الحقل مطلوب');
+          errors++;
+        } else if (f.min && val.length < f.min) {
+          showFieldError(f.id + 'Error', `الحد الأدنى ${f.min} أحرف`);
+          errors++;
+        } else if (f.validator && !f.validator(val)) {
+          showFieldError(f.id + 'Error', f.msg);
+          errors++;
+        } else if (f.match && val !== document.getElementById(f.match).value) {
+          showFieldError(f.id + 'Error', f.msg);
+          errors++;
+        }
+      });
+
+      if (!document.getElementById('terms').checked) {
+        showFieldError('termsError', 'يجب الموافقة على الشروط');
+        errors++;
+      }
+
+      if (errors > 0) {
+        if (navigator.vibrate) navigator.vibrate([50, 100, 50]);
+        return;
+      }
+
+      if (navigator.vibrate) navigator.vibrate(40);
+      setLoading(true);
+
+      const payload = {
+        gender: gender.value,
+        name: document.getElementById('ownerName').value.trim(),
+        email: document.getElementById('ownerEmail').value.trim(),
+        phone: document.getElementById('ownerPhone').value.trim(),
+        password: document.getElementById('ownerPassword').value,
+        dob: document.getElementById('ownerDob').value,
+        role: 'owner',
+        gym: {
+          name: document.getElementById('gymName').value.trim(),
+          address: document.getElementById('gymAddress').value.trim(),
+          phone: document.getElementById('gymPhone').value.trim() || null,
+          description: document.getElementById('gymDescription').value.trim() || null
+        }
+      };
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'فشل إنشاء الحساب');
+
+        formMessage.textContent = 'تم إرسال طلبك! حسابك والجيم في انتظار موافقة Super Owner. هنبعتلك إشعار لما يتم المراجعة.';
+        formMessage.className = 'message-box success';
+        showToast('تم إرسال طلبك! ⏳ في انتظار الموافقة.', 'success');
+
+        localStorage.setItem('pendingOwner', JSON.stringify({
+          email: data.email,
+          status: 'pending'
+        }));
+
+        setTimeout(() => {
+          window.location.href = 'owner-pending.html';
+        }, 2000);
+
+      } catch (err) {
+        formMessage.textContent = err.message;
+        formMessage.className = 'message-box error';
+        showToast(err.message, 'error');
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Clear errors on input
+    document.querySelectorAll('input, select, textarea').forEach(el => {
+      el.addEventListener('input', () => {
+        const errId = el.getAttribute('aria-describedby');
+        if (errId) {
+          errId.split(' ').forEach(id => {
+            const errEl = document.getElementById(id);
+            if (errEl && errEl.classList.contains('field-error')) {
+              errEl.textContent = '';
+              errEl.classList.remove('show');
+            }
+          });
+        }
+        el.classList.remove('input-error');
+      });
+    });
+  </script>
+</body>
+</html>

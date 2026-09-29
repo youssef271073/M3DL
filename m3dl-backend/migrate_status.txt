@@ -1,0 +1,18 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+
+22 migrations found in prisma/migrations
+Following migrations have not yet been applied:
+20260713000000_add_exercise_fields_equipment_seed
+20260713000001_add_exercise_audit_fields
+20260713000002_add_final_exercise_fields
+20260714000000_add_muscle_injury_fields
+20260720000000_add_workout_engine
+20260720000001_rename_generated_workout_models
+20260819000000_add_chat_sound_preferences
+
+To apply migrations in development run prisma migrate dev.
+To apply migrations in production run prisma migrate deploy.

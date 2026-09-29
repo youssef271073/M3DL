@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3DL Dark Mode Palette Mockup</title>
+  <style>
+    :root {
+      /* Elevation */
+      --bg: #0F1115;
+      --panel: #171A21;
+      --surface: #1D212A;
+      --input-bg: #222733;
+      --card-hover: #272D39;
+      /* Typography */
+      --text: #F5F7FA;
+      --text-secondary: #D5D9E0;
+      --text-muted: #AAB2BF;
+      --disabled-text: #8B949E;
+      /* Borders */
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(255,255,255,0.12);
+      --border-active: rgba(255,255,255,0.16);
+      /* Brand */
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 24px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .sub { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .card p { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; }
+    .card .meta { color: var(--text-muted); font-size: 12px; }
+    .card .disabled { color: var(--disabled-text); font-size: 12px; }
+
+    /* Input */
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input::placeholder { color: rgba(255,255,255,0.52); }
+    .input:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+    }
+
+    /* Buttons */
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      min-height: 44px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: #F5F7FA; }
+    .btn-secondary { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--card-hover); border-color: var(--border-hover); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #F5F7FA; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--panel); color: var(--text-secondary); font-weight: 700; }
+    tbody tr:hover td { background: var(--surface); }
+
+    /* Swatch */
+    .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: middle; margin-right: 6px; border: 1px solid rgba(255,255,255,0.2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>M3DL Dark Mode — New Palette</h1>
+    <p class="sub">Sprint 17.9 UI Polish · WCAG AA compliant typography hierarchy</p>
+
+    <!-- Card -->
+    <div class="card">
+      <h2>Card Title</h2>
+      <p>Secondary description text at 13:1 contrast.</p>
+      <div class="meta">Muted metadata · timestamps · hints (8.8:1)</div>
+      <div class="disabled">Disabled state / placeholder meta (5:1)</div>
+    </div>
+
+    <!-- Input -->
+    <div class="card">
+      <h2>Form Input</h2>
+      <div class="field">
+        <label>Label</label>
+        <input class="input" type="text" placeholder="Placeholder text" />
+      </div>
+      <div class="field">
+        <label>Focused input</label>
+        <input class="input" type="text" value="Focused value" style="border-color:var(--border-active);box-shadow:0 0 0 2px rgba(255,255,255,0.25);" />
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="card">
+      <h2>Buttons</h2>
+      <div class="btn-row">
+        <button class="btn btn-primary">Primary</button>
+        <button class="btn btn-secondary">Secondary</button>
+        <button class="btn btn-danger">Danger</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <h2>Table</h2>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Status</th><th>Value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Row one</td><td>Active</td><td>120</td></tr>
+          <tr><td>Row two</td><td>Pending</td><td>45</td></tr>
+          <tr><td>Row three</td><td>Expired</td><td>8</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Color tokens -->
+    <div class="card">
+      <h2>Color Tokens</h2>
+      <table>
+        <thead><tr><th>Token</th><th>Value</th><th>Usage</th></tr></thead>
+        <tbody>
+          <tr><td><span class="swatch" style="background:#F5F7FA"></span>Primary</td><td>#F5F7FA</td><td>Headings, body, input text</td></tr>
+          <tr><td><span class="swatch" style="background:#D5D9E0"></span>Secondary</td><td>#D5D9E0</td><td>Descriptions, labels</td></tr>
+          <tr><td><span class="swatch" style="background:#AAB2BF"></span>Muted</td><td>#AAB2BF</td><td>Metadata, timestamps</td></tr>
+          <tr><td><span class="swatch" style="background:#8B949E"></span>Disabled</td><td>#8B949E</td><td>Disabled, placeholders</td></tr>
+          <tr><td><span class="swatch" style="background:#0F1115"></span>App bg</td><td>#0F1115</td><td>Page background</td></tr>
+          <tr><td><span class="swatch" style="background:#171A21"></span>Panel</td><td>#171A21</td><td>Sidebars, modals</td></tr>
+          <tr><td><span class="swatch" style="background:#1D212A"></span>Card</td><td>#1D212A</td><td>Content cards</td></tr>
+          <tr><td><span class="swatch" style="background:#222733"></span>Input</td><td>#222733</td><td>Text inputs, search bars</td></tr>
+          <tr><td><span class="swatch" style="background:#272D39"></span>Card hover</td><td>#272D39</td><td>Hovered/selected cards</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

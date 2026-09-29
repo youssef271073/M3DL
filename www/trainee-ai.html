@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معضل Trainee - AI</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="trainee-style.css">
+  <style>
+    .ai-icon-img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      position: relative;
+      z-index: 1;
+    }
+    .feature-icon {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ai-btn-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      vertical-align: middle;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-ai">
+
+  <main class="page-container">
+    <div class="ai-coming-soon-container">
+      <div class="ai-icon-wrapper">
+        <img src="svg/ai.png" alt="AI" class="ai-icon-img" />
+        <div class="ai-icon-glow"></div>
+      </div>
+      
+      <h2>معضل AI Assistant</h2>
+      <p>مساعد الذكاء الاصطناعي الذكي متكامل هيحلل تمارينك، يقترح لك وجبات دايت مخصصة بناءً على تطور جسمك الفعلي، ويعدّل خططك التدريبية بشكل فوري ومحسوب بدقة تامة.</p>
+      
+      <div class="ai-features-list">
+        <div class="ai-feature-card">
+          <img src="svg/diet.png" alt="Diet" class="feature-icon" />
+          <h4>مخطط الوجبات الذكي</h4>
+          <p>اقتراحات لوجبات بديلة وحساب دقيق للماكروز والسعرات بشكل فوري.</p>
+        </div>
+        <div class="ai-feature-card">
+          <img src="svg/dumbbell.png" alt="Exercise" class="feature-icon" />
+          <h4>محلل التمرين التلقائي</h4>
+          <p>تحليل لأوزانك، وتنبيه فوري عند إمكانية كسر الأوزان أو تحسين المجاميع.</p>
+        </div>
+        <div class="ai-feature-card">
+          <img src="svg/bar-chart.png" alt="Progress" class="feature-icon" />
+          <h4>توقعات التطور البصري</h4>
+          <p>رؤية بيانية مستقبلية لشكل جسمك وتطور كتلتك العضلية بالاعتماد على التزامك.</p>
+        </div>
+      </div>
+      
+      <div class="ai-notify-box">
+        <button class="main-btn gold-btn" id="generatePlanBtn" type="button" onclick="generateAIPlan()"><img src="svg/ai.png" alt="" class="ai-btn-icon" /> إنشاء خطة ذكية الآن</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" style="position: fixed; bottom: 20px; right: 20px; display: none; z-index: 10000; padding: 12px 24px; border-radius: 12px; font-weight: bold; background: linear-gradient(135deg, #16a34a, #22c55e); color: white; box-shadow: 0 10px 30px rgba(22,163,74,0.3);"></div>
+
+  <script>
+    async function generateAIPlan() {
+      const btn = document.getElementById('generatePlanBtn');
+      if (btn.disabled) return;
+      
+      btn.disabled = true;
+      btn.textContent = 'جاري تحليل بياناتك وإنشاء الخطة... ⏳';
+      
+      try {
+        await M3DLAPI.fetch('/plans/generate', { method: 'POST' });
+        showToast('تم التوليد بنجاح! الخطة الآن في حسابك. <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
+        setTimeout(() => window.location.href = 'trainee-workout.html', 2000);
+      } catch (err) {
+        if (err.code === 'UPGRADE_REQUIRED') {
+          showToast('التوليد الذكي متاح في البريميوم', 'error');
+          setTimeout(() => window.location.href = 'trainee-subscription.html', 2000);
+        } else {
+          showToast(err.message || 'حدث خطأ أثناء الإنشاء', 'error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<img src="svg/ai.png" alt="" class="ai-btn-icon" /> إنشاء خطة ذكية الآن';
+      }
+    }
+
+    function showToast(msg, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      if (type === 'error') {
+        toast.style.background = 'linear-gradient(135deg, #dc2626, #ef4444)';
+      } else {
+        toast.style.background = 'linear-gradient(135deg, #16a34a, #22c55e)';
+      }
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

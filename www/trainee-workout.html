@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - التمرين</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <link rel="stylesheet" href="trainee-workout-enhanced.css" />
+</head>
+<body data-m3dl-page="trainee-workout">
+
+  <main class="page-container">
+
+    <!-- Loading State -->
+    <div id="workoutLoading" class="workout-loading">
+      <div class="m3dl-spinner"></div>
+      <p>جاري تحميل التمرين...</p>
+    </div>
+
+    <!-- Empty State (no plan) -->
+    <div id="workoutEmptyState" class="workout-empty-state" style="display:none;">
+      <span class="empty-icon"><img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+      <h2>لا توجد خطة تدريبية</h2>
+      <p id="workoutEmptyMessage">لا توجد خطة تدريبية نشطة. تواصل مع الكوتش.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div id="workoutMainContent" style="display:none;">
+
+      <!-- Workout Header -->
+      <div class="workout-header">
+        <span class="workout-header-badge" id="workoutHeaderBadge">--</span>
+        <h1 id="workoutTitle">التمرين</h1>
+        <p class="workout-muscles" id="workoutSubtitle">جاري التحميل...</p>
+        <p class="workout-week" id="workoutWeekInfo">--</p>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="workout-progress-bar">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);">التقدم</span>
+        <div class="workout-progress-track">
+          <div class="workout-progress-fill" id="workoutProgressFill"></div>
+        </div>
+        <span class="workout-progress-text" id="workoutProgressText">0/0</span>
+      </div>
+
+      <!-- Rest Timer Panel -->
+      <div id="restTimerPanel" class="rest-timer-panel">
+        <div class="rest-timer-label"><img src="svg/timer.png" alt="timer" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> راحة</div>
+        <div class="rest-timer-display" id="restTimerDisplay">02:00</div>
+        <div class="workout-progress-track" style="margin-bottom:12px;">
+          <div class="workout-progress-fill" id="restTimerFill" style="background:linear-gradient(90deg, var(--nav-light), var(--secondary));"></div>
+        </div>
+        <div class="rest-timer-actions">
+          <button class="timer-btn" id="timerAdd15" type="button">+15 ث</button>
+          <button class="timer-btn" id="timerAdd30" type="button">+30 ث</button>
+          <button class="timer-btn" id="timerAdd60" type="button">+60 ث</button>
+          <button class="timer-btn danger" id="timerSkip" type="button">تخطي</button>
+          <button class="timer-btn" id="timerPause" type="button">إيقاف مؤقت</button>
+          <button class="timer-btn" id="timerReset" type="button">إعادة</button>
+        </div>
+      </div>
+
+      <!-- Exercises Container -->
+      <div id="workoutExercises"></div>
+
+      <!-- Finish Workout Button -->
+      <button class="finish-workout-btn" id="finishWorkoutBtn" type="button" style="display:none;">
+        إنهاء التمرين
+      </button>
+
+      <!-- Workout Summary (shown after completion) -->
+      <div id="workoutSummaryContainer" style="display:none;"></div>
+
+    </div>
+  </main>
+
+  <!-- Exercise Swap Modal -->
+  <div class="po-modal" id="swapModal">
+    <div class="po-modal-box" style="max-width:520px;">
+      <div class="po-modal-head" style="background:linear-gradient(135deg,#d97706,#f59e0b);">
+        <h2>Replace Exercise</h2>
+      </div>
+      <div class="po-modal-body">
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px;">
+          Replace <strong id="swapOriginalName">--</strong>
+        </p>
+
+        <!-- Suggested Alternatives -->
+        <div id="swapSuggestions" style="margin-bottom:16px;">
+          <div class="m3dl-spinner" style="margin:0 auto;"></div>
+        </div>
+
+        <!-- Manual Search -->
+        <div style="position:relative;margin-bottom:12px;">
+          <input type="text" id="swapSearchInput" placeholder="Search for another exercise..." style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;" />
+          <div id="swapSearchResults" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--panel);border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,0.1);"></div>
+        </div>
+
+        <!-- Restore Original -->
+        <div id="swapRestoreSection" style="display:none;margin-bottom:12px;">
+          <button class="po-reject" id="swapRestoreBtn" type="button" style="width:100%;">Restore Original Exercise</button>
+        </div>
+
+        <div class="po-actions">
+          <button class="po-reject" id="swapCancelBtn" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progressive Overload Modal -->
+  <div class="po-modal" id="poModal">
+    <div class="po-modal-box">
+      <div class="po-modal-head">
+        <span class="po-icon"><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+        <h2>تهانينا! وصلت للهدف</h2>
+      </div>
+      <div class="po-modal-body">
+        <p style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:12px;">
+          لقد أكملت جميع المجموعات المطلوبة لـ <strong id="poExerciseName">--</strong>
+        </p>
+        <div class="po-suggestion">
+          <span class="old-weight" id="poOldWeight">--</span>
+          <span class="new-weight" id="poNewWeight">--</span>
+          <span class="unit" id="poUnit">كجم</span>
+        </div>
+        <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:16px;">
+          هل تريد رفع الوزن في التمرين القادم؟
+        </p>
+        <div class="po-actions">
+          <button class="po-approve" id="poApprove" type="button"><img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أوافق</button>
+          <button class="po-reject" id="poReject" type="button">لا، أبقى</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/m3dl-exercise-visual.js"></script>
+  <script src="js/m3dl-reminder.js"></script>
+  <script src="trainee-workout.js"></script>
+</body>
+</html>

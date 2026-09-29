@@ -1,0 +1,503 @@
+/* ============================================
+   OWNER REFUND MANAGEMENT - STYLES
+   ============================================ */
+
+.refund-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.refund-page-header h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.refund-filters-bar {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  background: var(--surface);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.refund-filters-bar .search-box {
+  flex: 1;
+  min-width: 200px;
+  position: relative;
+}
+
+.refund-filters-bar .search-box input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  padding-right: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.875rem;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.refund-filters-bar .search-box input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.refund-filters-bar .search-box::after {
+  content: "🔍";
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.4;
+  font-size: 0.875rem;
+}
+
+.refund-filter-group {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.refund-filter-chip {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+  white-space: nowrap;
+}
+
+.refund-filter-chip:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.refund-filter-chip.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ---- Refund Cards ---- */
+.refund-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .refund-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.refund-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  transition: var(--transition);
+  animation: fadeInUp 0.4s ease both;
+  position: relative;
+  overflow: hidden;
+}
+
+.refund-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.refund-card:hover::before {
+  opacity: 1;
+}
+
+.refund-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.refund-card.status-approved::before {
+  background: linear-gradient(90deg, var(--success), var(--success-light));
+  opacity: 1;
+}
+
+.refund-card.status-pending::before {
+  background: linear-gradient(90deg, var(--warning), var(--warning-light));
+  opacity: 1;
+}
+
+.refund-card.status-rejected::before {
+  background: linear-gradient(90deg, var(--danger), var(--danger-light));
+  opacity: 1;
+}
+
+.refund-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-4);
+  gap: var(--space-3);
+}
+
+.refund-card-header .user-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.refund-card-header .user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.refund-card-header .user-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.refund-card-header .user-email {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.refund-card-amount {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--danger);
+  text-align: left;
+}
+
+.refund-card-amount .original-amount {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-decoration: line-through;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.refund-card-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  background: var(--bg);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+}
+
+.refund-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.refund-detail .detail-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.refund-detail .detail-value {
+  font-size: 0.875rem;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.refund-reason {
+  background: var(--bg);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-4);
+  border-right: 3px solid var(--warning);
+}
+
+.refund-reason .reason-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+  display: block;
+}
+
+.refund-reason .reason-text {
+  font-size: 0.875rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.refund-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-light);
+}
+
+.refund-card-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.refund-card-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.refund-card-actions .btn-approve {
+  background: linear-gradient(135deg, var(--success), var(--success-light));
+  color: white;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.refund-card-actions .btn-approve:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(22,163,74,0.3);
+}
+
+.refund-card-actions .btn-reject {
+  background: linear-gradient(135deg, var(--danger), var(--danger-light));
+  color: white;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.refund-card-actions .btn-reject:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(220,38,38,0.3);
+}
+
+.refund-card-actions .btn-details {
+  background: var(--bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.refund-card-actions .btn-details:hover {
+  background: var(--border-light);
+  color: var(--text);
+}
+
+/* ---- Refund Table (Desktop) ---- */
+.refund-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin-bottom: var(--space-6);
+  display: none;
+}
+
+.refund-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+.refund-table th {
+  background: var(--bg);
+  padding: var(--space-4);
+  font-weight: 700;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.refund-table td {
+  padding: var(--space-4);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.refund-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.refund-table tbody tr:hover {
+  background: var(--bg);
+}
+
+.refund-table .table-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.refund-table .table-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
+
+.refund-table .table-amount {
+  font-weight: 800;
+  color: var(--danger);
+  font-size: 1rem;
+}
+
+.table-user-name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.table-user-email {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.refund-view-toggle {
+  display: flex;
+  gap: var(--space-1);
+  background: var(--bg);
+  padding: 4px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+.refund-view-toggle button {
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+}
+
+.refund-view-toggle button.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (min-width: 1024px) {
+  .refund-table-wrap {
+    display: block;
+  }
+  .refund-cards-grid {
+    display: none;
+  }
+}
+
+.refund-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.refund-pagination button {
+  min-width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.refund-pagination button:hover {
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+.refund-pagination button.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border-color: var(--primary);
+}
+
+.refund-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ---- Dark Mode ---- */
+body.dark-mode .refund-card-details {
+  background: rgba(255,255,255,0.03);
+}
+
+body.dark-mode .refund-reason {
+  background: rgba(255,255,255,0.03);
+}
+
+body.dark-mode .refund-table th {
+  background: rgba(255,255,255,0.03);
+}
+
+body.dark-mode .refund-table tbody tr:hover {
+  background: rgba(255,255,255,0.03);
+}

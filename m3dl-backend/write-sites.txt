@@ -1,0 +1,275 @@
+﻿auth\auth.controller.js:87: const created = await tx.user.create({
+auth\auth.controller.js:102: await tx.coachProfile.create({
+auth\auth.controller.js:106: const profile = await tx.traineeProfile.create({
+auth\auth.controller.js:109: await tx.traineeSettings.create({
+auth\auth.controller.js:171: const created = await tx.user.create({
+auth\auth.controller.js:187: await tx.coachProfile.create({ data: { userId: created.id } });
+auth\auth.controller.js:189: const profile = await tx.traineeProfile.create({ data: { userId: created.id } });
+auth\auth.controller.js:190: await tx.traineeSettings.create({ data: { traineeId: profile.id } });
+auth\auth.controller.js:261: await prisma.user.update({
+auth\auth.controller.js:581: await prisma.user.update({
+auth\auth.controller.js:593: await prisma.user.update({
+auth\auth.controller.js:622: await prisma.user.update({
+auth\auth.controller.js:628: await prisma.pushToken.deleteMany({ where: { userId: req.user.id } });
+auth\auth.controller.js:666: await prisma.user.delete({ where: { id: userId } });
+controllers\achievement.controller.js:210: await prisma.achievement.update({
+controllers\achievement.controller.js:216: await prisma.achievement.create({ data: seed });
+controllers\achievement.controller.js:234: const achievement = await prisma.achievement.create({
+controllers\achievement.controller.js:265: ua = await prisma.userAchievement.update({
+controllers\achievement.controller.js:274: ua = await prisma.userAchievement.create({
+controllers\activity-log.controller.js:42: await prisma.activityLog.create({
+controllers\announcements.controller.js:44: const announcement = await prisma.announcement.create({
+controllers\announcements.controller.js:57: const announcement = await prisma.announcement.update({
+controllers\announcements.controller.js:77: await prisma.announcement.delete({ where: { id } });
+controllers\branch.controller.js:39: const branch = await prisma.branch.create({
+controllers\branch.controller.js:45: await prisma.gym.update({ where: { id: myGym.id }, data: { hasBranches: true } });
+controllers\branch.controller.js:68: const updated = await prisma.branch.update({
+controllers\branch.controller.js:92: await prisma.branch.delete({ where: { id } });
+controllers\certificate.controller.js:18: const certificate = await prisma.coachCertificate.create({
+controllers\certificate.controller.js:89: await prisma.coachCertificate.delete({ where: { id: req.params.id } });
+controllers\certificate.controller.js:96: await prisma.coachProfile.update({
+controllers\certificate.controller.js:158: const updated = await tx.coachCertificate.update({
+controllers\certificate.controller.js:163: await tx.coachProfile.update({
+controllers\certificate.controller.js:168: await tx.activityLog.create({
+controllers\certificate.controller.js:204: const updated = await tx.coachCertificate.update({
+controllers\certificate.controller.js:214: await tx.coachProfile.update({
+controllers\certificate.controller.js:220: await tx.activityLog.create({
+controllers\chat-enhanced.controller.js:19: const indicator = await prisma.typingIndicator.upsert({
+controllers\chat-enhanced.controller.js:56: const updated = await prisma.chatMessage.update({
+controllers\chat.controller.js:41: const created = await prisma.conversation.create({
+controllers\chat.controller.js:192: const msg = await tx.chatMessage.create({
+controllers\chat.controller.js:207: await tx.conversation.update({
+controllers\chat.controller.js:359: await prisma.chatMessage.updateMany({
+controllers\chat.controller.js:672: await prisma.chatMessage.delete({
+controllers\coach-exit.controller.js:20: await prisma.coachTrainee.update({
+controllers\coach-exit.controller.js:49: await prisma.systemMessage.create({
+controllers\coach-profile.controller.js:208: await prisma.user.update({ where: { id: coachId }, data: userData });
+controllers\coach-profile.controller.js:226: await prisma.coachProfile.update({ where: { userId: coachId }, data: profileData });
+controllers\coach-profile.controller.js:272: const updated = await prisma.coachProfile.update({
+controllers\coach-profile.controller.js:295: const updated = await prisma.coachProfile.update({
+controllers\coach-request.controller.js:32: const coachReq = await prisma.coachRequest.create({
+controllers\coach-request.controller.js:135: await prisma.coachTrainee.update({
+controllers\coach-request.controller.js:151: await prisma.systemMessage.create({
+controllers\coach-request.controller.js:163: await prisma.coachTrainee.upsert({
+controllers\coach-request.controller.js:179: const updated = await prisma.coachRequest.update({
+controllers\coach-request.controller.js:185: await prisma.systemMessage.create({
+controllers\coach-request.controller.js:243: const updated = await prisma.coachRequest.update({
+controllers\coach-request.controller.js:249: await prisma.systemMessage.create({
+controllers\coach-request.controller.js:286: const updated = await prisma.coachRequest.update({
+controllers\coach-review.controller.js:54: const review = await prisma.coachReview.upsert({
+controllers\coach-system.controller.js:173: const sysMsg = await prisma.systemMessage.create({
+controllers\coach.controller.js:25: const relation = await prisma.coachTrainee.upsert({
+controllers\coach.controller.js:313: await prisma.user.update({
+controllers\coach.controller.js:347: const trainee = await prisma.traineeProfile.update({
+controllers\coach.controller.js:353: await prisma.coachTrainee.update({
+controllers\diet.controller.js:59: await prisma.dietPlan.updateMany({
+controllers\diet.controller.js:64: const plan = await prisma.dietPlan.create({
+controllers\diet.controller.js:91: const day = await prisma.dietDay.create({
+controllers\diet.controller.js:130: const meal = await prisma.dietMeal.create({
+controllers\diet.controller.js:183: const log = await prisma.dietMealLog.upsert({
+controllers\diet.controller.js:228: const log = await prisma.dietMealLog.updateMany({
+controllers\diet.controller.js:265: const skip = await prisma.dietMealSkip.upsert({
+controllers\diet.controller.js:385: const log = await prisma.waterLog.create({
+controllers\discount.controller.js:13: const campaign = await prisma.discountCampaign.create({
+controllers\discount.controller.js:35: const campaign = await prisma.discountCampaign.update({
+controllers\discount.controller.js:44: await prisma.discountCampaign.delete({ where: { id } });
+controllers\discount.controller.js:91: const discountCode = await prisma.discountCode.create({
+controllers\discount.controller.js:168: await prisma.chatMessage.create({
+controllers\discount.controller.js:194: await tx.chatMessage.create({
+controllers\discount.controller.js:220: await tx.activityLog.create({
+controllers\discount.controller.js:239: const dc = await tx.discountCode.create({
+controllers\discount.controller.js:246: await tx.chatMessage.create({
+controllers\discount.controller.js:273: await tx.activityLog.create({
+controllers\equipment.controller.js:46: const equipment = await prisma.equipment.create({
+controllers\equipment.controller.js:61: const updated = await prisma.equipment.update({
+controllers\equipment.controller.js:74: await prisma.equipment.delete({ where: { id } });
+controllers\exercise-guide.controller.js:124: const guide = await prisma.exerciseGuideTip.create({
+controllers\exercise-guide.controller.js:152: const guide = await prisma.exerciseGuideTip.update({
+controllers\exercise-guide.controller.js:188: await prisma.exerciseGuideTip.delete({ where: { id } });
+controllers\exercise.controller.js:183: const exercise = await prisma.exercise.create({
+controllers\exercise.controller.js:222: await prisma.exerciseSecondaryMuscle.deleteMany({ where: { exerciseId: req.params.id } });
+controllers\exercise.controller.js:226: const exercise = await prisma.exercise.update({
+controllers\exercise.controller.js:238: await prisma.exercise.delete({ where: { id: req.params.id } });
+controllers\exercise.controller.js:292: const updated = await prisma.exercise.update({
+controllers\feature-flags.controller.js:27: const flag = await prisma.featureFlag.create({ data: { key, name, description, enabled: enabled || false } });
+controllers\feature-flags.controller.js:37: const flag = await prisma.featureFlag.update({
+controllers\feature-flags.controller.js:53: await prisma.featureFlag.delete({ where: { id } });
+controllers\gym.controller.js:36: const gym = await prisma.gym.create({
+controllers\gym.controller.js:244: const updated = await prisma.gym.update({
+controllers\gym.controller.js:295: const link = await prisma.gymCoach.create({
+controllers\gym.controller.js:329: await prisma.gymCoach.delete({
+controllers\gym.controller.js:378: const link = await prisma.gymTrainee.create({
+controllers\muscle-crud.controller.js:43: const muscle = await prisma.muscleLibrary.create({
+controllers\muscle-crud.controller.js:63: const updated = await prisma.muscleLibrary.update({
+controllers\muscle-crud.controller.js:80: await prisma.muscleLibrary.delete({ where: { id } });
+controllers\notes.controller.js:58: const note = await prisma.superOwnerNote.create({
+controllers\notes.controller.js:79: const note = await prisma.superOwnerNote.update({
+controllers\notes.controller.js:101: await prisma.superOwnerNote.delete({ where: { id } });
+controllers\notes.controller.js:111: const note = await prisma.superOwnerNote.update({
+controllers\notification.controller.js:47: const notification = await prisma.notificationBroadcast.create({
+controllers\notification.controller.js:153: await prisma.notificationRead.upsert({
+controllers\notification.controller.js:191: await prisma.notificationRead.updateMany({
+controllers\notification.controller.js:195: await prisma.notificationRead.createMany({
+controllers\notification.controller.js:218: await prisma.notificationRead.deleteMany({ where: { notificationId: id } });
+controllers\notification.controller.js:219: await prisma.notificationBroadcast.delete({ where: { id } });
+controllers\notification.controller.js:243: await prisma.notificationRead.deleteMany({
+controllers\notification.controller.js:330: const updated = await prisma.notificationSchedule.update({
+controllers\notification.controller.js:336: const schedule = await prisma.notificationSchedule.create({
+controllers\notification.controller.js:365: const updated = await prisma.notificationSchedule.update({
+controllers\notification.controller.js:377: await prisma.notificationSchedule.deleteMany({ where: { id, userId: req.user.id } });
+controllers\notifications.controller.js:259: const updated = await prisma.notification.update({
+controllers\notifications.controller.js:282: const result = await prisma.notification.updateMany({
+controllers\notifications.controller.js:314: const updated = await prisma.notification.update({
+controllers\notifications.controller.js:345: await prisma.notification.delete({ where: { id } });
+controllers\notifications.controller.js:367: result = await prisma.notification.deleteMany({
+controllers\notifications.controller.js:371: result = await prisma.notification.deleteMany({
+controllers\notifications.controller.js:405: const notification = await prisma.notification.create({
+controllers\notifications.controller.js:440: prefs = await prisma.notificationPreference.create({
+controllers\notifications.controller.js:459: const prefs = await prisma.notificationPreference.upsert({
+controllers\owner-actions.controller.js:85: const user = await tx.user.create({
+controllers\owner-actions.controller.js:98: await tx.gymCoach.create({
+controllers\owner-actions.controller.js:108: await tx.coachCertificate.create({
+controllers\owner-actions.controller.js:127: await tx.chatMessage.create({
+controllers\owner-actions.controller.js:226: const user = await tx.user.create({
+controllers\owner-actions.controller.js:237: const profile = await tx.traineeProfile.create({
+controllers\owner-actions.controller.js:248: await tx.traineeSettings.create({
+controllers\owner-actions.controller.js:253: await tx.gymTrainee.create({
+controllers\owner-actions.controller.js:319: const record = await prisma.financialRecord.create({
+controllers\owner-actions.controller.js:434: await prisma.coachProfile.update({
+controllers\owner-application.controller.js:23: const application = await prisma.ownerApplication.create({
+controllers\owner-application.controller.js:50: await prisma.systemMessage.createMany({ data: notifications });
+controllers\owner-application.controller.js:130: const user = await prisma.user.create({
+controllers\owner-application.controller.js:145: const gym = await prisma.gym.create({
+controllers\owner-application.controller.js:168: await prisma.branch.createMany({ data: branches });
+controllers\owner-application.controller.js:172: await prisma.ownerApplication.update({
+controllers\owner-application.controller.js:189: await prisma.systemMessage.create({
+controllers\owner-application.controller.js:225: await prisma.ownerApplication.update({
+controllers\owner-approval.controller.js:36: await prisma.user.update({
+controllers\owner-approval.controller.js:55: await prisma.user.delete({ where: { id } });
+controllers\owner-chat.controller.js:48: conversation = await prisma.conversation.create({
+controllers\owner-chat.controller.js:94: return prisma.conversation.create({
+controllers\owner-chat.controller.js:133: return prisma.conversation.create({
+controllers\owner-chat.controller.js:270: prisma.conversation.create({
+controllers\owner-chat.controller.js:324: prisma.conversation.create({
+controllers\owner-chat.controller.js:350: await prisma.conversationParticipant.createMany({
+controllers\owner-chat.controller.js:670: const msg = await tx.chatMessage.create({
+controllers\owner-chat.controller.js:684: await tx.conversation.update({
+controllers\owner-chat.controller.js:726: await prisma.conversationParticipant.update({
+controllers\owner-chat.controller.js:734: await prisma.chatMessage.updateMany({
+controllers\owner-chat.controller.js:795: const updated = await prisma.conversationParticipant.update({
+controllers\owner-chat.controller.js:856: const result = await prisma.conversationParticipant.upsert({
+controllers\payment-method.controller.js:62: const method = await prisma.paymentMethod.create({
+controllers\payment-method.controller.js:91: const updated = await prisma.paymentMethod.update({
+controllers\payment-method.controller.js:120: await prisma.paymentMethod.delete({ where: { id } });
+controllers\payment.controller.js:38: const pkg = await prisma.subscriptionPackage.create({
+controllers\payment.controller.js:122: const request = await prisma.paymentRequest.create({
+controllers\payment.controller.js:238: await prisma.subscription.updateMany({
+controllers\payment.controller.js:243: const subscription = await prisma.subscription.create({
+controllers\payment.controller.js:255: const updatedRequest = await prisma.paymentRequest.update({
+controllers\payment.controller.js:301: const updated = await prisma.paymentRequest.update({
+controllers\payment.controller.js:358: await prisma.subscription.update({
+controllers\payment.controller.js:440: pendingRequest = await prisma.paymentRequest.update({
+controllers\payment.controller.js:468: pendingRequest = await prisma.paymentRequest.create({
+controllers\payment.controller.js:521: const refund = await prisma.refundRequest.create({
+controllers\payment.controller.js:600: await prisma.subscription.update({
+controllers\payment.controller.js:605: const updatedRefund = await prisma.refundRequest.update({
+controllers\payment.controller.js:651: const updated = await prisma.refundRequest.update({
+controllers\plan.controller.js:128: const plan = await prisma.plan.create({
+controllers\plan.controller.js:175: const updated = await prisma.plan.update({
+controllers\plan.controller.js:214: await prisma.plan.delete({ where: { id: plan.id } });
+controllers\plan.controller.js:240: const planExercise = await prisma.planExercise.create({
+controllers\plan.controller.js:310: await prisma.assignedPlan.updateMany({
+controllers\plan.controller.js:315: const assigned = await prisma.assignedPlan.create({
+controllers\push.controller.js:21: await prisma.pushToken.update({
+controllers\push.controller.js:26: await prisma.pushToken.create({
+controllers\push.controller.js:48: await prisma.pushToken.deleteMany({
+controllers\renewal.controller.js:28: const subscription = await prisma.subscription.create({
+controllers\renewal.controller.js:52: await prisma.chatMessage.create({
+controllers\settings.controller.js:20: settings = await prisma.traineeSettings.create({
+controllers\settings.controller.js:34: const settings = await prisma.traineeSettings.upsert({
+controllers\subscription-payment.controller.js:103: const paymentRequest = await prisma.paymentRequest.create({
+controllers\subscription-payment.controller.js:123: await prisma.subscription.create({
+controllers\subscription-payment.controller.js:154: await prisma.chatMessage.create({
+controllers\subscription-payment.controller.js:165: await prisma.systemMessage.create({
+controllers\subscription-payment.controller.js:178: await prisma.activityLog.create({
+controllers\subscription-payment.controller.js:249: await tx.paymentRequest.update({
+controllers\subscription-payment.controller.js:259: await tx.subscription.updateMany({
+controllers\subscription-payment.controller.js:265: await tx.chatMessage.create({
+controllers\subscription-payment.controller.js:298: const updated = await tx.discountCode.updateMany({
+controllers\subscription-payment.controller.js:313: await tx.activityLog.create({
+controllers\subscription-payment.controller.js:377: await tx.paymentRequest.update({
+controllers\subscription-payment.controller.js:394: await tx.subscription.update({ where: { id: prevSub.id }, data: { isActive: true } });
+controllers\subscription-payment.controller.js:396: await tx.subscription.update({ where: { id: tempSub.id }, data: { isActive: false, tempAccessUntil: null } });
+controllers\subscription-payment.controller.js:400: await tx.chatMessage.create({
+controllers\subscription-payment.controller.js:427: await tx.activityLog.create({
+controllers\subscription-payment.controller.js:479: await tx.paymentRequest.update({
+controllers\subscription-payment.controller.js:495: await tx.subscription.update({ where: { id: prevSub.id }, data: { isActive: true } });
+controllers\subscription-payment.controller.js:497: await tx.subscription.update({ where: { id: tempSub.id }, data: { isActive: false, tempAccessUntil: null } });
+controllers\subscription-payment.controller.js:504: await tx.chatMessage.create({
+controllers\subscription-payment.controller.js:516: await tx.activityLog.create({
+controllers\super-owner-gyms.controller.js:416: await prisma.gym.update({ where: { id }, data: { isActive: false } });
+controllers\super-owner-gyms.controller.js:434: await prisma.gym.update({ where: { id }, data: { isActive: true } });
+controllers\super-owner-gyms.controller.js:452: await prisma.gym.updateMany({ where: { id: { in: ids }, isActive: true }, data: { isActive: false } });
+controllers\super-owner-gyms.controller.js:468: await prisma.gym.updateMany({ where: { id: { in: ids }, isActive: false }, data: { isActive: true } });
+controllers\super-owner-gyms.controller.js:487: const updated = await prisma.gym.update({ where: { id }, data: { websiteVisible: !gym.websiteVisible } });
+controllers\system-chat.controller.js:35: await prisma.systemMessage.updateMany({
+controllers\system-chat.controller.js:50: await prisma.systemMessage.update({
+controllers\system-chat.controller.js:73: const systemMessage = await prisma.systemMessage.create({
+controllers\system-chat.controller.js:105: const messages = await prisma.systemMessage.createMany({
+controllers\system-chat.controller.js:134: const systemMessage = await prisma.systemMessage.create({
+controllers\trainee-module.controller.js:493: const freeze = await prisma.subscriptionFreeze.create({
+controllers\trainee-module.controller.js:527: const updated = await prisma.subscriptionFreeze.update({
+controllers\trainee-module.controller.js:554: await prisma.coachTrainee.updateMany({
+controllers\trainee-module.controller.js:559: await prisma.coachTrainee.create({
+controllers\trainee-module.controller.js:604: const subscription = await prisma.subscription.create({
+controllers\trainee-module.controller.js:638: await prisma.traineeProfile.update({
+controllers\trainee-module.controller.js:657: await prisma.traineeProfile.update({
+controllers\trainee-module.controller.js:696: await prisma.user.update({
+controllers\trainee-module.controller.js:700: await prisma.gymTrainee.deleteMany({ where: { traineeId: user.traineeProfile.id } });
+controllers\trainee-module.controller.js:701: await prisma.coachTrainee.updateMany({
+controllers\trainee-module.controller.js:705: await prisma.subscription.updateMany({
+controllers\trainee-module.controller.js:809: await prisma.user.update({
+controllers\trainee-module.controller.js:820: await prisma.gymTrainee.create({
+controllers\trainee-module.controller.js:835: await prisma.coachTrainee.create({
+controllers\trainee.controller.js:186: const updated = await prisma.traineeProfile.update({
+controllers\upload.controller.js:21: await prisma.exercise.update({ where: { id }, data: { imageUrl: url } });
+controllers\upload.controller.js:47: await prisma.muscleLibrary.update({ where: { id }, data: { imageUrl: url } });
+controllers\upload.controller.js:73: await prisma.gym.update({ where: { id }, data: { logoUrl: url } });
+controllers\upload.controller.js:87: await prisma.user.update({ where: { id: req.user.id }, data: { avatarUrl: url } });
+controllers\workout-history.controller.js:132: const updated = await prisma.workoutSession.update({
+controllers\workout-history.controller.js:180: const updated = await prisma.workoutSession.update({
+controllers\workout-history.controller.js:225: await prisma.notificationSchedule.upsert({
+controllers\workout.controller.js:67: const log = await prisma.workoutLog.create({
+controllers\workout.controller.js:415: const log = await prisma.workoutLog.create({
+controllers\workout.controller.js:435: await prisma.workoutSession.update({
+controllers\workout.controller.js:491: const logEntry = await prisma.progressiveOverloadLog.create({
+routes\index.js:434: const legal = await prisma.legalContent.create({
+services\achievement.service.js:28: ua = await prisma.userAchievement.update({
+services\achievement.service.js:37: ua = await prisma.userAchievement.create({
+services\notification.service.js:481: return prisma.notification.update({
+services\notification.service.js:504: return prisma.notification.create({
+services\notification.service.js:586: const notification = await prisma.notification.create({
+services\notification.service.js:649: const result = await prisma.notification.updateMany({
+services\overall-score.service.js:160: await prisma.overallScore.upsert({
+services\reminder.service.js:17: reminder = await prisma.workoutReminder.create({
+services\reminder.service.js:37: const reminder = await prisma.workoutReminder.upsert({
+services\reminder.service.js:97: await prisma.workoutReminder.update({
+services\reminder.service.js:106: await prisma.reminderLog.create({
+services\reminder.service.js:124: await prisma.workoutReminder.update({
+services\reminder.service.js:146: await prisma.reminderLog.update({
+services\reminder.service.js:171: await prisma.reminderLog.update({
+services\scheduler.service.js:55: await prisma.appSettings.upsert({
+services\scheduler.service.js:94: await prisma.appSettings.upsert({
+services\scheduler.service.js:120: await prisma.appSettings.upsert({
+services\scheduler.service.js:234: await prisma.workoutSession.update({
+services\scheduler.service.js:326: await prisma.subscription.updateMany({
+services\subscription.service.js:23: await prisma.subscription.update({
+services\subscription.service.js:67: return prisma.subscription.updateMany({
+services\subscription.service.js:79: return prisma.subscription.create({
+services\system-chat.service.js:9: const systemMessage = await prisma.systemMessage.create({
+services\system-chat.service.js:22: await prisma.systemMessage.createMany({
+services\system-chat.service.js:39: await prisma.systemMessage.createMany({
+services\weekly-summary.service.js:315: record = await prisma.weeklySummary.update({
+services\weekly-summary.service.js:324: record = await prisma.weeklySummary.create({
+services\workout.service.js:120: return prisma.workoutSession.create({
+services\workout.service.js:158: return prisma.workoutSession.update({

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="description" content="تحليلات المنصة — إحصائيات متقدمة للمشرف العام">
+  <title>معضل - تحليلات المنصة</title>
+
+  <!-- Base styles -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <link rel="stylesheet" href="css/owner-financial.css">
+
+  <style>
+    /* Super Owner Analytics specific styles */
+    .soa-page {
+      padding-bottom: 40px;
+    }
+
+    .soa-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .soa-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .soa-header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .soa-section {
+      margin-bottom: 32px;
+    }
+
+    .soa-section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .soa-section-title .badge {
+      font-size: 0.7rem;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    /* Summary Cards */
+    .soa-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .soa-summary-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .soa-summary-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .soa-summary-card.skeleton .soa-summary-value {
+      background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+      background-size: 200% 100%;
+      animation: of-shimmer 1.5s infinite;
+      height: 28px;
+      width: 70%;
+      margin: 0 auto 8px;
+      border-radius: 6px;
+    }
+
+    .soa-summary-card.skeleton .soa-summary-label {
+      height: 14px;
+      width: 50%;
+      margin: 0 auto;
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .soa-summary-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .soa-summary-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .soa-summary-green { color: var(--accent) !important; }
+    .soa-summary-amber { color: #ffc107 !important; }
+    .soa-summary-red { color: #ff5252 !important; }
+
+    /* Tables */
+    .soa-table-container {
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .soa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .soa-table th {
+      background: var(--surface, #1e293b);
+      color: var(--muted);
+      font-weight: 600;
+      padding: 12px 16px;
+      text-align: right;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .soa-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary, var(--muted));
+    }
+
+    .soa-table tr:hover td {
+      background: var(--hover, rgba(255,255,255,0.03));
+    }
+
+    .soa-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .soa-table .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .soa-table .rank-1 { background: #ffd700; color: #000; }
+    .soa-table .rank-2 { background: #c0c0c0; color: #000; }
+    .soa-table .rank-3 { background: #cd7f32; color: #000; }
+    .soa-table .rank-other { background: var(--border); color: var(--muted); }
+
+    .soa-status-active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .soa-status-inactive {
+      color: #ff5252;
+      font-weight: 600;
+    }
+
+    /* Revenue Distribution Cards */
+    .soa-distribution-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .soa-dist-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .soa-dist-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .soa-dist-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .soa-dist-card .dist-color-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      margin-top: 12px;
+    }
+
+    /* Loading / Empty */
+    .soa-loading,
+    .soa-empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .soa-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .soa-distribution-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .soa-summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .soa-distribution-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="super-owner-analytics">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Page Content -->
+  <main class="page-container soa-page">
+
+    <!-- Header -->
+    <div class="soa-header">
+      <h1>تحليلات المنصة</h1>
+      <div class="soa-header-actions">
+        <button class="refresh-btn" onclick="loadAnalytics()">
+          <span class="refresh-icon">↻</span> تحديث
+        </button>
+        <a href="owner-financial.html" class="btn btn-ghost btn-sm">المالية</a>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="soa-summary-grid" id="soaSummaryCards">
+      <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">إجمالي الجيمات</div></div>
+      <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">الجيمات النشطة</div></div>
+      <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">الجيمات غير النشطة</div></div>
+      <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">متوسط الإيرادات</div></div>
+      <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">متوسط الأعضاء</div></div>
+      <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">أعلى إيراد شهري</div></div>
+    </div>
+
+    <!-- Top 10 Gyms by Revenue -->
+    <div class="soa-section">
+      <h2 class="soa-section-title">أفضل 10 جيمات بالإيرادات <span class="badge">Top Revenue</span></h2>
+      <div class="soa-table-container" id="soaTopGyms">
+        <div class="soa-loading">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <!-- Lowest Revenue Gyms -->
+    <div class="soa-section">
+      <h2 class="soa-section-title">أقل الجيمات إيراداً <span class="badge">Low Revenue</span></h2>
+      <div class="soa-table-container" id="soaLowGyms">
+        <div class="soa-loading">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <!-- Fastest Growing Gyms -->
+    <div class="soa-section">
+      <h2 class="soa-section-title">الأسرع نمواً <span class="badge">Growing</span></h2>
+      <div class="soa-table-container" id="soaFastGyms">
+        <div class="soa-loading">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <!-- Most / Least Members -->
+    <div class="soa-section">
+      <h2 class="soa-section-title">الأكثر أعضاءً <span class="badge">Members</span></h2>
+      <div class="soa-table-container" id="soaMostMembers">
+        <div class="soa-loading">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <div class="soa-section">
+      <h2 class="soa-section-title">الأقل أعضاءً <span class="badge">Members</span></h2>
+      <div class="soa-table-container" id="soaLeastMembers">
+        <div class="soa-loading">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <!-- Revenue Distribution -->
+    <div class="soa-section">
+      <h2 class="soa-section-title">توزيع الإيرادات <span class="badge">Distribution</span></h2>
+      <div class="soa-distribution-grid" id="soaDistribution">
+        <div class="soa-dist-card skeleton"><div class="soa-dist-value"></div><div class="soa-dist-label">إجمالي دخل المنصة</div></div>
+        <div class="soa-dist-card skeleton"><div class="soa-dist-value"></div><div class="soa-dist-label">دخل الاشتراكات</div></div>
+        <div class="soa-dist-card skeleton"><div class="soa-dist-value"></div><div class="soa-dist-label">حصة الخدمات الرقمية</div></div>
+        <div class="soa-dist-card skeleton"><div class="soa-dist-value"></div><div class="soa-dist-label">حصة المنصة</div></div>
+        <div class="soa-dist-card skeleton"><div class="soa-dist-value"></div><div class="soa-dist-label">حصة المدربين</div></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/owner-financial-api.js"></script>
+  <script src="js/navigation.js"></script>
+
+  <script>
+    // ============================================
+    // Super Owner Analytics Page
+    // ============================================
+
+    function formatCurrency(amount) {
+      const num = typeof amount === 'number' ? amount : 0;
+      return num.toLocaleString('ar-EG', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }) + ' ج.م';
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    function getRankBadge(index) {
+      const rankClasses = ['rank-1', 'rank-2', 'rank-3', 'rank-other'];
+      const cls = rankClasses[Math.min(index, 3)];
+      return '<span class="rank-badge ' + cls + '">' + (index + 1) + '</span>';
+    }
+
+    function animateCounterElement(el, targetValue) {
+      const duration = 1200;
+      const startTime = performance.now();
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(targetValue * easeProgress);
+        el.textContent = current.toLocaleString('ar-EG');
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    async function loadAnalytics() {
+      if (!window.M3DLAPI) return;
+
+      const summaryContainer = document.getElementById('soaSummaryCards');
+      const topGymsContainer = document.getElementById('soaTopGyms');
+      const lowGymsContainer = document.getElementById('soaLowGyms');
+      const fastGymsContainer = document.getElementById('soaFastGyms');
+      const mostMembersContainer = document.getElementById('soaMostMembers');
+      const leastMembersContainer = document.getElementById('soaLeastMembers');
+      const distContainer = document.getElementById('soaDistribution');
+
+      // Show skeletons
+      summaryContainer.innerHTML = Array(6).fill('').map(() =>
+        '<div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label"></div></div>'
+      ).join('');
+
+      [topGymsContainer, lowGymsContainer, fastGymsContainer, mostMembersContainer, leastMembersContainer].forEach(c => {
+        if (c) c.innerHTML = '<div class="soa-loading">جاري التحميل...</div>';
+      });
+
+      if (distContainer) {
+        distContainer.innerHTML = Array(5).fill('').map(() =>
+          '<div class="soa-dist-card skeleton"><div class="soa-dist-value"></div><div class="soa-dist-label"></div></div>'
+        ).join('');
+      }
+
+      try {
+        const res = await window.M3DLAPI.getSuperOwnerFinancialAnalytics();
+        const d = res?.data || res;
+
+        if (!d || (res && res.success === false)) {
+          showError('حدث خطأ في تحميل التحليلات');
+          return;
+        }
+
+        // ── Summary Cards ──
+        if (summaryContainer && d.summaryCards) {
+          const sc = d.summaryCards;
+          summaryContainer.innerHTML =
+            '<div class="soa-summary-card"><div class="soa-summary-value of-counter" data-target="' + (sc.totalGyms || 0) + '">0</div><div class="soa-summary-label">إجمالي الجيمات</div></div>' +
+            '<div class="soa-summary-card"><div class="soa-summary-value soa-summary-green of-counter" data-target="' + (sc.activeGyms || 0) + '">0</div><div class="soa-summary-label">الجيمات النشطة</div></div>' +
+            '<div class="soa-summary-card"><div class="soa-summary-value soa-summary-red of-counter" data-target="' + (sc.inactiveGyms || 0) + '">0</div><div class="soa-summary-label">الجيمات غير النشطة</div></div>' +
+            '<div class="soa-summary-card"><div class="soa-summary-value of-counter" data-target="' + Math.round(sc.averageRevenue || 0) + '">0</div><div class="soa-summary-label">متوسط الإيرادات</div></div>' +
+            '<div class="soa-summary-card"><div class="soa-summary-value of-counter" data-target="' + Math.round(sc.averageMembers || 0) + '">0</div><div class="soa-summary-label">متوسط الأعضاء</div></div>' +
+            '<div class="soa-summary-card"><div class="soa-summary-value soa-summary-amber of-counter" data-target="' + Math.round(sc.highestMonthlyRevenue || 0) + '">0</div><div class="soa-summary-label">أعلى إيراد شهري</div></div>';
+
+          document.querySelectorAll('.of-counter').forEach(el => {
+            const target = parseFloat(el.getAttribute('data-target')) || 0;
+            animateCounterElement(el, target);
+          });
+        }
+
+        // ── Top 10 Gyms ──
+        if (topGymsContainer && d.top10GymsByRevenue) {
+          topGymsContainer.innerHTML = d.top10GymsByRevenue.length
+            ? '<table class="soa-table"><thead><tr><th>#</th><th>اسم الجيم</th><th>الإيرادات</th><th>المصروفات</th><th>الفروع</th><th>المدربين</th><th>الأعضاء</th><th>الحالة</th></tr></thead><tbody>' +
+              d.top10GymsByRevenue.map((g, i) =>
+                '<tr><td>' + getRankBadge(i) + '</td><td>' + escapeHtml(g.name) + '</td><td>' + formatCurrency(g.revenue) + '</td><td>' + formatCurrency(g.expenses) + '</td><td>' + (g.branches || 0) + '</td><td>' + (g.coaches || 0) + '</td><td>' + (g.trainees || 0) + '</td><td><span class="' + (g.isActive ? 'soa-status-active' : 'soa-status-inactive') + '">' + (g.isActive ? 'نشط' : 'غير نشط') + '</span></td></tr>'
+              ).join('') +
+              '</tbody></table>'
+            : '<div class="soa-empty">لا توجد بيانات كافية</div>';
+        }
+
+        // ── Lowest Revenue Gyms ──
+        if (lowGymsContainer && d.lowestRevenueGyms) {
+          lowGymsContainer.innerHTML = d.lowestRevenueGyms.length
+            ? '<table class="soa-table"><thead><tr><th>#</th><th>اسم الجيم</th><th>الإيرادات</th><th>المصروفات</th><th>الفروع</th><th>الأعضاء</th><th>الحالة</th></tr></thead><tbody>' +
+              d.lowestRevenueGyms.map((g, i) =>
+                '<tr><td>' + getRankBadge(i) + '</td><td>' + escapeHtml(g.name) + '</td><td>' + formatCurrency(g.revenue) + '</td><td>' + formatCurrency(g.expenses) + '</td><td>' + (g.branches || 0) + '</td><td>' + (g.trainees || 0) + '</td><td><span class="' + (g.isActive ? 'soa-status-active' : 'soa-status-inactive') + '">' + (g.isActive ? 'نشط' : 'غير نشط') + '</span></td></tr>'
+              ).join('') +
+              '</tbody></table>'
+            : '<div class="soa-empty">لا توجد بيانات كافية</div>';
+        }
+
+        // ── Fastest Growing Gyms ──
+        if (fastGymsContainer && d.fastestGrowingGyms) {
+          fastGymsContainer.innerHTML = d.fastestGrowingGyms.length
+            ? '<table class="soa-table"><thead><tr><th>#</th><th>اسم الجيم</th><th>الفروع</th><th>الإيرادات</th><th>الأعضاء</th><th>الحالة</th></tr></thead><tbody>' +
+              d.fastestGrowingGyms.map((g, i) =>
+                '<tr><td>' + getRankBadge(i) + '</td><td>' + escapeHtml(g.name) + '</td><td>' + (g.branches || 0) + '</td><td>' + formatCurrency(g.revenue) + '</td><td>' + (g.trainees || 0) + '</td><td><span class="' + (g.isActive ? 'soa-status-active' : 'soa-status-inactive') + '">' + (g.isActive ? 'نشط' : 'غير نشط') + '</span></td></tr>'
+              ).join('') +
+              '</tbody></table>'
+            : '<div class="soa-empty">لا توجد بيانات كافية</div>';
+        }
+
+        // ── Most Members ──
+        if (mostMembersContainer && d.mostMembers) {
+          mostMembersContainer.innerHTML = d.mostMembers.length
+            ? '<table class="soa-table"><thead><tr><th>#</th><th>اسم الجيم</th><th>الأعضاء</th><th>الإيرادات</th><th>الحالة</th></tr></thead><tbody>' +
+              d.mostMembers.map((g, i) =>
+                '<tr><td>' + getRankBadge(i) + '</td><td>' + escapeHtml(g.name) + '</td><td>' + (g.trainees || 0) + '</td><td>' + formatCurrency(g.revenue) + '</td><td><span class="' + (g.isActive ? 'soa-status-active' : 'soa-status-inactive') + '">' + (g.isActive ? 'نشط' : 'غير نشط') + '</span></td></tr>'
+              ).join('') +
+              '</tbody></table>'
+            : '<div class="soa-empty">لا توجد بيانات كافية</div>';
+        }
+
+        // ── Least Members ──
+        if (leastMembersContainer && d.leastMembers) {
+          leastMembersContainer.innerHTML = d.leastMembers.length
+            ? '<table class="soa-table"><thead><tr><th>#</th><th>اسم الجيم</th><th>الأعضاء</th><th>الإيرادات</th><th>الحالة</th></tr></thead><tbody>' +
+              d.leastMembers.map((g, i) =>
+                '<tr><td>' + getRankBadge(i) + '</td><td>' + escapeHtml(g.name) + '</td><td>' + (g.trainees || 0) + '</td><td>' + formatCurrency(g.revenue) + '</td><td><span class="' + (g.isActive ? 'soa-status-active' : 'soa-status-inactive') + '">' + (g.isActive ? 'نشط' : 'غير نشط') + '</span></td></tr>'
+              ).join('') +
+              '</tbody></table>'
+            : '<div class="soa-empty">لا توجد بيانات كافية</div>';
+        }
+
+        // ── Revenue Distribution ──
+        if (distContainer && d.revenueDistribution) {
+          const rd = d.revenueDistribution;
+          distContainer.innerHTML =
+            '<div class="soa-dist-card"><div class="soa-dist-value of-counter" data-target="' + Math.round(rd.totalPlatformIncome || 0) + '">0</div><div class="soa-dist-label">إجمالي دخل المنصة</div><div class="dist-color-bar" style="background: linear-gradient(90deg, #00e676, #00bcd4);"></div></div>' +
+            '<div class="soa-dist-card"><div class="soa-dist-value of-counter" data-target="' + Math.round(rd.subscriptionIncome || 0) + '">0</div><div class="soa-dist-label">دخل الاشتراكات</div><div class="dist-color-bar" style="background: #00e676;"></div></div>' +
+            '<div class="soa-dist-card"><div class="soa-dist-value of-counter" data-target="' + Math.round(rd.digitalServiceIncome || 0) + '">0</div><div class="soa-dist-label">حصة الخدمات الرقمية</div><div class="dist-color-bar" style="background: #00bcd4;"></div></div>' +
+            '<div class="soa-dist-card"><div class="soa-dist-value of-counter" data-target="' + Math.round(rd.platformShare || 0) + '">0</div><div class="soa-dist-label">حصة المنصة</div><div class="dist-color-bar" style="background: #ffc107;"></div></div>' +
+            '<div class="soa-dist-card"><div class="soa-dist-value of-counter" data-target="' + Math.round(rd.coachShare || 0) + '">0</div><div class="soa-dist-label">حصة المدربين</div><div class="dist-color-bar" style="background: #ff5252;"></div></div>';
+
+          document.querySelectorAll('.of-counter').forEach(el => {
+            const target = parseFloat(el.getAttribute('data-target')) || 0;
+            animateCounterElement(el, target);
+          });
+        }
+
+      } catch (err) {
+        showError('حدث خطأ في تحميل التحليلات');
+        console.error('[super-owner-analytics] error:', err);
+      }
+    }
+
+    function showError(message) {
+      const containers = ['soaSummaryCards', 'soaTopGyms', 'soaLowGyms', 'soaFastGyms', 'soaMostMembers', 'soaLeastMembers', 'soaDistribution'];
+      containers.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = '<div class="soa-empty">' +
+            '<p>' + escapeHtml(message) + '</p>' +
+            '<button class="btn btn-sm btn-primary" onclick="loadAnalytics()">إعادة المحاولة</button>' +
+            '</div>';
+        }
+      });
+    }
+
+    // Auto-init
+    document.addEventListener('DOMContentLoaded', function () {
+      if (document.body.getAttribute('data-m3dl-page') === 'super-owner-analytics') {
+        if (window.M3DLAPI && !window.M3DLAPI.requireAuth('super_owner')) return;
+        loadAnalytics();
+      }
+    });
+  </script>
+
+</body>
+</html>

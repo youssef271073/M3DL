@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - تحليلات الأبلكيشن</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+<base target="_blank">
+</head>
+<body class="owner-page charts-page">
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Navbar -->
+<main class="page-container">
+
+  <!-- Page Header -->
+  <section class="page-header">
+    <h1>تحليلات معضل الكاملة</h1>
+    <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">
+      <span class="refresh-icon">↻</span> تحديث البيانات
+    </button>
+  </section>
+
+  <!-- Stats Grid -->
+  <section class="charts-stats-grid">
+    <div class="charts-stat-card">
+      <h3>المتدربون</h3>
+      <p id="chartsTraineesCount"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="charts-stat-card">
+      <h3>الكوتشز</h3>
+      <p id="chartsCoachesCount"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="charts-stat-card">
+      <h3>الجيمات</h3>
+      <p id="chartsGymsCount"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="charts-stat-card">
+      <h3>الاشتراكات النشطة</h3>
+      <p id="chartsActiveCount"><span class="skeleton-loader"></span></p>
+    </div>
+  </section>
+
+  <!-- Charts Main Grid -->
+  <section class="charts-main-grid">
+    <div class="chart-box-card">
+      <div class="section-head">
+        <h2>النمو الشهري للتطبيق</h2>
+        <span class="badge blue-badge">Monthly</span>
+      </div>
+      <div id="superMonthlyGrowthChart" class="vertical-chart">
+        <!-- Bars will be rendered by JS -->
+        <div class="v-bar-item">
+          <div class="v-bar skeleton-loader" style="height: 60%;"></div>
+          <span>---</span>
+        </div>
+        <div class="v-bar-item">
+          <div class="v-bar skeleton-loader" style="height: 80%;"></div>
+          <span>---</span>
+        </div>
+        <div class="v-bar-item">
+          <div class="v-bar skeleton-loader" style="height: 100%;"></div>
+          <span>---</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-box-card">
+      <div class="section-head">
+        <h2>أكثر الخطط استخدامًا</h2>
+        <span class="badge orange-badge">Plans</span>
+      </div>
+      <div id="superTopPlansList" class="plans-chart-list">
+        <div class="plan-chart-row">
+          <span class="skeleton-loader" style="width: 120px; height: 16px;"></span>
+          <span class="skeleton-loader" style="width: 60px; height: 16px;"></span>
+        </div>
+        <div class="plan-chart-row">
+          <span class="skeleton-loader" style="width: 100px; height: 16px;"></span>
+          <span class="skeleton-loader" style="width: 50px; height: 16px;"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Charts Bottom Grid -->
+  <section class="charts-bottom-grid">
+    <div class="chart-box-card">
+      <div class="section-head">
+        <h2>الإيراد والخصومات</h2>
+        <span class="badge green-badge">Finance</span>
+      </div>
+      <div id="superFinanceInsights" class="owner-summary-list">
+        <div class="list-row">
+          <span class="skeleton-loader" style="width: 100px; height: 16px;"></span>
+          <span class="skeleton-loader" style="width: 80px; height: 16px;"></span>
+        </div>
+        <div class="list-row">
+          <span class="skeleton-loader" style="width: 120px; height: 16px;"></span>
+          <span class="skeleton-loader" style="width: 80px; height: 16px;"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-box-card">
+      <div class="section-head">
+        <h2>ملخص سريع</h2>
+        <span class="badge purple-badge">Insights</span>
+      </div>
+      <div id="superInsightsList">
+        <div class="insight-card">
+          <div class="skeleton-loader" style="width: 80px; height: 18px; margin-bottom: 8px;"></div>
+          <div class="skeleton-loader" style="width: 100%; height: 14px;"></div>
+        </div>
+        <div class="insight-card">
+          <div class="skeleton-loader" style="width: 80px; height: 18px; margin-bottom: 8px;"></div>
+          <div class="skeleton-loader" style="width: 100%; height: 14px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/api-config.js"></script>
+<script>
+// ============================================
+// معضل Super Owner Charts - Inline JS
+// ============================================
+
+let currentData = null;
+
+// ---- Auth ----
+function getAuthToken() {
+  return localStorage.getItem('m3dl_access_token') || sessionStorage.getItem('m3dl_access_token');
+}
+
+function getCurrentUser() {
+  try {
+    const user = localStorage.getItem('m3dl_user') || sessionStorage.getItem('m3dl_user');
+    return user ? JSON.parse(user) : null;
+  } catch {
+    return null;
+  }
+}
+
+
+
+// ---- Toast System ----
+function showToast(message, type = 'info', duration = 4000) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+
+  const icons = { success: '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', error: '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', warning: '<img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', info: '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' };
+
+  toast.innerHTML = `
+    <span>${icons[type] || '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />'}</span>
+    <span>${escapeHtml(message)}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+  `;
+
+  container.appendChild(toast);
+
+  if (duration > 0) {
+    setTimeout(() => {
+      toast.style.animation = 'toastSlide 0.4s ease-out reverse';
+      setTimeout(() => toast.remove(), 400);
+    }, duration);
+  }
+}
+
+// ---- API Calls ----
+async function apiGet(endpoint) {
+  const token = getAuthToken();
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const body = await response.json();
+    return body.data !== undefined ? body.data : body;
+  } catch (error) {
+    console.error('API Error:', error);
+    throw error;
+  }
+}
+
+// ---- Data Loading ----
+async function loadChartsData() {
+  const refreshBtn = document.getElementById('refreshBtn');
+  refreshBtn.classList.add('spinning');
+
+  try {
+    const snapshot = await apiGet('/super-owner/snapshot');
+    currentData = snapshot;
+    renderCharts(snapshot);
+    showToast('تم تحديث البيانات بنجاح', 'success', 2000);
+  } catch (error) {
+    showToast('حدث خطأ في تحميل البيانات', 'error');
+  } finally {
+    refreshBtn.classList.remove('spinning');
+  }
+}
+
+function refreshData() {
+  loadChartsData();
+}
+
+
+
+// ---- Rendering ----
+function renderCharts(snapshot) {
+  // Stats with counter animation
+  animateCounter('chartsTraineesCount', snapshot.traineesCount || 0);
+  animateCounter('chartsCoachesCount', snapshot.coachesCount || 0);
+  animateCounter('chartsGymsCount', snapshot.gymsCount || 0);
+  animateCounter('chartsActiveCount', snapshot.activeSubscriptions || 0);
+
+  // Monthly Growth Chart
+  renderMonthlyGrowthChart(snapshot.monthlyGrowth || []);
+
+  // Top Plans
+  const plansList = document.getElementById('superTopPlansList');
+  const plans = snapshot.topPlans || [];
+  plansList.innerHTML = plans.length
+    ? plans.map(item => `
+        <div class="plan-chart-row">
+          <span>${escapeHtml(item[0] || item.name)}</span>
+          <strong>${item[1] || item.count} متدرب</strong>
+        </div>
+      `).join('')
+    : `<div class="owner-list-card simple-card"><p>لا توجد بيانات كافية حتى الآن.</p></div>`;
+
+  // Finance Insights
+  document.getElementById('superFinanceInsights').innerHTML = `
+    <div class="list-row">
+      <span>الإيراد الأصلي</span>
+      <strong>${formatMoney(snapshot.grossRevenue)}</strong>
+    </div>
+    <div class="list-row">
+      <span>الإيراد بعد الخصومات</span>
+      <strong>${formatMoney(snapshot.netRevenue)}</strong>
+    </div>
+    <div class="list-row">
+      <span>إجمالي الخصومات</span>
+      <strong>${formatMoney(snapshot.discountsTotal)}</strong>
+    </div>
+    <div class="list-row">
+      <span>طلبات الدفع المعلقة</span>
+      <strong>${snapshot.pendingPayments || 0}</strong>
+    </div>
+  `;
+
+  // Insights
+  const bestPlan = (snapshot.topPlans || [])[0];
+  const bestGym = (snapshot.topGyms || [])[0];
+
+  document.getElementById('superInsightsList').innerHTML = `
+    <div class="insight-card">
+      <h3><img src="svg/best.png" alt="Best" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> أفضل خطة</h3>
+      <p>${bestPlan ? escapeHtml(bestPlan[0]) : '--'} هي الأكثر استخدامًا في الأبلكيشن حاليًا.</p>
+    </div>
+    <div class="insight-card">
+      <h3><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أكبر قطاع</h3>
+      <p>${bestGym ? escapeHtml(bestGym[0]) : '--'} هو الأعلى من حيث عدد المتدربين.</p>
+    </div>
+    <div class="insight-card">
+      <h3><img src="svg/bar-chart.png" alt="Chart" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الاشتراكات</h3>
+      <p>عدد الاشتراكات النشطة حاليًا هو ${snapshot.activeSubscriptions || 0} من إجمالي ${snapshot.traineesCount || 0} متدرب.</p>
+    </div>
+    <div class="insight-card">
+      <h3><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> طلبات الدفع</h3>
+      <p>يوجد ${snapshot.pendingPayments || 0} طلب دفع معلق يحتاج مراجعة.</p>
+    </div>
+  `;
+}
+
+// ---- Monthly Growth Chart ----
+function renderMonthlyGrowthChart(data) {
+  const container = document.getElementById('superMonthlyGrowthChart');
+
+  if (!data || !data.length) {
+    container.innerHTML = '<div class="empty-state"><p>لا توجد بيانات للعرض</p></div>';
+    return;
+  }
+
+  const maxValue = Math.max(...data.map(d => d.value || d.count || 0));
+
+  container.innerHTML = data.map(item => {
+    const value = item.value || item.count || 0;
+    const month = item.month || item.label || '';
+    const height = maxValue > 0 ? (value / maxValue * 100) : 0;
+
+    return `
+      <div class="v-bar-item">
+        <div class="v-bar" style="height: ${height}%;" data-value="${value}"></div>
+        <span>${escapeHtml(month)}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// ---- Counter Animation ----
+function animateCounter(elementId, targetValue) {
+  const element = document.getElementById(elementId);
+  const duration = 1500;
+  const startTime = performance.now();
+
+  function update(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const easeProgress = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(targetValue * easeProgress);
+    element.textContent = current.toLocaleString('ar-EG');
+
+    if (progress < 1) requestAnimationFrame(update);
+  }
+
+  requestAnimationFrame(update);
+}
+
+// ---- Utilities ----
+function formatMoney(amount) {
+  if (amount === undefined || amount === null) return 'EGP 0';
+  return 'EGP ' + Number(amount).toLocaleString('ar-EG');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// ---- Logout ----
+document.querySelectorAll('[data-logout]').forEach(link => {
+  link.addEventListener('click', function(e) {
+    e.preventDefault();
+    localStorage.removeItem('m3dl_access_token');
+    localStorage.removeItem('m3dl_user');
+    sessionStorage.removeItem('m3dl_access_token');
+    sessionStorage.removeItem('m3dl_user');
+    showToast('تم تسجيل الخروج بنجاح', 'success');
+    setTimeout(() => window.location.href = 'login-owner.html', 1000);
+  });
+});
+
+// ---- Initialization ----
+
+</script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

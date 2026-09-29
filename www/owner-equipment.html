@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - Equipment Management</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <link rel="stylesheet" href="css/owner-equipment.css">
+</head>
+<body class="owner-page" data-m3dl-page="owner-equipment">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <!-- Page Header -->
+    <section class="equipment-page-header">
+      <h1><img src="svg/equipment.png" alt="Equipment" style="width:24px;height:24px;vertical-align:middle;margin-left:8px;" /> Equipment Management</h1>
+      <button class="owner-main-btn" onclick="showToast('Add equipment form will open', 'info')">
+        Add Equipment
+      </button>
+    </section>
+
+    <!-- Stats -->
+    <section class="owner-stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Equipment</div>
+        <div class="stat-value" id="totalEquipment">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active</div>
+        <div class="stat-value" id="activeEquipment">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Needs Maintenance</div>
+        <div class="stat-value" id="maintenanceEquipment">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Out of Order</div>
+        <div class="stat-value" id="outOfOrderEquipment">0</div>
+      </div>
+    </section>
+
+    <!-- Muscle Filter -->
+    <section class="muscle-filter-bar">
+      <button class="muscle-filter-chip active" data-filter="all">All</button>
+      <button class="muscle-filter-chip" data-filter="Abs">Abs</button>
+      <button class="muscle-filter-chip" data-filter="Arms">Arms</button>
+      <button class="muscle-filter-chip" data-filter="Back">Back</button>
+      <button class="muscle-filter-chip" data-filter="Calves">Calves</button>
+      <button class="muscle-filter-chip" data-filter="Cardio">Cardio</button>
+      <button class="muscle-filter-chip" data-filter="Chest">Chest</button>
+      <button class="muscle-filter-chip" data-filter="Core">Core</button>
+      <button class="muscle-filter-chip" data-filter="Full Body">Full Body</button>
+      <button class="muscle-filter-chip" data-filter="Glutes">Glutes</button>
+      <button class="muscle-filter-chip" data-filter="Hamstrings">Hamstrings</button>
+      <button class="muscle-filter-chip" data-filter="Inner Thigh">Inner Thigh</button>
+      <button class="muscle-filter-chip" data-filter="Legs">Legs</button>
+      <button class="muscle-filter-chip" data-filter="Obliques">Obliques</button>
+      <button class="muscle-filter-chip" data-filter="Quads">Quads</button>
+      <button class="muscle-filter-chip" data-filter="Recovery">Recovery</button>
+      <button class="muscle-filter-chip" data-filter="Shoulders">Shoulders</button>
+      <button class="muscle-filter-chip" data-filter="grip">Grips</button>
+    </section>
+
+    <!-- Equipment Grid - first 12 visible, rest lazy-loaded with "Load More" -->
+    <section class="equipment-grid" id="equipmentGrid">
+      <!-- 1 - Ab Crunch Machine (eager - visible) -->
+      <div class="equipment-card" data-muscle="Abs" data-type="plate-loaded" onclick="openEquipmentModal('Ab Crunch Machine', 'Abs', 'Ab Crunch Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Ab Crunch Machine.jpg" alt="Ab Crunch Machine" loading="eager" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Ab Crunch Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">AB CRUNCH</div>
+          <div class="equipment-card-muscle">Abs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 2 - Assisted Pull-Up Machine (eager - visible) -->
+      <div class="equipment-card" data-muscle="Back" data-type="cable" onclick="openEquipmentModal('Assisted Pull-Up Machine', 'Back', 'Assisted Pull-Up Machine.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Assisted Pull-Up Machine.webp" alt="Assisted Pull-Up Machine" loading="eager" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Assisted Pull-Up Machine.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">ASSISTED PULL-UP</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 3 - Belt Squat (eager - visible) -->
+      <div class="equipment-card" data-muscle="Legs" data-type="plate-loaded" onclick="openEquipmentModal('Belt Squat', 'Legs', 'Belt Squat.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Belt Squat.jpg" alt="Belt Squat" loading="eager" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Belt Squat.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">BELT SQUAT</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 4 - Cable Crossover Station (eager - visible) -->
+      <div class="equipment-card" data-muscle="Chest" data-type="cable" onclick="openEquipmentModal('Cable Crossover Station', 'Chest', 'Cable Crossover Station.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Cable Crossover Station.jpg" alt="Cable Crossover Station" loading="eager" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Cable Crossover Station.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CABLE CROSSOVER</div>
+          <div class="equipment-card-muscle">Chest</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 5 - Cable Machine (eager - visible) -->
+      <div class="equipment-card" data-muscle="Arms" data-type="cable" onclick="openEquipmentModal('Cable Machine', 'Arms', 'Cable Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Cable Machine.jpg" alt="Cable Machine" loading="eager" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Cable Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CABLE MACHINE</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 6 - Cable Tower (eager - visible) -->
+      <div class="equipment-card" data-muscle="Abs" data-type="cable" onclick="openEquipmentModal('Cable Tower', 'Abs', 'Cable Tower.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Cable Tower.jpg" alt="Cable Tower" loading="eager" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Cable Tower.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CABLE TOWER</div>
+          <div class="equipment-card-muscle">Abs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 7 - Cable V2 (lazy) -->
+      <div class="equipment-card lazy-card" data-muscle="Chest" data-type="cable" onclick="openEquipmentModal('Cable V2', 'Chest', 'caple v2.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="caple v2.webp" alt="Cable V2" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">caple v2.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CABLE V2</div>
+          <div class="equipment-card-muscle">Chest</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 8 - Chest Press Machine (lazy) -->
+      <div class="equipment-card lazy-card" data-muscle="Chest" data-type="plate-loaded" onclick="openEquipmentModal('Chest Press Machine', 'Chest', 'Chest Press Machine.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Chest Press Machine.webp" alt="Chest Press Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Chest Press Machine.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CHEST PRESS</div>
+          <div class="equipment-card-muscle">Chest</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 9 - Dip Machine (lazy) -->
+      <div class="equipment-card lazy-card" data-muscle="Arms" data-type="cable" onclick="openEquipmentModal('Dip Machine', 'Arms', 'dip machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="dip machine.jpg" alt="Dip Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">dip machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">DIP MACHINE</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 10 - Hack Squat (lazy) -->
+      <div class="equipment-card lazy-card" data-muscle="Legs" data-type="plate-loaded" onclick="openEquipmentModal('Hack Squat', 'Legs', 'Hack Squat.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Hack Squat.jpg" alt="Hack Squat" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Hack Squat.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">HACK SQUAT</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 11 - Hammer Strength Plate (lazy) -->
+      <div class="equipment-card lazy-card" data-muscle="Legs" data-type="plate-loaded" onclick="openEquipmentModal('Hammer Strength Plate', 'Legs', 'Hammer Strength Plate.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Hammer Strength Plate.webp" alt="Hammer Strength Plate" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Hammer Strength Plate.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">HAMMER STRENGTH</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 12 - High Row Machine (lazy) -->
+      <div class="equipment-card lazy-card" data-muscle="Back" data-type="cable" onclick="openEquipmentModal('High Row Machine', 'Back', 'High Row Machine.png')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="High Row Machine.png" alt="High Row Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">High Row Machine.png</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">HIGH ROW</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 13-62: Hidden initially, shown via "Load More" -->
+      <!-- 13 - Hip Adductor Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Inner Thigh" data-type="cable" onclick="openEquipmentModal('Hip Adductor Machine', 'Inner Thigh', 'Hip Adductor Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Hip Adductor Machine.jpg" alt="Hip Adductor Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Hip Adductor Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">HIP ADDUCTOR</div>
+          <div class="equipment-card-muscle">Inner Thigh</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 14 - Incline Chest Press Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Chest" data-type="plate-loaded" onclick="openEquipmentModal('Incline Chest Press Machine', 'Chest', 'Incline Chest Press Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Incline Chest Press Machine.jpg" alt="Incline Chest Press Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Incline Chest Press Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">INCLINE CHEST PRESS</div>
+          <div class="equipment-card-muscle">Chest</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 15 - Kickback Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Glutes" data-type="cable" onclick="openEquipmentModal('Kickback Machine', 'Glutes', 'KICKBACK.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="KICKBACK.jpg" alt="Kickback Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">KICKBACK.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">KICKBACK</div>
+          <div class="equipment-card-muscle">Glutes</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 16 - Knee Raise Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Abs" data-type="bodyweight" onclick="openEquipmentModal('Knee Raise Machine', 'Abs', 'KNEE RAISE.png')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="KNEE RAISE.png" alt="Knee Raise Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">KNEE RAISE.png</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">KNEE RAISE</div>
+          <div class="equipment-card-muscle">Abs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 17 - Lat Pulldown Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Back" data-type="cable" onclick="openEquipmentModal('Lat Pulldown Machine', 'Back', 'Lat Pulldown Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Lat Pulldown Machine.jpg" alt="Lat Pulldown Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Lat Pulldown Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LAT PULLDOWN</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 18 - Lateral Raise Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Shoulders" data-type="cable" onclick="openEquipmentModal('Lateral Raise Machine', 'Shoulders', 'lateral raise.png')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="lateral raise.png" alt="Lateral Raise Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">lateral raise.png</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LATERAL RAISE</div>
+          <div class="equipment-card-muscle">Shoulders</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 19 - Leg Extension Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Quads" data-type="cable" onclick="openEquipmentModal('Leg Extension Machine', 'Quads', 'Leg Extension.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Leg Extension.jpg" alt="Leg Extension Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Leg Extension.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LEG EXTENSION</div>
+          <div class="equipment-card-muscle">Quads</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 20 - Leg Press V1 -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Legs" data-type="plate-loaded" onclick="openEquipmentModal('Leg Press V1', 'Legs', 'leg press v1.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="leg press v1.webp" alt="Leg Press V1" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">leg press v1.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LEG PRESS V1</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 21 - Leg Press V2 -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Legs" data-type="plate-loaded" onclick="openEquipmentModal('Leg Press V2', 'Legs', 'leg press v2.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="leg press v2.webp" alt="Leg Press V2" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">leg press v2.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LEG PRESS V2</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 22 - Lower Back Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Back" data-type="cable" onclick="openEquipmentModal('Lower Back Machine', 'Back', 'lower back.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="lower back.webp" alt="Lower Back Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">lower back.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LOWER BACK</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 23 - Lying Leg Curl Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Hamstrings" data-type="cable" onclick="openEquipmentModal('Lying Leg Curl Machine', 'Hamstrings', 'Lying Leg Curl Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Lying Leg Curl Machine.jpg" alt="Lying Leg Curl Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Lying Leg Curl Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LYING LEG CURL</div>
+          <div class="equipment-card-muscle">Hamstrings</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 24 - Pec Deck Fly Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Chest" data-type="cable" onclick="openEquipmentModal('Pec Deck Fly Machine', 'Chest', 'Pec Deck Fly Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Pec Deck Fly Machine.jpg" alt="Pec Deck Fly Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Pec Deck Fly Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">PEC DECK FLY</div>
+          <div class="equipment-card-muscle">Chest</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 25 - Pendulum Squat -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Legs" data-type="plate-loaded" onclick="openEquipmentModal('Pendulum Squat', 'Legs', 'Pendulum squat.png')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Pendulum squat.png" alt="Pendulum Squat" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Pendulum squat.png</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">PENDULUM SQUAT</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 26 - Pullover Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Chest" data-type="cable" onclick="openEquipmentModal('Pullover Machine', 'Chest', 'Pullover Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Pullover Machine.jpg" alt="Pullover Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Pullover Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">PULLOVER</div>
+          <div class="equipment-card-muscle">Chest</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 27 - Pure Hip Thrust -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Glutes" data-type="bodyweight" onclick="openEquipmentModal('Pure Hip Thrust', 'Glutes', 'pure hip thrust.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="pure hip thrust.jpg" alt="Pure Hip Thrust" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">pure hip thrust.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">HIP THRUST</div>
+          <div class="equipment-card-muscle">Glutes</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 28 - Reverse Fly Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Shoulders" data-type="cable" onclick="openEquipmentModal('Reverse Fly Machine', 'Shoulders', 'Reverse Fly.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Reverse Fly.jpg" alt="Reverse Fly Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Reverse Fly.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">REVERSE FLY</div>
+          <div class="equipment-card-muscle">Shoulders</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 29 - Rotary Torso Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Obliques" data-type="cable" onclick="openEquipmentModal('Rotary Torso Machine', 'Obliques', 'Rotary Torso Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Rotary Torso Machine.jpg" alt="Rotary Torso Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Rotary Torso Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">ROTARY TORSO</div>
+          <div class="equipment-card-muscle">Obliques</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 30 - Seated Calf Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Calves" data-type="cable" onclick="openEquipmentModal('Seated Calf Machine', 'Calves', 'Seated Calf.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Seated Calf.jpg" alt="Seated Calf Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Seated Calf.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">SEATED CALF</div>
+          <div class="equipment-card-muscle">Calves</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 31 - Seated Low Row Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Back" data-type="cable" onclick="openEquipmentModal('Seated Low Row Machine', 'Back', 'Seated Low Row.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Seated Low Row.jpg" alt="Seated Low Row Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Seated Low Row.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">SEATED LOW ROW</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 32 - Shoulder Press Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Shoulders" data-type="plate-loaded" onclick="openEquipmentModal('Shoulder Press Machine', 'Shoulders', 'Shoulder Press Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Shoulder Press Machine.jpg" alt="Shoulder Press Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Shoulder Press Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">SHOULDER PRESS</div>
+          <div class="equipment-card-muscle">Shoulders</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 33 - Standing Leg Curl Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Hamstrings" data-type="cable" onclick="openEquipmentModal('Standing Leg Curl Machine', 'Hamstrings', 'Standing Leg Curl.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Standing Leg Curl.jpg" alt="Standing Leg Curl Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Standing Leg Curl.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">STANDING LEG CURL</div>
+          <div class="equipment-card-muscle">Hamstrings</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 34 - Supported Leg Curl Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Hamstrings" data-type="cable" onclick="openEquipmentModal('Supported Leg Curl Machine', 'Hamstrings', 'supported Leg Curl.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="supported Leg Curl.jpg" alt="Supported Leg Curl Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">supported Leg Curl.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">SUPPORTED LEG CURL</div>
+          <div class="equipment-card-muscle">Hamstrings</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 35 - T-Bar Row Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Back" data-type="plate-loaded" onclick="openEquipmentModal('T-Bar Row Machine', 'Back', 'T-Bar Row Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="T-Bar Row Machine.jpg" alt="T-Bar Row Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">T-Bar Row Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">T-BAR ROW</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 36 - Cable Crunch Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Abs" data-type="cable" onclick="openEquipmentModal('Cable Crunch Machine', 'Abs', 'Ab Crunch Machine.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Ab Crunch Machine.jpg" alt="Cable Crunch Machine" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Ab Crunch Machine.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CABLE CRUNCH</div>
+          <div class="equipment-card-muscle">Abs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 37 - Hex Bar -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Legs" data-type="free-weight" onclick="openEquipmentModal('Hex Bar', 'Legs', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Hex Bar</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">HEX BAR</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 38 - Ab Wheel -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Abs" data-type="free-weight" onclick="openEquipmentModal('Ab Wheel', 'Abs', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Ab Wheel</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">AB WHEEL</div>
+          <div class="equipment-card-muscle">Abs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 39 - Treadmill -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Cardio" data-type="cardio" onclick="openEquipmentModal('Treadmill', 'Cardio', 'treadmill.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="treadmill.jpg" alt="Treadmill" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">treadmill.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">TREADMILL</div>
+          <div class="equipment-card-muscle">Cardio</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 40 - Elliptical (Orbitrek) -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Cardio" data-type="cardio" onclick="openEquipmentModal('Orbitrek / Elliptical', 'Cardio', 'orbitrek.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="orbitrek.jpg" alt="Orbitrek / Elliptical" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">orbitrek.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">ELLIPTICAL</div>
+          <div class="equipment-card-muscle">Cardio</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 41 - Stationary Bike -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Cardio" data-type="cardio" onclick="openEquipmentModal('Stationary Bike', 'Cardio', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Stationary Bike</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">STATIONARY BIKE</div>
+          <div class="equipment-card-muscle">Cardio</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 42 - Rowing Machine -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Back" data-type="cardio" onclick="openEquipmentModal('Rowing Machine', 'Back', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Rowing Machine</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">ROWING MACHINE</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 43 - Stairmaster -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Cardio" data-type="cardio" onclick="openEquipmentModal('Stairmaster', 'Cardio', 'stair master.jpg')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="stair master.jpg" alt="Stairmaster" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">stair master.jpg</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">STAIRMASTER</div>
+          <div class="equipment-card-muscle">Cardio</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 44 - Multi Pull-Up -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Back" data-type="bodyweight" onclick="openEquipmentModal('Multi Pull-Up', 'Back', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Multi Pull-Up</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">MULTI PULL-UP</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 45 - Ab Mat -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Abs" data-type="free-weight" onclick="openEquipmentModal('Ab Mat', 'Abs', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Ab Mat</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">AB MAT</div>
+          <div class="equipment-card-muscle">Abs</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 46 - Foam Roller -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Recovery" data-type="free-weight" onclick="openEquipmentModal('Foam Roller', 'Recovery', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Foam Roller</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">FOAM ROLLER</div>
+          <div class="equipment-card-muscle">Recovery</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 47 - Resistance Bands -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Full Body" data-type="free-weight" onclick="openEquipmentModal('Resistance Bands', 'Full Body', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Resistance Bands</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">RESISTANCE BANDS</div>
+          <div class="equipment-card-muscle">Full Body</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 48 - Medicine Ball -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Core" data-type="free-weight" onclick="openEquipmentModal('Medicine Ball', 'Core', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Medicine Ball</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">MEDICINE BALL</div>
+          <div class="equipment-card-muscle">Core</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 49 - Mini Trampoline -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Cardio" data-type="cardio" onclick="openEquipmentModal('Mini Trampoline', 'Cardio', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Mini Trampoline</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">MINI TRAMPOLINE</div>
+          <div class="equipment-card-muscle">Cardio</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 50 - Yoga Mat -->
+      <div class="equipment-card lazy-card hidden-card" data-muscle="Core" data-type="free-weight" onclick="openEquipmentModal('Yoga Mat', 'Core', null)">
+        <div class="equipment-card-image">
+          <div class="img-placeholder">Yoga Mat</div>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">YOGA MAT</div>
+          <div class="equipment-card-muscle">Core</div>
+        </div>
+        <span class="equipment-card-badge">Active</span>
+      </div>
+      <!-- 51-62: Grip Attachments -->
+      <!-- 51 - Ankle Strap Cable Attachment -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Legs" data-type="grip" onclick="openEquipmentModal('Ankle Strap Cable Attachment', 'Legs', 'Ankle Strap Cable Attachment.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Ankle Strap Cable Attachment.webp" alt="Ankle Strap Cable Attachment" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Ankle Strap Cable Attachment.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">ANKLE STRAP</div>
+          <div class="equipment-card-muscle">Legs</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 52 - Curl Bar Grip V2 -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Arms" data-type="grip" onclick="openEquipmentModal('Curl Bar Grip V2', 'Arms', 'curl bar grip v2.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="curl bar grip v2.webp" alt="Curl Bar Grip V2" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">curl bar grip v2.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CURL BAR GRIP V2</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 53 - Curl Bar Grip -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Arms" data-type="grip" onclick="openEquipmentModal('Curl Bar Grip', 'Arms', 'curl bar grip.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="curl bar grip.webp" alt="Curl Bar Grip" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">curl bar grip.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">CURL BAR GRIP</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 54 - Handle -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Arms" data-type="grip" onclick="openEquipmentModal('Handle', 'Arms', 'handle.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="handle.webp" alt="Handle" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">handle.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">HANDLE</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 55 - Lat Pull Down Grips -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Back" data-type="grip" onclick="openEquipmentModal('Lat Pull Down Grips', 'Back', 'Lat Pull Down grips.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Lat Pull Down grips.webp" alt="Lat Pull Down Grips" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Lat Pull Down grips.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">LAT PULLDOWN GRIPS</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 56 - Rope -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Arms" data-type="grip" onclick="openEquipmentModal('Rope', 'Arms', 'Rope.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Rope.webp" alt="Rope" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Rope.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">ROPE</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 57 - Single Strap Handle -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Arms" data-type="grip" onclick="openEquipmentModal('Single Strap Handle', 'Arms', 'single strap handle.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="single strap handle.webp" alt="Single Strap Handle" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">single strap handle.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">SINGLE STRAP HANDLE</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 58 - Straight Handle -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Arms" data-type="grip" onclick="openEquipmentModal('Straight Handle', 'Arms', 'straight handle.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="straight handle.webp" alt="Straight Handle" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">straight handle.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">STRAIGHT HANDLE</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 59 - Triangle Cable Handle V2 -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Back" data-type="grip" onclick="openEquipmentModal('Triangle Cable Handle V2', 'Back', 'triangle cable handle v2.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="triangle cable handle v2.webp" alt="Triangle Cable Handle V2" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">triangle cable handle v2.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">TRIANGLE HANDLE V2</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 60 - Triangle Cable Handle -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Back" data-type="grip" onclick="openEquipmentModal('Triangle Cable Handle', 'Back', 'triangle cable handle.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="triangle cable handle.webp" alt="Triangle Cable Handle" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">triangle cable handle.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">TRIANGLE HANDLE</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 61 - Tricep Pushdown Handle -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Arms" data-type="grip" onclick="openEquipmentModal('Tricep Pushdown Handle', 'Arms', 'Tricep Pushdown Handle.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="Tricep Pushdown Handle.webp" alt="Tricep Pushdown Handle" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">Tricep Pushdown Handle.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">TRICEP PUSHDOWN HANDLE</div>
+          <div class="equipment-card-muscle">Arms</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+      <!-- 62 - Wide Grip -->
+      <div class="equipment-card grip-card lazy-card hidden-card" data-muscle="Back" data-type="grip" onclick="openEquipmentModal('Wide Grip', 'Back', 'wide grip.webp')">
+        <div class="equipment-card-image">
+          <div class="img-shimmer"></div>
+          <img src="wide grip.webp" alt="Wide Grip" loading="lazy" decoding="async"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <span class="img-placeholder" style="display:none;">wide grip.webp</span>
+        </div>
+        <div class="equipment-card-body">
+          <div class="equipment-card-name">WIDE GRIP</div>
+          <div class="equipment-card-muscle">Back</div>
+        </div>
+        <span class="equipment-card-badge grip-badge">Grip</span>
+      </div>
+    </section>
+
+    <!-- Load More Button -->
+    <div id="loadMoreContainer" style="text-align:center;margin-bottom:var(--space-6);">
+      <button class="owner-main-btn" id="loadMoreBtn" onclick="loadMoreItems()">Load More Equipment</button>
+    </div>
+
+  </main>
+
+  <!-- Equipment Modal -->
+  <div class="equipment-modal-overlay" id="equipmentModal">
+    <div class="equipment-modal">
+      <div class="equipment-modal-header">
+        <h2 id="modalTitle">Equipment Details</h2>
+        <button class="equipment-modal-close" onclick="closeEquipmentModal()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
+      </div>
+      <div class="equipment-modal-image" id="modalImageContainer">
+        <img id="modalEquipmentImage" src="" alt="" style="width:100%; height:100%; object-fit:contain; display:none;">
+        <span class="img-placeholder" id="modalImgPlaceholder">equipment-image.jpg</span>
+      </div>
+      <div class="equipment-modal-form">
+        <!-- Pulley selector - only shown for plate-loaded machines -->
+        <div class="equipment-form-group" id="pulleySection" style="display:none;">
+          <label for="pulleyCount">Number of Pulleys:</label>
+          <select id="pulleyCount" class="pulley-select" style="width:100%;border:1px solid var(--border);background:var(--bg);border-radius:var(--radius-sm);padding:var(--space-3) var(--space-4);outline:none;color:var(--text);font-size:0.9375rem;min-height:48px;">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+          </select>
+          <span class="input-hint">Max 15 plates</span>
+        </div>
+        <!-- Grip selection - only shown for grip attachments -->
+        <div class="equipment-form-group" id="gripSection" style="display:none;">
+          <label>Grip Attachment</label>
+          <p style="font-size:0.875rem;color:var(--text-secondary);">This grip will be added to your selection.</p>
+        </div>
+        <div class="equipment-form-group">
+          <label>Notes</label>
+          <textarea placeholder="Any additional notes about the equipment..." id="equipmentNotes"></textarea>
+        </div>
+      </div>
+      <div class="equipment-modal-actions">
+        <button class="btn-cancel" onclick="closeEquipmentModal()">Cancel</button>
+        <button class="btn-save" onclick="saveEquipment()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <script defer>
+    // Load equipment stats from API
+    async function loadEquipmentStats() {
+      try {
+        if (window.M3DLAPI) {
+          const equipment = await M3DLAPI.fetch('/equipment');
+          const total = equipment && equipment.length ? equipment.length : 0;
+          document.getElementById('totalEquipment').textContent = total;
+          document.getElementById('activeEquipment').textContent = total;
+        }
+      } catch (e) {
+        document.getElementById('totalEquipment').textContent = '--';
+        document.getElementById('activeEquipment').textContent = '--';
+      }
+    }
+    loadEquipmentStats();
+
+    // Pagination: show first 12, hide rest
+    var itemsPerPage = 12;
+    var currentCount = itemsPerPage;
+    var allCards = document.querySelectorAll('.equipment-card');
+
+    function initPagination() {
+      allCards.forEach(function(card, index) {
+        if (index >= itemsPerPage) {
+          card.style.display = 'none';
+        }
+      });
+      var hiddenCards = document.querySelectorAll('.equipment-card[style*="display: none"]');
+      if (hiddenCards.length === 0) {
+        document.getElementById('loadMoreContainer').style.display = 'none';
+      }
+    }
+
+    function loadMoreItems() {
+      var hidden = [];
+      allCards.forEach(function(card) {
+        if (card.style.display === 'none' || card.classList.contains('hidden-card')) {
+          hidden.push(card);
+        }
+      });
+      var toShow = hidden.slice(0, itemsPerPage);
+      toShow.forEach(function(card) {
+        card.style.display = '';
+        card.classList.remove('hidden-card');
+      });
+      if (hidden.length <= itemsPerPage) {
+        document.getElementById('loadMoreContainer').style.display = 'none';
+      }
+    }
+
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    function openEquipmentModal(name, muscle, imageSrc) {
+      document.getElementById('modalTitle').textContent = name;
+
+      var modalImg = document.getElementById('modalEquipmentImage');
+      var modalPlaceholder = document.getElementById('modalImgPlaceholder');
+
+      if (imageSrc) {
+        modalImg.src = imageSrc;
+        modalImg.alt = name;
+        modalImg.style.display = 'block';
+        modalImg.onerror = function() {
+          this.style.display = 'none';
+          modalPlaceholder.style.display = 'flex';
+          modalPlaceholder.textContent = 'Image unavailable: ' + imageSrc;
+        };
+        modalImg.onload = function() {
+          modalPlaceholder.style.display = 'none';
+        };
+      } else {
+        modalImg.style.display = 'none';
+        modalPlaceholder.style.display = 'flex';
+        modalPlaceholder.textContent = name;
+      }
+
+      var pulleySection = document.getElementById('pulleySection');
+      var gripSection = document.getElementById('gripSection');
+
+      var cards = document.querySelectorAll('.equipment-card');
+      var clickedCard = null;
+      cards.forEach(function(card) {
+        if (card.querySelector('.equipment-card-name') && 
+            card.querySelector('.equipment-card-name').textContent.trim() === name.toUpperCase()) {
+          clickedCard = card;
+        }
+      });
+
+      var equipType = clickedCard ? clickedCard.getAttribute('data-type') : '';
+
+      // Only show pulley selector for plate-loaded machines
+      if (equipType === 'plate-loaded') {
+        pulleySection.style.display = '';
+        gripSection.style.display = 'none';
+      } else if (equipType === 'grip') {
+        pulleySection.style.display = 'none';
+        gripSection.style.display = '';
+      } else {
+        // Cable machines, bodyweight, cardio, free weights: no pulleys, no grip
+        pulleySection.style.display = 'none';
+        gripSection.style.display = 'none';
+      }
+
+      document.getElementById('equipmentModal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEquipmentModal() {
+      document.getElementById('equipmentModal').classList.remove('show');
+      document.body.style.overflow = '';
+      document.getElementById('modalEquipmentImage').src = '';
+    }
+
+    function saveEquipment() {
+      var pulleySection = document.getElementById('pulleySection');
+      if (pulleySection.style.display !== 'none') {
+        var count = document.getElementById('pulleyCount').value;
+        var notes = document.getElementById('equipmentNotes').value;
+        showToast('Saved - ' + count + ' pulleys - ' + (notes ? 'with notes' : 'no notes'), 'success');
+      } else {
+        var notes = document.getElementById('equipmentNotes').value;
+        showToast('Saved' + (notes ? ' - with notes' : ''), 'success');
+      }
+      closeEquipmentModal();
+    }
+
+    // Filter chips
+    document.querySelectorAll('.muscle-filter-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('.muscle-filter-chip').forEach(function(c) { c.classList.remove('active'); });
+        this.classList.add('active');
+
+        var filter = this.getAttribute('data-filter');
+        var cards = document.querySelectorAll('.equipment-card');
+
+        cards.forEach(function(card) {
+          if (filter === 'all') {
+            card.style.display = '';
+          } else if (filter === 'grip') {
+            if (card.classList.contains('grip-card')) {
+              card.style.display = '';
+            } else {
+              card.style.display = 'none';
+            }
+          } else {
+            var muscle = card.getAttribute('data-muscle');
+            if (muscle === filter) {
+              card.style.display = '';
+            } else {
+              card.style.display = 'none';
+            }
+          }
+        });
+      });
+    });
+
+    // Close modal on overlay click
+    document.getElementById('equipmentModal').addEventListener('click', function(e) {
+      if (e.target === this) closeEquipmentModal();
+    });
+
+    // Initialize pagination on load
+    initPagination();
+  </script>
+
+  <script defer src="js/api-config.js"></script>
+  <script defer src="js/m3dl-api.js"></script>
+  <script defer src="js/api-cache.js"></script>
+  <script defer src="js/dashboard-bindings.js"></script>
+  <script defer src="dark-mode-global.js"></script>
+
+  <script src="js/navigation.js"></script>
+</body>
+</html>

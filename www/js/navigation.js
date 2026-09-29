@@ -1,0 +1,453 @@
+/**
+ * معضل - Unified Navigation System
+ * Generates top navbar + bottom nav for all roles
+ * Include this script on every page after the CSS files
+ */
+(function() {
+  'use strict';
+
+  // ============================================
+  // NAVIGATION CONFIGURATION PER ROLE
+  // ============================================
+  const NAV_CONFIG = {
+    trainee: {
+      brand: 'معضل',
+      brandLink: 'trainee-home.html',
+      topLinks: [
+        { href: 'trainee-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'trainee-workout.html', label: 'التمرين', icon: 'svg/trainee.png' },
+        { href: 'trainee-workout-builder.html', label: 'المبني', icon: 'svg/plans.png' },
+        { href: 'trainee-diet.html', label: 'النظام الغذائي', icon: 'svg/money.png' },
+        { href: 'trainee-diet-builder.html', label: 'دايت بلان', icon: 'svg/plans.png' },
+        { href: 'trainee-progress.html', label: 'التطور', icon: 'svg/bar-chart.png' },
+        { href: 'trainee-chat.html', label: 'الشات', icon: 'svg/chat.png' },
+        { href: 'trainee-payment-history.html', label: 'المدفوعات', icon: 'svg/money.png' },
+        { href: 'trainee-subscription.html', label: 'الاشتراكات', icon: 'svg/money.png' },
+        { href: 'announcement-inbox.html', label: 'الإعلانات', icon: 'svg/notes.png' },
+        { href: 'trainee-myacc.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ],
+      bottomLinks: [
+        { href: 'trainee-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'trainee-workout.html', label: 'التمرين', icon: 'svg/trainee.png' },
+        { href: 'trainee-progress.html', label: 'التطور', icon: 'svg/bar-chart.png' },
+        { href: 'trainee-chat.html', label: 'الشات', icon: 'svg/chat.png' },
+        { href: 'trainee-payment-history.html', label: 'المدفوعات', icon: 'svg/money.png' },
+        { href: 'trainee-myacc.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ]
+    },
+    coach: {
+      brand: 'معضل Coach',
+      brandLink: 'coach-home.html',
+      topLinks: [
+        { href: 'coach-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'coach-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'coach-plans.html', label: 'الخطط', icon: 'svg/bar-chart.png' },
+        { href: 'coach-progress.html', label: 'التطور', icon: 'svg/bar-chart.png' },
+        { href: 'coach-messages.html', label: 'الرسائل', icon: 'svg/chat.png' },
+        { href: 'coach-calendar.html', label: 'التقويم', icon: 'svg/calendar.png' },
+        { href: 'announcement-inbox.html', label: 'الإعلانات', icon: 'svg/notes.png' },
+        { href: 'coach-myacc.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ],
+      bottomLinks: [
+        { href: 'coach-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'coach-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'coach-progress.html', label: 'التطور', icon: 'svg/bar-chart.png' },
+        { href: 'coach-messages.html', label: 'الرسائل', icon: 'svg/chat.png' },
+        { href: 'coach-calendar.html', label: 'التقويم', icon: 'svg/calendar.png' },
+        { href: 'coach-myacc.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ]
+    },
+    owner: {
+      brand: 'معضل Owner',
+      brandLink: 'owner-home.html',
+      topLinks: [
+        { href: 'owner-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
+        { href: 'owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
+        { href: 'owner-chat.html', label: 'الشات', icon: 'svg/chat.png' },
+        { href: 'announcements-management.html', label: 'الإعلانات', icon: 'svg/notes.png' },
+        { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ],
+      bottomLinks: [
+        { href: 'owner-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
+        { href: 'owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
+        { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ]
+    },
+    super_owner: {
+      brand: 'معضل Super',
+      brandLink: 'super-owner-home.html',
+      topLinks: [
+        { href: 'super-owner-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'super-owner-gyms.html', label: 'الجيمات', icon: 'svg/trainee.png' },
+        { href: 'super-owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
+        { href: 'super-owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
+        { href: 'announcements-management.html', label: 'الإعلانات', icon: 'svg/notes.png' },
+        { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ],
+      bottomLinks: [
+        { href: 'super-owner-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
+        { href: 'super-owner-gyms.html', label: 'الجيمات', icon: 'svg/trainee.png' },
+        { href: 'super-owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
+        { href: 'super-owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
+        { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }
+      ]
+    }
+  };
+
+  // ============================================
+  // DETECT ROLE FROM PAGE
+  // ============================================
+  function detectRole() {
+    const body = document.body;
+    const pageAttr = body.getAttribute('data-m3dl-page') || '';
+    
+    if (pageAttr.startsWith('super_owner') || pageAttr.startsWith('super-owner')) return 'super_owner';
+    if (pageAttr.startsWith('trainee')) return 'trainee';
+    if (pageAttr.startsWith('coach')) return 'coach';
+    if (pageAttr.startsWith('owner')) return 'owner';
+    
+    // Shared pages (announcements inbox/management) — role comes from the JWT.
+    if (pageAttr === 'announcements-inbox' || pageAttr === 'announcements-management') {
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+        if (token) {
+          const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          const role = payload.role || (payload.user_metadata && payload.user_metadata.role);
+          if (role) return role;
+        }
+      } catch (e) { /* fall through to URL detection */ }
+    }
+    
+    // Fallback: detect from URL
+    const path = window.location.pathname;
+    if (path.includes('super-owner') || path.includes('super_owner')) return 'super_owner';
+    if (path.includes('trainee')) return 'trainee';
+    if (path.includes('coach')) return 'coach';
+    if (path.includes('owner')) return 'owner';
+    
+    return 'trainee';
+  }
+
+  // ============================================
+  // BUILD NAVIGATION HTML
+  // ============================================
+  function buildNavbar(role) {
+    const config = NAV_CONFIG[role] || NAV_CONFIG.trainee;
+    const currentPage = window.location.pathname.split('/').pop();
+    
+    // Top navbar
+    const topLinksHtml = config.topLinks.map(link => {
+      const isActive = currentPage === link.href;
+      return `<a href="${link.href}" target="_self" class="${isActive ? 'active-link' : ''}">
+        <img src="${link.icon}" alt="" class="nav-icon" loading="lazy" onerror="this.style.display='none'">
+        <span>${link.label}</span>
+      </a>`;
+    }).join('');
+
+    const topNavHtml = `
+      <nav class="top-navbar">
+        <a href="${config.brandLink}" class="navbar-brand">
+          <img src="m3dl-logo.png" alt="معضل" onerror="this.style.display='none'">
+          <span class="brand-text">${config.brand}</span>
+        </a>
+        <div class="nav-links">
+          ${topLinksHtml}
+        </div>
+        <div class="navbar-actions">
+          <a href="notifications.html" class="notif-bell-btn" title="مركز الإشعارات" style="text-decoration:none;display:flex;align-items:center;justify-content:center;position:relative;line-height:1;">
+            <img src="svg/bell.png" alt="Notifications" onerror="this.style.display='none'">
+            <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+          </a>
+          <button class="theme-toggle-btn" onclick="toggleTheme()" title="الوضع الليلي">
+            <img src="svg/light mode.png" alt="Light" class="theme-icon-light" draggable="false">
+            <img src="svg/night-mode.png" alt="Dark" class="theme-icon-dark" draggable="false">
+          </button>
+        </div>
+
+        <!-- Floating Notification Dropdown -->
+        <div class="notif-overlay" id="notifOverlay" onclick="closeNotifications()"></div>
+        <div class="notif-dropdown" id="notifDropdown">
+          <div class="notif-dropdown-header">
+            <h3>الإشعارات</h3>
+            <div class="notif-dropdown-actions">
+              <button class="notif-mark-read-btn" onclick="markAllNotifRead()" id="markAllReadBtn">تحديد الكل كمقروء</button>
+              <button class="notif-close-btn" onclick="closeNotifications()">✕</button>
+            </div>
+          </div>
+          <div class="notif-dropdown-list" id="notifDropdownList">
+            <div class="notif-loading">جاري تحميل الإشعارات...</div>
+          </div>
+        </div>
+      </nav>
+    `;
+
+    // Bottom nav
+    const bottomLinksHtml = config.bottomLinks.map(link => {
+      const isActive = currentPage === link.href;
+      return `<a href="${link.href}" target="_self" class="bottom-nav-item ${isActive ? 'active' : ''}">
+        <img src="${link.icon}" alt="" class="nav-icon" loading="lazy" onerror="this.style.display='none'">
+        <span>${link.label}</span>
+      </a>`;
+    }).join('');
+
+    const bottomNavHtml = `
+      <nav class="bottom-nav">
+        ${bottomLinksHtml}
+      </nav>
+    `;
+
+    return { topNavHtml, bottomNavHtml };
+  }
+
+  // ============================================
+  // THEME TOGGLE (unified with dark-mode-global.js)
+  // ============================================
+  function toggleTheme() {
+    // Add transition class for smooth color animation
+    document.body.classList.add('theme-transitioning');
+    
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    // Save in both keys for cross-compatibility — persists forever in localStorage
+    localStorage.setItem('m3dl_theme', isDark ? 'dark' : 'light');
+    localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+    
+    // Trigger icon crossfade animation on the toggle button
+    const btn = document.querySelector('.theme-toggle-btn');
+    if (btn) {
+      btn.classList.remove('animating');
+      void btn.offsetWidth; // force reflow to restart animation
+      btn.classList.add('animating');
+    }
+    
+    // Sync dark-mode-global toggle elements if they exist
+    document.querySelectorAll('#darkModeToggle').forEach(function(toggle) {
+      toggle.checked = isDark;
+    });
+    var headerToggle = document.getElementById('navThemeToggle');
+    if (headerToggle) {
+      headerToggle.innerHTML = isDark ? '☀️' : '🌙';
+    }
+    
+    // Remove transition class after animation completes
+    setTimeout(function() {
+      document.body.classList.remove('theme-transitioning');
+    }, 350);
+  }
+
+  async function checkSubscriptionLimit(role) {
+    if (role !== 'trainee') return;
+
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    const allowedPages = [
+      'payment-vodafone.html',
+      'trainee-progress.html',
+      'trainee-subscription.html',
+      'trainee-subscription-api.html',
+      'login-trainee.html',
+      'index.html'
+    ];
+
+    if (allowedPages.some(page => currentPage.includes(page))) return;
+
+    try {
+      const M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) return;
+
+      const data = await M3DLAPI.fetch('/payments/subscription');
+      if (data && data.status) {
+        if (!data.status.hasActiveSubscription) {
+          window.location.href = 'payment-vodafone.html';
+        }
+      }
+    } catch (e) {
+      console.error('Subscription check failed:', e);
+    }
+  }
+
+  // ============================================
+  // FLOATING NOTIFICATION DROPDOWN
+  // ============================================
+  window.toggleNotifications = function() {
+    var dropdown = document.getElementById('notifDropdown');
+    var overlay = document.getElementById('notifOverlay');
+    if (!dropdown) return;
+    if (dropdown.style.display === 'flex') {
+      closeNotifications();
+    } else {
+      dropdown.style.display = 'flex';
+      if (overlay) overlay.classList.add('show');
+      loadNotifDropdown();
+    }
+  };
+
+  window.closeNotifications = function() {
+    var dropdown = document.getElementById('notifDropdown');
+    var overlay = document.getElementById('notifOverlay');
+    if (dropdown) dropdown.style.display = 'none';
+    if (overlay) overlay.classList.remove('show');
+  };
+
+  async function loadNotifDropdown() {
+    var listEl = document.getElementById('notifDropdownList');
+    if (!listEl) return;
+    try {
+      var M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) {
+        listEl.innerHTML = '<div class="notif-empty">سجل الدخول لعرض الإشعارات</div>';
+        return;
+      }
+      // Sprint 17.11: use the modern Notification Center source so the dropdown
+      // and the navbar badge share the SAME notification data.
+      var res = await M3DLAPI.fetch('/notifications?page=1&limit=20');
+      var notifications = (res && res.notifications) ? res.notifications : (Array.isArray(res) ? res : []);
+      if (!notifications || notifications.length === 0) {
+        listEl.innerHTML = '<div class="notif-empty">لا توجد إشعارات جديدة</div>';
+        return;
+      }
+      listEl.innerHTML = notifications.slice(0, 20).map(function(n) {
+        var isRead = n.isRead;
+        var timeAgo = getTimeAgo(n.createdAt);
+        var typeClass = (n.title || '').includes('دفع') ? 'payment' : 
+                        (n.title || '').includes('مدرب') ? 'coach' : 
+                        (n.title || '').includes('alert') ? 'alert' : 'system';
+        var iconMap = { payment: '<img src="svg/money.png" alt="Money" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" />', coach: '<img src="svg/my-account.png" alt="User" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" />', system: '<img src="svg/bell.png" alt="Notify" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" />', alert: '⚠️' };
+        return '<div class="notif-dropdown-item ' + (isRead ? 'read' : 'unread') + '" onclick="markNotifRead(\'' + n.id + '\')">' +
+          (!isRead ? '<span class="notif-dot"></span>' : '') +
+          '<div class="notif-item-icon ' + typeClass + '">' + (iconMap[typeClass] || '<img src="svg/bell.png" alt="Notify" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" />') + '</div>' +
+          '<div class="notif-item-content">' +
+          '<div class="notif-item-title">' + (n.title || '') + '</div>' +
+          '<div class="notif-item-text">' + (n.message || '') + '</div>' +
+          '<div class="notif-item-time">' + timeAgo + '</div>' +
+          '</div></div>';
+      }).join('');
+    } catch (e) {
+      listEl.innerHTML = '<div class="notif-empty">تعذر تحميل الإشعارات</div>';
+    }
+  }
+
+  window.markNotifRead = async function(id) {
+    try {
+      var M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI) return;
+      await M3DLAPI.fetch('/notifications/' + id + '/read', { method: 'PUT' });
+      var items = document.querySelectorAll('.notif-dropdown-item');
+      for (var i = 0; i < items.length; i++) {
+        var attr = items[i].getAttribute('onclick');
+        if (attr && attr.includes(id)) {
+          items[i].classList.remove('unread');
+          items[i].classList.add('read');
+          var dot = items[i].querySelector('.notif-dot');
+          if (dot) dot.remove();
+          break;
+        }
+      }
+      if (window.معضلNav) window.معضلNav.fetchNotifCount();
+    } catch (e) { /* ignore */ }
+  }
+
+  window.markAllNotifRead = async function() {
+    try {
+      var M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI) return;
+      await M3DLAPI.fetch('/notifications/read-all', { method: 'PUT' });
+      document.querySelectorAll('.notif-dropdown-item.unread').forEach(function(item) {
+        item.classList.remove('unread');
+        item.classList.add('read');
+        var dot = item.querySelector('.notif-dot');
+        if (dot) dot.remove();
+      });
+      if (window.معضلNav) window.معضلNav.fetchNotifCount();
+    } catch (e) { /* ignore */ }
+  }
+
+  function getTimeAgo(dateStr) {
+    if (!dateStr) return '';
+    var now = new Date();
+    var date = new Date(dateStr);
+    var diff = Math.floor((now - date) / 1000);
+    if (diff < 60) return 'الآن';
+    if (diff < 3600) return 'منذ ' + Math.floor(diff / 60) + ' دقيقة';
+    if (diff < 86400) return 'منذ ' + Math.floor(diff / 3600) + ' ساعة';
+    if (diff < 604800) return 'منذ ' + Math.floor(diff / 86400) + ' يوم';
+    return date.toLocaleDateString('ar-EG');
+  }
+
+  // ============================================
+  // INIT
+  // ============================================
+  function init() {
+    const role = detectRole();
+    checkSubscriptionLimit(role);
+    const { topNavHtml, bottomNavHtml } = buildNavbar(role);
+    
+    // Insert top navbar at the beginning of body
+    const firstChild = document.body.firstChild;
+    const topNavWrapper = document.createElement('div');
+    topNavWrapper.innerHTML = topNavHtml;
+    document.body.insertBefore(topNavWrapper.firstElementChild, firstChild);
+    
+    // Insert bottom nav at the end of body
+    const bottomNavWrapper = document.createElement('div');
+    bottomNavWrapper.innerHTML = bottomNavHtml;
+    document.body.appendChild(bottomNavWrapper.firstElementChild);
+    
+    // Restore theme (check both keys for cross-compatibility)
+    const savedTheme = localStorage.getItem('m3dl_theme');
+    const savedDarkMode = localStorage.getItem('darkMode');
+    if (savedTheme === 'dark' || savedDarkMode === 'true') {
+      document.body.classList.add('dark-mode');
+      // Ensure both keys are set consistently
+      localStorage.setItem('m3dl_theme', 'dark');
+      localStorage.setItem('darkMode', 'true');
+    }
+    
+    // Fetch notification count
+    fetchNotifCount();
+  }
+
+  // ============================================
+  // NOTIFICATION COUNT
+  // ============================================
+  async function fetchNotifCount() {
+    try {
+      const M3DLAPI = window.M3DLAPI;
+      if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) return;
+      
+      // Sprint 17.10.2: use the Sprint 17.9 Notification Center unread count
+      // so the navbar bell and Notification Center share the SAME source.
+      const res = await M3DLAPI.fetch('/notifications/unread-count');
+      const count = res?.count || res?.unread || 0;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count;
+          badge.style.display = 'flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    } catch (e) {
+      // Silently fail - backend may not be running
+    }
+  }
+
+  // ============================================
+  // EXPOSE GLOBALLY
+  // ============================================
+  window.toggleTheme = toggleTheme;
+  window.معضلNav = { init, detectRole, fetchNotifCount };
+
+  // Run on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

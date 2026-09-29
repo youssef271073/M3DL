@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - تقدم التمرين</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="trainee-style.css">
+  </head>
+<body data-m3dl-page="trainee-exercise-progress">
+
+<main class="page-container">
+
+  <div class="page-header">
+    <button class="back-btn" onclick="history.back()"><img src="svg/back-button.png" alt="Back" style="width:18px;height:18px;vertical-align:middle;" /></button>
+    <h1 id="exerciseTitle">تقدم التمرين</h1>
+  </div>
+
+  <!-- Exercise Header -->
+  <section class="panel">
+    <div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;">
+      <!-- =====================================================
+      PLACEHOLDER IMAGE
+      
+      Future Image:
+      Exercise Illustration Photo
+      
+      Requirements:
+      - Exercise illustration OR exercise photo
+      - Consistent معضل visual style
+      - Transparent background preferred
+      
+      Backend: No
+      ====================================================== -->
+      <div class="exercise-image-placeholder" style="width: 160px; height: 160px; flex-shrink: 0;"><img src="svg/exercise.png" alt="Exercise" style="width:80px;height:80px;opacity:0.5;" /></div>
+      <div style="flex: 1; min-width: 200px;">
+        <h2 id="exerciseName" style="font-size: 24px; color: var(--nav-light); margin-bottom: 8px;">--</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+          <span class="badge purple-badge" id="primaryMuscle">--</span>
+          <span class="badge blue-badge" id="secondaryMuscles">--</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workout Records (formerly Workout History) -->
+  <section class="panel">
+    <div class="section-head">
+      <h2>سجلات التمرين</h2>
+      <span class="badge green-badge">Progress</span>
+    </div>
+
+    <!-- GET /api/trainee/exercises/{exerciseId}/history -->
+
+    <div id="progressRecordsContainer">
+      <div class="loading-skeleton" style="height: 200px;"></div>
+    </div>
+  </section>
+
+  <!-- PR Summary -->
+  <section class="panel" id="prSection">
+    <div class="section-head">
+      <h2><img src="svg/1st place.png" alt="1st place" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الأرقام القياسية (PR)</h2>
+      <span class="badge orange-badge">Personal Record</span>
+    </div>
+    <div id="prContainer">
+      <div class="loading-skeleton" style="height: 100px;"></div>
+    </div>
+  </section>
+
+  <!-- Premium Charts OR Upgrade Card -->
+  <section class="panel" id="chartsSection">
+    <div class="section-head">
+      <h2>الرسوم البيانية</h2>
+      <span class="badge orange-badge">Analytics</span>
+    </div>
+
+    <!-- TODO: Check user subscription tier from backend -->
+    <!-- GET /api/trainee/subscription -->
+
+    <div id="chartsContainer"></div>
+  </section>
+
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+function getExerciseId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('exercise');
+}
+
+async function loadPageData() {
+  if (!M3DLAPI.requireAuth('trainee')) return;
+  const exerciseId = getExerciseId();
+  if (!exerciseId) return;
+
+  try {
+    // 1. Fetch exercise details
+    const ex = await M3DLAPI.fetch(`/exercises/${exerciseId}`);
+    if (ex) {
+      document.getElementById('exerciseName').textContent = ex.name || '--';
+      document.getElementById('primaryMuscle').textContent = ex.primaryMuscle?.name || '--';
+      document.getElementById('secondaryMuscles').textContent = ex.secondaryMuscles?.map(sm => sm.muscle.name).join(', ') || '--';
+    }
+
+    // 2. Fetch progress (timeline & charts)
+    try {
+      const progData = await M3DLAPI.fetch(`/exercises/progress/${exerciseId}`);
+      renderHistory(progData || []);
+      renderCharts(progData || [], true);
+    } catch (progErr) {
+      if (progErr.code === 'UPGRADE_REQUIRED') {
+        renderHistory([]);
+        renderCharts([], false);
+      } else {
+        console.error('Failed to load progress', progErr.message);
+        renderHistory([]);
+      }
+    }
+  } catch (err) {
+    console.error('Network error', err);
+  }
+}
+
+function renderHistory(history) {
+  const container = document.getElementById('progressRecordsContainer');
+  if (!container) return;
+
+  if (!history || history.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon"><img src="svg/bar-chart.png" alt="Chart" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+        <h3>لا توجد سجلات تمرين</h3>
+        <p>لم يتم تسجيل أي مجموعات لهذا التمرين بعد. سجل أداءك أولاً.</p>
+      </div>
+    `;
+    return;
+  }
+
+  // Calculate PR (best weight)
+  const bestWeight = Math.max(...history.filter(h => h.weight).map(h => h.weight));
+
+  container.innerHTML = `
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>التاريخ</th>
+            <th>الوزن</th>
+            <th>التكرارات</th>
+            <th>المجموعات</th>
+            <th>الصعوبة</th>
+            <th>PR</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${history.map(h => {
+            const isPR = h.weight && h.weight >= bestWeight;
+            const difficultyMap = { 'easy': '🟢 سهل', 'moderate': '🟡 متوسط', 'hard': '🔴 صعب' };
+            const diffDisplay = difficultyMap[h.difficulty] || h.difficulty || '--';
+            return `
+            <tr>
+              <td>${new Date(h.date).toLocaleDateString('ar-EG')}</td>
+              <td>${h.weight || 0} كجم</td>
+              <td>${h.reps || 0}</td>
+              <td>${h.sets || 0}</td>
+              <td>${diffDisplay}</td>
+              <td>${isPR ? '<span style="color:#d97706;font-weight:700;">🏆 PR</span>' : '--'}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // Render PR summary
+  renderPRSummary(history, bestWeight);
+}
+
+function renderPRSummary(history, bestWeight) {
+  const prContainer = document.getElementById('prContainer');
+  if (!prContainer) return;
+
+  if (!history || history.length === 0) {
+    prContainer.innerHTML = `
+      <div class="empty-state">
+        <p style="color:var(--muted);">سجل تمارينك لرؤية أرقامك القياسية</p>
+      </div>
+    `;
+    return;
+  }
+
+  const bestEntry = history.find(h => h.weight && h.weight >= bestWeight);
+  const latestEntry = history[history.length - 1];
+  const totalSessions = new Set(history.map(h => new Date(h.date).toDateString())).size;
+
+  prContainer.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+      <div style="text-align:center;padding:16px;background:var(--panel-soft);border-radius:12px;">
+        <div style="font-size:24px;font-weight:800;color:#d97706;">${bestWeight || '--'}</div>
+        <div style="font-size:11px;color:var(--muted);">أفضل وزن</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:var(--panel-soft);border-radius:12px;">
+        <div style="font-size:24px;font-weight:800;color:var(--primary);">${latestEntry?.weight || '--'}</div>
+        <div style="font-size:11px;color:var(--muted);">آخر وزن</div>
+      </div>
+      <div style="text-align:center;padding:16px;background:var(--panel-soft);border-radius:12px;">
+        <div style="font-size:24px;font-weight:800;color:var(--green);">${totalSessions}</div>
+        <div style="font-size:11px;color:var(--muted);">جلسات</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderCharts(history, isPremium) {
+  const container = document.getElementById('chartsContainer');
+
+  if (isPremium) {
+    container.innerHTML = `
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+        <!-- Weight Progress Chart Placeholder -->
+        <div>
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--text);">تطور الوزن</h3>
+          <div class="chart-placeholder">
+            <div class="chart-placeholder-icon"><img src="svg/bar-chart.png" alt="Progress" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+            <div class="chart-placeholder-text">
+              سيتم عرض رسم بياني لتطور الوزن هنا<br>
+              <small style="opacity: 0.7;">Backend integration required</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Volume Progress Chart Placeholder -->
+        <div>
+          <h3 style="font-size: 16px; margin-bottom: 12px; color: var(--text);">تطور الحجم</h3>
+          <div class="chart-placeholder">
+            <div class="chart-placeholder-icon"><img src="svg/progress.png" alt="progress" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+            <div class="chart-placeholder-text">
+              سيتم عرض رسم بياني لتطور الحجم هنا<br>
+              <small style="opacity: 0.7;">Backend integration required</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    // Basic user — show upgrade card
+    container.innerHTML = `
+      <div class="premium-upgrade-card">
+        <div style="font-size: 48px;"><img src="svg/super-owner.png" alt="Super" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /></div>
+        <h3>الرسوم البيانية متاحة للبريميوم</h3>
+        <p>اشترك في الباقة المدفوعة لرؤية رسومك البيانية التفصيلية لتطور الوزن والحجم عبر الزمن.</p>
+        <button class="main-btn gold-btn" onclick="window.location.href='trainee-subscription.html'">
+          ترقية للبريميوم
+        </button>
+      </div>
+    `;
+  }
+}
+
+loadPageData();
+</script>
+
+  <script src="js/navigation.js"></script>
+</body>
+</html>

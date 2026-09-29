@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - Coach Profile</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .coach-profile-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+    .coach-header { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 24px; }
+    .coach-avatar-large { width: 120px; height: 120px; border-radius: 50%; background: var(--panel-soft); display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 800; color: var(--primary); flex-shrink: 0; overflow: hidden; }
+    .coach-avatar-large img { width: 100%; height: 100%; object-fit: cover; }
+    .coach-info { flex: 1; min-width: 200px; }
+    .coach-info h1 { font-size: 24px; font-weight: 800; margin: 0 0 4px; }
+    .coach-info .specialty { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+    .coach-info .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .coach-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .coach-stat-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+    .coach-stat-card .stat-value { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .coach-stat-card .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .coach-section { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .coach-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .coach-section .bio { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .info-row:last-child { border-bottom: none; }
+    .info-row .label { color: var(--muted); }
+    .info-row .value { font-weight: 600; }
+    .cert-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .cert-item:last-child { border-bottom: none; }
+    .cert-item .cert-icon { width: 32px; height: 32px; background: rgba(37,99,235,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .action-buttons { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+    .action-buttons button { flex: 1; min-width: 140px; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .btn-message { background: var(--primary); color: #fff; }
+    .btn-request { background: var(--green); color: #fff; }
+    .btn-contact { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
+    .btn-contact:hover { border-color: var(--primary); }
+    .rating-stars { color: #f59e0b; font-size: 16px; letter-spacing: 2px; }
+    @media(max-width: 600px) { .coach-header { flex-direction: column; align-items: center; text-align: center; } }
+  </style>
+</head>
+<body data-m3dl-page="trainee-coach-profile">
+  <main class="page-container">
+    <div class="coach-profile-container">
+      <div class="coach-header">
+        <div class="coach-avatar-large">
+          <span>--</span>
+        </div>
+        <div class="coach-info">
+          <h1 id="coachName">--</h1>
+          <div class="specialty" id="coachSpecialty">--</div>
+          <div class="badge-row">
+            <span class="badge green-badge" id="coachBadgeStatus">--</span>
+            <span class="badge purple-badge" id="coachBadgeExp">--</span>
+          </div>
+          <div class="rating-stars" id="coachRating">--</div>
+        </div>
+      </div>
+
+      <div class="coach-stats">
+        <div class="coach-stat-card">
+          <div class="stat-value" id="statRating">--</div>
+          <div class="stat-label">Rating</div>
+        </div>
+        <div class="coach-stat-card">
+          <div class="stat-value" id="statTrainees">--</div>
+          <div class="stat-label">Active Trainees</div>
+        </div>
+        <div class="coach-stat-card">
+          <div class="stat-value" id="statExperience">--</div>
+          <div class="stat-label">Years Exp</div>
+        </div>
+        <div class="coach-stat-card">
+          <div class="stat-value" id="statCertificates">--</div>
+          <div class="stat-label">Certificates</div>
+        </div>
+      </div>
+
+      <div class="coach-section">
+        <h3>Biography</h3>
+        <div class="bio" id="coachBio">--</div>
+      </div>
+
+      <div class="coach-section">
+        <h3>Information</h3>
+        <div class="info-row"><span class="label">Languages</span><span class="value" id="coachLanguages">--</span></div>
+        <div class="info-row"><span class="label">Gym</span><span class="value" id="coachGym">--</span></div>
+        <div class="info-row"><span class="label">Location</span><span class="value" id="coachLocation">--</span></div>
+        <div class="info-row"><span class="label">Specialization</span><span class="value" id="coachSpecialization">--</span></div>
+      </div>
+
+      <div class="coach-section">
+        <h3>Certificates</h3>
+        <div id="coachCertificates">--</div>
+      </div>
+
+      <div class="action-buttons" id="coachActions">
+        <button class="btn-request" id="requestCoachBtn" onclick="requestCoach()">Request Coach</button>
+        <button class="btn-message" id="messageCoachBtn" onclick="messageCoach()" style="display:none;">Send Message</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    const API = () => window.M3DLAPI;
+    let coachData = null;
+
+    async function loadCoachProfile() {
+      if (!API().requireAuth('trainee')) return;
+      const params = new URLSearchParams(window.location.search);
+      const coachId = params.get('coach');
+      if (!coachId) { document.querySelector('.coach-profile-container').innerHTML = '<div class="empty-state"><h3>No coach specified</h3></div>'; return; }
+
+      try {
+        coachData = await API().fetch('/coaches/' + coachId);
+        renderProfile(coachData);
+      } catch (err) {
+        document.querySelector('.coach-profile-container').innerHTML = '<div class="empty-state"><h3>Failed to load coach profile</h3><p>' + (err.message || '') + '</p></div>';
+      }
+    }
+
+    function renderProfile(data) {
+      const d = data.coach || data;
+      const user = d.user || {};
+      document.getElementById('coachName').textContent = user.name || '--';
+      document.getElementById('coachSpecialty').textContent = d.specialization || d.specialty || '--';
+      document.getElementById('coachBadgeStatus').textContent = d.isVerified ? 'Verified' : 'Coach';
+      document.getElementById('coachBadgeExp').textContent = (d.yearsOfExperience || d.experience || 0) + ' years';
+      document.getElementById('statRating').textContent = (d.rating || '--');
+      document.getElementById('statTrainees').textContent = (d.activeTrainees || d.traineeCount || 0);
+      document.getElementById('statExperience').textContent = (d.yearsOfExperience || d.experience || 0);
+      document.getElementById('statCertificates').textContent = (d.certificates?.length || 0);
+      document.getElementById('coachBio').textContent = d.bio || d.biography || 'No biography available.';
+      document.getElementById('coachLanguages').textContent = (d.languages || []).join(', ') || '--';
+      document.getElementById('coachGym').textContent = d.gym?.name || '--';
+      document.getElementById('coachLocation').textContent = d.location || d.gym?.location || '--';
+      document.getElementById('coachSpecialization').textContent = d.specialization || d.specialty || '--';
+      document.getElementById('coachRating').textContent = d.rating ? '★'.repeat(Math.round(d.rating)) + ' (' + d.rating + ')' : '--';
+
+      const avatarEl = document.querySelector('.coach-avatar-large span');
+      if (avatarEl) avatarEl.textContent = (user.name || 'C')[0];
+
+      // Certificates
+      const certContainer = document.getElementById('coachCertificates');
+      if (d.certificates && d.certificates.length > 0) {
+        certContainer.innerHTML = d.certificates.map(c => `
+          <div class="cert-item">
+            <div class="cert-icon"><img src="svg/best.png" alt="cert" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+            <div><strong>${c.title || c.name}</strong><br /><span style="font-size:11px;color:var(--muted);">${c.issuer || ''} ${c.year ? '· ' + c.year : ''}</span></div>
+          </div>
+        `).join('');
+      } else {
+        certContainer.innerHTML = '<div style="font-size:13px;color:var(--muted);">No certificates listed.</div>';
+      }
+
+      // Check if already assigned
+      if (d.isAssigned || d.alreadyAssigned) {
+        document.getElementById('requestCoachBtn').style.display = 'none';
+        document.getElementById('messageCoachBtn').style.display = 'block';
+      }
+    }
+
+    window.requestCoach = async function() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        await API().fetch('/coaches/request', { method: 'POST', body: JSON.stringify({ coachId: params.get('coach') }) });
+        showToast('Coach request sent successfully', 'success');
+        document.getElementById('requestCoachBtn').disabled = true;
+        document.getElementById('requestCoachBtn').textContent = 'Requested';
+      } catch (err) {
+        showToast(err.message || 'Failed to send request', 'error');
+      }
+    };
+
+    window.messageCoach = function() {
+      window.location.href = 'trainee-chat.html';
+    };
+
+    function showToast(msg, type) {
+      const t = document.createElement('div');
+      t.style.cssText = 'position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:' + (type === 'success' ? '#22c55e' : '#ef4444') + ';color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:99999;';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadCoachProfile);
+  </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/* ============================================
+   TRAINEE PENDING REQUEST - STYLES
+   ============================================ */
+
+.coach-container { max-width: 680px; margin: 0 auto; padding: var(--space-4); }
+
+.page-header { text-align: center; margin-bottom: var(--space-8); animation: fadeInUp 0.4s ease; }
+.page-header h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: var(--space-2); }
+.page-header p { color: var(--text-secondary); font-size: 0.875rem; }
+
+.pending-card {
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  padding: var(--space-6); text-align: center; animation: scaleIn 0.5s ease; border: 1px solid var(--border);
+}
+.pending-avatar {
+  width: 100px; height: 100px; border-radius: var(--radius-full); object-fit: cover;
+  border: 3px solid var(--primary-light); margin: 0 auto var(--space-4); animation: float 3s ease-in-out infinite;
+}
+.pending-coach-name { font-size: 1.25rem; font-weight: 700; margin-bottom: var(--space-1); }
+.pending-coach-specialty { color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--space-4); }
+.pending-status {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  background: rgba(245, 158, 11, 0.1); color: var(--warning);
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+  font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-6);
+}
+.pending-status .spinner {
+  width: 16px; height: 16px; border: 2px solid var(--warning); border-top-color: transparent;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+.pending-info {
+  background: var(--bg); border-radius: var(--radius); padding: var(--space-4);
+  margin-bottom: var(--space-6); text-align: right;
+}
+.pending-info-item {
+  display: flex; justify-content: space-between; padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-light); font-size: 0.875rem;
+}
+.pending-info-item:last-child { border-bottom: none; }
+.pending-info-label { color: var(--text-secondary); }
+.pending-info-value { font-weight: 600; }
+.pending-actions { display: flex; gap: var(--space-3); justify-content: center; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-6); border-radius: var(--radius); font-size: 0.875rem;
+  font-weight: 600; border: none; cursor: pointer; transition: all 0.2s;
+}
+.btn-danger { background: rgba(220, 38, 38, 0.1); color: var(--danger); }
+.btn-danger:hover { background: rgba(220, 38, 38, 0.2); }
+.btn-outline { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+.btn-outline:hover { background: var(--bg); }
+
+.timeline { margin-top: var(--space-8); animation: fadeInUp 0.6s ease; }
+.timeline-title { font-size: 1rem; font-weight: 700; margin-bottom: var(--space-4); text-align: center; }
+.timeline-list { position: relative; padding-right: var(--space-6); }
+.timeline-list::before {
+  content: ''; position: absolute; right: 8px; top: 0; bottom: 0; width: 2px; background: var(--border);
+}
+.timeline-item { position: relative; padding-bottom: var(--space-5); animation: fadeInUp 0.4s ease backwards; }
+.timeline-item:nth-child(1) { animation-delay: 0.1s; }
+.timeline-item:nth-child(2) { animation-delay: 0.2s; }
+.timeline-item:nth-child(3) { animation-delay: 0.3s; }
+.timeline-dot {
+  position: absolute; right: -22px; top: 2px; width: 18px; height: 18px;
+  border-radius: 50%; background: var(--success); border: 3px solid var(--surface); box-shadow: var(--shadow-sm);
+}
+.timeline-dot.pending { background: var(--warning); animation: pulse 2s ease-in-out infinite; }
+.timeline-dot.future { background: var(--border); }
+.timeline-content {
+  background: var(--surface); border-radius: var(--radius); padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+}
+.timeline-step { font-size: 0.875rem; font-weight: 600; margin-bottom: var(--space-1); }
+.timeline-desc { font-size: 0.75rem; color: var(--text-secondary); }
+.timeline-time { font-size: 0.75rem; color: var(--text-muted); margin-top: var(--space-1); }
+
+@media (min-width: 769px) {
+  .coach-container { padding: var(--space-8) var(--space-4); }
+}

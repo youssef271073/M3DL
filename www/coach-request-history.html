@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - سجل طلبات المدربين</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="coach.css">
+  <link rel="stylesheet" href="css/coach-request-history.css">
+</head>
+<body class="coach-page" data-m3dl-page="coach-request-history">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <h1><img src="svg/plans.png" alt="History" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> سجل طلبات المدربين</h1>
+      <p>جميع طلباتك السابقة والحالية</p>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="filterRequests('all')">الكل</button>
+      <button class="filter-tab" onclick="filterRequests('accepted')"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> مقبول</button>
+      <button class="filter-tab" onclick="filterRequests('pending')">⏳ معلق</button>
+      <button class="filter-tab" onclick="filterRequests('rejected')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> مرفوض</button>
+      <button class="filter-tab" onclick="filterRequests('cancelled')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ملغي</button>
+    </div>
+
+    <div class="requests-list" id="requestsList">
+      <div class="request-card" data-status="accepted">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=coach_karim" alt="" class="request-avatar">
+        <div class="request-info">
+          <div class="request-coach-name">كريم عبدالله</div>
+          <div class="request-meta">
+            <span class="request-meta-item"><img src="svg/plans.png" alt="Date" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" /> 15 يونيو 2026</span>
+            <span class="request-meta-item"><img src="svg/money.png" alt="Money" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> 750 ج.م</span>
+            <span class="request-meta-item"><img src="svg/exercise.png" alt="Exercise" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> كمال أجسام</span>
+          </div>
+          <div class="request-actions">
+            <button class="btn-sm btn-primary-sm" onclick="showToast('جارٍ التوجيه إلى صفحة المدرب', 'success')">عرض المدرب</button>
+            <button class="btn-sm btn-outline-sm" onclick="showToast('تم إعادة الطلب', 'success')">إعادة الطلب</button>
+          </div>
+        </div>
+        <span class="request-status status-accepted">مقبول</span>
+      </div>
+
+      <div class="request-card" data-status="pending">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=coach_ahmed" alt="" class="request-avatar">
+        <div class="request-info">
+          <div class="request-coach-name">أحمد محمد</div>
+          <div class="request-meta">
+            <span class="request-meta-item"><img src="svg/plans.png" alt="Date" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" /> 19 يونيو 2026</span>
+            <span class="request-meta-item"><img src="svg/money.png" alt="Money" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> 500 ج.م</span>
+            <span class="request-meta-item"><img src="svg/exercise.png" alt="Exercise" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> لياقة عامة</span>
+          </div>
+          <div class="request-actions">
+            <button class="btn-sm btn-outline-sm" onclick="showToast('تم إلغاء الطلب', 'warning')">إلغاء</button>
+          </div>
+        </div>
+        <span class="request-status status-pending">معلق</span>
+      </div>
+
+      <div class="request-card" data-status="rejected">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=coach_omar" alt="" class="request-avatar">
+        <div class="request-info">
+          <div class="request-coach-name">عمر خالد</div>
+          <div class="request-meta">
+            <span class="request-meta-item"><img src="svg/plans.png" alt="Date" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" /> 10 يونيو 2026</span>
+            <span class="request-meta-item"><img src="svg/money.png" alt="Money" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> 600 ج.م</span>
+            <span class="request-meta-item"><img src="svg/exercise.png" alt="Exercise" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> يوجا</span>
+          </div>
+          <div class="request-actions">
+            <button class="btn-sm btn-primary-sm" onclick="showToast('تم إعادة إرسال الطلب', 'success')">إعادة الطلب</button>
+          </div>
+        </div>
+        <span class="request-status status-rejected">مرفوض</span>
+      </div>
+
+      <div class="request-card" data-status="cancelled">
+        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=coach_sami" alt="" class="request-avatar">
+        <div class="request-info">
+          <div class="request-coach-name">سامي علي</div>
+          <div class="request-meta">
+            <span class="request-meta-item"><img src="svg/plans.png" alt="Date" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" /> 5 يونيو 2026</span>
+            <span class="request-meta-item"><img src="svg/money.png" alt="Money" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> 400 ج.م</span>
+            <span class="request-meta-item"><img src="svg/exercise.png" alt="Exercise" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> كارديو</span>
+          </div>
+          <div class="request-actions">
+            <button class="btn-sm btn-primary-sm" onclick="showToast('تم إعادة الطلب', 'success')">إعادة الطلب</button>
+          </div>
+        </div>
+        <span class="request-status status-cancelled">ملغي</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast ' + (type || '');
+      const icons = { success: '<img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', error: '<img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', warning: '<img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' };
+      toast.innerHTML = '<span class="toast-icon">' + (icons[type] || '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />') + '</span><span class="toast-message">' + message + '</span>';
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    function filterRequests(status) {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+      const cards = document.querySelectorAll('.request-card');
+      let visible = 0;
+      cards.forEach(card => {
+        if (status === 'all' || card.dataset.status === status) {
+          card.style.display = 'flex'; visible++;
+        } else { card.style.display = 'none'; }
+      });
+      if (visible === 0) {
+        const list = document.getElementById('requestsList');
+        if (!list.querySelector('.empty-state')) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.innerHTML = '<div class="empty-state-icon"><img src="svg/bell.png" alt="Empty" style="width:32px;height:32px;opacity:0.5;" /></div><h3>لا توجد طلبات</h3><p>لا توجد طلبات بهذه الحالة حالياً</p>';
+          list.appendChild(empty);
+        }
+      } else {
+        const empty = document.querySelector('.empty-state');
+        if (empty) empty.remove();
+      }
+    }
+  </script>
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

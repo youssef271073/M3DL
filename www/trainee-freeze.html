@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - إدارة التجميد</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="trainee-style.css">
+</head>
+<body data-m3dl-page="trainee-freeze">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container" style="max-width: 1100px; margin: 0 auto; padding: 24px 16px;">
+
+    <section class="hero-section" style="margin-bottom: 28px; padding: 32px 28px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; border-radius: 20px;">
+      <h1 style="font-size: 30px; font-weight: 800;">إدارة التجميد</h1>
+      <p id="freezeSubtitle" style="font-size: 15px; opacity: 0.9; max-width: 640px;">جاري تحميل حالة التجميد...</p>
+    </section>
+
+    <section class="panel" style="margin-bottom: 24px; border-radius: 18px;">
+      <div class="section-head">
+        <div>
+          <h2>رصيد التجميد</h2>
+          <p>عدد التجميدات المسموح بها حسب باقتك الحالية</p>
+        </div>
+        <span class="badge blue-badge">Freeze Allowance</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;" id="allowanceCards">
+        <div class="stat-card"><span class="stat-label">الباقة الحالية</span><span class="stat-value" id="allowancePlan">--</span></div>
+        <div class="stat-card"><span class="stat-label">مسموح</span><span class="stat-value" id="allowanceTotal">0</span></div>
+        <div class="stat-card"><span class="stat-label">مستخدم</span><span class="stat-value" id="allowanceUsed">0</span></div>
+        <div class="stat-card"><span class="stat-label">متبقي</span><span class="stat-value" id="allowanceRemaining">0</span></div>
+      </div>
+      <div class="summary-list" style="margin-top: 14px;">
+        <div class="list-row">
+          <span style="font-weight: 600; color: var(--muted);">مدة التجميد</span>
+          <strong id="freezeDurationText" style="color: var(--text);">14 يوم</strong>
+        </div>
+        <div class="list-row">
+          <span style="font-weight: 600; color: var(--muted);">نهاية الاشتراك الحالي</span>
+          <strong id="planEndsAt" style="color: var(--text);">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-bottom: 24px; border-radius: 18px;">
+      <div class="section-head">
+        <div>
+          <h2>طلب التجميد</h2>
+          <p>جمّد اشتراكك لمدة 14 يوم بعد موافقة مالك الجيم / المشرف</p>
+        </div>
+        <span class="badge purple-badge" id="freezeStateBadge" style="font-size: 11px;">--</span>
+      </div>
+      <div id="freezeRequestArea"><!-- dynamic --></div>
+    </section>
+
+    <section class="panel" style="border-radius: 18px;">
+      <div class="section-head">
+        <div>
+          <h2>سجل التجميد</h2>
+          <p>جميع طلبات التجميد السابقة</p>
+        </div>
+        <span class="badge blue-badge" id="historyCount">0</span>
+      </div>
+      <div id="freezeHistoryList" style="overflow-x:auto;"></div>
+    </section>
+
+  </main>
+
+  <!-- Extra freeze confirm modal -->
+  <div class="modal-overlay" id="extraFreezeModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>تجميد إضافي مدفوع</h2>
+        <button class="modal-close" onclick="closeExtraModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="feedback-box" style="background:#eef6ff; border:1px solid #bfdbfe; border-radius:12px; padding:14px;">
+          <p style="margin:0; font-size:14px; color:#1e3a5f;">
+            لقد استنفدت جميع أيام التجميد المسموحة. يمكنك الحصول على
+            <strong>تجميد إضافي لمدة 14 يوم مقابل 14 ج.م</strong>.
+          </p>
+        </div>
+        <label>سبب التجميد <span style="opacity:.7">(اختياري)</span></label>
+        <textarea id="extraReasonInput" rows="2" placeholder="اكتب السبب هنا..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" style="background:var(--muted); color:#fff;" onclick="closeExtraModal()">إلغاء</button>
+        <button class="btn" id="extraSubmitBtn" style="background:#1d4ed8; color:#fff;" onclick="submitExtraFreeze()">تأكيد الدفع (14 ج.م) وإرسال الطلب</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+
+  <script>
+  var M3DLAPI = window.M3DLAPI;
+  if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) window.location.href = 'login-trainee.html';
+  var currentSummary = null;
+  var currentFreezeId = null;
+
+  function toast(msg, type) {
+    var c = document.getElementById('toastContainer');
+    if (!c) return;
+    var t = document.createElement('div');
+    t.className = 'toast ' + (type || 'info');
+    t.innerHTML = '<span>' + msg + '</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>';
+    c.appendChild(t);
+    setTimeout(function () { t.remove(); }, 4200);
+  }
+
+  function fmtDate(d) { if (!d) return '--'; try { return new Date(d).toLocaleDateString('ar-EG'); } catch (e) { return d; } }
+  function statusLabel(s) { var m = { pending: 'قيد المراجعة', active: 'مجمّد', rejected: 'مرفوض', ended: 'انتهى', frozen: 'مجمّد (سابق)' }; return m[s] || s; }
+  function esc(v) { return String(v || '').replace(/[<>&"]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]; }); }
+
+async function loadStatus() {
+    var box = document.getElementById('freezeRequestArea');
+    box.innerHTML = '<div class="empty-state"><h3>جاري تحميل الحالة...</h3></div>';
+    var res = await M3DLAPI.fetch('/freeze/status');
+    if (!res || res.success === false) {
+      box.innerHTML = '<div class="feedback-box" style="background:#fee2e2;border:1px solid #fda5a5;border-radius:12px;padding:12px;"><p style="margin:0;">' + ((res && res.error && res.error.message) || 'تعذر تحميل الحالة') + '</p></div>';
+      return;
+    }
+    currentSummary = res;
+    document.getElementById('allowancePlan').textContent = res.plan ? (res.plan.name || res.plan.nameAr || 'باقة') : 'لا يوجد اشتراك';
+    document.getElementById('allowanceTotal').textContent = res.allowance || 0;
+    document.getElementById('allowanceUsed').textContent = res.used || 0;
+    document.getElementById('allowanceRemaining').textContent = res.remaining || 0;
+    document.getElementById('freezeDurationText').textContent = (res.freezeDurationDays || 14) + ' يوماً';
+    document.getElementById('planEndsAt').textContent = res.plan ? fmtDate(res.plan.endsAt) : '--';
+    document.getElementById('historyCount').textContent = (res.history || []).length;
+    var hs = document.getElementById('freezeSubtitle');
+    if (!res.hasActiveSubscription) hs.textContent = 'ليس لديك اشتراك نشط — التجميد يتطلب اشتراكاً سارياً.';
+    else if (res.currentFreezeStatus) hs.textContent = 'اشتراكك مجمّد حالياً حتى ' + fmtDate(res.currentFreezeStatus.endsAt);
+    else if (res.pendingRequest) hs.textContent = 'طلبك قيد المراجعة من ' + (res.pendingRequest.approver === 'owner' ? 'مالك الجيم' : 'المشرف العام');
+    else hs.textContent = 'يمكنك طلب تجميد اشتراكك لمدة ' + (res.freezeDurationDays || 14) + ' يوماً.';
+    renderRequestArea();
+    renderHistory(res.history || []);
+  }
+
+  function setBadge(txt, bg, fg) {
+    var b = document.getElementById('freezeStateBadge');
+    b.textContent = txt; b.style.background = bg; b.style.color = fg;
+  }
+
+  function renderRequestArea() {
+    var box = document.getElementById('freezeRequestArea');
+    var s = currentSummary;
+    if (!s.hasActiveSubscription) {
+      box.innerHTML = '<div class="feedback-box" style="background:#fee2e2;border:1px solid #fda5a5;border-radius:12px;padding:14px;"><p style="margin:0; font-weight:700;">لا يوجد اشتراك نشط.</p><p style="margin-top:6px; font-size:13px;">قم بالاشتراك أولاً لتتمكن من استخدام ميزة التجميد.</p></div>';
+      return;
+    }
+    if (s.currentFreezeStatus) {
+      var f = s.currentFreezeStatus;
+      setBadge('مجمّد', '#bfdbfe', '#1e40af');
+      box.innerHTML =
+        '<div class="feedback-box" style="background:#eef5ff; border:1px solid #bfdbfe; border-radius:14px; padding:16px;">' +
+          '<div style="display:flex; align-items:center; gap:12px;"><span style="font-size:26px;">🧊</span>' +
+          '<div><p style="margin:0; font-weight:800; color:#1e3a8a;">اشتراكك مجمّد حالياً</p>' +
+          '<p style="margin:4px 0 0 0; font-size:13px; color:#475569;">من ' + fmtDate(f.startedAt) + ' وحتى ' + fmtDate(f.endsAt) + '</p>' +
+          (f.isExtra ? '<p style="margin:4px 0 0 0; font-size:12px; color:#7c2d12;">تجميد إضافي مدفوع (14 ج.م)</p>' : '') + '</div></div>' +
+          '<div class="summary-list" style="margin-top:14px;"><div class="list-row"><span>الأيام المتبقية</span><strong>' + (f.remainingDays !== null ? f.remainingDays : '--') + ' يوم</strong></div></div>' +
+          '<button class="btn" style="margin-top:14px; background:#dc2626; color:#fff; width:100%;" onclick="unfreezeNow()">إنهاء التجميد مبكراً</button>' +
+        '</div>';
+      currentFreezeId = f.freezeId;
+      return;
+    }
+    if (s.pendingRequest) {
+      var p = s.pendingRequest;
+      setBadge('قيد المراجعة', '#fef3c7', '#92400e');
+      box.innerHTML =
+        '<div class="feedback-box" style="background:#fef3c7; border:1px solid #fde68a; border-radius:14px; padding:16px;">' +
+          '<p style="margin:0; font-weight:800; color:#92400e;">طلبك قيد المراجعة</p>' +
+          '<p style="margin:6px 0 0 0; font-size:13px; color:#7c5e10;">أُرسل في ' + fmtDate(p.requestedAt) + ' — بانتظار موافقة ' + (p.approver === 'owner' ? 'مالك الجيم' : 'المشرف العام') + '.</p>' +
+          (p.reason ? '<p style="margin:6px 0 0 0; font-size:13px;">السبب: ' + esc(p.reason) + '</p>' : '') + '</div>';
+      return;
+    }
+
+if (s.extraFreezeAvailable) {
+      setBadge('الرصيد مستنفذ', '#fee2e2', '#991b1b');
+      box.innerHTML =
+        '<div class="feedback-box" style="background:#fff7ed; border:1px solid #fdba74; border-radius:14px; padding:16px;">' +
+          '<p style="margin:0; font-weight:800; color:#7c2d12;">لقد استنفدت جميع أيام التجميد المسموحة</p>' +
+          '<p style="margin:6px 0 0 0; font-size:13px; color:#57534e;">يمكنك شراء تجميد إضافي واحد لمدة 14 يوماً مقابل <strong>14 ج.م</strong>.</p>' +
+          '<button class="btn" style="margin-top:14px; background:#1d4ed8; color:#fff; width:100%;" onclick="openExtraModal()">طلب تجميد إضافي — 14 ج.م</button>' +
+        '</div>';
+      return;
+    }
+    if (s.canRequest) {
+      setBadge('متاح', '#d1fae5', '#065f46');
+      box.innerHTML =
+        '<div style="display:grid; gap:14px;">' +
+          '<label>سبب التجميد <span style="opacity:.7">(اختياري)</span></label>' +
+          '<textarea id="freezeReasonInput" rows="3" placeholder="مثال: سفر، إجازة، ظرف صحي..."></textarea>' +
+          '<button class="btn" style="background:#1d4ed8; color:#fff; width:100%;" id="freezeSubmitBtn" onclick="submitFreeze()">إرسال طلب التجميد (14 يوماً)</button>' +
+        '</div>';
+      return;
+    }
+    setBadge('غير متاح', '#e2e8f0', '#475569');
+    box.innerHTML = '<div class="feedback-box" style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:12px; padding:14px;"><p style="margin:0;">الباقة الحالية لا تدعم ميزة التجميد.</p></div>';
+  }
+
+function renderHistory(history) {
+    var list = document.getElementById('freezeHistoryList');
+    if (!history || history.length === 0) {
+      list.innerHTML = '<div class="empty-state"><span class="empty-state-icon">🗓️</span><h3>لا يوجد سجل بعد</h3></div>';
+      return;
+    }
+    list.innerHTML = '<table style="width:100%; border-collapse:collapse; font-size:13px;">' +
+      '<thead><tr><th style="text-align:right; padding:8px; border-bottom:1px solid var(--border);">تاريخ الطلب</th>' +
+      '<th style="text-align:center; padding:8px;">الحالة</th><th style="text-align:center;">بدء التجميد</th>' +
+      '<th style="text-align:center;">نهاية التجميد</th><th style="text-align:right;">الموافق</th></tr></thead><tbody>' +
+      history.map(function (h) {
+        return '<tr>' +
+          '<td style="padding:8px; border-bottom:1px solid var(--border);">' + fmtDate(h.requestedAt) + (h.isExtra ? ' <span class="badge" style="background:#fee2e2;color:#991b1b;font-size:10px;">إضافي</span>' : '') + '</td>' +
+          '<td style="padding:8px; text-align:center;">' + statusLabel(h.status) + '</td>' +
+          '<td style="padding:8px; text-align:center;">' + fmtDate(h.startedAt) + '</td>' +
+          '<td style="padding:8px; text-align:center;">' + fmtDate(h.endDate) + '</td>' +
+          '<td style="padding:8px;">' + esc(h.approverName || '--') + '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  async function submitFreeze() {
+    var btn = document.getElementById('freezeSubmitBtn');
+    var reason = document.getElementById('freezeReasonInput') ? document.getElementById('freezeReasonInput').value.trim() : '';
+    btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+    var res = await M3DLAPI.fetch('/freeze/request', { method: 'POST', body: JSON.stringify({ reason: reason }) });
+    btn.disabled = false; btn.textContent = 'إرسال طلب التجميد (14 يوم)';
+    if (res.success === false) { toast((res.error && res.error.message) || 'حدث خطأ', 'error'); return; }
+    toast('تم إرسال طلب التجميد بنجاح ✔', 'success');
+    loadStatus();
+  }
+
+  async function unfreezeNow() {
+    if (!currentFreezeId) return;
+    if (!confirm('هل تريد إنهاء التجميد مبكراً؟ سيعود اشتراكك للنشاط فوراً.')) return;
+    var res = await M3DLAPI.fetch('/freeze/' + currentFreezeId + '/unfreeze', { method: 'POST' });
+    if (res.success === false) { toast((res.error && res.error.message) || 'حدث خطأ', 'error'); return; }
+    toast('تم إنهاء التجميد مبكراً ✔', 'success');
+    loadStatus();
+  }
+
+  function openExtraModal() { document.getElementById('extraFreezeModal').style.display = 'flex'; }
+  function closeExtraModal() { document.getElementById('extraFreezeModal').style.display = 'none'; }
+
+  async function submitExtraFreeze() {
+    var btn = document.getElementById('extraSubmitBtn');
+    var reason = document.getElementById('extraReasonInput').value.trim();
+    btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+    var res = await M3DLAPI.fetch('/freeze/extra-payment', { method: 'POST', body: JSON.stringify({ reason: reason, paymentMethod: 'vodafone_cash' }) });
+    btn.disabled = false; btn.textContent = 'تأكيد الدفع (14 ج.م) وإرسال الطلب';
+    if (res.success === false) { toast((res.error && res.error.message) || 'حدث خطأ أثناء إرسال طلب التجميد الإضافي', 'error'); return; }
+    toast('تم إرسال طلب التجميد الإضافي — بانتظار الموافقة ✔', 'success');
+    closeExtraModal();
+    loadStatus();
+  }
+
+  document.addEventListener('DOMContentLoaded', loadStatus);
+  </script>
+</body>
+</html>

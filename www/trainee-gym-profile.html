@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - Gym Profile</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .gym-profile-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+    .gym-hero { background: linear-gradient(135deg, var(--nav-dark), var(--nav-light)); border-radius: 20px; padding: 32px; margin-bottom: 24px; color: #fff; position: relative; overflow: hidden; }
+    .gym-hero h1 { font-size: 26px; font-weight: 900; margin: 0 0 4px; }
+    .gym-hero .gym-location { font-size: 13px; opacity: 0.85; margin-bottom: 8px; }
+    .gym-hero .partner-badge { display: inline-block; padding: 4px 12px; background: rgba(255,255,255,0.15); border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .gym-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; }
+    .gym-photo { aspect-ratio: 16/9; background: var(--panel-soft); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; overflow: hidden; }
+    .gym-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .gym-section { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .gym-section h3 { font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .hours-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+    .hours-item { display: flex; justify-content: space-between; padding: 8px 12px; background: var(--panel-soft); border-radius: 8px; font-size: 12px; }
+    .hours-item .day { font-weight: 600; }
+    .hours-item .time { color: var(--muted); }
+    .equip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .equip-tag { padding: 4px 10px; background: var(--panel-soft); border: 1px solid var(--border); border-radius: 20px; font-size: 11px; }
+    .facility-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .facility-tag { padding: 4px 10px; background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.2); border-radius: 20px; font-size: 11px; color: var(--primary); font-weight: 600; }
+    .coach-mini-list { display: flex; flex-direction: column; gap: 8px; }
+    .coach-mini-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: var(--panel-soft); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+    .coach-mini-item:hover { background: rgba(37,99,235,0.05); }
+    .coach-mini-item .cm-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .coach-mini-item .cm-info { flex: 1; }
+    .coach-mini-item .cm-name { font-size: 13px; font-weight: 600; }
+    .coach-mini-item .cm-specialty { font-size: 11px; color: var(--muted); }
+    .contact-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .contact-row button { flex: 1; min-width: 120px; padding: 12px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .btn-call { background: var(--green); color: #fff; }
+    .btn-direction { background: var(--primary); color: #fff; }
+    @media(max-width: 600px) { .gym-photos { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-m3dl-page="trainee-gym-profile">
+  <main class="page-container">
+    <div class="gym-profile-container" id="gymProfileContainer">
+      <div class="gym-hero">
+        <h1 id="gymName">--</h1>
+        <div class="gym-location" id="gymLocation">--</div>
+        <span class="partner-badge" id="gymPartnerBadge" style="display:none;"><img src="svg/approval.png" alt="partner" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Partner Gym</span>
+      </div>
+
+      <div class="gym-photos" id="gymPhotos"></div>
+
+      <div class="gym-section">
+        <h3>Opening Hours</h3>
+        <div class="hours-grid" id="gymHours">--</div>
+      </div>
+
+      <div class="gym-section">
+        <h3>Equipment</h3>
+        <div class="equip-grid" id="gymEquipment">--</div>
+      </div>
+
+      <div class="gym-section">
+        <h3>Facilities</h3>
+        <div class="facility-list" id="gymFacilities">--</div>
+      </div>
+
+      <div class="gym-section">
+        <h3>Available Coaches</h3>
+        <div class="coach-mini-list" id="gymCoaches">--</div>
+      </div>
+
+      <div class="gym-section">
+        <h3>Contact</h3>
+        <div class="contact-row">
+          <button class="btn-call" id="callGymBtn">Call Gym</button>
+          <button class="btn-direction" id="directionBtn">Get Directions</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    const API = () => window.M3DLAPI;
+
+    async function loadGymProfile() {
+      if (!API().requireAuth('trainee')) return;
+      const params = new URLSearchParams(window.location.search);
+      const gymId = params.get('gym');
+      if (!gymId) { document.getElementById('gymProfileContainer').innerHTML = '<div class="empty-state"><h3>No gym specified</h3></div>'; return; }
+
+      try {
+        const data = await API().fetch('/gyms/' + gymId);
+        renderGym(data);
+      } catch (err) {
+        document.getElementById('gymProfileContainer').innerHTML = '<div class="empty-state"><h3>Failed to load gym profile</h3><p>' + (err.message || '') + '</p></div>';
+      }
+    }
+
+    function renderGym(data) {
+      const d = data.gym || data;
+      document.getElementById('gymName').textContent = d.name || '--';
+      document.getElementById('gymLocation').textContent = [d.address, d.city, d.location].filter(Boolean).join(', ') || '--';
+
+      if (d.isPartner) {
+        document.getElementById('gymPartnerBadge').style.display = 'inline-block';
+      }
+
+      // Photos
+      const photosEl = document.getElementById('gymPhotos');
+      if (d.photos && d.photos.length > 0) {
+        photosEl.innerHTML = d.photos.map(p => '<div class="gym-photo"><img src="' + p + '" alt="Gym photo" /></div>').join('');
+      } else {
+        photosEl.innerHTML = '<div class="gym-photo" style="grid-column:1/-1;">No photos available</div>';
+      }
+
+      // Hours
+      const hoursEl = document.getElementById('gymHours');
+      if (d.openingHours) {
+        const days = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        hoursEl.innerHTML = days.map(day => {
+          const h = d.openingHours[day.toLowerCase()] || d.openingHours[day];
+          return '<div class="hours-item"><span class="day">' + day + '</span><span class="time">' + (h || 'Closed') + '</span></div>';
+        }).join('');
+      } else {
+        hoursEl.innerHTML = '<div style="font-size:13px;color:var(--muted);">Hours not available.</div>';
+      }
+
+      // Equipment
+      const equipEl = document.getElementById('gymEquipment');
+      if (d.equipment && d.equipment.length > 0) {
+        equipEl.innerHTML = d.equipment.map(e => '<span class="equip-tag">' + (e.name || e) + '</span>').join('');
+      } else {
+        equipEl.innerHTML = '<div style="font-size:13px;color:var(--muted);">No equipment listed.</div>';
+      }
+
+      // Facilities
+      const facilityEl = document.getElementById('gymFacilities');
+      if (d.facilities && d.facilities.length > 0) {
+        facilityEl.innerHTML = d.facilities.map(f => '<span class="facility-tag">' + (f.name || f) + '</span>').join('');
+      } else {
+        facilityEl.innerHTML = '<div style="font-size:13px;color:var(--muted);">No facilities listed.</div>';
+      }
+
+      // Coaches
+      const coachesEl = document.getElementById('gymCoaches');
+      if (d.coaches && d.coaches.length > 0) {
+        coachesEl.innerHTML = d.coaches.map(c => {
+          const name = c.user?.name || c.name || 'Coach';
+          const spec = c.specialization || c.specialty || '';
+          return '<div class="coach-mini-item" onclick="window.location.href=\'trainee-coach-profile.html?coach=' + (c.id || c.userId) + '\'">' +
+            '<div class="cm-avatar">' + name[0] + '</div>' +
+            '<div class="cm-info"><div class="cm-name">' + name + '</div><div class="cm-specialty">' + spec + '</div></div>' +
+            '</div>';
+        }).join('');
+      } else {
+        coachesEl.innerHTML = '<div style="font-size:13px;color:var(--muted);">No coaches available at this gym.</div>';
+      }
+
+      // Contact
+      const callBtn = document.getElementById('callGymBtn');
+      if (d.phone) {
+        callBtn.onclick = function() { window.location.href = 'tel:' + d.phone; };
+      } else {
+        callBtn.disabled = true;
+        callBtn.textContent = 'No Phone';
+      }
+
+      const dirBtn = document.getElementById('directionBtn');
+      if (d.lat && d.lng) {
+        dirBtn.onclick = function() { window.open('https://maps.google.com/?q=' + d.lat + ',' + d.lng, '_blank'); };
+      } else if (d.address) {
+        dirBtn.onclick = function() { window.open('https://maps.google.com/?q=' + encodeURIComponent(d.address), '_blank'); };
+      } else {
+        dirBtn.disabled = true;
+        dirBtn.textContent = 'No Location';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadGymProfile);
+  </script>
+</body>
+</html>

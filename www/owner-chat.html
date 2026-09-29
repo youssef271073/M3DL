@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - الشات</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <link rel="stylesheet" href="css/owner-chat.css">
+</head>
+<body class="owner-page" data-m3dl-page="owner-chat">
+
+  <div class="oc-page">
+
+    <!-- Sidebar -->
+    <div class="oc-sidebar" id="ocSidebar">
+      <div class="oc-sidebar-header">
+        <h2>الشات</h2>
+        <input type="text" class="oc-search-input" id="ocSearchSidebar" placeholder="ابحث في المحادثات..." />
+      </div>
+      <div id="ocConvList" class="oc-conv-list"></div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="oc-main" id="ocMain">
+
+      <!-- Room Header -->
+      <div class="oc-room-header">
+        <button class="oc-room-back" onclick="ocChat.closeMobileChat()">←</button>
+        <div class="oc-conv-avatar oc-room-avatar" id="ocRoomAvatar">💪</div>
+        <div class="oc-room-meta">
+          <div class="oc-room-name" id="ocRoomName">اختر محادثة</div>
+          <div class="oc-room-status" id="ocRoomStatus">من القائمة للبدء</div>
+        </div>
+        <div class="oc-room-badge" id="ocRoomBadge"></div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div class="oc-typing oc-hidden" id="ocTyping"></div>
+
+      <!-- Messages -->
+      <div class="oc-messages" id="ocMessages">
+        <div class="oc-empty">
+          <div class="oc-empty-icon">💬</div>
+          <div class="oc-empty-title">مرحباً بك في الشات</div>
+          <div class="oc-empty-text">اختر محادثة من القائمة للبدء</div>
+        </div>
+      </div>
+
+      <!-- Input Area (for direct messages) -->
+      <div class="oc-input-area oc-hidden" id="ocInputArea">
+        <input type="text" class="oc-input" id="ocInput" placeholder="اكتب رسالتك هنا..." />
+        <button class="oc-send-btn" id="ocSendBtn">➤</button>
+      </div>
+
+      <!-- Broadcast Area (for system chat) -->
+      <div class="oc-broadcast-area oc-hidden" id="ocBroadcastArea">
+        <textarea class="oc-broadcast-input" id="ocBroadcastInput" placeholder="اكتب رسالة للإذاعة..." rows="2"></textarea>
+        <div class="oc-broadcast-targets" id="ocBroadcastTargets"></div>
+        <button class="oc-broadcast-send" id="ocBroadcastSend" onclick="ocChat.sendBroadcast()">📢 إرسال الإذاعة</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- New Chat Modal -->
+  <div class="modal-overlay oc-modal-overlay" id="ocNewChatModal" onclick="if(event.target===this)ocChat.hideNewChatModal()">
+    <div class="modal-card oc-modal-card">
+      <div class="oc-modal-header">
+        <h3>بدء محادثة جديدة</h3>
+        <button class="of-modal-close" onclick="ocChat.hideNewChatModal()">&times;</button>
+      </div>
+      <input type="text" class="oc-search-input oc-modal-search" id="ocSearchUsers" placeholder="ابحث عن كوتش أو متدرب..." oninput="ocChat.searchUsers()" />
+      <div id="ocSearchResults" class="oc-search-results"></div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
+  <script src="js/m3dl-chat-utils.js"></script>
+  <script src="js/m3dl-owner-chat.js"></script>
+  <script src="js/navigation.js"></script>
+
+</body>
+</html>

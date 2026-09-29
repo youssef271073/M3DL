@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - المدربين المتطوعين</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="coach.css">
+  <link rel="stylesheet" href="css/volunteer-coaches.css">
+</head>
+<body class="coach-page" data-m3dl-page="volunteer-coaches">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+    <div class="page-header">
+      <h1><img src="svg/coaches.png" alt="coaches" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> المدربين المتطوعين</h1>
+      <p>مدربون يقدمون خدماتهم مجاناً لمساعدتك في رحلتك الرياضية</p>
+    </div>
+
+    <div style="text-align: center;">
+      <span class="volunteer-badge"><img src="svg/coaches.png" alt="coaches" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> متاحين الآن: 12 مدرب متطوع</span>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" class="search-input" placeholder="<img src="svg/back-button.png" alt="back-button" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ابحث عن مدرب متطوع..." id="searchInput">
+      <button class="search-btn" onclick="searchCoaches()">بحث</button>
+    </div>
+
+    <div class="coaches-grid" id="coachesGrid">
+      <div class="coach-card">
+        <div class="coach-card-header">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=vol_1" alt="" class="coach-card-avatar">
+          <div class="coach-card-info">
+            <div class="coach-card-name">محمد علي</div>
+            <div class="coach-card-specialty">مدرب لياقة بدنية</div>
+          </div>
+          <span class="volunteer-tag">متطوع</span>
+        </div>
+        <div class="coach-card-body">
+          <div class="coach-card-stats">
+            <div class="coach-stat"><div class="coach-stat-value"><img src="svg/best.png" alt="best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> 4.8</div><div class="coach-stat-label">التقييم</div></div>
+            <div class="coach-stat"><div class="coach-stat-value">25</div><div class="coach-stat-label">متدرب</div></div>
+            <div class="coach-stat"><div class="coach-stat-value">2</div><div class="coach-stat-label">سنوات</div></div>
+          </div>
+          <div class="coach-card-bio">مدرب متطوع شغوف بمساعدة المتدربين في بناء عادات صحية مستدامة. متخصص في التمارين المنزلية.</div>
+          <div class="coach-card-tags">
+            <span class="coach-tag">لياقة عامة</span>
+            <span class="coach-tag">تمارين منزلية</span>
+            <span class="coach-tag">تغذية</span>
+          </div>
+          <div class="coach-card-actions">
+            <button class="btn btn-purple" onclick="showToast('تم إرسال طلبك للمدرب المتطوع', 'success')">طلب مجاني</button>
+            <a href="coach-profile.html" class="btn btn-outline">الملف الشخصي</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="coach-card">
+        <div class="coach-card-header">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=vol_2" alt="" class="coach-card-avatar">
+          <div class="coach-card-info">
+            <div class="coach-card-name">سارة أحمد</div>
+            <div class="coach-card-specialty">مدربة يوجا</div>
+          </div>
+          <span class="volunteer-tag">متطوعة</span>
+        </div>
+        <div class="coach-card-body">
+          <div class="coach-card-stats">
+            <div class="coach-stat"><div class="coach-stat-value"><img src="svg/best.png" alt="best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> 4.9</div><div class="coach-stat-label">التقييم</div></div>
+            <div class="coach-stat"><div class="coach-stat-value">40</div><div class="coach-stat-label">متدرب</div></div>
+            <div class="coach-stat"><div class="coach-stat-value">3</div><div class="coach-stat-label">سنوات</div></div>
+          </div>
+          <div class="coach-card-bio">مدربة يوجا معتمدة تقدم جلسات مجانية للمبتدئين. تركز على الاسترخاء والتأمل والمرونة.</div>
+          <div class="coach-card-tags">
+            <span class="coach-tag">يوجا</span>
+            <span class="coach-tag">تأمل</span>
+            <span class="coach-tag">استرخاء</span>
+          </div>
+          <div class="coach-card-actions">
+            <button class="btn btn-purple" onclick="showToast('تم إرسال طلبك للمدربة المتطوعة', 'success')">طلب مجاني</button>
+            <a href="coach-profile.html" class="btn btn-outline">الملف الشخصي</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="coach-card">
+        <div class="coach-card-header">
+          <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=vol_3" alt="" class="coach-card-avatar">
+          <div class="coach-card-info">
+            <div class="coach-card-name">خالد محمود</div>
+            <div class="coach-card-specialty">مدرب كارديو</div>
+          </div>
+          <span class="volunteer-tag">متطوع</span>
+        </div>
+        <div class="coach-card-body">
+          <div class="coach-card-stats">
+            <div class="coach-stat"><div class="coach-stat-value"><img src="svg/best.png" alt="best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> 4.7</div><div class="coach-stat-label">التقييم</div></div>
+            <div class="coach-stat"><div class="coach-stat-value">18</div><div class="coach-stat-label">متدرب</div></div>
+            <div class="coach-stat"><div class="coach-stat-value">1</div><div class="coach-stat-label">سنة</div></div>
+          </div>
+          <div class="coach-card-bio">مدرب كارديو متطوع يساعد في تحسين اللياقة القلبية والقدرة على التحمل ببرامج مكثفة.</div>
+          <div class="coach-card-tags">
+            <span class="coach-tag">كارديو</span>
+            <span class="coach-tag">تحمل</span>
+            <span class="coach-tag">HIIT</span>
+          </div>
+          <div class="coach-card-actions">
+            <button class="btn btn-purple" onclick="showToast('تم إرسال طلبك للمدرب المتطوع', 'success')">طلب مجاني</button>
+            <a href="coach-profile.html" class="btn btn-outline">الملف الشخصي</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast ' + (type || '');
+      const icons = { success: '<img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', error: '<img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', warning: '<img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />' };
+      toast.innerHTML = '<span class="toast-icon">' + (icons[type] || '<img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />') + '</span><span class="toast-message">' + message + '</span>';
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    function searchCoaches() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const cards = document.querySelectorAll('.coach-card');
+      cards.forEach(card => {
+        const name = card.querySelector('.coach-card-name').textContent.toLowerCase();
+        const specialty = card.querySelector('.coach-card-specialty').textContent.toLowerCase();
+        const tags = Array.from(card.querySelectorAll('.coach-tag')).map(t => t.textContent.toLowerCase()).join(' ');
+        if (name.includes(query) || specialty.includes(query) || tags.includes(query)) {
+          card.style.display = 'block';
+        } else { card.style.display = 'none'; }
+      });
+    }
+    document.getElementById('searchInput').addEventListener('input', searchCoaches);
+  </script>
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

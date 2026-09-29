@@ -1,0 +1,279 @@
+/* ============================================
+   M3DL - LEADERBOARD COMPONENT CSS
+   ============================================ */
+
+.leaderboard-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-soft);
+  margin-bottom: var(--space-lg);
+}
+
+.leaderboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.leaderboard-header h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.leaderboard-header h2 .trophy-icon {
+  font-size: 20px;
+}
+
+/* Category Filter Chips */
+.leaderboard-categories {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-md);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.leaderboard-categories::-webkit-scrollbar {
+  display: none;
+}
+
+.category-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.category-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.category-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+
+/* Leaderboard List */
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.leaderboard-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--panel-soft);
+  border: 1px solid var(--border-light);
+  transition: all var(--transition-fast);
+}
+
+.leaderboard-item:hover {
+  background: var(--panel);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.leaderboard-item.top-1 {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-color: #f59e0b;
+}
+
+.leaderboard-item.top-2 {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  border-color: #94a3b8;
+}
+
+.leaderboard-item.top-3 {
+  background: linear-gradient(135deg, #fff7ed, #fed7aa);
+  border-color: #f97316;
+}
+
+.leaderboard-rank {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text-muted);
+  min-width: 28px;
+  text-align: center;
+}
+
+.leaderboard-item.top-1 .leaderboard-rank {
+  color: #b45309;
+  font-size: 18px;
+}
+
+.leaderboard-item.top-2 .leaderboard-rank {
+  color: #475569;
+  font-size: 16px;
+}
+
+.leaderboard-item.top-3 .leaderboard-rank {
+  color: #c2410c;
+  font-size: 15px;
+}
+
+.leaderboard-item .m3dl-avatar {
+  flex-shrink: 0;
+}
+
+.leaderboard-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.leaderboard-score {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.leaderboard-item.top-1 .leaderboard-score {
+  color: #b45309;
+  font-size: 15px;
+}
+
+.leaderboard-item.top-2 .leaderboard-score {
+  color: #475569;
+}
+
+.leaderboard-item.top-3 .leaderboard-score {
+  color: #c2410c;
+}
+
+/* Leaderboard Footer */
+.leaderboard-footer {
+  margin-top: var(--space-md);
+  text-align: center;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-light);
+}
+
+.leaderboard-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  background: var(--panel-soft);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.leaderboard-view-all:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* Leaderboard Page (Full) */
+.leaderboard-page .leaderboard-item {
+  padding: 12px 16px;
+}
+
+.leaderboard-loading {
+  text-align: center;
+  padding: var(--space-xl);
+  color: var(--muted);
+}
+
+.leaderboard-empty {
+  text-align: center;
+  padding: var(--space-xl);
+  color: var(--muted);
+}
+
+.leaderboard-empty .empty-icon {
+  font-size: 36px;
+  margin-bottom: var(--space-md);
+  display: block;
+  opacity: 0.5;
+}
+
+/* Streak badge in leaderboard */
+.leaderboard-streak-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(245, 158, 11, 0.1);
+  color: #b45309;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .leaderboard-categories {
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+
+  .category-chip {
+    font-size: 10px;
+    padding: 5px 10px;
+  }
+
+  .leaderboard-item {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .leaderboard-rank {
+    font-size: 12px;
+    min-width: 22px;
+  }
+
+  .leaderboard-name {
+    font-size: 12px;
+  }
+
+  .leaderboard-score {
+    font-size: 12px;
+  }
+
+  .leaderboard-item.top-1 .leaderboard-rank {
+    font-size: 15px;
+  }
+
+  .leaderboard-item.top-2 .leaderboard-rank {
+    font-size: 14px;
+  }
+
+  .leaderboard-item.top-3 .leaderboard-rank {
+    font-size: 13px;
+  }
+}

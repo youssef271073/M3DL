@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - تصفح المدربين</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="coach.css">
+  <link rel="stylesheet" href="css/coach-browse.css">
+</head>
+<body class="coach-page" data-m3dl-page="coach-browse">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <!-- Page Header -->
+    <section class="browse-page-header">
+      <h1>اختر مدربك</h1>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="browse-search-bar">
+      <div class="browse-search-box">
+        <input type="text" placeholder="ابحث باسم المدرب أو التخصص..." id="coachSearch">
+      </div>
+      <div class="browse-filter-select">
+        <select id="specialtyFilter">
+          <option value="">كل التخصصات</option>
+          <option value="bodybuilding">كمال أجسام</option>
+          <option value="fitness">لياقة عامة</option>
+          <option value="crossfit">كروس فيت</option>
+          <option value="yoga">يوجا</option>
+          <option value="nutrition">تغذية</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Filter Chips -->
+    <section class="browse-filter-chips">
+      <button class="browse-chip active">الكل</button>
+      <button class="browse-chip">معتمد</button>
+      <button class="browse-chip">متطوع</button>
+      <button class="browse-chip">أعلى تقييم</button>
+      <button class="browse-chip">خبرة +5 سنوات</button>
+      <button class="browse-chip">متاح الآن</button>
+    </section>
+
+    <!-- Coaches Grid -->
+    <section class="coaches-grid" id="coachesGrid">
+      <!-- Coach 1 -->
+      <div class="coach-browse-card">
+        <div class="coach-browse-card-header">
+          <span class="coach-certified-badge">معتمد</span>
+          <div class="coach-browse-avatar">مـ</div>
+          <div class="coach-browse-name">محمد علي</div>
+          <div class="coach-browse-specialty">كمال أجسام - تغذية رياضية</div>
+        </div>
+        <div class="coach-browse-body">
+          <div class="coach-browse-stats">
+            <div class="coach-browse-stat">
+              <span class="stat-value">5</span>
+              <span class="stat-label">سنوات خبرة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">28</span>
+              <span class="stat-label">سنة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">45</span>
+              <span class="stat-label">متدرب</span>
+            </div>
+          </div>
+          <div class="coach-browse-rating">
+            <div class="stars">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+            </div>
+            <span class="rating-value">4.9</span>
+            <span class="rating-count">(128 تقييم)</span>
+          </div>
+          <div class="coach-browse-actions">
+            <button class="btn-select" onclick="showToast('تم إرسال طلب الاختيار', 'success')">اختيار</button>
+            <a href="coach-profile.html" class="btn-profile">الملف</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coach 2 -->
+      <div class="coach-browse-card">
+        <div class="coach-browse-card-header">
+          <div class="coach-browse-avatar">أح</div>
+          <div class="coach-browse-name">أحمد حسن</div>
+          <div class="coach-browse-specialty">لياقة عامة - تخسيس</div>
+        </div>
+        <div class="coach-browse-body">
+          <div class="coach-browse-stats">
+            <div class="coach-browse-stat">
+              <span class="stat-value">3</span>
+              <span class="stat-label">سنوات خبرة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">32</span>
+              <span class="stat-label">سنة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">28</span>
+              <span class="stat-label">متدرب</span>
+            </div>
+          </div>
+          <div class="coach-browse-rating">
+            <div class="stars">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star empty">★</span>
+            </div>
+            <span class="rating-value">4.5</span>
+            <span class="rating-count">(86 تقييم)</span>
+          </div>
+          <div class="coach-browse-actions">
+            <button class="btn-select" onclick="showToast('تم إرسال طلب الاختيار', 'success')">اختيار</button>
+            <a href="coach-profile.html" class="btn-profile">الملف</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coach 3 -->
+      <div class="coach-browse-card">
+        <div class="coach-browse-card-header">
+          <span class="coach-certified-badge">معتمد</span>
+          <div class="coach-browse-avatar">سـ</div>
+          <div class="coach-browse-name">سارة محمد</div>
+          <div class="coach-browse-specialty">يوجا - مرونة</div>
+        </div>
+        <div class="coach-browse-body">
+          <div class="coach-browse-stats">
+            <div class="coach-browse-stat">
+              <span class="stat-value">7</span>
+              <span class="stat-label">سنوات خبرة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">30</span>
+              <span class="stat-label">سنة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">62</span>
+              <span class="stat-label">متدرب</span>
+            </div>
+          </div>
+          <div class="coach-browse-rating">
+            <div class="stars">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+            </div>
+            <span class="rating-value">5.0</span>
+            <span class="rating-count">(203 تقييم)</span>
+          </div>
+          <div class="coach-browse-actions">
+            <button class="btn-select" onclick="showToast('تم إرسال طلب الاختيار', 'success')">اختيار</button>
+            <a href="coach-profile.html" class="btn-profile">الملف</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coach 4 (Volunteer) -->
+      <div class="coach-browse-card">
+        <div class="coach-browse-card-header">
+          <div class="coach-browse-avatar">عـ</div>
+          <div class="coach-browse-name">عمر خالد</div>
+          <div class="coach-browse-specialty">كروس فيت - قوة</div>
+        </div>
+        <div class="coach-browse-body">
+          <div class="coach-browse-stats">
+            <div class="coach-browse-stat">
+              <span class="stat-value">2</span>
+              <span class="stat-label">سنوات خبرة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">25</span>
+              <span class="stat-label">سنة</span>
+            </div>
+            <div class="coach-browse-stat">
+              <span class="stat-value">15</span>
+              <span class="stat-label">متدرب</span>
+            </div>
+          </div>
+          <div class="coach-browse-rating">
+            <div class="stars">
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star">★</span>
+              <span class="star empty">★</span>
+            </div>
+            <span class="rating-value">4.2</span>
+            <span class="rating-count">(34 تقييم)</span>
+          </div>
+          <div class="coach-browse-actions">
+            <button class="btn-select" onclick="showToast('تم إرسال طلب الاختيار', 'success')">اختيار</button>
+            <a href="coach-profile.html" class="btn-profile">الملف</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <script>
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    // Filter chips
+    document.querySelectorAll('.browse-chip').forEach(function(chip) {
+      chip.addEventListener('click', function() {
+        document.querySelectorAll('.browse-chip').forEach(function(c) { c.classList.remove('active'); });
+        this.classList.add('active');
+      });
+    });
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

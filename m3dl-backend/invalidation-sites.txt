@@ -1,0 +1,383 @@
+﻿auth\auth.controller.js:341: await authService.invalidateSession(token);
+auth\auth.controller.js:587: await authService.invalidateAllUserSessions(supabaseUser.id);
+auth\auth.controller.js:620: await authService.invalidateAllUserSessions(req.user.supabaseId);
+auth\auth.controller.js:641: await authService.invalidateAllUserSessions(supabaseId);
+auth\auth.service.js:48: const existing = await cacheService.get(key);
+auth\auth.service.js:57: await cacheService.set(key, hashes, JWT_CACHE_TTL_SECONDS * 4);
+auth\auth.service.js:86: const cached = await cacheService.get(cacheKey);
+auth\auth.service.js:104: await cacheService.set(cacheKey, data.user, JWT_CACHE_TTL_SECONDS);
+auth\auth.service.js:115: async invalidateSession(accessToken) {
+auth\auth.service.js:118: await cacheService.delete(jwtCacheKey(tokenHash));
+auth\auth.service.js:129: async invalidateAllUserSessions(supabaseId) {
+auth\auth.service.js:133: const hashes = await cacheService.get(indexKey);
+auth\auth.service.js:135: await Promise.all(hashes.map((h) => cacheService.delete(jwtCacheKey(h))));
+auth\auth.service.js:137: await cacheService.delete(indexKey);
+controllers\achievement.controller.js:70: // through checkAndUnlockAchievement, which invalidates this cache AFTER commit.
+controllers\achievement.controller.js:71: const result = await cacheService.getOrSet(
+controllers\achievement.controller.js:113: // Phase 4 — per-user aggregate (auth user id scope), invalidated centrally
+controllers\achievement.controller.js:115: const payload = await cacheService.getOrSet(
+controllers\achievement.controller.js:287: await cacheService.invalidateAchievements(userId);
+controllers\chat-enhanced.controller.js:70: await cacheService.invalidateCoachDashboardsForUsers([req.user.id]);
+controllers\chat.controller.js:56: // Phase 2 — conversation created -> participant cache invalidated
+controllers\chat.controller.js:57: await cacheService.invalidateConversationParticipants(created.id);
+controllers\chat.controller.js:230: await cacheService.invalidateCoachDashboardsForUsers([req.user.id, receiverId]);
+controllers\coach-exit.controller.js:31: // Phase 2 — trainee unassigned -> coach dashboard + leaderboard invalidated
+controllers\coach-exit.controller.js:38: await cacheService.invalidateCoachDashboardByCoachId(relation.id);
+controllers\coach-exit.controller.js:40: await cacheService.invalidateLeaderboard('coach', relation.id);
+controllers\coach-exit.controller.js:43: await cacheService.invalidateLeaderboardForTrainee(traineeProfile.id);
+controllers\coach-request.controller.js:48: await Promise.all(links.map((l) => cacheService.invalidateDashboardV2ForGym(l.gymId)));
+controllers\coach-request.controller.js:194: // Phase 2 — trainee (re)assigned -> coach dashboards invalidated
+controllers\coach-request.controller.js:197: await cacheService.invalidateCoachDashboardByCoachId(coachProfile.id);
+controllers\coach-request.controller.js:198: await cacheService.invalidateLeaderboard('coach', coachProfile.id);
+controllers\coach-request.controller.js:206: await cacheService.invalidateCoachDashboardByCoachId(oldProfile.id);
+controllers\coach-request.controller.js:207: await cacheService.invalidateLeaderboard('coach', oldProfile.id);
+controllers\coach-request.controller.js:217: await Promise.all(links.map((l) => cacheService.invalidateDashboardV2ForGym(l.gymId)));
+controllers\coach-request.controller.js:261: await Promise.all(links.map((l) => cacheService.invalidateDashboardV2ForGym(l.gymId)));
+controllers\coach-request.controller.js:294: await Promise.all(links.map((l) => cacheService.invalidateDashboardV2ForGym(l.gymId)));
+controllers\coach.controller.js:41: await cacheService.invalidateCoachDashboardByCoachId(coachProfile.id);
+controllers\coach.controller.js:42: await cacheService.invalidateLeaderboard('coach', coachProfile.id);
+controllers\coach.controller.js:111: const cachedDashboard = await cacheService.get(dashboardCacheKey);
+controllers\coach.controller.js:283: await cacheService.set(dashboardCacheKey, dashboardPayload, cacheService.DASHBOARD_TTL);
+controllers\coach.controller.js:358: await cacheService.invalidateCoachDashboardByCoachId(link.coachId);
+controllers\coach.controller.js:359: await cacheService.invalidateLeaderboard('coach', link.coachId);
+controllers\diet.controller.js:17: async function invalidateTraineeLeaderboards(traineeId) {
+controllers\diet.controller.js:19: await cacheService.invalidateLeaderboardForTrainee(traineeId);
+controllers\diet.controller.js:29: async function invalidateTraineeProgressCaches(traineeProfile) {
+controllers\diet.controller.js:32: await cacheService.invalidateTraineeProgress(traineeProfile.userId);
+controllers\diet.controller.js:207: await invalidateTraineeLeaderboards(traineeProfile.id);
+controllers\diet.controller.js:210: await invalidateTraineeProgressCaches(traineeProfile);
+controllers\diet.controller.js:226: await invalidateTraineeLeaderboards(traineeProfile.id);
+controllers\diet.controller.js:229: await invalidateTraineeProgressCaches(traineeProfile);
+controllers\diet.controller.js:314: await invalidateTraineeLeaderboards(traineeProfile.id);
+controllers\diet.controller.js:317: await invalidateTraineeProgressCaches(traineeProfile);
+controllers\diet.controller.js:377: await invalidateTraineeProgressCaches(traineeProfile);
+controllers\diet.controller.js:381: await cacheService.invalidateUserSummaryCaches(traineeProfile.userId);
+controllers\exercise-guide.controller.js:28: async function invalidateGuideCache() {
+controllers\exercise-guide.controller.js:30: await cacheService.invalidatePublicCatalog('exerciseGuides');
+controllers\exercise-guide.controller.js:41: const payload = await cacheService.getOrSet(
+controllers\exercise-guide.controller.js:85: const guide = await cacheService.getOrSet(
+controllers\exercise-guide.controller.js:140: await invalidateGuideCache();
+controllers\exercise-guide.controller.js:177: await invalidateGuideCache();
+controllers\exercise-guide.controller.js:191: await invalidateGuideCache();
+controllers\exercise.controller.js:11: async function invalidateExercisesCache() {
+controllers\exercise.controller.js:13: await cacheService.invalidatePublicCatalog('exercises');
+controllers\exercise.controller.js:69: const payload = await cacheService.getOrSet(
+controllers\exercise.controller.js:188: await invalidateExercisesCache();
+controllers\exercise.controller.js:231: await invalidateExercisesCache();
+controllers\exercise.controller.js:240: await invalidateExercisesCache();
+controllers\exercise.controller.js:257: const payload = await cacheService.getOrSet(
+controllers\exercise.controller.js:298: await invalidateExercisesCache();
+controllers\financial.controller.js:84: const dashboard = await cacheService.getOrSet(
+controllers\financial.controller.js:176: const analytics = await cacheService.getOrSet(
+controllers\gym.controller.js:50: await cacheService.invalidateSuperDashboardV2();
+controllers\gym.controller.js:56: await cacheService.invalidatePublicCatalog('gyms');
+controllers\gym.controller.js:71: const payload = await cacheService.getOrSet(
+controllers\gym.controller.js:108: // only the public gym id). Coach link/unlink invalidates the whole gym
+controllers\gym.controller.js:110: const coaches = await cacheService.getOrSet(
+controllers\gym.controller.js:201: const gym = await cacheService.getOrSet(
+controllers\gym.controller.js:256: await cacheService.invalidatePublicCatalog('gyms');
+controllers\gym.controller.js:307: // Phase 2 — coach added to gym -> owner dashboard invalidated
+controllers\gym.controller.js:308: await cacheService.invalidateGymDashboard(gymId);
+controllers\gym.controller.js:311: await cacheService.invalidatePublicCatalog('gyms');
+controllers\gym.controller.js:312: await cacheService.invalidateVolunteerCoaches();
+controllers\gym.controller.js:335: // Phase 2 — coach removed from gym -> owner dashboard invalidated
+controllers\gym.controller.js:336: await cacheService.invalidateGymDashboard(gymId);
+controllers\gym.controller.js:339: await cacheService.invalidatePublicCatalog('gyms');
+controllers\gym.controller.js:340: await cacheService.invalidateVolunteerCoaches();
+controllers\gym.controller.js:390: // Phase 2 — trainee added to gym -> owner dashboard + gym leaderboard invalidated
+controllers\gym.controller.js:391: await cacheService.invalidateGymDashboard(gymId);
+controllers\gym.controller.js:392: await cacheService.invalidateLeaderboard('gym', gymId);
+controllers\gym.controller.js:397: await cacheService.invalidateDashboardV2ForGym(gymId);
+controllers\gym.controller.js:451: // gym link/unlink invalidates it AFTER the DB commit.
+controllers\gym.controller.js:452: const coaches = await cacheService.getOrSet(
+controllers\health.controller.js:60: await cacheService.set('health:check', 'ok', 10);
+controllers\health.controller.js:61: const readBack = await cacheService.get('health:check');
+controllers\muscle-crud.controller.js:9: async function invalidateMuscleLibraryCache() {
+controllers\muscle-crud.controller.js:11: await cacheService.invalidatePublicCatalog('muscles');
+controllers\muscle-crud.controller.js:53: await invalidateMuscleLibraryCache();
+controllers\muscle-crud.controller.js:72: await invalidateMuscleLibraryCache();
+controllers\muscle-crud.controller.js:82: await invalidateMuscleLibraryCache();
+controllers\muscle.controller.js:98: // contains no per-user data; admin CRUD invalidates it via
+controllers\muscle.controller.js:99: // cacheService.invalidatePublicCatalog('muscles'). A cache failure just
+controllers\muscle.controller.js:101: const result = await cacheService.getOrSet(
+controllers\notifications.controller.js:9: * delete) invalidates BOTH keys so fresh data is served immediately.
+controllers\notifications.controller.js:47: * even though the cache is still fully invalidated by any mutation.
+controllers\notifications.controller.js:70: async function invalidateNotificationCache(userId) {
+controllers\notifications.controller.js:72: await cacheService.invalidateNotificationCache(userId);
+controllers\notifications.controller.js:127: const cached = await cacheService.get(cacheKey);
+controllers\notifications.controller.js:211: await cacheService.set(cacheKey, payload, NOTIFICATIONS_CACHE_TTL);
+controllers\notifications.controller.js:227: const cached = await cacheService.get(countKey);
+controllers\notifications.controller.js:238: await cacheService.set(countKey, payload, UNREAD_CACHE_TTL);
+controllers\notifications.controller.js:265: await invalidateNotificationCache(userId);
+controllers\notifications.controller.js:288: await invalidateNotificationCache(userId);
+controllers\notifications.controller.js:320: await invalidateNotificationCache(userId);
+controllers\notifications.controller.js:348: await invalidateNotificationCache(userId);
+controllers\notifications.controller.js:377: await invalidateNotificationCache(userId);
+controllers\notifications.controller.js:418: await invalidateNotificationCache(userId);
+controllers\owner-actions.controller.js:148: await cacheService.invalidateSuperDashboardV2();
+controllers\owner-actions.controller.js:260: await cacheService.invalidateLeaderboard('gym', myGym.id);
+controllers\owner-actions.controller.js:268: await cacheService.invalidateDashboardV2ForGym(myGym.id);
+controllers\owner-actions.controller.js:269: await cacheService.invalidateSuperDashboardV2();
+controllers\owner-actions.controller.js:322: // Phase 3 — a financial-record write invalidates (AFTER commit):
+controllers\owner-actions.controller.js:327: await cacheService.invalidateDashboardV2ForGym(myGym.id);
+controllers\owner-actions.controller.js:328: await cacheService.invalidateFinancialForGym(myGym.id);
+controllers\owner-actions.controller.js:329: await cacheService.invalidateSuperDashboardV2();
+controllers\owner-application.controller.js:6: async function invalidateApplicationCounters() {
+controllers\owner-application.controller.js:8: await cacheService.invalidateApplicationStats();
+controllers\owner-application.controller.js:54: await invalidateApplicationCounters();
+controllers\owner-application.controller.js:180: await invalidateApplicationCounters();
+controllers\owner-application.controller.js:182: await cacheService.invalidatePublicCatalog('gyms');
+controllers\owner-application.controller.js:183: await cacheService.invalidateSuperDashboardV2();
+controllers\owner-application.controller.js:234: await invalidateApplicationCounters();
+controllers\owner-application.controller.js:247: const payload = await cacheService.getOrSet(
+controllers\owner-approval.controller.js:61: await cacheService.invalidateSuperDashboardV2();
+controllers\owner-chat.controller.js:707: await cacheService.invalidateCoachDashboardsForUsers([req.user.id, receiverId]);
+controllers\owner-chat.controller.js:770: await cacheService.invalidateCoachDashboardsForUsers([req.user.id]);
+controllers\owner-chat.controller.js:868: // Phase 2 — user joined conversation -> participant cache invalidated
+controllers\owner-chat.controller.js:869: await cacheService.invalidateConversationParticipants(id);
+controllers\owner-chat.controller.js:1116: // Phase 2 — conversation created -> participant cache invalidated
+controllers\owner-chat.controller.js:1117: await cacheService.invalidateConversationParticipants(conversation.id);
+controllers\owner.controller.js:15: const cachedDashboard = await cacheService.get(dashboardCacheKey);
+controllers\owner.controller.js:105: await cacheService.set(dashboardCacheKey, dashboardPayload, cacheService.DASHBOARD_TTL);
+controllers\owner.controller.js:113: const cachedGlobal = await cacheService.get(globalCacheKey);
+controllers\owner.controller.js:157: await cacheService.set(globalCacheKey, globalPayload, cacheService.DASHBOARD_TTL);
+controllers\payment.controller.js:54: await cacheService.invalidatePublicCatalog('packages');
+controllers\payment.controller.js:65: const packages = await cacheService.getOrSet(
+controllers\payment.controller.js:140: await cacheService.invalidatePaymentSubscriptionWrite(traineeProfile.id);
+controllers\payment.controller.js:264: // Phase 2 — payment approved -> owner dashboard invalidated
+controllers\payment.controller.js:266: await cacheService.invalidateGymDashboardsForTrainee(request.traineeId);
+controllers\payment.controller.js:274: await cacheService.invalidatePaymentSubscriptionWrite(request.traineeId);
+controllers\payment.controller.js:311: // Phase 2 — payment rejected -> owner dashboard invalidated
+controllers\payment.controller.js:313: await cacheService.invalidateGymDashboardsForTrainee(request.traineeId);
+controllers\payment.controller.js:320: await cacheService.invalidatePaymentSubscriptionWrite(request.traineeId);
+controllers\payment.controller.js:362: // Phase 2 — subscription deactivated -> owner dashboard invalidated
+controllers\payment.controller.js:364: await cacheService.invalidateGymDashboardsForTrainee(traineeProfile.id);
+controllers\payment.controller.js:371: await cacheService.invalidateSubscriptionGateForTraineeProfile(traineeProfile.id);
+controllers\payment.controller.js:486: await cacheService.invalidatePaymentSubscriptionWrite(traineeProfile.id);
+controllers\payment.controller.js:534: await cacheService.invalidateGymDashboardsForTrainee(traineeProfile.id);
+controllers\payment.controller.js:614: // Phase 2 — refund approved (subscription deactivated) -> owner dashboard invalidated
+controllers\payment.controller.js:616: await cacheService.invalidateGymDashboardsForTrainee(refund.traineeId);
+controllers\payment.controller.js:654: await cacheService.invalidateGymDashboardsForTrainee(refund.traineeId);
+controllers\payment.controller.js:678: // already invalidates it via invalidateFinancialForGym.
+controllers\payment.controller.js:679: const payload = await cacheService.getOrSet(
+controllers\plan.controller.js:288: await cacheService.invalidateCurrentPlan(traineeUser.userId);
+controllers\plan.controller.js:289: await cacheService.invalidateTodaysWorkout(traineeUser.userId);
+controllers\renewal.controller.js:39: // invalidated AFTER the successful DB commit.
+controllers\renewal.controller.js:41: await cacheService.invalidatePaymentSubscriptionWrite(traineeProfile.id);
+controllers\settings.controller.js:52: await cacheService.invalidateTraineeProgress(req.user.id);
+controllers\settings.controller.js:59: await cacheService.invalidateUserSummaryCaches(req.user.id);
+controllers\settings.controller.js:73: const payload = await cacheService.getOrSet(
+controllers\sprint17.controller.js:11: * Contained entirely in the DB factory of getOrSet, so it executes once per
+controllers\sprint17.controller.js:57: const payload = await cacheService.getOrSet(
+controllers\sprint17.controller.js:107: const payload = await cacheService.getOrSet(
+controllers\sprint17.controller.js:453: // already invalidates it. No raw transaction rows are cached.
+controllers\sprint17.controller.js:454: const payload = await cacheService.getOrSet(
+controllers\streak.controller.js:121: const payload = await cacheService.getOrSet(
+controllers\streak.controller.js:145: // workout-computed value: misses compute it, hits are invalidated by writes.
+controllers\streak.controller.js:344: // global leaderboard): a per-user write never invalidates other users' caches.
+controllers\streak.controller.js:345: const payload = await cacheService.getOrSet(
+controllers\subscription-payment.controller.js:189: await __phase3InvalidateAfterSubscribe(traineeProfile.id);
+controllers\subscription-payment.controller.js:203: async function __phase3InvalidateAfterSubscribe(traineeProfileId) {
+controllers\subscription-payment.controller.js:205: await cacheService.invalidatePaymentSubscriptionWrite(traineeProfileId);
+controllers\subscription-payment.controller.js:324: // Phase 2 — payment approved -> owner dashboard invalidated
+controllers\subscription-payment.controller.js:326: await cacheService.invalidateGymDashboardsForTrainee(paymentRequest.traineeId);
+controllers\subscription-payment.controller.js:334: await cacheService.invalidatePaymentSubscriptionWrite(paymentRequest.traineeId);
+controllers\subscription-payment.controller.js:436: // Phase 2 — payment rejected -> owner dashboard invalidated
+controllers\subscription-payment.controller.js:438: await cacheService.invalidateGymDashboardsForTrainee(paymentRequest.traineeId);
+controllers\subscription-payment.controller.js:446: await cacheService.invalidatePaymentSubscriptionWrite(paymentRequest.traineeId);
+controllers\subscription-payment.controller.js:529: // Phase 2 — pending payment cancelled -> owner dashboard invalidated
+controllers\subscription-payment.controller.js:531: await cacheService.invalidateGymDashboardsForTrainee(traineeProfile.id);
+controllers\subscription-payment.controller.js:538: await cacheService.invalidatePaymentSubscriptionWrite(traineeProfile.id);
+controllers\super-owner-gyms.controller.js:11: // Phase 4 — deterministic global super-owner aggregate. invalidateSuperDashboardV2
+controllers\super-owner-gyms.controller.js:14: const payload = await cacheService.getOrSet(
+controllers\super-owner-gyms.controller.js:420: await cacheService.invalidateSuperDashboardV2();
+controllers\super-owner-gyms.controller.js:421: await cacheService.invalidatePublicCatalog('gyms');
+controllers\super-owner-gyms.controller.js:438: await cacheService.invalidateSuperDashboardV2();
+controllers\super-owner-gyms.controller.js:439: await cacheService.invalidatePublicCatalog('gyms');
+controllers\super-owner-gyms.controller.js:456: await cacheService.invalidateSuperDashboardV2();
+controllers\super-owner-gyms.controller.js:457: await cacheService.invalidatePublicCatalog('gyms');
+controllers\super-owner-gyms.controller.js:472: await cacheService.invalidateSuperDashboardV2();
+controllers\super-owner-gyms.controller.js:473: await cacheService.invalidatePublicCatalog('gyms');
+controllers\super-owner-gyms.controller.js:496: const payload = await cacheService.getOrSet(
+controllers\tips.controller.js:26: async function invalidateTipsCache() {
+controllers\tips.controller.js:28: await cacheService.invalidatePublicCatalog('tips');
+controllers\tips.controller.js:39: const payload = await cacheService.getOrSet(
+controllers\tips.controller.js:76: const result = await cacheService.getOrSet(
+controllers\tips.controller.js:112: const tip = await cacheService.getOrSet(
+controllers\tips.controller.js:149: await invalidateTipsCache();
+controllers\tips.controller.js:178: await invalidateTipsCache();
+controllers\tips.controller.js:192: await invalidateTipsCache();
+controllers\trainee-module.controller.js:567: await cacheService.invalidateCoachDashboardByCoachId(coachId);
+controllers\trainee-module.controller.js:568: await cacheService.invalidateGymDashboardsForTrainee(user.traineeProfile.id);
+controllers\trainee-module.controller.js:573: await Promise.all(gymLinks.map((l) => cacheService.invalidateDashboardV2ForGym(l.gymId)));
+controllers\trainee-module.controller.js:617: await cacheService.invalidatePaymentSubscriptionWrite(user.traineeProfile.id);
+controllers\trainee-module.controller.js:713: ...affectedGymIds.map((gymId) => cacheService.invalidateLeaderboard('gym', gymId)),
+controllers\trainee-module.controller.js:714: ...activeCoachIds.map((coachId) => cacheService.invalidateLeaderboard('coach', coachId)),
+controllers\trainee-module.controller.js:723: await cacheService.invalidatePaymentSubscriptionWrite(user.traineeProfile.id);
+controllers\trainee-module.controller.js:823: // Phase 2 — membership restored -> gym leaderboard invalidated
+controllers\trainee-module.controller.js:825: await cacheService.invalidateLeaderboard('gym', gymId);
+controllers\trainee-module.controller.js:838: // Phase 2 — membership restored -> coach leaderboard invalidated
+controllers\trainee-module.controller.js:840: await cacheService.invalidateLeaderboard('coach', coachId);
+controllers\trainee.controller.js:171: const payload = await cacheService.getOrSet(
+controllers\trainee.controller.js:200: await cacheService.invalidateTraineeProgress(req.user.id);
+controllers\trainee.controller.js:236: const payload = await cacheService.getOrSet(
+controllers\workout-history.controller.js:16: * Phase 4 — also invalidates the workout-stats/streak summary caches.
+controllers\workout-history.controller.js:18: async function invalidateTraineeWorkoutCaches(traineeProfile) {
+controllers\workout-history.controller.js:21: await cacheService.invalidateTodaysWorkout(traineeProfile.userId);
+controllers\workout-history.controller.js:22: await cacheService.invalidateTraineeProgress(traineeProfile.userId);
+controllers\workout-history.controller.js:23: await cacheService.invalidateUserSummaryCaches(traineeProfile.userId);
+controllers\workout-history.controller.js:155: await invalidateTraineeWorkoutCaches(traineeProfile);
+controllers\workout-history.controller.js:192: if (skipped.length > 0) await invalidateTraineeWorkoutCaches(traineeProfile);
+controllers\workout-history.controller.js:268: await cacheService.invalidateCoachDashboardsForTrainee(traineeProfile.id);
+controllers\workout-history.controller.js:274: await invalidateTraineeWorkoutCaches(traineeProfile);
+controllers\workout-history.controller.js:291: // AFTER every workout write via invalidateUserSummaryCaches.
+controllers\workout-history.controller.js:292: const payload = await cacheService.getOrSet(
+controllers\workout.controller.js:17: * cacheService.invalidateLeaderboardForTrainee never throws (internal
+controllers\workout.controller.js:21: async function invalidateLeaderboardsFor(traineeId) {
+controllers\workout.controller.js:23: await cacheService.invalidateLeaderboardForTrainee(traineeId);
+controllers\workout.controller.js:33: * Phase 4 — also invalidates the short-lived workout-stats/streak summary
+controllers\workout.controller.js:36: async function invalidateTraineeWorkoutCaches(traineeProfile) {
+controllers\workout.controller.js:39: await cacheService.invalidateTodaysWorkout(traineeProfile.userId);
+controllers\workout.controller.js:40: await cacheService.invalidateTraineeProgress(traineeProfile.userId);
+controllers\workout.controller.js:41: await cacheService.invalidateUserSummaryCaches(traineeProfile.userId);
+controllers\workout.controller.js:83: await invalidateLeaderboardsFor(traineeProfile.id);
+controllers\workout.controller.js:86: await invalidateTraineeWorkoutCaches(traineeProfile);
+controllers\workout.controller.js:173: // only reflects plan + daily completion state and is invalidated on every
+controllers\workout.controller.js:175: const payload = await cacheService.getOrSet(
+controllers\workout.controller.js:370: await cacheService.invalidateCoachDashboardsForTrainee(traineeProfile.id);
+controllers\workout.controller.js:372: await invalidateLeaderboardsFor(traineeProfile.id);
+controllers\workout.controller.js:378: await invalidateTraineeWorkoutCaches(traineeProfile);
+controllers\workout.controller.js:437: await invalidateLeaderboardsFor(traineeProfile.id);
+controllers\workout.controller.js:440: await invalidateTraineeWorkoutCaches(traineeProfile);
+controllers\workout.controller.js:505: await invalidateTraineeWorkoutCaches(traineeProfile);
+middlewares\auth.js:11: * and `invalidateSession` / `invalidateAllUserSessions`. Auth flow itself is
+middlewares\subscription.js:17: *  - Every known subscription/payment write invalidates the key centrally
+middlewares\subscription.js:18: *    (cache.service.invalidatePaymentSubscriptionWrite /
+middlewares\subscription.js:19: *    invalidateSubscriptionGateForTraineeProfile).
+middlewares\subscription.js:25: cacheService.set(cacheService.keys.subscriptionGate(userId), decision, GATE_TTL, { jitter: false })
+middlewares\subscription.js:37: const decision = await cacheService.get(cacheService.keys.subscriptionGate(req.user.id));
+middlewares\subscription.js:88: const decision = await cacheService.get(cacheService.keys.subscriptionGate(req.user.id));
+routes\index.js:378: // invalidates the whole legal prefix on any write. A 404 result is cached
+routes\index.js:380: const payload = await cacheService.getOrSet(
+routes\index.js:404: const payload = await cacheService.getOrSet(
+routes\index.js:440: await cacheService.invalidatePublicCatalog('legal');
+routes\metrics.js:64: hitRate: typeof cacheService.getHitRate === 'function' ? cacheService.getHitRate() : 'N/A',
+routes\metrics.js:65: stats: typeof cacheService.getStats === 'function' ? cacheService.getStats() : null,
+services\cache.service.js:22: * Interface: get / set / delete / deleteByPrefix / getOrSet (single-flight)
+services\cache.service.js:344: * getOrSet — serve from cache when present; otherwise run the factory ONCE per
+services\cache.service.js:356: async getOrSet(key, factory, ttlSeconds = DEFAULT_TTL_SECONDS, options = {}) {
+services\cache.service.js:488: async function invalidateGymDashboard(gymId) {
+services\cache.service.js:496: await cacheService.delete(keys.ownerDashboard(gymId));
+services\cache.service.js:498: await cacheService.delete(comboKey);
+services\cache.service.js:499: await logDev(`invalidated owner dashboard for gym ${gymId} (owner ${gym.ownerId})`);
+services\cache.service.js:501: await logDev(`invalidateGymDashboard(${gymId}) error — ${err.message}`);
+services\cache.service.js:506: async function invalidateGymDashboardsForTrainee(traineeId) {
+services\cache.service.js:510: await Promise.all(links.map(l => invalidateGymDashboard(l.gymId)));
+services\cache.service.js:512: await logDev(`invalidateGymDashboardsForTrainee(${traineeId}) error — ${err.message}`);
+services\cache.service.js:517: async function invalidateGymDashboardsForTrainees(traineeIds) {
+services\cache.service.js:526: await Promise.all(gymIds.map(gymId => invalidateGymDashboard(gymId)));
+services\cache.service.js:528: await logDev(`invalidateGymDashboardsForTrainees error — ${err.message}`);
+services\cache.service.js:533: async function invalidateCoachDashboardByCoachId(coachProfileId) {
+services\cache.service.js:535: await cacheService.delete(keys.coachDashboard(coachProfileId));
+services\cache.service.js:536: await logDev(`invalidated coach dashboard ${coachProfileId}`);
+services\cache.service.js:540: async function invalidateCoachDashboardsForTrainee(traineeId) {
+services\cache.service.js:547: await Promise.all(relations.map(r => invalidateCoachDashboardByCoachId(r.coachId)));
+services\cache.service.js:549: await logDev(`invalidateCoachDashboardsForTrainee(${traineeId}) error — ${err.message}`);
+services\cache.service.js:558: async function invalidateCoachDashboardsForUsers(userIds) {
+services\cache.service.js:566: await Promise.all(coachProfiles.map(p => invalidateCoachDashboardByCoachId(p.id)));
+services\cache.service.js:572: await Promise.all(traineeProfiles.map(t => invalidateCoachDashboardsForTrainee(t.id)));
+services\cache.service.js:574: await logDev(`invalidateCoachDashboardsForUsers error — ${err.message}`);
+services\cache.service.js:579: async function invalidateConversationParticipants(conversationId) {
+services\cache.service.js:581: await cacheService.delete(keys.conversationParticipants(conversationId));
+services\cache.service.js:582: await logDev(`invalidated conversation participants ${conversationId}`);
+services\cache.service.js:590: async function invalidateLeaderboard(scopeType, scopeId, category) {
+services\cache.service.js:592: await cacheService.deleteByPrefix(keys.leaderboardScopePrefix(scopeType, scopeId, category));
+services\cache.service.js:593: await logDev(`invalidated leaderboard ${scopeType}:${scopeId}${category ? `:${category}` : ''}`);
+services\cache.service.js:597: * Invalidates every leaderboard scope the trainee participates in:
+services\cache.service.js:604: async function invalidateLeaderboardForTrainee(traineeId) {
+services\cache.service.js:612: ...coachLinks.map((l) => invalidateLeaderboard('coach', l.coachId)),
+services\cache.service.js:613: ...gymLinks.map((l) => invalidateLeaderboard('gym', l.gymId)),
+services\cache.service.js:616: await logDev(`invalidateLeaderboardForTrainee(${traineeId}) error — ${err.message}`);
+services\cache.service.js:639: async function invalidateDashboardV2ForGym(gymId) {
+services\cache.service.js:642: await cacheService.deleteByPrefix(`${PREFIX}:gym:${gymId}`);
+services\cache.service.js:643: await logDev(`invalidated dashboard V2 for gym ${gymId}`);
+services\cache.service.js:645: await logDev(`invalidateDashboardV2ForGym(${gymId}) error — ${err.message}`);
+services\cache.service.js:651: * that changes one count can change the other, so they are invalidated together). */
+services\cache.service.js:652: async function invalidateSuperDashboardV2() {
+services\cache.service.js:655: cacheService.delete(keys.superDashboardV2()),
+services\cache.service.js:656: cacheService.delete(keys.superDashboardKpis()),
+services\cache.service.js:658: await logDev('invalidated super-owner dashboard V2 + KPI caches');
+services\cache.service.js:660: await logDev(`invalidateSuperDashboardV2 error — ${err.message}`);
+services\cache.service.js:674: async function invalidateFinancialForGym(gymId) {
+services\cache.service.js:677: await cacheService.deleteByPrefix(`${PREFIX}:financial:gym:${gymId}`);
+services\cache.service.js:684: await cacheService.deleteByPrefix(`${PREFIX}:financial:gym:${combo}:`);
+services\cache.service.js:688: await cacheService.deleteByPrefix(`${PREFIX}:financial:global:`);
+services\cache.service.js:689: await logDev(`invalidated financial aggregates for gym ${gymId}`);
+services\cache.service.js:691: await logDev(`invalidateFinancialForGym(${gymId}) error — ${err.message}`);
+services\cache.service.js:696: async function invalidateTraineeProgress(userId) {
+services\cache.service.js:698: await cacheService.deleteByPrefix(keys.traineeProgressPrefix(userId));
+services\cache.service.js:702: async function invalidateTodaysWorkout(userId) {
+services\cache.service.js:704: await cacheService.delete(keys.todayWorkout(userId));
+services\cache.service.js:708: async function invalidateCurrentPlan(userId) {
+services\cache.service.js:710: await cacheService.delete(keys.currentPlan(userId));
+services\cache.service.js:714: async function invalidateSubscriptionGate(userId) {
+services\cache.service.js:716: await cacheService.delete(keys.subscriptionGate(userId));
+services\cache.service.js:724: async function invalidateNotificationCache(userId) {
+services\cache.service.js:727: cacheService.delete(keys.unreadCount(userId)),
+services\cache.service.js:728: cacheService.deleteByPrefix(`${keys.notificationsPrefix(userId)}:`),
+services\cache.service.js:738: async function invalidatePaymentSubscriptionWrite(traineeProfileId) {
+services\cache.service.js:746: await cacheService.delete(keys.subscriptionGate(profile.userId));
+services\cache.service.js:749: ...gymIds.map((g) => invalidateGymDashboard(g)),
+services\cache.service.js:750: ...gymIds.map((g) => invalidateDashboardV2ForGym(g)),
+services\cache.service.js:751: ...gymIds.map((g) => invalidateFinancialForGym(g)),
+services\cache.service.js:753: await invalidateSuperDashboardV2();
+services\cache.service.js:754: await logDev(`invalidated payment/subscription caches for trainee ${traineeProfileId}`);
+services\cache.service.js:756: await logDev(`invalidatePaymentSubscriptionWrite(${traineeProfileId}) error — ${err.message}`);
+services\cache.service.js:761: async function invalidateSubscriptionGateForTraineeProfile(traineeProfileId) {
+services\cache.service.js:769: await cacheService.delete(keys.subscriptionGate(profile.userId));
+services\cache.service.js:772: await logDev(`invalidateSubscriptionGateForTraineeProfile(${traineeProfileId}) error — ${err.message}`);
+services\cache.service.js:777: async function invalidatePublicCatalog(domain) {
+services\cache.service.js:779: await cacheService.deleteByPrefix(keys.publicCatalogPrefix(domain));
+services\cache.service.js:788: async function invalidateUserSummaryCaches(userId) {
+services\cache.service.js:791: cacheService.delete(keys.waterStatus(userId)),
+services\cache.service.js:792: cacheService.delete(keys.traineeWorkoutStats(userId)),
+services\cache.service.js:793: cacheService.delete(keys.myStreak(userId)),
+services\cache.service.js:798: async function invalidateVolunteerCoaches() {
+services\cache.service.js:799: await cacheService.delete(keys.volunteerCoaches());
+services\cache.service.js:803: async function invalidateApplicationStats() {
+services\cache.service.js:804: await cacheService.delete(keys.applicationStats());
+services\cache.service.js:808: async function invalidateAchievements(userId) {
+services\cache.service.js:810: await cacheService.deleteByPrefix(keys.achievementsPrefix(userId));
+services\cache.service.js:823: module.exports.invalidateGymDashboard = invalidateGymDashboard;
+services\cache.service.js:824: module.exports.invalidateGymDashboardsForTrainee = invalidateGymDashboardsForTrainee;
+services\cache.service.js:825: module.exports.invalidateGymDashboardsForTrainees = invalidateGymDashboardsForTrainees;
+services\cache.service.js:826: module.exports.invalidateCoachDashboardByCoachId = invalidateCoachDashboardByCoachId;
+services\cache.service.js:827: module.exports.invalidateCoachDashboardsForTrainee = invalidateCoachDashboardsForTrainee;
+services\cache.service.js:828: module.exports.invalidateCoachDashboardsForUsers = invalidateCoachDashboardsForUsers;
+services\cache.service.js:829: module.exports.invalidateConversationParticipants = invalidateConversationParticipants;
+services\cache.service.js:830: module.exports.invalidateLeaderboard = invalidateLeaderboard;
+services\cache.service.js:831: module.exports.invalidateLeaderboardForTrainee = invalidateLeaderboardForTrainee;
+services\cache.service.js:832: module.exports.invalidateDashboardV2ForGym = invalidateDashboardV2ForGym;
+services\cache.service.js:833: module.exports.invalidateSuperDashboardV2 = invalidateSuperDashboardV2;
+services\cache.service.js:834: module.exports.invalidateFinancialForGym = invalidateFinancialForGym;
+services\cache.service.js:835: module.exports.invalidateTraineeProgress = invalidateTraineeProgress;
+services\cache.service.js:836: module.exports.invalidateTodaysWorkout = invalidateTodaysWorkout;
+services\cache.service.js:837: module.exports.invalidateCurrentPlan = invalidateCurrentPlan;
+services\cache.service.js:838: module.exports.invalidateSubscriptionGate = invalidateSubscriptionGate;
+services\cache.service.js:839: module.exports.invalidateNotificationCache = invalidateNotificationCache;
+services\cache.service.js:840: module.exports.invalidatePaymentSubscriptionWrite = invalidatePaymentSubscriptionWrite;
+services\cache.service.js:841: module.exports.invalidateSubscriptionGateForTraineeProfile = invalidateSubscriptionGateForTraineeProfile;
+services\cache.service.js:842: module.exports.invalidatePublicCatalog = invalidatePublicCatalog;
+services\cache.service.js:843: module.exports.invalidateUserSummaryCaches = invalidateUserSummaryCaches;
+services\cache.service.js:844: module.exports.invalidateVolunteerCoaches = invalidateVolunteerCoaches;
+services\cache.service.js:845: module.exports.invalidateApplicationStats = invalidateApplicationStats;
+services\cache.service.js:846: module.exports.invalidateAchievements = invalidateAchievements;
+services\leaderboard.service.js:194: return cacheService.getOrSet(
+services\leaderboard.service.js:219: return cacheService.getOrSet(
+services\notification.service.js:574: await cacheService.invalidateNotificationCache(userId);
+services\notification.service.js:628: await cacheService.invalidateNotificationCache(userId);
+services\scheduler.service.js:311: // Phase 2 — expired subscriptions -> owner dashboards invalidated so the
+services\scheduler.service.js:316: await cacheService.invalidateGymDashboardsForTrainees(traineeIds);
+services\subscription.service.js:31: await cacheService.invalidateSubscriptionGateForTraineeProfile(traineeId);
+socket.js:245: let participants = await cacheService.get(cacheKey);
+socket.js:255: await cacheService.set(cacheKey, participants, cacheService.CONVERSATION_PARTICIPANTS_TTL);

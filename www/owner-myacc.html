@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - حسابي</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <base target="_self">
+  <style>
+    .tab-bar { display:flex; gap:4px; margin-bottom:24px; background:var(--surface); border-radius:12px; padding:4px; border:1px solid var(--border); overflow-x:auto; }
+    .tab-btn { padding:8px 16px; border:none; background:transparent; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; white-space:nowrap; color:var(--muted); transition:all 0.2s; }
+    .tab-btn.active { background:var(--primary); color:#fff; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    .method-card { display:flex; align-items:center; gap:12px; padding:16px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; background:var(--surface); }
+    .method-icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+    .method-icon.vodafone { background:rgba(230,0,0,0.1); }
+    .method-icon.instapay { background:rgba(0,150,200,0.1); }
+    .log-item { display:flex; gap:12px; padding:12px; border-bottom:1px solid var(--border); }
+    .log-time { font-size:11px; color:var(--muted); white-space:nowrap; }
+    .log-action { font-size:13px; }
+    .branch-select { width:100%; padding:12px; border:2px solid var(--border); border-radius:12px; font-size:14px; background:var(--bg); color:var(--text); }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="owner-myacc">
+<div class="toast-container" id="toastContainer"></div>
+
+<nav class="owner-navbar">
+  <div class="owner-logo"><img src="svg/equipment.png" alt="equipment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> معضل Owner</div>
+  <div class="owner-nav-links">
+    <a href="owner-home.html">الرئيسية</a>
+    <a href="owner-coaches.html">الكوتشز</a>
+    <a href="owner-trainees.html">المتدربين</a>
+    <a href="owner-financial.html">المالية</a>
+    <a href="owner-charts.html">التحليلات</a>
+    <a href="owner-chat.html">الشات</a>
+    <a href="notifications.html">الإشعارات</a>
+    <a href="owner-myacc.html" class="active-link">حسابي</a>
+  </div>
+</nav>
+
+<main class="owner-container">
+  <section class="owner-hero" style="padding:24px;">
+    <h1 style="font-size:22px;font-weight:900;"><img src="svg/trainee.png" alt="trainee" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حسابي</h1>
+    <p>إدارة الفرع النشط، طرق الدفع، والنشاطات</p>
+    <div style="margin-top:14px;">
+      <a href="my-profile.html" class="owner-main-btn" style="display:inline-flex;">
+        <img src="svg/my-account.png" alt="User" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الملف الشخصي الكامل
+      </a>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="branch" onclick="switchTab('branch')"><img src="svg/gym.png" alt="gym" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الفرع النشط</button>
+    <button class="tab-btn" data-tab="payments" onclick="switchTab('payments')"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> طرق الدفع</button>
+    <button class="tab-btn" data-tab="activity" onclick="switchTab('activity')"><img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> النشاطات</button>
+  </div>
+
+  <!-- Branch Switch Tab -->
+  <div class="tab-content active" id="tab-branch">
+    <section class="owner-panel">
+      <div class="section-head"><h2><img src="svg/gym.png" alt="gym" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تبديل الفرع النشط</h2></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">اختيار فرع يغير سياق التطبيق بالكامل: لوحة التحكم، المتدربين، المدربين، الخطط، المدفوعات، التحليلات، والمحادثات.</p>
+      <select class="branch-select" id="branchSelect" onchange="switchBranch()">
+        <option value="">جاري التحميل...</option>
+      </select>
+      <div style="margin-top:12px;font-size:12px;color:var(--muted);" id="currentBranchInfo"></div>
+    </section>
+  </div>
+
+  <!-- Payment Methods Tab -->
+  <div class="tab-content" id="tab-payments">
+    <section class="owner-panel">
+      <div class="section-head">
+        <h2><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> طرق الدفع</h2>
+        <button class="coach-btn coach-btn-primary coach-btn-sm" onclick="showAddPayment()">+ إضافة طريقة</button>
+      </div>
+      <div id="paymentMethodsList">
+        <div class="empty-state" style="padding:32px;text-align:center;"><p>جاري التحميل...</p></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Activity Log Tab -->
+  <div class="tab-content" id="tab-activity">
+    <section class="owner-panel">
+      <div class="section-head"><h2><img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> سجل النشاطات</h2></div>
+      <div id="activityLogList">
+        <div class="empty-state" style="padding:32px;text-align:center;"><p>جاري التحميل...</p></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- Add Payment Method Modal -->
+<div class="coach-modal-overlay" id="addPaymentModal">
+  <div class="coach-modal" style="max-width:450px;">
+    <div class="coach-modal-header"><h2><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> إضافة طريقة دفع</h2><button class="coach-modal-close" onclick="closeModal('addPaymentModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button></div>
+    <div class="coach-modal-body">
+      <div class="coach-form-grid">
+        <div class="coach-input-group full-width"><label>نوع الدفع <span style="color:var(--danger)">*</span></label>
+          <select id="paymentType"><option value="vodafone_cash">فودافون كاش</option><option value="instapay">انستاباي</option></select>
+        </div>
+        <div class="coach-input-group full-width"><label>التسمية</label><input type="text" id="paymentLabel" placeholder="مثال: محفظة فودافون"/></div>
+        <div id="vodafoneFields">
+          <div class="coach-input-group full-width"><label>رقم المحفظة <span style="color:var(--danger)">*</span></label><input type="text" id="vodafoneNumber" placeholder="01xxxxxxxxx"/></div>
+          <div class="coach-input-group full-width"><label>اسم صاحب الحساب</label><input type="text" id="vodafoneHolder" placeholder="اسم صاحب الحساب"/></div>
+        </div>
+        <div id="instapayFields" style="display:none;">
+          <div class="coach-input-group full-width"><label>اسم الحساب <span style="color:var(--danger)">*</span></label><input type="text" id="instapayAccount" placeholder="اسم حساب انستاباي"/></div>
+          <div class="coach-input-group full-width"><label>صورة QR</label><input type="file" id="qrImage" accept="image/*"/></div>
+        </div>
+      </div>
+    </div>
+    <div class="coach-modal-footer">
+      <button class="coach-btn coach-btn-ghost" onclick="closeModal('addPaymentModal')">إلغاء</button>
+      <button class="coach-btn coach-btn-primary" onclick="savePaymentMethod()"><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حفظ</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+var API = window.M3DLAPI;
+
+function showToast(m,t){var c=document.getElementById('toastContainer'),to=document.createElement('div');to.className='toast '+(t||'info');to.innerHTML='<span>'+m+'</span>';c.appendChild(to);setTimeout(function(){to.remove()},4000);}
+function openModal(id){document.getElementById(id).classList.add('show');document.body.style.overflow='hidden';}
+function closeModal(id){document.getElementById(id).classList.remove('show');document.body.style.overflow='';}
+
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
+  document.querySelectorAll('.tab-content').forEach(function(c){c.classList.toggle('active',c.id==='tab-'+tab);});
+  if(tab==='branch')loadBranches();
+  if(tab==='payments')loadPaymentMethods();
+  if(tab==='activity')loadActivityLog();
+}
+
+// ============ BRANCH SWITCH ============
+async function loadBranches(){
+  var select=document.getElementById('branchSelect');
+  var info=document.getElementById('currentBranchInfo');
+  try{
+    var data=await API.fetch('/owner/branches');
+    var branches=data.branches||[];
+    var activeBranchId=localStorage.getItem('activeBranchId');
+    if(!branches.length){
+      select.innerHTML='<option value="">لا توجد فروع (الفرع الرئيسي)</option>';
+      info.textContent='أنت تستخدم الفرع الرئيسي حالياً.';
+      return;
+    }
+    select.innerHTML='<option value="">-- اختر الفرع --</option>'+branches.map(function(b){
+      return '<option value="'+b.id+'"'+(b.id===activeBranchId?' selected':'')+'>'+b.name+(b.address?' - '+b.address:'')+'</option>';
+    }).join('');
+    var active=branches.find(function(b){return b.id===activeBranchId;});
+    info.textContent=active?'الفرع النشط حالياً: '+active.name:'لم يتم اختيار فرع. يتم استخدام الفرع الرئيسي.';
+  }catch(e){select.innerHTML='<option value="">فشل التحميل</option>';}
+}
+
+async function switchBranch(){
+  var select=document.getElementById('branchSelect');
+  var branchId=select.value;
+  try{
+    await API.fetch('/owner/branches/switch',{method:'POST',body:JSON.stringify({branchId:branchId||null})});
+    localStorage.setItem('activeBranchId',branchId);
+    showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تبديل الفرع','success');
+    loadBranches();
+    // Log activity
+    try{await API.fetch('/owner/activity-logs');}catch(e){}
+  }catch(e){showToast(e.message||'فشل تبديل الفرع','error');}
+}
+
+// ============ PAYMENT METHODS ============
+async function loadPaymentMethods(){
+  var list=document.getElementById('paymentMethodsList');
+  try{
+    var methods=await API.fetch('/owner/payment-methods');
+    if(!methods.length){list.innerHTML='<div class="empty-state" style="padding:32px;text-align:center;"><span style="font-size:48px;"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><h3>لا توجد طرق دفع</h3><p>أضف طريقة دفع واحدة على الأقل لاستقبال اشتراكات المتدربين</p></div>';return;}
+    list.innerHTML=methods.map(function(m){
+      var icon=m.type==='vodafone_cash'?'<img src="svg/android-logo.png" alt="android-logo" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />':'<img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />';
+      var cls=m.type==='vodafone_cash'?'vodafone':'instapay';
+      var det=m.details||{};
+      var info=m.type==='vodafone_cash'?('<img src="svg/whatsapp.png" alt="phone" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> '+det.number):('<img src="svg/trainee.png" alt="trainee" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> '+det.accountName);
+      return '<div class="method-card"><div class="method-icon '+cls+'">'+icon+'</div><div style="flex:1;"><strong>'+(m.label||m.type)+'</strong><br><span style="font-size:12px;color:var(--muted);">'+info+'</span></div>'+
+        (methods.length>1?'<button class="coach-btn coach-btn-sm coach-btn-outline-dark" onclick="deletePaymentMethod(\''+m.id+'\')"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>':'<span style="font-size:11px;color:var(--muted);">طريقة الدفع الوحيدة</span>')+
+      '</div>';
+    }).join('');
+  }catch(e){list.innerHTML='<div class="empty-state" style="padding:32px;text-align:center;"><p>فشل التحميل: '+e.message+'</p></div>';}
+}
+
+function showAddPayment(){
+  document.getElementById('vodafoneFields').style.display='block';
+  document.getElementById('instapayFields').style.display='none';
+  openModal('addPaymentModal');
+}
+
+document.getElementById('paymentType').addEventListener('change',function(){
+  var isVodafone=this.value==='vodafone_cash';
+  document.getElementById('vodafoneFields').style.display=isVodafone?'block':'none';
+  document.getElementById('instapayFields').style.display=isVodafone?'none':'block';
+});
+
+async function savePaymentMethod(){
+  var type=document.getElementById('paymentType').value;
+  var label=document.getElementById('paymentLabel').value.trim()||type;
+  var details={};
+  if(type==='vodafone_cash'){
+    var number=document.getElementById('vodafoneNumber').value.trim();
+    if(!number){showToast('رقم المحفظة مطلوب','error');return;}
+    details={number,holderName:document.getElementById('vodafoneHolder').value.trim()};
+  } else {
+    var account=document.getElementById('instapayAccount').value.trim();
+    if(!account){showToast('اسم الحساب مطلوب','error');return;}
+    details={accountName:account};
+  }
+  try{
+    await API.fetch('/owner/payment-methods',{method:'POST',body:JSON.stringify({type,label,details})});
+    showToast('تم إضافة طريقة الدفع','success');
+    closeModal('addPaymentModal');
+    loadPaymentMethods();
+  }catch(e){showToast(e.message||'فشل الإضافة','error');}
+}
+
+async function deletePaymentMethod(id){
+  if(!confirm('حذف طريقة الدفع هذه؟'))return;
+  try{
+    await API.fetch('/owner/payment-methods/'+id,{method:'DELETE'});
+    showToast('تم الحذف','info');
+    loadPaymentMethods();
+  }catch(e){showToast(e.message||'فشل الحذف','error');}
+}
+
+// ============ ACTIVITY LOG ============
+async function loadActivityLog(){
+  var list=document.getElementById('activityLogList');
+  try{
+    var data=await API.fetch('/owner/activity-logs');
+    var logs=data.logs||[];
+    if(!logs.length){list.innerHTML='<div class="empty-state" style="padding:32px;text-align:center;"><span style="font-size:48px;"><img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span><h3>لا توجد نشاطات</h3><p>النشاطات الهامة ستظهر هنا تلقائياً</p></div>';return;}
+    list.innerHTML=logs.map(function(l){
+      var d=new Date(l.createdAt);
+      return '<div class="log-item"><div style="flex:1;"><div class="log-action">'+l.action+'</div></div><div class="log-time">'+d.toLocaleDateString('ar-EG')+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})+'</div></div>';
+    }).join('');
+  }catch(e){list.innerHTML='<div class="empty-state" style="padding:32px;text-align:center;"><p>فشل التحميل: '+e.message+'</p></div>';}
+}
+
+// ============ INIT ============
+document.addEventListener('DOMContentLoaded',function(){loadBranches();});
+</script>
+<script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+</body>
+</html>

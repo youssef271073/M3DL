@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - إدارة العضلات</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <link rel="stylesheet" href="css/owner-muscles.css">
+</head>
+<body class="owner-page" data-m3dl-page="owner-muscles">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <!-- Page Header -->
+    <section class="muscle-page-header">
+      <h1>إدارة العضلات</h1>
+      <button class="owner-main-btn" onclick="openMuscleModal()">
+        إضافة عضلة
+      </button>
+    </section>
+
+    <!-- Muscle Carousel -->
+    <section class="muscle-carousel-container">
+      <div class="muscle-carousel" id="muscleCarousel">
+        <div class="muscle-slide active" data-muscle="chest" onclick="selectMuscle(this)">
+          <div class="muscle-slide-bg">
+            <span class="img-placeholder">chest-muscle.jpg</span>
+          </div>
+          <div class="muscle-slide-overlay">
+            <div class="muscle-slide-name-en">Chest</div>
+            <div class="muscle-slide-name-ar">الصدر</div>
+          </div>
+        </div>
+        <div class="muscle-slide" data-muscle="back" onclick="selectMuscle(this)">
+          <div class="muscle-slide-bg">
+            <span class="img-placeholder">back-muscle.jpg</span>
+          </div>
+          <div class="muscle-slide-overlay">
+            <div class="muscle-slide-name-en">Back</div>
+            <div class="muscle-slide-name-ar">الظهر</div>
+          </div>
+        </div>
+        <div class="muscle-slide" data-muscle="shoulders" onclick="selectMuscle(this)">
+          <div class="muscle-slide-bg">
+            <span class="img-placeholder">shoulders-muscle.jpg</span>
+          </div>
+          <div class="muscle-slide-overlay">
+            <div class="muscle-slide-name-en">Shoulders</div>
+            <div class="muscle-slide-name-ar">الأكتاف</div>
+          </div>
+        </div>
+        <div class="muscle-slide" data-muscle="arms" onclick="selectMuscle(this)">
+          <div class="muscle-slide-bg">
+            <span class="img-placeholder">arms-muscle.jpg</span>
+          </div>
+          <div class="muscle-slide-overlay">
+            <div class="muscle-slide-name-en">Arms</div>
+            <div class="muscle-slide-name-ar">الذراعين</div>
+          </div>
+        </div>
+        <div class="muscle-slide" data-muscle="abs" onclick="selectMuscle(this)">
+          <div class="muscle-slide-bg">
+            <span class="img-placeholder">abs-muscle.jpg</span>
+          </div>
+          <div class="muscle-slide-overlay">
+            <div class="muscle-slide-name-en">Abs</div>
+            <div class="muscle-slide-name-ar">البطن</div>
+          </div>
+        </div>
+        <div class="muscle-slide" data-muscle="legs" onclick="selectMuscle(this)">
+          <div class="muscle-slide-bg">
+            <span class="img-placeholder">legs-muscle.jpg</span>
+          </div>
+          <div class="muscle-slide-overlay">
+            <div class="muscle-slide-name-en">Legs</div>
+            <div class="muscle-slide-name-ar">الأرجل</div>
+          </div>
+        </div>
+      </div>
+      <div class="muscle-carousel-nav">
+        <button class="muscle-carousel-arrow" onclick="scrollCarousel(-1)"><img src="svg/back-button.png" alt="Previous" style="width:16px;height:16px;vertical-align:middle;" /></button>
+        <button class="muscle-carousel-dot active" onclick="goToSlide(0)"></button>
+        <button class="muscle-carousel-dot" onclick="goToSlide(1)"></button>
+        <button class="muscle-carousel-dot" onclick="goToSlide(2)"></button>
+        <button class="muscle-carousel-dot" onclick="goToSlide(3)"></button>
+        <button class="muscle-carousel-dot" onclick="goToSlide(4)"></button>
+        <button class="muscle-carousel-dot" onclick="goToSlide(5)"></button>
+        <button class="muscle-carousel-arrow" onclick="scrollCarousel(1)">→</button>
+      </div>
+    </section>
+
+    <!-- Muscle Detail Section -->
+    <section class="muscle-detail-section" id="muscleDetail">
+      <div class="muscle-detail-header">
+        <div>
+          <div class="muscle-detail-title" id="detailTitle">الصدر</div>
+          <div class="muscle-detail-subtitle" id="detailSubtitle">CHEST</div>
+        </div>
+        <div class="muscle-detail-actions">
+          <button class="btn-edit" onclick="openMuscleModal()">تعديل</button>
+          <button class="btn-delete" onclick="showToast('سيتم الحذف عند التأكيد', 'warning')"><img src="svg/trash.png" alt="" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" />حذف</button>
+        </div>
+      </div>
+
+      <!-- Muscle Stats -->
+      <div class="muscle-stats-row">
+        <div class="muscle-stat-box">
+          <span class="stat-number" id="detailExercisesCount">--</span>
+          <span class="stat-label">تمارين</span>
+        </div>
+        <div class="muscle-stat-box">
+          <span class="stat-number" id="detailMachinesCount">--</span>
+          <span class="stat-label">أجهزة</span>
+        </div>
+        <div class="muscle-stat-box">
+          <span class="stat-number" id="detailTraineesCount">--</span>
+          <span class="stat-label">متدرب</span>
+        </div>
+        <div class="muscle-stat-box">
+          <span class="stat-number" id="detailCoachesCount">--</span>
+          <span class="stat-label">كوتشز</span>
+        </div>
+      </div>
+
+      <!-- Muscle Content (Thick large text - user will customize) -->
+      <div class="muscle-content" id="muscleContent">
+        <div class="muscle-content-placeholder">
+          محتوى العضلة يظهر هنا<br>
+          خط تخين وكبير - سيتم تخصيصه حسب الحاجة
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FAB -->
+  <button class="add-muscle-btn" onclick="openMuscleModal()">+</button>
+
+  <!-- Muscle Modal -->
+  <div class="muscle-modal-overlay" id="muscleModal">
+    <div class="muscle-modal">
+      <div class="muscle-modal-header">
+        <h2>إضافة / تعديل عضلة</h2>
+        <button class="muscle-modal-close" onclick="closeMuscleModal()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
+      </div>
+      <div class="muscle-form">
+        <div class="muscle-form-group">
+          <label>الاسم بالعربي</label>
+          <input type="text" placeholder="مثال: الصدر" id="muscleNameAr">
+        </div>
+        <div class="muscle-form-group">
+          <label>الاسم بالإنجليزي</label>
+          <input type="text" placeholder="مثال: Chest" id="muscleNameEn">
+        </div>
+        <div class="muscle-form-group">
+          <label>صورة العضلة</label>
+          <input type="file" accept="image/*" id="muscleImage">
+        </div>
+        <div class="muscle-form-group">
+          <label>وصف العضلة</label>
+          <textarea placeholder="وصف تفصيلي للعضلة..." id="muscleDesc"></textarea>
+        </div>
+        <div class="muscle-form-actions">
+          <button class="btn-cancel" onclick="closeMuscleModal()">إلغاء</button>
+          <button class="btn-save" onclick="saveMuscle()">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <script>
+    // Load muscle stats from API
+    async function loadMuscleStats() {
+      try {
+        if (window.M3DLAPI) {
+          const muscles = await M3DLAPI.fetch('/muscles');
+          const exercises = await M3DLAPI.fetch('/exercises');
+          if (muscles && muscles.length) {
+            document.getElementById('detailExercisesCount').textContent = exercises ? exercises.length : 0;
+            document.getElementById('detailMachinesCount').textContent = muscles.length;
+          }
+        }
+      } catch (e) {
+        // Stats will show "--" if API unavailable
+      }
+    }
+    loadMuscleStats();
+
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    // Carousel
+    var currentSlide = 0;
+    var carousel = document.getElementById('muscleCarousel');
+    var slides = document.querySelectorAll('.muscle-slide');
+    var dots = document.querySelectorAll('.muscle-carousel-dot');
+
+    function scrollCarousel(direction) {
+      currentSlide += direction;
+      if (currentSlide < 0) currentSlide = 0;
+      if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+      goToSlide(currentSlide);
+    }
+
+    function goToSlide(index) {
+      currentSlide = index;
+      var slideWidth = slides[0].offsetWidth + 16; // gap
+      carousel.scrollTo({ left: currentSlide * slideWidth, behavior: 'smooth' });
+
+      dots.forEach(function(d, i) { d.classList.toggle('active', i === currentSlide); });
+      slides.forEach(function(s, i) { s.classList.toggle('active', i === currentSlide); });
+    }
+
+    function selectMuscle(element) {
+      var muscle = element.getAttribute('data-muscle');
+      var nameAr = element.querySelector('.muscle-slide-name-ar').textContent;
+      var nameEn = element.querySelector('.muscle-slide-name-en').textContent;
+
+      document.getElementById('detailTitle').textContent = nameAr;
+      document.getElementById('detailSubtitle').textContent = nameEn;
+
+      slides.forEach(function(s) { s.classList.remove('active'); });
+      element.classList.add('active');
+    }
+
+    // Modal
+    function openMuscleModal() {
+      document.getElementById('muscleModal').classList.add('show');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeMuscleModal() {
+      document.getElementById('muscleModal').classList.remove('show');
+      document.body.style.overflow = '';
+    }
+
+    function saveMuscle() {
+      var nameAr = document.getElementById('muscleNameAr').value;
+      var nameEn = document.getElementById('muscleNameEn').value;
+      if (nameAr && nameEn) {
+        showToast('تم حفظ العضلة: ' + nameAr, 'success');
+        closeMuscleModal();
+      } else {
+        showToast('يرجى إدخال جميع البيانات', 'warning');
+      }
+    }
+
+    // Close modal on overlay click
+    document.getElementById('muscleModal').addEventListener('click', function(e) {
+      if (e.target === this) closeMuscleModal();
+    });
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

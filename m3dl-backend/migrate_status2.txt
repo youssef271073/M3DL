@@ -1,0 +1,12 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+
+22 migrations found in prisma/migrations
+Following migration have not yet been applied:
+20260713000002_add_final_exercise_fields
+
+To apply migrations in development run prisma migrate dev.
+To apply migrations in production run prisma migrate deploy.

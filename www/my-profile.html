@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - حسابي</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    :root {
+      --surface: var(--panel);
+      --space-lg: 24px;
+      --space-md: 16px;
+      --space-sm: 12px;
+      --space-xs: 8px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition-base: var(--transition-normal);
+      --font-size-base: 16px;
+      --font-size-sm: 14px;
+      --font-size-xs: 12px;
+      --text-secondary: var(--muted);
+      --bg: #f8fafc;
+    }
+
+    body.dark-mode { --border-light: var(--border); }
+
+    .owner-page .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .profile-header-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+      margin-bottom: var(--space-lg);
+    }
+
+    .profile-avatar-section {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .profile-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #60a5fa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: white;
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .profile-avatar img.avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .avatar-edit-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      cursor: pointer;
+      color: white;
+      font-size: 1.2rem;
+    }
+
+    .profile-avatar:hover .avatar-edit-overlay { opacity: 1; }
+
+    .profile-info h2 { margin-bottom: 4px; }
+    .profile-info p { color: var(--muted); font-size: 0.9rem; }
+
+    .profile-buttons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .profile-btn-sm {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .profile-btn-sm:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: rgba(37,99,235,0.05);
+    }
+
+    .profile-btn-sm.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .profile-btn-sm.primary:hover {
+      opacity: 0.9;
+      color: white;
+    }
+
+    .profile-stats-row {
+      display: flex;
+      gap: var(--space-lg);
+      flex-wrap: wrap;
+    }
+
+    .profile-stat-item { text-align: center; min-width: 80px; }
+    .profile-stat-item .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--primary); display: block; }
+    .profile-stat-item .stat-label { font-size: 0.75rem; color: var(--muted); }
+
+    .account-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .settings-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+
+    .section-head h2 { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .settings-form { display: flex; flex-direction: column; gap: var(--space-md); }
+
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-group label { font-size: 14px; font-weight: 700; color: var(--text); }
+    .input-group input, .input-group select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: 0.2s;
+      height: 48px;
+      font-size: 15px;
+    }
+    .input-group input:focus, .input-group select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+    }
+    body.dark-mode .input-group input:focus { background: #1e293b; }
+
+    .toggle-list { display: flex; flex-direction: column; gap: 12px; }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-row span { font-size: 14px; color: var(--text); }
+    .toggle-row small { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+
+    .switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--border); border-radius: 99px; transition: 0.3s;
+    }
+    .slider:before {
+      content: ""; position: absolute; height: 20px; width: 20px;
+      left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(22px); }
+
+    .message-box {
+      padding: 12px 16px; border-radius: 12px; margin-top: 12px; display: none;
+    }
+    .message-box.show { display: block; }
+    .message-box.success { background: #d1fae5; color: #065f46; }
+    .message-box.error { background: #fee2e2; color: #991b1b; }
+    .message-box.info { background: #dbeafe; color: #1e40af; }
+
+    .save-btn {
+      padding: 14px 32px; background: var(--primary); color: white;
+      border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s; width: 100%;
+    }
+    .save-btn:hover { opacity: 0.9; }
+    .save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .danger-btn {
+      background: #ef4444; color: white; border: none;
+      border-radius: 12px; padding: 12px 24px; font-size: 14px;
+      font-weight: 700; cursor: pointer; transition: opacity 0.2s; width: 100%;
+    }
+    .danger-btn:hover { opacity: 0.9; }
+
+    .skeleton-loader {
+      display: inline-block; background: var(--border); border-radius: 4px;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+    /* Quick Actions */
+    .quick-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .quick-action-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: var(--space-md);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .quick-action-card:hover {
+      border-color: var(--primary);
+      background: rgba(37,99,235,0.05);
+      transform: translateY(-2px);
+    }
+
+    .quick-action-card .qa-icon {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .quick-action-card .qa-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Stats mini grid */
+    .stats-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .stat-mini-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: var(--space-md);
+      text-align: center;
+    }
+
+    .stat-mini-card .stat-mini-value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+
+    .stat-mini-card .stat-mini-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* Select for preferences */
+    .pref-select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+      height: 44px;
+    }
+
+    @media (max-width: 768px) {
+      .profile-header-card { flex-direction: column; text-align: center; }
+      .profile-stats-row { justify-content: center; }
+      .account-grid { grid-template-columns: 1fr; }
+      .quick-actions-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    input[readonly] {
+      background: var(--border) !important;
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="owner">
+<script>
+  // Detect actual role from stored user data so navigation renders correctly
+  (function() {
+    try {
+      var stored = localStorage.getItem('m3dl_user') || sessionStorage.getItem('m3dl_user') || localStorage.getItem('user');
+      if (stored) {
+        var u = JSON.parse(stored);
+        if (u && u.role === 'super_owner') {
+          document.body.setAttribute('data-m3dl-page', 'super_owner');
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
+
+<main class="page-container">
+
+  <section class="page-header">
+    <h1>حسابي</h1>
+  </section>
+
+  <!-- Profile Header -->
+  <section class="profile-header-card">
+    <div class="profile-avatar-section">
+      <div class="profile-avatar" id="profileAvatar">
+        <span id="profileInitials">--</span>
+        <div class="avatar-edit-overlay" onclick="changeAvatar()"><img src="svg/camera.png" alt="camera" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+      </div>
+      <div class="profile-info">
+        <h2 id="profileName"><span class="skeleton-loader" style="width:180px;height:24px;"></span></h2>
+        <p id="profileEmail"><span class="skeleton-loader" style="width:220px;height:16px;"></span></p>
+        <p id="profileRoleBadge"><span class="badge orange-badge">Owner</span></p>
+        <div class="profile-buttons" id="profileHeaderActions">
+          <a class="profile-btn-sm primary" href="#" onclick="scrollToProfile(event)">تعديل الملف</a>
+          <a class="profile-btn-sm" href="#" onclick="scrollToPassword(event)">تغيير كلمة المرور</a>
+          <a class="profile-btn-sm" href="#" onclick="changeAvatar()">رفع صورة</a>
+          <a class="profile-btn-sm" href="#" onclick="removePhoto(event)">إزالة الصورة</a>
+        </div>
+      </div>
+    </div>
+    <div class="profile-stats-row" id="profileStats">
+      <div class="profile-stat-item"><span class="stat-value" id="statGyms"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-label">صالات</span></div>
+      <div class="profile-stat-item"><span class="stat-value" id="statCoaches"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-label">كوتشز</span></div>
+      <div class="profile-stat-item"><span class="stat-value" id="statTrainees"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-label">متدربين</span></div>
+    </div>
+  </section>
+
+  <!-- Account Grid -->
+  <div class="account-grid">
+
+    <!-- Section 1: Profile -->
+    <section class="settings-panel" id="profileSection">
+      <div class="section-head"><h2><img src="svg/notes.png" alt="notes" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الملف الشخصي</h2></div>
+      <form class="settings-form" id="profileForm" onsubmit="saveProfile(event)">
+        <div class="input-group">
+          <label>الاسم الكامل</label>
+          <input type="text" id="profileNameInput" placeholder="الاسم" required />
+        </div>
+        <div class="input-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="profileEmailInput" readonly />
+        </div>
+        <div class="input-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="profilePhoneInput" placeholder="01xxxxxxxxx" />
+        </div>
+        <div class="input-group">
+          <label>الدور</label>
+          <input type="text" id="profileRoleInput" readonly />
+        </div>
+        <div class="input-group" id="gymNameGroup" style="display:none;">
+          <label>اسم الجيم</label>
+          <input type="text" id="profileGymNameInput" readonly />
+        </div>
+        <div class="input-group">
+          <label>عدد الجيمات</label>
+          <input type="text" id="profileGymsCountInput" readonly />
+        </div>
+        <div class="input-group">
+          <label>تاريخ إنشاء الحساب</label>
+          <input type="text" id="profileCreatedAtInput" readonly />
+        </div>
+        <div class="input-group">
+          <label>آخر تسجيل دخول</label>
+          <input type="text" id="profileLastLoginInput" readonly />
+        </div>
+        <div class="input-group">
+          <label>حالة التحقق</label>
+          <input type="text" id="profileVerificationInput" readonly />
+        </div>
+        <button type="submit" class="save-btn" id="saveProfileBtn"><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حفظ البيانات</button>
+        <div id="profileMessage" class="message-box"></div>
+      </form>
+    </section>
+
+    <!-- Section 2: Account Security -->
+    <section class="settings-panel">
+      <div class="section-head"><h2><img src="svg/locked.png" alt="locked" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أمان الحساب</h2></div>
+      <div class="toggle-list">
+        <div class="toggle-row">
+          <div><span>التحقق من البريد الإلكتروني</span><small id="emailVerificationStatus">--</small></div>
+          <span class="badge" id="emailVerificationBadge">--</span>
+        </div>
+        <div class="toggle-row">
+          <div><span>المصادقة الثنائية</span><small>قريباً</small></div>
+          <span class="badge badge-gray">قريباً</span>
+        </div>
+        <div class="toggle-row">
+          <div><span>الجلسات النشطة</span><small id="activeSessionsText">--</small></div>
+          <span class="badge badge-blue" id="activeSessionsBadge">--</span>
+        </div>
+        <div class="toggle-row">
+          <div><span>أجهزة تسجيل الدخول الأخيرة</span><small id="recentDevicesText">--</small></div>
+          <span class="badge badge-gray" id="recentDevicesBadge">--</span>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+        <button class="save-btn" onclick="logoutAllDevices()"><img src="svg/logout.png" alt="logout" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تسجيل الخروج من جميع الأجهزة</button>
+        <button class="save-btn" style="background:var(--text-secondary);" onclick="scrollToPassword()"><img src="svg/locked.png" alt="locked" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تغيير كلمة المرور</button>
+      </div>
+    </section>
+
+    <!-- Section 3: Personal Statistics -->
+    <section class="settings-panel">
+      <div class="section-head"><h2><img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الإحصائيات الشخصية</h2></div>
+      <div class="stats-mini-grid" id="personalStatsGrid">
+        <div class="stat-mini-card"><span class="stat-mini-value" id="statTotalGyms"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-mini-label">إجمالي الجيمات</span></div>
+        <div class="stat-mini-card"><span class="stat-mini-value" id="statTotalCoaches"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-mini-label">إجمالي الكوتشز</span></div>
+        <div class="stat-mini-card"><span class="stat-mini-value" id="statTotalTrainees"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-mini-label">إجمالي المتدربين</span></div>
+        <div class="stat-mini-card"><span class="stat-mini-value" id="statRevenue"><span class="skeleton-loader" style="width:50px;"></span></span><span class="stat-mini-label" id="statRevenueLabel">إيراد الشهر</span></div>
+        <div class="stat-mini-card"><span class="stat-mini-value" id="statMemberships"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-mini-label" id="statMembershipsLabel">اشتراكات نشطة</span></div>
+        <div class="stat-mini-card" id="statOwnersCard" style="display:none;"><span class="stat-mini-value" id="statOwners"><span class="skeleton-loader" style="width:30px;"></span></span><span class="stat-mini-label">إجمالي الملاك</span></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Quick Actions -->
+    <section class="settings-panel">
+      <div class="section-head"><h2><img src="svg/setting.png" alt="setting" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> إجراءات سريعة</h2></div>
+      <div class="quick-actions-grid">
+        <a class="quick-action-card" href="#" onclick="scrollToProfile(event)"><span class="qa-icon">✏️</span><span class="qa-label">تعديل الملف</span></a>
+        <a class="quick-action-card" href="notifications.html"><span class="qa-icon">🔔</span><span class="qa-label">الإشعارات</span></a>
+        <a class="quick-action-card" href="#" onclick="scrollToPreferences(event)"><span class="qa-icon">🌐</span><span class="qa-label">اللغة</span></a>
+        <a class="quick-action-card" href="#" onclick="toggleTheme()"><span class="qa-icon">🎨</span><span class="qa-label">المظهر</span></a>
+        <a class="quick-action-card" href="#" onclick="scrollToPrivacy(event)"><span class="qa-icon">🔒</span><span class="qa-label">الخصوصية</span></a>
+        <a class="quick-action-card" href="#" onclick="showSupport()"><span class="qa-icon">💬</span><span class="qa-label">الدعم</span></a>
+        <a class="quick-action-card" href="landing.html"><span class="qa-icon">ℹ️</span><span class="qa-label">عن معضل</span></a>
+      </div>
+    </section>
+
+    <!-- Section 5: Notifications -->
+    <section class="settings-panel">
+      <div class="section-head"><h2><img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الإشعارات</h2></div>
+      <div class="toggle-list">
+        <div class="toggle-row">
+          <div><span>إشعارات البريد الإلكتروني</span><small>التقارير والتحديثات</small></div>
+          <label class="switch"><input type="checkbox" id="notifEmail" checked onclick="saveSetting('email', this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><span>إشعارات الدفع</span><small>عند استلام مدفوعات جديدة</small></div>
+          <label class="switch"><input type="checkbox" id="notifPush" checked onclick="saveSetting('push', this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><span>تنبيهات مالية</span><small>عند حدوث معاملات مالية</small></div>
+          <label class="switch"><input type="checkbox" id="notifFinancial" checked onclick="saveSetting('financial', this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><span>تنبيهات اشتراكات جديدة</span><small>عند تسجيل متدرب جديد</small></div>
+          <label class="switch"><input type="checkbox" id="notifMembership" checked onclick="saveSetting('membership', this.checked)" /><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><span>تنبيهات الكوتشز</span><small>عند إضافة كوتش جديد</small></div>
+          <label class="switch"><input type="checkbox" id="notifCoach" checked onclick="saveSetting('coach', this.checked)" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Preferences -->
+    <section class="settings-panel" id="preferencesSection">
+      <div class="section-head"><h2><img src="svg/setting.png" alt="setting" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التفضيلات</h2></div>
+      <div class="settings-form">
+        <div class="input-group">
+          <label>اللغة</label>
+          <select class="pref-select" id="prefLanguage" onchange="savePreference('language', this.value)">
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>صيغة الوقت</label>
+          <select class="pref-select" id="prefTimeFormat" onchange="savePreference('timeFormat', this.value)">
+            <option value="12h">12 ساعة</option>
+            <option value="24h">24 ساعة</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>صيغة التاريخ</label>
+          <select class="pref-select" id="prefDateFormat" onchange="savePreference('dateFormat', this.value)">
+            <option value="dd/mm/yyyy">يوم/شهر/سنة</option>
+            <option value="mm/dd/yyyy">شهر/يوم/سنة</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>العملة</label>
+          <select class="pref-select" id="prefCurrency" onchange="savePreference('currency', this.value)">
+            <option value="EGP">جنيه مصري (EGP)</option>
+            <option value="USD">دولار أمريكي (USD)</option>
+            <option value="SAR">ريال سعودي (SAR)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>المظهر</label>
+          <select class="pref-select" id="prefTheme" onchange="savePreference('theme', this.value)">
+            <option value="light">فاتح</option>
+            <option value="dark">داكن</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Account -->
+    <section class="settings-panel" id="privacySection">
+      <div class="section-head"><h2><img src="svg/my-account.png" alt="my-account" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الحساب</h2></div>
+      <div class="settings-form">
+        <button class="save-btn" onclick="exportMyData()"><img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تصدير بياناتي</button>
+        <button class="save-btn" onclick="downloadReports()"><img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحميل التقارير</button>
+        <button class="save-btn" style="background:var(--text-secondary);" onclick="logout()"><img src="svg/logout.png" alt="logout" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تسجيل الخروج</button>
+      </div>
+    </section>
+
+    <!-- Danger Zone -->
+    <section class="settings-panel" style="border-color: var(--danger);">
+      <div class="section-head"><h2 style="color:var(--danger);"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> منطقة الخطر</h2></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">حذف الحساب نهائياً. لا يمكن التراجع عن هذا الإجراء.</p>
+      <button class="danger-btn" onclick="deleteAccount()"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حذف الحساب</button>
+    </section>
+
+    <!-- Change Password -->
+    <section class="settings-panel" id="passwordSection">
+      <div class="section-head"><h2><img src="svg/locked.png" alt="locked" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تغيير كلمة المرور</h2></div>
+      <form class="settings-form" id="passwordForm" onsubmit="changePassword(event)">
+        <div class="input-group">
+          <label>كلمة المرور الحالية</label>
+          <input type="password" id="currentPassword" placeholder="********" required />
+        </div>
+        <div class="input-group">
+          <label>كلمة المرور الجديدة</label>
+          <input type="password" id="newPassword" placeholder="٦ أحرف أو أكثر" minlength="6" required />
+        </div>
+        <div class="input-group">
+          <label>تأكيد كلمة المرور</label>
+          <input type="password" id="confirmPassword" placeholder="أعد كتابة كلمة المرور" required />
+        </div>
+        <button type="submit" class="save-btn" id="changePwdBtn"><img src="svg/locked.png" alt="locked" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحديث كلمة المرور</button>
+        <div id="passwordMessage" class="message-box"></div>
+      </form>
+    </section>
+
+  </div>
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+  function getToken() {
+    return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+  }
+
+  async function apiGet(endpoint) {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    return body.data !== undefined ? body.data : body;
+  }
+
+  async function apiPut(endpoint, data) {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    return body.data !== undefined ? body.data : body;
+  }
+
+  async function apiPost(endpoint, data) {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    return body.data !== undefined ? body.data : body;
+  }
+
+  async function apiDelete(endpoint, data) {
+    const token = getToken();
+    const res = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const body = await res.json();
+    return body.data !== undefined ? body.data : body;
+  }
+
+  function showMessage(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'message-box show ' + type;
+    setTimeout(() => { el.className = 'message-box'; }, 4000);
+  }
+
+  function hideMessages() {
+    document.querySelectorAll('.message-box').forEach(m => { m.textContent = ''; m.className = 'message-box'; });
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '--';
+    return new Date(dateStr).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function formatDateTime(dateStr) {
+    if (!dateStr) return '--';
+    return new Date(dateStr).toLocaleString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatMoney(amount) {
+    if (amount === undefined || amount === null) return 'EGP 0';
+    return 'EGP ' + Number(amount).toLocaleString('ar-EG');
+  }
+
+  // Load profile
+  async function loadProfile() {
+    try {
+      const profile = await apiGet('/auth/profile');
+      const user = profile.user || {};
+      const stats = profile.stats || {};
+      const security = profile.security || {};
+      const gyms = profile.gyms || [];
+
+      // Basic info
+      document.getElementById('profileName').textContent = user.name || '--';
+      document.getElementById('profileEmail').textContent = user.email || '';
+      document.getElementById('profileInitials').textContent = (user.name || 'م')[0];
+
+      // Avatar
+      if (user.avatarUrl) {
+        const avatarEl = document.getElementById('profileAvatar');
+        avatarEl.innerHTML = '<img src="' + user.avatarUrl + '" alt="avatar" class="avatar-img" onerror="this.style.display=\'none\'" />' +
+          '<div class="avatar-edit-overlay" onclick="changeAvatar()"><img src="svg/camera.png" alt="camera" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>';
+      }
+
+      // Role badge
+      const roleBadge = document.getElementById('profileRoleBadge');
+      if (user.role === 'super_owner') {
+        roleBadge.innerHTML = '<span class="badge orange-badge"><img src="svg/super-owner.png" alt="super-owner" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Super Owner</span>';
+      } else {
+        roleBadge.innerHTML = '<span class="badge orange-badge"><img src="svg/gym.png" alt="gym" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Owner</span>';
+      }
+
+      // Form fields
+      document.getElementById('profileNameInput').value = user.name || '';
+      document.getElementById('profileEmailInput').value = user.email || '';
+      document.getElementById('profilePhoneInput').value = user.phone || '';
+      document.getElementById('profileRoleInput').value = user.role === 'super_owner' ? 'Super Owner' : 'Owner';
+      document.getElementById('profileCreatedAtInput').value = formatDate(user.createdAt);
+      document.getElementById('profileLastLoginInput').value = formatDateTime(user.lastLoginAt);
+      document.getElementById('profileVerificationInput').value = user.isEmailVerified ? '✓ تم التحقق' : 'لم يتم التحقق';
+
+      // Role-specific fields
+      const gymNameGroup = document.getElementById('gymNameGroup');
+      if (user.role === 'owner') {
+        gymNameGroup.style.display = 'flex';
+        document.getElementById('profileGymNameInput').value = gyms[0]?.name || '--';
+        document.getElementById('profileGymsCountInput').value = gyms.length || '--';
+      } else {
+        gymNameGroup.style.display = 'none';
+        document.getElementById('profileGymsCountInput').value = gyms.length || '--';
+      }
+
+      // Header stats
+      document.getElementById('statGyms').textContent = (stats.totalGyms || stats.totalGyms === 0) ? stats.totalGyms : '--';
+      document.getElementById('statCoaches').textContent = (stats.totalCoaches || stats.totalCoaches === 0) ? stats.totalCoaches : '--';
+      document.getElementById('statTrainees').textContent = (stats.totalTrainees || stats.totalTrainees === 0) ? stats.totalTrainees : '--';
+
+      // Personal statistics
+      document.getElementById('statTotalGyms').textContent = stats.totalGyms || 0;
+      document.getElementById('statTotalCoaches').textContent = stats.totalCoaches || 0;
+      document.getElementById('statTotalTrainees').textContent = stats.totalTrainees || 0;
+
+      if (user.role === 'owner') {
+        document.getElementById('statRevenue').textContent = formatMoney(stats.revenueThisMonth);
+        document.getElementById('statRevenueLabel').textContent = 'إيراد الشهر';
+        document.getElementById('statMemberships').textContent = stats.activeMemberships || 0;
+        document.getElementById('statMembershipsLabel').textContent = 'اشتراكات نشطة';
+        document.getElementById('statOwnersCard').style.display = 'none';
+      } else {
+        document.getElementById('statRevenue').textContent = formatMoney(stats.totalRevenue);
+        document.getElementById('statRevenueLabel').textContent = 'إجمالي الإيراد';
+        document.getElementById('statMemberships').textContent = stats.activePlatformUsers || 0;
+        document.getElementById('statMembershipsLabel').textContent = 'مستخدمي المنصة النشطين';
+        document.getElementById('statOwnersCard').style.display = 'block';
+        document.getElementById('statOwners').textContent = stats.totalOwners || 0;
+      }
+
+      // Security
+      const emailVerified = security.emailVerified !== undefined ? security.emailVerified : user.isEmailVerified;
+      document.getElementById('emailVerificationStatus').textContent = emailVerified ? 'تم التحقق من البريد' : 'لم يتم التحقق';
+      document.getElementById('emailVerificationBadge').textContent = emailVerified ? '✓ مفعل' : 'غير مفعل';
+      document.getElementById('emailVerificationBadge').className = 'badge ' + (emailVerified ? 'badge-success' : 'badge-danger');
+      document.getElementById('activeSessionsText').textContent = (security.activeSessions || 0) + ' جلسة نشطة';
+      document.getElementById('activeSessionsBadge').textContent = security.activeSessions || 0;
+      document.getElementById('recentDevicesText').textContent = (security.recentLogins || []).length + ' أجهزة حديثة';
+      document.getElementById('recentDevicesBadge').textContent = (security.recentLogins || []).length || 0;
+
+      // Load notification settings from localStorage
+      loadSettings();
+      // Load preferences
+      loadPreferences();
+    } catch (err) {
+      console.error('Failed to load profile:', err);
+    }
+  }
+
+  // Save profile
+  window.saveProfile = async function(e) {
+    e.preventDefault();
+    hideMessages();
+    const btn = document.getElementById('saveProfileBtn');
+    btn.disabled = true;
+    btn.textContent = '...جاري الحفظ';
+
+    try {
+      await apiPut('/auth/profile', {
+        name: document.getElementById('profileNameInput').value.trim(),
+        phone: document.getElementById('profilePhoneInput').value.trim(),
+      });
+      showMessage('profileMessage', '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم حفظ البيانات', 'success');
+      loadProfile();
+    } catch (err) {
+      showMessage('profileMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل الحفظ'), 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '<img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> حفظ البيانات';
+    }
+  };
+
+  // Change password
+  window.changePassword = async function(e) {
+    e.preventDefault();
+    hideMessages();
+    const current = document.getElementById('currentPassword').value;
+    const newPwd = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+
+    if (!current || !newPwd || !confirm) {
+      showMessage('passwordMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> يرجى ملء كل الحقول', 'error');
+      return;
+    }
+    if (newPwd !== confirm) {
+      showMessage('passwordMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> كلمة المرور غير متطابقة', 'error');
+      return;
+    }
+    if (newPwd.length < 6) {
+      showMessage('passwordMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> كلمة المرور يجب أن تكون ٦ أحرف على الأقل', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('changePwdBtn');
+    btn.disabled = true;
+    btn.textContent = '...جاري التحديث';
+
+    try {
+      await apiPut('/auth/profile', { currentPassword: current, password: newPwd });
+      showMessage('passwordMessage', '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تحديث كلمة المرور', 'success');
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+    } catch (err) {
+      showMessage('passwordMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل التحديث'), 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '<img src="svg/locked.png" alt="locked" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحديث كلمة المرور';
+    }
+  };
+
+  // Avatar upload via backend
+  window.changeAvatar = function() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('avatar', file);
+      try {
+        const token = getToken();
+        const res = await fetch(`${API_BASE}/upload/avatar`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        });
+        const data = await res.json();
+        if (data.success) {
+          showMessage('profileMessage', '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تغيير الصورة', 'success');
+          loadProfile();
+        } else {
+          showMessage('profileMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (data.message || 'فشل تغيير الصورة'), 'error');
+        }
+      } catch (err) {
+        showMessage('profileMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل تغيير الصورة'), 'error');
+      }
+    };
+    input.click();
+  };
+
+  // Remove photo
+  window.removePhoto = function(e) {
+    if (e) e.preventDefault();
+    if (!confirm('إزالة صورة الملف الشخصي؟')) return;
+    // Set avatarUrl to null via profile update
+    apiPut('/auth/profile', { avatarUrl: null })
+      .then(() => {
+        showMessage('profileMessage', '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تمت إزالة الصورة', 'success');
+        location.reload();
+      })
+      .catch((err) => {
+        showMessage('profileMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل إزالة الصورة'), 'error');
+      });
+  };
+
+  // Save notification setting (localStorage for now)
+  window.saveSetting = function(key, value) {
+    const settings = JSON.parse(localStorage.getItem('m3dl_notif_settings') || '{}');
+    settings[key] = value;
+    localStorage.setItem('m3dl_notif_settings', JSON.stringify(settings));
+    // Sync to backend if possible
+    apiPut('/auth/profile', { [key]: value }).catch(() => {});
+  };
+
+  function loadSettings() {
+    const settings = JSON.parse(localStorage.getItem('m3dl_notif_settings') || '{}');
+    if (settings.email !== undefined) document.getElementById('notifEmail').checked = !!settings.email;
+    if (settings.push !== undefined) document.getElementById('notifPush').checked = !!settings.push;
+    if (settings.financial !== undefined) document.getElementById('notifFinancial').checked = !!settings.financial;
+    if (settings.membership !== undefined) document.getElementById('notifMembership').checked = !!settings.membership;
+    if (settings.coach !== undefined) document.getElementById('notifCoach').checked = !!settings.coach;
+  }
+
+  // Preferences
+  window.savePreference = function(key, value) {
+    const prefs = JSON.parse(localStorage.getItem('m3dl_preferences') || '{}');
+    prefs[key] = value;
+    localStorage.setItem('m3dl_preferences', JSON.stringify(prefs));
+    if (key === 'theme' && typeof window.toggleTheme === 'function') {
+      const isDark = value === 'dark';
+      const currentlyDark = document.body.classList.contains('dark-mode');
+      if (isDark !== currentlyDark) window.toggleTheme();
+    }
+    // Sync to backend if possible
+    apiPut('/auth/profile', { [key]: value }).catch(() => {});
+  };
+
+  function loadPreferences() {
+    const prefs = JSON.parse(localStorage.getItem('m3dl_preferences') || '{}');
+    if (prefs.language) document.getElementById('prefLanguage').value = prefs.language;
+    if (prefs.timeFormat) document.getElementById('prefTimeFormat').value = prefs.timeFormat;
+    if (prefs.dateFormat) document.getElementById('prefDateFormat').value = prefs.dateFormat;
+    if (prefs.currency) document.getElementById('prefCurrency').value = prefs.currency;
+    if (prefs.theme) document.getElementById('prefTheme').value = prefs.theme;
+  }
+
+  // Logout all devices
+  window.logoutAllDevices = async function() {
+    if (!confirm('تسجيل الخروج من جميع الأجهزة؟')) return;
+    try {
+      await apiPost('/auth/logout-all');
+      localStorage.removeItem('token');
+      localStorage.removeItem('m3dl_access_token');
+      localStorage.removeItem('m3dl_user');
+      localStorage.removeItem('user');
+      sessionStorage.clear();
+      window.location.href = 'login-owner.html';
+    } catch (err) {
+      showMessage('profileMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل تسجيل الخروج'), 'error');
+    }
+  };
+
+  // Logout
+  window.logout = function() {
+    if (!confirm('تسجيل الخروج من هذا الجهاز؟')) return;
+    localStorage.removeItem('token');
+    localStorage.removeItem('m3dl_access_token');
+    localStorage.removeItem('m3dl_user');
+    localStorage.removeItem('user');
+    sessionStorage.clear();
+    window.location.href = 'login-owner.html';
+  };
+
+  // Delete account
+  window.deleteAccount = async function() {
+    const confirmed = confirm('⚠️ تحذير: سيتم حذف حسابك نهائياً مع كل البيانات المرتبطة به. لا يمكن التراجع عن هذا الإجراء.\n\nهل أنت متأكد؟');
+    if (!confirmed) return;
+
+    const confirmed2 = prompt('اكتب "حذف" لتأكيد حذف الحساب نهائياً:');
+    if (confirmed2 !== 'حذف' && confirmed2 !== 'delete') {
+      showMessage('profileMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم إلغاء الحذف', 'info');
+      return;
+    }
+
+    try {
+      await apiDelete('/auth/profile', { confirm: true });
+      localStorage.removeItem('token');
+      localStorage.removeItem('m3dl_access_token');
+      localStorage.removeItem('m3dl_user');
+      localStorage.removeItem('user');
+      sessionStorage.clear();
+      window.location.href = 'index.html';
+    } catch (err) {
+      showMessage('profileMessage', '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (err.message || 'فشل حذف الحساب'), 'error');
+    }
+  };
+
+  // Export my data
+  window.exportMyData = function() {
+    // Build CSV from loaded profile data
+    const csvContent = 'data:text/csv;charset=utf-8,\ufeff' +
+      'Field,Value\n' +
+      'Name,' + (document.getElementById('profileNameInput').value || '') + '\n' +
+      'Email,' + (document.getElementById('profileEmailInput').value || '') + '\n' +
+      'Phone,' + (document.getElementById('profilePhoneInput').value || '') + '\n' +
+      'Role,' + (document.getElementById('profileRoleInput').value || '') + '\n' +
+      'Account Created,' + (document.getElementById('profileCreatedAtInput').value || '') + '\n' +
+      'Last Login,' + (document.getElementById('profileLastLoginInput').value || '') + '\n' +
+      'Verification,' + (document.getElementById('profileVerificationInput').value || '') + '\n' +
+      'Gyms,' + (document.getElementById('statGyms').textContent || '0') + '\n' +
+      'Coaches,' + (document.getElementById('statCoaches').textContent || '0') + '\n' +
+      'Trainees,' + (document.getElementById('statTrainees').textContent || '0');
+
+    const link = document.createElement('a');
+    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute('download', 'm3dl_my_data_' + new Date().toISOString().split('T')[0] + '.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showMessage('profileMessage', '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تصدير بياناتك', 'success');
+  };
+
+  // Download reports
+  window.downloadReports = function() {
+    const role = document.getElementById('profileRoleInput').value;
+    const reportsUrl = role === 'Super Owner' ? 'super-owner-analytics.html' : 'owner-charts.html';
+    window.location.href = reportsUrl;
+  };
+
+  // Support
+  window.showSupport = function() {
+    const supportMessages = [
+      { role: 'owner', href: 'owner-chat.html' },
+      { role: 'super_owner', href: 'owner-chat.html' }
+    ];
+    const role = document.body.getAttribute('data-m3dl-page');
+    window.location.href = 'owner-chat.html';
+  };
+
+  // Scroll helpers
+  window.scrollToProfile = function(e) {
+    if (e) e.preventDefault();
+    document.getElementById('profileSection').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  window.scrollToPassword = function(e) {
+    if (e) e.preventDefault();
+    document.getElementById('passwordSection').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => document.getElementById('currentPassword').focus(), 500);
+  };
+
+  window.scrollToPreferences = function(e) {
+    if (e) e.preventDefault();
+    document.getElementById('preferencesSection').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  window.scrollToPrivacy = function(e) {
+    if (e) e.preventDefault();
+    document.getElementById('privacySection').scrollIntoView({ behavior: 'smooth' });
+  };
+
+  // Init
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!getToken()) { window.location.href = 'login-owner.html'; return; }
+    loadProfile();
+  });
+</script>
+<script src="js/navigation.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - التطور حسب العضلة</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="trainee-style.css">
+</head>
+<body data-m3dl-page="trainee-progress-muscles">
+
+<main class="page-container">
+
+  <section class="hero-section">
+    <div>
+      <h1>التطور حسب العضلة</h1>
+      <p>تابع تطور كل عضلة بناءً على سجلات تمارينك الفعلية.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-head">
+      <h2>عضلاتك</h2>
+      <span class="badge badge-purple" id="muscleCountBadge">0</span>
+    </div>
+
+    <div class="muscles-grid" id="musclesGrid">
+      <div class="loading-skeleton" style="height: 260px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+const STATUS_MAP = {
+  'Progressing': { class: 'wmd-progressing', label: 'Progressing' },
+  'Needs Attention': { class: 'wmd-attention', label: 'Needs Attention' },
+  'Weak Development': { class: 'wmd-weak', label: 'Weak Development' },
+};
+
+async function fetchDevelopment() {
+  if (!window.M3DLAPI) return;
+  if (!M3DLAPI.requireAuth('trainee')) return;
+
+  try {
+    const data = await M3DLAPI.fetch('/muscles/development');
+    renderMuscles(data || []);
+  } catch (err) {
+    if (err && err.code === 'UPGRADE_REQUIRED') {
+      document.getElementById('musclesGrid').innerHTML = `
+        <div class="premium-upgrade-card">
+          <h3>ميزة البريميوم</h3>
+          <p>تتبع تطور العضلات متاح في الباقة المدفوعة.</p>
+          <button class="btn btn-gold" onclick="window.location.href='trainee-subscription.html'">ترقية للبريميوم</button>
+        </div>
+      `;
+    } else {
+      console.error('Network error', err);
+      document.getElementById('musclesGrid').innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><h3>تعذر تحميل البيانات</h3></div>';
+    }
+  }
+}
+
+function renderMuscles(muscles) {
+  const grid = document.getElementById('musclesGrid');
+  const badge = document.getElementById('muscleCountBadge');
+  grid.innerHTML = '';
+
+  if (muscles.length === 0) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><h3>لا توجد بيانات</h3><p>قم بتسجيل بعض التمارين أولاً</p></div>';
+    return;
+  }
+
+  if (badge) badge.textContent = muscles.length + ' Muscle';
+
+  muscles.forEach(function(item) {
+    var status = STATUS_MAP[item.status] || STATUS_MAP['Needs Attention'];
+    var card = document.createElement('div');
+    card.className = 'muscle-card';
+    card.onclick = function() {
+      window.location.href = 'trainee-progress-muscle.html?muscle=' + item.muscle.id;
+    };
+
+    card.innerHTML = 
+      '<div class="muscle-overlay">' +
+        '<div class="muscle-name-en">' + item.muscle.name + '</div>' +
+      '</div>' +
+      '<span class="wmd-badge ' + status.class + '">' + status.label + '</span>';
+
+    grid.appendChild(card);
+  });
+}
+
+fetchDevelopment();
+</script>
+<script src="js/navigation.js"></script>
+</body>
+</html>

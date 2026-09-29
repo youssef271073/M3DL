@@ -1,0 +1,219 @@
+{
+  "templates": [
+    {
+      "name": "Full Body 3x",
+      "description": "Full body split performed 3 days per week. Suitable for beginners and those with limited days.",
+      "requiredDays": 3,
+      "applicableGoals": ["general_fitness", "fat_loss", "muscle_gain"],
+      "applicableExperience": ["beginner", "intermediate"],
+      "priorityMuscleEligible": true,
+      "upperLowerSplit": "full_body",
+      "days": [
+        {
+          "dayNumber": 1,
+          "name": "Full Body A",
+          "focus": "Strength Focus",
+          "movementPatterns": ["Squat", "Horizontal Push", "Horizontal Pull", "Vertical Push", "Core"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 2,
+          "name": "Full Body B",
+          "focus": "Hypertrophy Focus",
+          "movementPatterns": ["Hip Hinge", "Vertical Push", "Vertical Pull", "Horizontal Push", "Isolation Arms"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 3,
+          "name": "Full Body C",
+          "focus": "Volume Focus",
+          "movementPatterns": ["Squat", "Horizontal Pull", "Vertical Push", "Isolation Shoulders", "Core", "Calves"],
+          "maxExercises": 6,
+          "minExercises": 4
+        }
+      ]
+    },
+    {
+      "name": "Upper/Lower 4x",
+      "description": "Upper/Lower split performed 4 days per week. Balanced volume for all muscle groups.",
+      "requiredDays": 4,
+      "applicableGoals": ["muscle_gain", "general_fitness"],
+      "applicableExperience": ["intermediate", "advanced"],
+      "priorityMuscleEligible": true,
+      "upperLowerSplit": "upper_lower",
+      "days": [
+        {
+          "dayNumber": 1,
+          "name": "Upper A",
+          "focus": "Horizontal Push/Pull",
+          "movementPatterns": ["Horizontal Push", "Horizontal Pull", "Vertical Push", "Vertical Pull", "Isolation Arms"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 2,
+          "name": "Lower A",
+          "focus": "Quad Focus",
+          "movementPatterns": ["Squat", "Hip Hinge", "Calves", "Core"],
+          "maxExercises": 5,
+          "minExercises": 3
+        },
+        {
+          "dayNumber": 3,
+          "name": "Upper B",
+          "focus": "Vertical Push/Pull",
+          "movementPatterns": ["Vertical Push", "Vertical Pull", "Incline Push", "Horizontal Pull", "Isolation Shoulders", "Isolation Arms"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 4,
+          "name": "Lower B",
+          "focus": "Hinge Focus",
+          "movementPatterns": ["Hip Hinge", "Squat", "Calves", "Core"],
+          "maxExercises": 5,
+          "minExercises": 3
+        }
+      ]
+    },
+    {
+      "name": "Push/Pull/Legs 5x",
+      "description": "PPL split performed 5 days per week. High volume for advanced trainees.",
+      "requiredDays": 5,
+      "applicableGoals": ["muscle_gain", "strength"],
+      "applicableExperience": ["advanced"],
+      "priorityMuscleEligible": true,
+      "upperLowerSplit": "ppl",
+      "days": [
+        {
+          "dayNumber": 1,
+          "name": "Push A",
+          "focus": "Horizontal Push Focus",
+          "movementPatterns": ["Horizontal Push", "Incline Push", "Vertical Push", "Isolation Arms", "Core"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 2,
+          "name": "Pull A",
+          "focus": "Horizontal Pull Focus",
+          "movementPatterns": ["Horizontal Pull", "Vertical Pull", "Isolation Shoulders", "Isolation Arms", "Core"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 3,
+          "name": "Legs A",
+          "focus": "Quad Focus",
+          "movementPatterns": ["Squat", "Hip Hinge", "Calves"],
+          "maxExercises": 5,
+          "minExercises": 3
+        },
+        {
+          "dayNumber": 4,
+          "name": "Push B",
+          "focus": "Vertical Push Focus",
+          "movementPatterns": ["Vertical Push", "Horizontal Push", "Incline Push", "Isolation Arms", "Core"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 5,
+          "name": "Pull B",
+          "focus": "Vertical Pull Focus",
+          "movementPatterns": ["Vertical Pull", "Horizontal Pull", "Isolation Shoulders", "Isolation Arms", "Core"],
+          "maxExercises": 6,
+          "minExercises": 4
+        }
+      ]
+    },
+    {
+      "name": "Push/Pull/Legs 6x",
+      "description": "PPL split performed 6 days per week. Maximum volume for advanced trainees.",
+      "requiredDays": 6,
+      "applicableGoals": ["muscle_gain", "strength"],
+      "applicableExperience": ["advanced"],
+      "priorityMuscleEligible": true,
+      "upperLowerSplit": "ppl",
+      "days": [
+        {
+          "dayNumber": 1,
+          "name": "Push A",
+          "focus": "Strength Push",
+          "movementPatterns": ["Horizontal Push", "Incline Push", "Vertical Push", "Isolation Arms"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 2,
+          "name": "Pull A",
+          "focus": "Strength Pull",
+          "movementPatterns": ["Horizontal Pull", "Vertical Pull", "Isolation Shoulders", "Isolation Arms"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 3,
+          "name": "Legs A",
+          "focus": "Strength Legs",
+          "movementPatterns": ["Squat", "Hip Hinge", "Calves", "Core"],
+          "maxExercises": 5,
+          "minExercises": 3
+        },
+        {
+          "dayNumber": 4,
+          "name": "Push B",
+          "focus": "Hypertrophy Push",
+          "movementPatterns": ["Vertical Push", "Horizontal Push", "Incline Push", "Isolation Arms", "Core"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 5,
+          "name": "Pull B",
+          "focus": "Hypertrophy Pull",
+          "movementPatterns": ["Vertical Pull", "Horizontal Pull", "Isolation Shoulders", "Isolation Arms", "Core"],
+          "maxExercises": 6,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 6,
+          "name": "Legs B",
+          "focus": "Hypertrophy Legs",
+          "movementPatterns": ["Hip Hinge", "Squat", "Calves", "Core"],
+          "maxExercises": 5,
+          "minExercises": 3
+        }
+      ]
+    },
+    {
+      "name": "Full Body 2x",
+      "description": "Minimal full body split for 2 days per week. Beginner-friendly maintenance option.",
+      "requiredDays": 2,
+      "applicableGoals": ["general_fitness", "fat_loss"],
+      "applicableExperience": ["beginner"],
+      "priorityMuscleEligible": false,
+      "upperLowerSplit": "full_body",
+      "days": [
+        {
+          "dayNumber": 1,
+          "name": "Full Body A",
+          "focus": "General Conditioning",
+          "movementPatterns": ["Squat", "Horizontal Push", "Horizontal Pull", "Core"],
+          "maxExercises": 5,
+          "minExercises": 4
+        },
+        {
+          "dayNumber": 2,
+          "name": "Full Body B",
+          "focus": "General Conditioning",
+          "movementPatterns": ["Hip Hinge", "Vertical Push", "Vertical Pull", "Core"],
+          "maxExercises": 5,
+          "minExercises": 4
+        }
+      ]
+    }
+  ]
+}

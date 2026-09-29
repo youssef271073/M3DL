@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="description" content="الإدارة المالية — تقارير الإيرادات والعمولات والاشتراكات">
+  <title>معضل - الإدارة المالية</title>
+
+  <!-- Base styles -->
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+
+  <!-- Financial page styles (migrated from m3dl-website Sprint 17.6.1) -->
+  <link rel="stylesheet" href="css/owner-financial.css">
+</head>
+<body class="owner-page" data-m3dl-page="owner-financial">
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Page Content -->
+  <main class="page-container">
+
+    <!-- Header -->
+    <section class="page-header">
+      <h1>الإدارة المالية</h1>
+      <a href="finance-form.html" class="btn btn-primary">
+        <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" />
+        إضافة حركة
+      </a>
+    </section>
+
+    <!-- Date Range Filter -->
+    <div class="of-date-range" id="ofDateRange">
+      <div class="of-date-presets">
+        <button class="of-date-btn active" data-range="thisMonth" onclick="setDateRange('thisMonth', this)">هذا الشهر</button>
+        <button class="of-date-btn" data-range="today" onclick="setDateRange('today', this)">اليوم</button>
+        <button class="of-date-btn" data-range="last7" onclick="setDateRange('last7', this)">آخر 7 أيام</button>
+        <button class="of-date-btn" data-range="lastMonth" onclick="setDateRange('lastMonth', this)">الشهر الماضي</button>
+        <button class="of-date-btn" data-range="quarter" onclick="setDateRange('quarter', this)">الربع الحالي</button>
+        <button class="of-date-btn" data-range="thisYear" onclick="setDateRange('thisYear', this)">هذه السنة</button>
+      </div>
+      <div class="of-date-custom">
+        <input type="date" class="of-date-input" id="ofDateFrom" />
+        <span class="of-date-sep">إلى</span>
+        <input type="date" class="of-date-input" id="ofDateTo" />
+        <button class="btn btn-sm btn-primary" onclick="applyCustomDateRange()">تطبيق</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="of-kpis-grid" id="ofKpis">
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">إيرادات الفترة</div></div>
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">صافي الربح</div></div>
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">حصة المنصة</div></div>
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">حصة المدربين</div></div>
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">مصروفات الفترة</div></div>
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">رسوم الاشتراك</div></div>
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">إجمالي الإيرادات</div></div>
+      <div class="of-kpi-card skeleton"><div class="of-kpi-value"></div><div class="of-kpi-label">مدفوعات معلقة</div></div>
+    </div>
+
+    <!-- Charts Row 1: Line + Doughnut -->
+    <div class="of-charts-row">
+      <div class="of-chart-card">
+        <h3 class="of-chart-title">الإيرادات الشهرية</h3>
+        <canvas id="ofLineChart" class="of-chart-canvas"></canvas>
+      </div>
+      <div class="of-chart-card">
+        <h3 class="of-chart-title">مصادر الإيرادات</h3>
+        <canvas id="ofDoughnutChart" class="of-chart-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Charts Row 2: Stacked Bar -->
+    <div class="of-charts-row">
+      <div class="of-chart-card of-chart-card-full">
+        <h3 class="of-chart-title">الإيرادات vs المصروفات</h3>
+        <canvas id="ofStackedChart" class="of-chart-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Revenue Breakdown -->
+    <div class="of-section">
+      <h2 class="of-section-title">توزيع الإيرادات</h2>
+      <div class="of-breakdown-grid" id="ofBreakdown">
+        <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">اشتراكات الصالة</div></div>
+        <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">الخدمات الرقمية</div></div>
+        <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">إيرادات أخرى</div></div>
+        <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">أرباح المدربين</div></div>
+        <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">أرباح المنصة</div></div>
+      </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="of-section">
+      <h2 class="of-section-title">المعاملات المالية</h2>
+      <div class="of-search-bar">
+        <input type="text" class="of-search-input" id="ofSearch" placeholder="ابحث عن معاملة..." />
+        <select class="of-filter-select" id="ofCategoryFilter">
+          <option value="">كل الفئات</option>
+          <option value="gym_membership">اشتراكات الصالة</option>
+          <option value="digital_service">خدمات رقمية</option>
+          <option value="other">أخرى</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="loadOwnerFinancialTransactions()">بحث</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadOwnerFinancialDashboard()">إعادة تحميل</button>
+      </div>
+      <div class="of-table-container" id="ofTransactions">
+        <div class="of-loading">جاري تحميل المعاملات...</div>
+      </div>
+      <div class="of-pagination" id="ofPagination"></div>
+    </div>
+
+    <!-- Subscription Fee -->
+    <div class="of-section">
+      <h2 class="of-section-title">رسوم الاشتراك الشهري</h2>
+      <div class="of-subscription-card" id="ofSubscription">
+        <div class="of-loading">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <!-- Super Owner Analytics Section (hidden for Owner) -->
+    <div id="soaSection" style="display:none;">
+
+      <!-- Summary Cards -->
+      <div class="soa-section">
+        <h2 class="of-section-title">تحليلات المنصة</h2>
+        <div class="soa-summary-grid" id="soaSummaryCards">
+          <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">إجمالي الجيمات</div></div>
+          <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">الجيمات النشطة</div></div>
+          <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">الجيمات غير النشطة</div></div>
+          <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">متوسط الإيرادات</div></div>
+          <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">متوسط الأعضاء</div></div>
+          <div class="soa-summary-card skeleton"><div class="soa-summary-value"></div><div class="soa-summary-label">أعلى إيراد شهري</div></div>
+        </div>
+      </div>
+
+      <!-- Top 10 Gyms by Revenue -->
+      <div class="soa-section">
+        <h2 class="of-section-title">أفضل 10 جيمات بالإيرادات</h2>
+        <div class="of-table-container" id="soaTopGyms"><div class="of-loading">جاري التحميل...</div></div>
+      </div>
+
+      <!-- Lowest Revenue Gyms -->
+      <div class="soa-section">
+        <h2 class="of-section-title">أقل الجيمات إيراداً</h2>
+        <div class="of-table-container" id="soaLowGyms"><div class="of-loading">جاري التحميل...</div></div>
+      </div>
+
+      <!-- Fastest Growing Gyms -->
+      <div class="soa-section">
+        <h2 class="of-section-title">الأسرع نمواً</h2>
+        <div class="of-table-container" id="soaFastGyms"><div class="of-loading">جاري التحميل...</div></div>
+      </div>
+
+      <!-- Most / Least Members -->
+      <div class="soa-section">
+        <h2 class="of-section-title">الأكثر أعضاءً</h2>
+        <div class="of-table-container" id="soaMostMembers"><div class="of-loading">جاري التحميل...</div></div>
+      </div>
+
+      <div class="soa-section">
+        <h2 class="of-section-title">الأقل أعضاءً</h2>
+        <div class="of-table-container" id="soaLeastMembers"><div class="of-loading">جاري التحميل...</div></div>
+      </div>
+
+      <!-- Revenue Distribution -->
+      <div class="soa-section">
+        <h2 class="of-section-title">توزيع الإيرادات</h2>
+        <div class="of-breakdown-grid" id="soaDistribution">
+          <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">إجمالي دخل المنصة</div></div>
+          <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">دخل الاشتراكات</div></div>
+          <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">حصة الخدمات الرقمية</div></div>
+          <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">حصة المنصة</div></div>
+          <div class="of-breakdown-card skeleton"><div class="of-breakdown-value"></div><div class="of-breakdown-label">حصة المدربين</div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Core scripts -->
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+
+  <!-- Financial-specific scripts (migrated from m3dl-website — Sprint 17.6.1) -->
+  <script src="js/owner-financial-api.js"></script>
+  <script src="js/financial-charts.js"></script>
+  <script src="js/owner-financial.js"></script>
+
+  <!-- Navigation -->
+  <script src="js/navigation.js"></script>
+
+</body>
+</html>

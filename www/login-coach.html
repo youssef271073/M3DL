@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>معضل - تسجيل دخول الكوتش</title>
+  <link rel="stylesheet" href="auth-blue.css" />
+  <script src="js/api-config.js"></script>
+</head>
+<body>
+  <!-- Offline Indicator -->
+  <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
+
+  <!-- Back Button -->
+  <button class="page-back-btn" type="button" onclick="window.location.href='index.html'" aria-label="العودة">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>تسجيل دخول الكوتش</h1>
+        <p>ادخل البريد الإلكتروني وكلمة السر للوصول إلى حسابك.</p>
+      </div>
+      <div class="hero-badge">
+        <strong>معضل Coach</strong>
+        <span>Coach Access</span>
+      </div>
+    </section>
+
+    <div class="main-grid single-grid">
+      <section class="panel">
+        <div class="section-head">
+          <h2>دخول الكوتش</h2>
+          <span class="badge">Coach</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="form-grid">
+            <div class="input-box full">
+              <label for="email">البريد الإلكتروني <span class="required">*</span></label>
+              <div class="input-wrap">
+                <input 
+                  type="email" 
+                  id="email" 
+                  name="email"
+                  placeholder="coach@m3dl.com" 
+                  required 
+                  autocomplete="email"
+                  inputmode="email"
+                  aria-describedby="emailError"
+                />
+                <span class="input-icon" aria-hidden="true"><img src="svg/bell.png" alt="Email" style="width:14px;height:14px;vertical-align:middle;" /></span>
+              </div>
+              <span class="field-error" id="emailError"></span>
+            </div>
+
+            <div class="input-box full">
+              <label for="password">كلمة السر <span class="required">*</span></label>
+              <div class="input-wrap">
+                <input 
+                  type="password" 
+                  id="password" 
+                  name="password"
+                  placeholder="••••••••" 
+                  required 
+                  autocomplete="current-password"
+                  aria-describedby="passwordError"
+                />
+                <button type="button" class="toggle-password" id="togglePassword" aria-label="إظهار كلمة السر">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+              <span class="field-error" id="passwordError"></span>
+            </div>
+          </div>
+
+          <div class="submit-wrap">
+            <button type="submit" class="btn btn-primary" id="loginButton">
+              <span class="btn-text">تسجيل الدخول</span>
+              <span class="btn-loader" hidden>
+                <span class="m3dl-spinner m3dl-spinner-sm"></span>
+                جاري الدخول...
+              </span>
+            </button>
+          </div>
+
+          <div id="errorMessage" class="message-box" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="login-links">
+          <a href="forgot-password.html?role=coach" class="login-link">نسيت كلمة السر؟</a>
+          <a href="create-account-coach.html" class="login-link highlight">إنشاء حساب جديد</a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert"></div>
+
+  <script>
+    // DOM
+    const form = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginButton');
+    const errorMessage = document.getElementById('errorMessage');
+    const toast = document.getElementById('toast');
+
+    // Offline
+    const offlineIndicator = document.getElementById('offlineIndicator');
+    function updateOnlineStatus() {
+      offlineIndicator.classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // Toggle Password
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+      this.setAttribute('aria-label', pw.type === 'password' ? 'إظهار' : 'إخفاء');
+      if (navigator.vibrate) navigator.vibrate(30);
+    });
+
+    // UI States
+    function setLoading(loading) {
+      loginBtn.disabled = loading;
+      loginBtn.classList.toggle('loading', loading);
+      loginBtn.querySelector('.btn-text').hidden = loading;
+      loginBtn.querySelector('.btn-loader').hidden = !loading;
+    }
+
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorMessage.className = 'message-box error';
+    }
+
+    function showToast(msg, type = '') {
+      toast.textContent = msg;
+      toast.className = 'toast ' + type;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Check existing auth
+    async function checkExistingAuth() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/me`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const me = (data && data.data && data.data.user) || (data && data.user);
+
+        if (res.ok && me && me.role === 'coach') {
+          window.location.href = 'coach-home.html';
+        }
+      } catch (e) {
+        localStorage.removeItem('token');
+      }
+    }
+
+    // Form Submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Clear errors
+      document.querySelectorAll('.field-error').forEach(el => {
+        el.textContent = '';
+        el.classList.remove('show');
+      });
+      errorMessage.textContent = '';
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      // Validation
+      if (!email) {
+        document.getElementById('emailError').textContent = 'البريد مطلوب';
+        document.getElementById('emailError').classList.add('show');
+        emailInput.classList.add('input-error');
+        if (navigator.vibrate) navigator.vibrate(50);
+        return;
+      }
+
+      if (!password) {
+        document.getElementById('passwordError').textContent = 'كلمة السر مطلوبة';
+        document.getElementById('passwordError').classList.add('show');
+        passwordInput.classList.add('input-error');
+        if (navigator.vibrate) navigator.vibrate(50);
+        return;
+      }
+
+      if (navigator.vibrate) navigator.vibrate(40);
+      setLoading(true);
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, role: 'coach' })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || 'فشل تسجيل الدخول');
+        }
+
+        // Success
+        const token = data.data?.token || data.token;
+        const userData = data.data?.user || data.user;
+        localStorage.setItem('token', token);
+        localStorage.setItem('m3dl_access_token', token);
+        localStorage.setItem('m3dl_user_role', 'coach');
+        if (userData) {
+          localStorage.setItem('user', JSON.stringify(userData));
+          localStorage.setItem('m3dl_user', JSON.stringify(userData));
+        }
+
+        showToast('تم تسجيل الدخول! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
+        setTimeout(() => window.location.href = 'coach-home.html', 800);
+
+      } catch (err) {
+        showError(err.message || 'البريد أو كلمة السر غير صحيحة');
+        showToast(err.message || 'فشل تسجيل الدخول', 'error');
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Clear errors on input
+    [emailInput, passwordInput].forEach(input => {
+      input.addEventListener('input', () => {
+        const errId = input.getAttribute('aria-describedby');
+        if (errId) {
+          document.getElementById(errId).textContent = '';
+          document.getElementById(errId).classList.remove('show');
+        }
+        input.classList.remove('input-error');
+      });
+    });
+
+    // Check auth on load
+    checkExistingAuth();
+  </script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+/* ============================================
+   MUSCLE CRUD DASHBOARD - STYLES
+   ============================================ */
+
+.muscle-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.muscle-page-header h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+/* ---- Muscle Carousel ---- */
+.muscle-carousel-container {
+  position: relative;
+  margin-bottom: var(--space-6);
+}
+
+.muscle-carousel {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: var(--space-2) 0;
+}
+
+.muscle-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.muscle-slide {
+  flex: 0 0 280px;
+  scroll-snap-align: center;
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  aspect-ratio: 3/4;
+  cursor: pointer;
+  transition: var(--transition);
+  border: 2px solid transparent;
+}
+
+.muscle-slide:hover {
+  transform: scale(1.02);
+  border-color: var(--primary-light);
+}
+
+.muscle-slide.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 20px rgba(37,99,235,0.3);
+}
+
+.muscle-slide-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #1e293b, #334155);
+  opacity: 0.3;
+}
+
+/* Placeholder for muscle image - user will add images */
+.muscle-slide-bg .img-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--space-4);
+}
+
+.muscle-slide-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.4;
+}
+
+.muscle-slide-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(15,23,42,0.95) 0%, rgba(15,23,42,0.4) 50%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-6);
+}
+
+.muscle-slide-name-en {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: var(--space-1);
+}
+
+.muscle-slide-name-ar {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: white;
+  line-height: 1.2;
+}
+
+/* ---- Carousel Navigation ---- */
+.muscle-carousel-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.muscle-carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  cursor: pointer;
+  transition: var(--transition-fast);
+  border: none;
+  padding: 0;
+}
+
+.muscle-carousel-dot.active {
+  background: var(--primary);
+  width: 28px;
+  border-radius: var(--radius-full);
+}
+
+.muscle-carousel-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  font-size: 1.125rem;
+}
+
+.muscle-carousel-arrow:hover {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ---- Muscle Detail Section ---- */
+.muscle-detail-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  margin-bottom: var(--space-6);
+  animation: fadeInUp 0.4s ease both;
+  min-height: 400px;
+}
+
+.muscle-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.muscle-detail-title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: var(--space-2);
+}
+
+.muscle-detail-subtitle {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.muscle-detail-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.muscle-detail-actions .btn-edit {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.muscle-detail-actions .btn-edit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37,99,235,0.4);
+}
+
+.muscle-detail-actions .btn-delete {
+  background: linear-gradient(135deg, var(--danger), var(--danger-light));
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.muscle-detail-actions .btn-delete:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(220,38,38,0.4);
+}
+
+/* ---- Muscle Content (Thick large text area) ---- */
+.muscle-content {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 2;
+  padding: var(--space-6);
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+  min-height: 300px;
+}
+
+.muscle-content-placeholder {
+  color: var(--text-muted);
+  text-align: center;
+  padding-top: var(--space-10);
+}
+
+/* ---- Muscle Stats ---- */
+.muscle-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.muscle-stat-box {
+  background: var(--bg);
+  padding: var(--space-5);
+  border-radius: var(--radius);
+  text-align: center;
+  border: 1px solid var(--border);
+}
+
+.muscle-stat-box .stat-number {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--primary);
+  display: block;
+}
+
+.muscle-stat-box .stat-label {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-top: var(--space-1);
+}
+
+/* ---- Add Muscle Button ---- */
+.add-muscle-btn {
+  position: fixed;
+  bottom: var(--space-6);
+  left: var(--space-6);
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  box-shadow: var(--shadow-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  cursor: pointer;
+  z-index: 100;
+  transition: var(--transition);
+}
+
+.add-muscle-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 30px rgba(37,99,235,0.4);
+}
+
+.add-muscle-btn:active {
+  transform: scale(0.95);
+}
+
+@media (min-width: 769px) {
+  .add-muscle-btn {
+    display: none;
+  }
+}
+
+/* ---- Muscle Modal ---- */
+.muscle-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition);
+}
+
+.muscle-modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.muscle-modal {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-6);
+  transform: scale(0.95);
+  transition: var(--transition);
+}
+
+.muscle-modal-overlay.show .muscle-modal {
+  transform: scale(1);
+}
+
+.muscle-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.muscle-modal-header h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.muscle-modal-close {
+  background: var(--bg);
+  border: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  transition: var(--transition-fast);
+}
+
+.muscle-modal-close:hover {
+  background: var(--border-light);
+  color: var(--text);
+}
+
+.muscle-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.muscle-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.muscle-form-group label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.muscle-form-group input,
+.muscle-form-group textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  outline: none;
+  color: var(--text);
+  font-size: 0.9375rem;
+  min-height: 48px;
+  transition: var(--transition-fast);
+  font-family: inherit;
+}
+
+.muscle-form-group input:focus,
+.muscle-form-group textarea:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+.muscle-form-group textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.muscle-form-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.muscle-form-actions .btn-save {
+  flex: 1;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.muscle-form-actions .btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37,99,235,0.4);
+}
+
+.muscle-form-actions .btn-cancel {
+  flex: 1;
+  background: var(--bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.muscle-form-actions .btn-cancel:hover {
+  background: var(--border-light);
+  color: var(--text);
+}
+
+/* ---- Dark Mode ---- */
+body.dark-mode .muscle-slide-bg {
+  background: linear-gradient(135deg, #0F1115, #1D212A);
+}
+
+body.dark-mode .muscle-content {
+  background: rgba(255,255,255,0.03);
+}
+
+body.dark-mode .muscle-stat-box {
+  background: rgba(255,255,255,0.03);
+}

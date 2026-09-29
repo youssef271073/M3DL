@@ -1,0 +1,263 @@
+const http = require('http');
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const path = require('path');
+const dotenv = require('dotenv');
+
+// Load environment variables immediately
+dotenv.config();
+
+const routes = require('./routes');
+const errorHandler = require('./middlewares/errorHandler');
+const requestContext = require('./middlewares/requestContext');
+const requestMonitor = require('./middlewares/requestMonitor'); // LOW-3: wire up previously unused middleware
+const { apiLimiter, authLimiter, registerLimiter, telegramWebhookLimiter } = require('./middlewares/rateLimiter');
+const { initSocket } = require('./socket');
+const logger = require('./utils/logger');
+
+// Sentry is optional — loaded/initialized only when SENTRY_DSN is configured.
+const Sentry = process.env.SENTRY_DSN ? require('@sentry/node') : null;
+
+const app = express();
+const httpServer = http.createServer(app);
+const PORT = process.env.PORT || 5000;
+
+// Sentry error tracking + performance tracing.
+// Initialized only when SENTRY_DSN is configured (optional; safe no-op otherwise).
+// NOTE: @sentry/node ≥8 uses `*Integration()` factory functions instead of the
+// legacy `new Sentry.Integrations.*` API, and replaces Sentry.Handlers.errorHandler
+// with setupExpressErrorHandler(app). Everything is guarded so a misconfiguration
+// can never prevent the server from booting.
+if (Sentry) {
+  try {
+    const integrations = [
+      Sentry.httpIntegration({ tracing: true }),
+      Sentry.expressIntegration({ app }),
+    ];
+    if (process.env.NODE_ENV === 'production') {
+      // Prisma instrumentation (query spans). The client is required lazily and
+      // cached by Node, so this does not open a second connection.
+      const prismaClient = require('./config/prisma');
+      integrations.push(Sentry.prismaIntegration({ client: prismaClient }));
+    }
+    if (process.env.SENTRY_PROFILING === 'true') {
+      // Continuous profiling via @sentry/profiling-node. Only enabled explicitly:
+      // the native CPU profiler is published for LTS Node ABI versions, so this
+      // must not be force-enabled on a non-LTS runtime.
+      try {
+        const { nodeProfilingIntegration } = require('@sentry/profiling-node');
+        integrations.push(nodeProfilingIntegration());
+      } catch (profErr) {
+        logger.warn(`Sentry profiling unavailable — ${profErr.message}`);
+      }
+    }
+
+    Sentry.init({
+      dsn: process.env.SENTRY_DSN,
+      environment: process.env.NODE_ENV || 'development',
+      release: process.env.SENTRY_RELEASE || `m3dl-backend@${require('../package.json').version}`,
+      tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.2 : 1.0,
+      profilesSampleRate: process.env.SENTRY_PROFILING === 'true' ? 1.0 : undefined,
+      integrations,
+    });
+    logger.info('🪝 Sentry initialized');
+  } catch (sentryErr) {
+    logger.error(`Sentry init failed (continuing without it): ${sentryErr.message}`);
+  }
+}
+
+// Validate required environment variables on startup
+const REQUIRED_ENV_VARS = ['DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'];
+const missing = REQUIRED_ENV_VARS.filter(v => !process.env[v]);
+if (missing.length) {
+  console.error('');
+  console.error('╔══════════════════════════════════════════════════════════╗');
+  console.error('║            ❌ MISSING REQUIRED ENVIRONMENT VARIABLES       ║');
+  console.error('╠══════════════════════════════════════════════════════════╣');
+  missing.forEach(v => {
+    console.error(`║   🔴 ${v.padEnd(48)}║`);
+  });
+  console.error('╠══════════════════════════════════════════════════════════╣');
+  console.error('║  The application will exit. Set missing vars in .env   ║');
+  console.error('║  or in your deployment environment before restarting.   ║');
+  if (missing.includes('SUPABASE_URL')) {
+    console.error('║                                                          ║');
+    console.error('║  💡 Set SUPABASE_URL from your Supabase project settings ║');
+  }
+  if (missing.includes('SUPABASE_SERVICE_ROLE_KEY')) {
+    console.error('║                                                          ║');
+    console.error('║  💡 Set SUPABASE_SERVICE_ROLE_KEY from Supabase settings ║');
+  }
+  console.error('╚══════════════════════════════════════════════════════════╝');
+  console.error('');
+  process.exit(1);
+}
+
+// Security middleware
+app.use(helmet());
+
+const corsOrigin = process.env.NODE_ENV === 'production'
+  ? (process.env.CLIENT_URL || 'http://localhost:3000')
+  : true;
+
+app.use(cors({
+  origin: corsOrigin,
+  credentials: true,
+}));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Attach requestId + structured lifecycle logging
+app.use(requestContext);
+
+// LOW-3: Request performance monitor (logs slow requests >500ms)
+app.use(requestMonitor);
+
+// Webhook rate limiting
+app.use('/api/webhooks/telegram', telegramWebhookLimiter);
+
+// Rate limiting - auth endpoints stricter
+app.use('/api/auth/register', registerLimiter);
+// In test mode the auth login/forgot-password limits are disabled so the
+// security suite can exercise the real auth flows without tripping the
+// (intentionally tight) per-IP limiter. The API limiter and register limiter
+// remain active in all environments.
+if (process.env.NODE_ENV !== 'test') {
+  app.use('/api/auth/login', authLimiter);
+  app.use('/api/auth/forgot-password', authLimiter);
+}
+
+// General API rate limiting
+app.use('/api/', apiLimiter);
+
+// API routes
+app.use('/api', routes);
+
+// Performance/observability metrics endpoint (Task C2) — super_owner or allow-listed IP
+const metricsRouter = require('./routes/metrics');
+app.use('/api', metricsRouter);
+
+// Serve static uploads
+// Phase 2 — static asset cache headers:
+//   - HTML          : never cached
+//   - Images        : public, max-age=86400
+//   - Versioned refs: public, max-age=31536000, immutable (hash in filename or ?v=)
+const IMAGE_EXTENSIONS = new Set([
+  '.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.avif', '.jfif', '.ico', '.bmp',
+]);
+// Matches a content hash in the filename segment (8-32 hex chars), e.g.
+//   logo-a1b2c3d4e5f60718.png   or   name.abc12345.js
+const HASHED_FILENAME_RE = /[._-][a-f0-9]{8,32}(?:\.[a-z0-9]{2,5})?$/i;
+
+const uploadsDir = path.join(__dirname, '../uploads');
+app.use('/uploads', (req, res, next) => {
+  const urlPath = req.path || '';
+  const ext = path.extname(urlPath).toLowerCase();
+
+  // Do not cache HTML files
+  if (ext === '.html' || ext === '.htm' || ext === '') {
+    res.setHeader('Cache-Control', 'no-store');
+    return next();
+  }
+
+  const isVersioned = (req.query && req.query.v !== undefined)
+    || HASHED_FILENAME_RE.test(urlPath);
+
+  res.setHeader(
+    'Cache-Control',
+    isVersioned
+      ? 'public, max-age=31536000, immutable'
+      : IMAGE_EXTENSIONS.has(ext)
+        ? 'public, max-age=86400'
+        : 'public, max-age=3600',
+  );
+  next();
+}, express.static(uploadsDir));
+
+// Root
+app.get('/', (req, res) => {
+  res.json({
+    message: 'معضل Backend Running',
+    status: 'ok',
+    version: '2.0.0',
+  });
+});
+
+// 404
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: 'Route not found',
+    path: req.originalUrl,
+  });
+});
+
+// Sentry error capture (when enabled) — placed before our own handler so
+// Sentry can forward the error, then our handler still formats the response.
+if (Sentry && process.env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
+}
+
+// Global error handler
+app.use(errorHandler);
+
+const prisma = require('./config/prisma');
+
+const startNotificationScheduler = async () => {
+  logger.info('⏰ Starting background scheduler service...');
+  const schedulerService = require('./services/scheduler.service');
+
+  // Fix (crash safety): recover any stale DB-level locks left by a previously
+  // crashed instance — without this the expired-subscription job could never
+  // run again. Safe across multiple instances (idempotent row updates).
+  try {
+    const cleared = await schedulerService.recoverStaleLocks();
+    logger.info(`🔓 Stale lock recovery finished (${cleared} cleared)`);
+  } catch (err) {
+    logger.error('🔐 Stale lock recovery failed:', err.message);
+  }
+
+  // Notification scheduler: every 1 minute
+  // Uses DB-level locking so only one instance processes
+  setInterval(async () => {
+    await schedulerService.processNotificationSchedules();
+  }, 60000);
+
+  // Abandoned workout auto-skip: every 30 minutes
+  // Uses DB-level locking so only one instance processes
+  setInterval(async () => {
+    await schedulerService.processAbandonedWorkouts();
+  }, 30 * 60 * 1000);
+
+  // Subscription expiry check: every 1 hour
+  // Uses DB-level locking so only one instance processes expired subscriptions.
+  setInterval(async () => {
+    await schedulerService.processExpiredSubscriptions();
+  }, 60 * 60 * 1000);
+
+  // Sprint 18 — Freeze natural-expiry check: every 1 hour
+  // Uses DB-level locking so only one instance processes expired freezes.
+  setInterval(async () => {
+    await schedulerService.processExpiredFreezes();
+  }, 60 * 60 * 1000);
+
+  // Run a startup check after 5 seconds to process any pending expiries immediately
+  setTimeout(async () => {
+    logger.info('⏰ Running initial startup checks...');
+    await schedulerService.processExpiredSubscriptions();
+    await schedulerService.processExpiredFreezes();
+  }, 5000);
+};
+
+initSocket(httpServer, app);
+
+httpServer.listen(PORT, () => {
+  logger.info(`🚀 Server running on http://localhost:${PORT}`);
+  logger.info(`📍 API: http://localhost:${PORT}/api`);
+  logger.info(`🔌 Socket.IO: ws://localhost:${PORT}/socket.io`);
+  logger.info(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
+  startNotificationScheduler();
+});
+
+module.exports = app;

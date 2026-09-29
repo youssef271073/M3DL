@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - تفاصيل العضلة</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="trainee-style.css">
+  </head>
+<body data-m3dl-page="trainee-progress-muscle">
+
+<main class="page-container">
+
+  <div class="page-header">
+    <button class="back-btn" onclick="history.back()"><img src="svg/back-button.png" alt="Back" style="width:18px;height:18px;vertical-align:middle;" /></button>
+    <h1 id="muscleTitle">تفاصيل العضلة</h1>
+  </div>
+
+  <!-- Muscle Image & Info -->
+  <section class="panel">
+    <div style="text-align: center; padding: 20px 0;">
+      <!-- =====================================================
+      PLACEHOLDER IMAGE
+      
+      Future Image:
+      Selected Muscle Anatomy SVG
+      
+      Requirements:
+      - Transparent background
+      - High quality SVG
+      - Highlighted muscle anatomy
+      - Consistent معضل visual style
+      
+      Backend: No
+      ====================================================== -->
+      <div class="muscle-image-placeholder" style="max-width: 280px; margin: 0 auto; height: 200px;"><img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+      <h2 id="muscleNameEn" style="margin-top: 16px; font-size: 24px; color: var(--nav-light);"></h2>
+      <p id="muscleNameAr" style="color: var(--muted); font-size: 16px;"></p>
+      <div id="muscleStatus" style="margin-top: 12px;"></div>
+    </div>
+  </section>
+
+  <!-- Exercises List -->
+  <section class="panel">
+    <div class="section-head">
+      <h2>التمارين المسجلة</h2>
+      <span class="badge blue-badge">Exercises</span>
+    </div>
+
+    <!-- TODO: Fetch trainee exercises associated with selected muscle -->
+    <!-- GET /api/trainee/muscles/{muscleId}/exercises -->
+
+    <div id="exercisesContainer">
+      <div class="loading-skeleton" style="height: 100px; margin-bottom: 12px;"></div>
+      <div class="loading-skeleton" style="height: 100px; margin-bottom: 12px;"></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script>
+const STATUS_MAP = {
+  'Progressing': { class: 'wmd-progressing', label: 'Progressing' },
+  'Needs Attention': { class: 'wmd-attention', label: 'Needs Attention' },
+  'Weak Development': { class: 'wmd-weak', label: 'Weak Development' },
+};
+
+function getMuscleId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get('muscle') || '';
+}
+
+async function loadMuscleProgress() {
+  if (!M3DLAPI.requireAuth('trainee')) return;
+  const muscleId = getMuscleId();
+  if (!muscleId) {
+    window.location.href = 'trainee-progress-muscles.html';
+    return;
+  }
+
+  try {
+    const devData = await M3DLAPI.fetch('/muscles/development');
+    const muscleData = devData.find(item => item.muscle.id === muscleId);
+
+    if (!muscleData) {
+      document.getElementById('muscleNameEn').textContent = 'غير متوفر';
+      document.getElementById('muscleNameAr').textContent = 'لا توجد بيانات تطور كافية لهذه العضلة.';
+      renderExercises([]);
+      return;
+    }
+
+    renderMuscleDetails(muscleData);
+    renderExercises(muscleData.relatedExercises || []);
+  } catch (err) {
+    if (err.code === 'UPGRADE_REQUIRED') {
+      document.querySelector('.trainee-container').innerHTML = `
+        <div class="premium-upgrade-card">
+          <div style="font-size: 48px;"><img src="svg/super-owner.png" alt="Super" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /></div>
+          <h3>ميزة البريميوم</h3>
+          <p>تتبع تطور العضلات ونقاط الضعف متاح في الباقة المدفوعة.</p>
+          <button class="main-btn gold-btn" onclick="window.location.href='trainee-subscription.html'">ترقية للبريميوم</button>
+        </div>
+      `;
+    } else {
+      console.error('Network error', err);
+      alert('تعذر تحميل بيانات العضلة');
+    }
+  }
+}
+
+function renderMuscleDetails(muscleData) {
+  const muscle = muscleData.muscle;
+  const status = STATUS_MAP[muscleData.status] || STATUS_MAP['Needs Attention'];
+
+  document.getElementById('muscleNameEn').textContent = muscle.name || '--';
+  document.getElementById('muscleNameAr').textContent = muscle.nameAr || muscle.name || '--';
+  document.getElementById('muscleStatus').innerHTML = `
+    <span class="wmd-badge ${status.class}">${status.label}</span>
+  `;
+}
+
+function renderExercises(exercises) {
+  const container = document.getElementById('exercisesContainer');
+  container.innerHTML = '';
+
+  if (exercises.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon"><img src="svg/plans.png" alt="List" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+        <h3>لا يوجد تمارين مسجلة</h3>
+        <p>لم يتم تسجيل أي تمارين لهذه العضلة بعد. ابدأ التمرين وسيتم عرض السجل هنا.</p>
+      </div>
+    `;
+    return;
+  }
+
+  exercises.forEach(exName => {
+    const card = document.createElement('div');
+    card.className = 'exercise-card';
+    card.innerHTML = `
+      <div class="exercise-image-placeholder"><img src="svg/exercise.png" alt="Exercise" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
+      <div class="exercise-meta">
+        <strong>${exName}</strong>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+loadMuscleProgress();
+</script>
+
+  <script src="js/navigation.js"></script>
+</body>
+</html>

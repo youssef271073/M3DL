@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>معضل - الدفع</title>
+  <link rel="stylesheet" href="auth-blue.css" />
+</head>
+<body>
+  <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال</div>
+
+  <div class="page-shell">
+    <section class="hero">
+      <div class="hero-text">
+        <h1>تجديد الاشتراك</h1>
+        <p>اشتراكك انتهى. جدد الآن للاستمرار في استخدام معضل.</p>
+      </div>
+      <div class="hero-badge">
+        <strong>Payment</strong>
+        <span>Manual Transfer</span>
+      </div>
+    </section>
+
+    <div class="main-grid single-grid">
+      <section class="panel">
+        <div class="section-head">
+          <h2>تفاصيل الاشتراك</h2>
+          <span class="badge" id="planBadge">Plan</span>
+        </div>
+
+        <div class="price-box" style="margin-bottom: 24px;">
+          <h3>المبلغ المطلوب</h3>
+          <p id="amountDue">--- EGP</p>
+          <div class="logic-note" id="planDetails">جاري التحميل...</div>
+        </div>
+
+        <div class="section-head">
+          <h2>طريقة الدفع</h2>
+        </div>
+
+        <div class="input-box full" style="margin-bottom: 20px;">
+          <label>اختر طريقة التحويل</label>
+          <select id="paymentMethodSelect" onchange="togglePaymentInstructions()">
+            <option value="vodafone_cash">Vodafone Cash (فودافون كاش)</option>
+            <option value="insta_pay">InstaPay (انستاباي)</option>
+            <option value="visa_card">تحويل فيزا / حساب بنكي (Visa / Bank Transfer)</option>
+          </select>
+        </div>
+
+        <div class="payment-instructions" id="vodafoneInstructions">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <p>افتح تطبيق Vodafone Cash على موبايلك</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <p>اختر "تحويل فلوس" أو "كاش أور"</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <p>أرسل المبلغ للرقم: <strong class="highlight-num">01023877924</strong></p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">4</span>
+            <p>احفظ كود التحويل (Transaction ID)</p>
+          </div>
+        </div>
+
+        <div class="payment-instructions" id="instapayInstructions" hidden>
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <p>افتح تطبيق InstaPay على موبايلك</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <p>اختر "إرسال نقود" (Send Money)</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <p>أرسل المبلغ لحساب: <strong class="highlight-num">m3dl@instapay</strong></p>
+          </div>
+          <div class="step-card" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+            <span class="step-num">4</span>
+            <p>أو امسح رمز الاستجابة السريع (QR Code):</p>
+            <img src="instapay for payment.jpeg" alt="InstaPay QR Code" style="max-width: 200px; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border);" />
+          </div>
+          <div class="step-card">
+            <span class="step-num">5</span>
+            <p>احفظ كود التحويل (Reference Number)</p>
+          </div>
+        </div>
+
+        <div class="payment-instructions" id="visaInstructions" hidden>
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <p>قم بالتحويل البنكي أو الإيداع لبطاقة الفيزا الآتية:</p>
+          </div>
+          <div class="step-card" style="display: flex; flex-direction: column; gap: 8px;">
+            <span class="step-num">2</span>
+            <p>بيانات الحساب والبطاقة:</p>
+            <div class="bank-details-box" style="padding: 12px; background: rgba(255,255,255,0.05); border-radius: 6px; width: 100%; border: 1px solid var(--border); text-align: right;">
+              <p style="margin: 4px 0;"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> <strong>البنك:</strong> البنك الأهلي المصري (NBE)</p>
+              <p style="margin: 4px 0;"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> <strong>رقم البطاقة (Card Number):</strong> <strong class="highlight-num" style="letter-spacing: 1px;">4321 5678 9012 3456</strong></p>
+              <p style="margin: 4px 0;"><img src="svg/my-account.png" alt="User" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> <strong>اسم المستلم:</strong> معضل Administration</p>
+              <p style="margin: 4px 0;"><img src="svg/filter.png" alt="filter" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> <strong>رقم الحساب الدولي (IBAN):</strong> EG0000000000000000000000000</p>
+            </div>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <p>احفظ صورة إيصال التحويل البنكي أو لقطة شاشة العملية، واكتب كود التحويل بالأسفل لتأكيد الاشتراك.</p>
+          </div>
+        </div>
+
+        <div id="statusContainer" hidden style="margin-bottom: 20px; padding: 15px; border-radius: 8px;"></div>
+
+        <form id="paymentForm" novalidate>
+          <div class="form-grid">
+            <div class="input-box full">
+              <label for="transactionCode">كود التحويل (Transaction ID) <span class="required">*</span></label>
+              <input type="text" id="transactionCode" name="transactionCode" placeholder="مثال: VC123456789" required />
+              <span class="field-error" id="transactionCodeError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="transferAmount">المبلغ المحول <span class="required">*</span></label>
+              <input type="number" id="transferAmount" name="transferAmount" placeholder="300" required min="1" />
+              <span class="field-error" id="transferAmountError"></span>
+            </div>
+
+            <div class="input-box">
+              <label for="senderPhone">رقم الموبايل اللي حولت منه <span class="required">*</span></label>
+              <input type="tel" id="senderPhone" name="senderPhone" placeholder="01xxxxxxxxxx" required pattern="01[0-9]{9}" />
+              <span class="field-error" id="senderPhoneError"></span>
+            </div>
+
+            <div class="input-box full">
+              <label for="paymentScreenshot">صورة إيصال التحويل (اختياري)</label>
+              <div class="file-upload" id="fileUpload">
+                <input type="file" id="paymentScreenshot" name="paymentScreenshot" accept="image/*" hidden />
+                <div class="file-placeholder">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <span>اضغط لرفع صورة الإيصال</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="submit-wrap">
+            <button type="submit" class="btn btn-primary" id="submitPaymentBtn">
+              <span class="btn-text">تأكيد الدفع</span>
+              <span class="btn-loader" hidden>
+                <span class="m3dl-spinner m3dl-spinner-sm"></span>
+                جاري الإرسال...
+              </span>
+            </button>
+          </div>
+
+          <div id="paymentMessage" class="message-box"></div>
+        </form>
+
+        <div class="pending-note" id="pendingNote" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <p>تم إرسال طلبك. سيتم المراجعة خلال 24 ساعة. هنبعتلك إشعار لما يتم التأكيد.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script>
+    const API = window.M3DLAPI;
+
+    async function loadSubscriptionInfo() {
+      if (!API.requireAuth('trainee')) return;
+
+      try {
+        const data = await API.fetch('/payments/subscription');
+        const pkg = data.subscription?.package || data.pendingRequest?.package || {};
+        const pendingRequest = data.pendingRequest;
+        
+        document.getElementById('amountDue').textContent = `${pkg.price || 0} EGP`;
+        document.getElementById('planDetails').textContent = `${pkg.nameAr || pkg.name || 'باقة غير محددة'} - ${pkg.months || 1} شهر`;
+        document.getElementById('planBadge').textContent = pkg.nameAr || pkg.name || 'باقة';
+
+        if (pendingRequest) {
+          const statusContainer = document.getElementById('statusContainer');
+          statusContainer.hidden = false;
+          
+          if (pendingRequest.status === 'pending') {
+            document.getElementById('paymentForm').hidden = true;
+            statusContainer.style.backgroundColor = '#eab30822';
+            statusContainer.style.border = '1px solid #eab308';
+            statusContainer.innerHTML = `<h3 style="color:#eab308">⏳ الطلب قيد المراجعة</h3><p>طلبك قيد المراجعة بواسطة الإدارة.</p>`;
+          } else if (pendingRequest.status === 'approved') {
+             document.getElementById('paymentForm').hidden = true;
+             statusContainer.style.backgroundColor = '#22c55e22';
+             statusContainer.style.border = '1px solid #22c55e';
+             statusContainer.innerHTML = `<h3 style="color:#22c55e"><img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم التفعيل</h3><p>تم تفعيل اشتراكك بنجاح!</p>`;
+          } else if (pendingRequest.status === 'rejected') {
+             statusContainer.style.backgroundColor = '#ef444422';
+             statusContainer.style.border = '1px solid #ef4444';
+             statusContainer.innerHTML = `<h3 style="color:#ef4444"><img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم الرفض</h3><p>سبب الرفض: ${pendingRequest.note || 'غير محدد'}. برجاء المحاولة مرة أخرى.</p>`;
+          }
+        }
+      } catch (e) {
+        showToast('تعذر تحميل البيانات', 'error');
+      }
+    }
+
+    function togglePaymentInstructions() {
+      const method = document.getElementById('paymentMethodSelect').value;
+      if (method === 'vodafone_cash') {
+        document.getElementById('vodafoneInstructions').hidden = false;
+        document.getElementById('instapayInstructions').hidden = true;
+        document.getElementById('visaInstructions').hidden = true;
+      } else if (method === 'insta_pay') {
+        document.getElementById('vodafoneInstructions').hidden = true;
+        document.getElementById('instapayInstructions').hidden = false;
+        document.getElementById('visaInstructions').hidden = true;
+      } else {
+        document.getElementById('vodafoneInstructions').hidden = true;
+        document.getElementById('instapayInstructions').hidden = true;
+        document.getElementById('visaInstructions').hidden = false;
+      }
+    }
+
+    // File upload preview
+    document.getElementById('fileUpload').addEventListener('click', () => {
+      document.getElementById('paymentScreenshot').click();
+    });
+
+    document.getElementById('paymentScreenshot').addEventListener('change', function() {
+      const file = this.files[0];
+      if (file) {
+        const placeholder = document.querySelector('.file-placeholder');
+        placeholder.innerHTML = `
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <span style="color: #16a34a;">${file.name}</span>
+        `;
+      }
+    });
+
+    // Form submit
+    document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append('paymentMethod', document.getElementById('paymentMethodSelect').value);
+      formData.append('transactionCode', document.getElementById('transactionCode').value.trim());
+      formData.append('transferAmount', document.getElementById('transferAmount').value);
+      formData.append('senderPhone', document.getElementById('senderPhone').value.trim());
+      
+      const screenshot = document.getElementById('paymentScreenshot').files[0];
+      if (screenshot) formData.append('screenshot', screenshot);
+
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_BASE}/payments/vodafone-cash`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.message || 'فشل إرسال الطلب');
+
+        document.getElementById('paymentForm').hidden = true;
+        document.getElementById('pendingNote').hidden = false;
+        showToast('تم إرسال طلب الدفع <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
+
+      } catch (err) {
+        showToast(err.message || 'حدث خطأ', 'error');
+      }
+    });
+
+    function showToast(msg, type = '') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast ' + type;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    loadSubscriptionInfo();
+  </script>
+</body>
+</html>

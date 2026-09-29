@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل Trainee - Diet</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    /* Diet Page Specific Styles */
+    .diet-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      gap: 16px;
+    }
+    .diet-loading .m3dl-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .macros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .macro-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .macro-card h3 {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .macro-card .macro-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .macro-bar-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .macro-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+    .bar-protein { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+    .bar-carbs { background: linear-gradient(90deg, #059669, #34d399); }
+    .bar-fats { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .bar-water { background: linear-gradient(90deg, #0284c7, #7dd3fc); }
+    .bar-calories { background: linear-gradient(90deg, #dc2626, #f87171); }
+
+    .meal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: box-shadow 0.2s;
+    }
+    .meal-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .meal-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .meal-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meal-card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .meal-card-time {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meal-done-badge {
+      font-size: 13px;
+      color: var(--success);
+      font-weight: 600;
+    }
+    .meal-pending-badge {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .meal-card-foods {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .meal-food-tag {
+      font-size: 12px;
+      background: var(--bg);
+      padding: 4px 10px;
+      border-radius: 99px;
+      color: var(--text-secondary);
+    }
+    .meal-no-foods {
+      font-size: 13px;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .meal-card-macros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .macro-tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .macro-protein { background: #dbeafe; color: #1e40af; }
+    .macro-carbs { background: #d1fae5; color: #065f46; }
+    .macro-fats { background: #fef3c7; color: #92400e; }
+    .macro-calories { background: #fee2e2; color: #991b1b; }
+    .meal-card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Skip Meal Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-content {
+      background: var(--panel);
+      border-radius: 20px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-content h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .modal-content p {
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .skip-reason-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .skip-reason-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .skip-reason-option:hover {
+      background: var(--border);
+    }
+    .skip-reason-option input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+    }
+    .skip-reason-option label {
+      flex: 1;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .modal-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .modal-actions .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .modal-actions .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+    }
+    .modal-actions button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .skip-custom-reason {
+      margin-bottom: 16px;
+    }
+    .skip-custom-reason textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .macros-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .meal-card-header {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .meal-card-macros {
+        flex-wrap: wrap;
+      }
+    }
+    @media (max-width: 480px) {
+      .macros-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-diet">
+
+  <!-- Loading State -->
+  <div id="dietLoadingState" class="diet-loading">
+    <div class="m3dl-spinner"></div>
+    <p>جاري تحميل النظام الغذائي...</p>
+  </div>
+
+  <main class="page-container">
+    <section class="hero-section">
+      <div>
+        <h1 id="dietHeroTitle">النظام الغذائي</h1>
+        <p id="dietHeroText">جاري تحميل النظام الغذائي...</p>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <section id="dietEmptyState" class="panel-card" style="display:none;">
+      <div class="section-head">
+        <h2>لا يوجد دايت مخصص</h2>
+        <span class="badge orange-badge">Empty</span>
+      </div>
+      <div class="empty-state">
+        <div class="empty-state-icon"><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <p id="dietEmptyMessage">--</p>
+      </div>
+    </section>
+
+    <!-- Main Content -->
+    <section id="dietMainContent" style="display:none;">
+      <!-- Stats Grid -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <h3>نوع اليوم</h3>
+          <p id="dietDayTypeText">--</p>
+        </div>
+        <div class="stat-card">
+          <h3>عنوان اليوم</h3>
+          <p id="dietDayTitleText">--</p>
+        </div>
+        <div class="stat-card">
+          <h3>الوجبات المكتملة</h3>
+          <p id="dietMealsDoneStat">0 / 0</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="dietWaterStatHeader">المياه الحالية</h3>
+          <p id="dietWaterStat">0 / 0 L</p>
+        </div>
+      </section>
+
+      <!-- Macros Grid with Actual Values -->
+      <section class="macros-grid">
+        <div class="macro-card">
+          <h3>سعرات حرارية</h3>
+          <div class="macro-value" id="caloriesValue">0 / 0 kcal</div>
+          <div class="macro-bar-track">
+            <div class="macro-bar-fill bar-calories" id="caloriesBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="macro-card">
+          <h3>بروتين</h3>
+          <div class="macro-value" id="proteinValue">0 / 0 g</div>
+          <div class="macro-bar-track">
+            <div class="macro-bar-fill bar-protein" id="proteinBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="macro-card">
+          <h3>كاربوهيدرات</h3>
+          <div class="macro-value" id="carbsValue">0 / 0 g</div>
+          <div class="macro-bar-track">
+            <div class="macro-bar-fill bar-carbs" id="carbsBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="macro-card" id="fatMacroCard">
+          <h3>دهون</h3>
+          <div class="macro-value" id="fatsValue">0 / 0 g</div>
+          <div class="macro-bar-track">
+            <div class="macro-bar-fill bar-fats" id="fatsBar" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="macro-card" id="waterMacroCard">
+          <h3>مياه</h3>
+          <div class="macro-value" id="waterValue">0 / 0 L</div>
+          <div class="macro-bar-track">
+            <div class="macro-bar-fill bar-water" id="waterBar" style="width:0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="diet-main-grid">
+        <div class="diet-panel">
+          <div class="section-head">
+            <h2>وجبات اليوم</h2>
+            <span class="badge purple-badge">Meals</span>
+          </div>
+          <div id="mealsList" class="meal-list"></div>
+        </div>
+
+        <div class="diet-side-column">
+          <div class="diet-panel small-panel">
+            <div class="section-head">
+              <h2>معلومات اليوم</h2>
+              <span class="badge green-badge">Info</span>
+            </div>
+            <div class="summary-list">
+              <div class="list-row">
+                <span>الجيم</span>
+                <strong id="dietGymText">--</strong>
+              </div>
+              <div class="list-row">
+                <span>الكوتش</span>
+                <strong id="dietCoachText">--</strong>
+              </div>
+              <div class="list-row">
+                <span>عدد الوجبات</span>
+                <strong id="dietMealsCountText">0</strong>
+              </div>
+              <div class="list-row">
+                <span>اليوم الغذائي الحالي</span>
+                <strong id="dietCurrentDayIndexText">--</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="diet-panel small-panel">
+            <div class="section-head">
+              <h2>ملاحظة الكوتش</h2>
+              <span class="badge blue-badge">Coach</span>
+            </div>
+            <div class="diet-tip-box">
+              <p id="dietCoachNoteText">--</p>
+            </div>
+          </div>
+
+          <div class="diet-panel small-panel" id="waterSection">
+            <div class="section-head">
+              <h2>المياه</h2>
+              <span class="badge orange-badge">Water</span>
+            </div>
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button class="main-btn" id="drink250Btn">+ 250 ml</button>
+              <button class="main-btn gold-btn" id="drink500Btn">+ 500 ml</button>
+            </div>
+          </div>
+
+          <div class="diet-panel small-panel">
+            <div class="section-head">
+              <h2>حالة اليوم</h2>
+              <span class="badge orange-badge">Status</span>
+            </div>
+            <div class="feedback-box" id="dietStatusBox">--</div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Skip Meal Modal -->
+  <div id="skipMealModal" class="modal-overlay">
+    <div class="modal-content">
+      <h2>⏭ تخطي الوجبة</h2>
+      <p>يرجى اختيار سبب تخطي هذه الوجبة. سيتم إشعار الكوتش الخاص بك.</p>
+      
+      <div class="skip-reason-group">
+        <div class="skip-reason-option">
+          <input type="radio" name="skipReason" id="reasonNotHungry" value="not_hungry" />
+          <label for="reasonNotHungry"><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لست جائعاً</label>
+        </div>
+        <div class="skip-reason-option">
+          <input type="radio" name="skipReason" id="reasonNoTime" value="no_time" />
+          <label for="reasonNoTime"><img src="svg/announcment.png" alt="announcment" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد وقت</label>
+        </div>
+        <div class="skip-reason-option">
+          <input type="radio" name="skipReason" id="reasonTravelling" value="travelling" />
+          <label for="reasonTravelling"><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />️ مسافر</label>
+        </div>
+        <div class="skip-reason-option">
+          <input type="radio" name="skipReason" id="reasonFoodUnavailable" value="food_unavailable" />
+          <label for="reasonFoodUnavailable"><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الطعام غير متوفر</label>
+        </div>
+        <div class="skip-reason-option">
+          <input type="radio" name="skipReason" id="reasonForgot" value="forgot" />
+          <label for="reasonForgot"><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> نسيت</label>
+        </div>
+        <div class="skip-reason-option">
+          <input type="radio" name="skipReason" id="reasonOther" value="other" />
+          <label for="reasonOther"><img src="svg/notes.png" alt="notes" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> سبب آخر</label>
+        </div>
+      </div>
+
+      <div id="skipMealCustomReason" class="skip-custom-reason" style="display:none;">
+        <textarea id="skipMealCustomInput" placeholder="اكتب سبب التخطي..." rows="3"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-primary" id="confirmSkipMeal">تأكيد التخطي</button>
+        <button class="btn-secondary" id="cancelSkipMeal">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/trainee-diet.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

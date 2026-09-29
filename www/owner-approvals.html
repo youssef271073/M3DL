@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - لوحة الموافقات</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <link rel="stylesheet" href="css/owner-approvals.css">
+</head>
+<body class="owner-page" data-m3dl-page="owner-approvals">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <!-- Page Header -->
+    <section class="approval-page-header">
+      <h1>لوحة الموافقات</h1>
+    </section>
+
+    <!-- Stats -->
+    <section class="owner-stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon amber">⏳</div>
+        <div class="stat-label">معلقة</div>
+        <div class="stat-value">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <div class="stat-label">تمت الموافقة</div>
+        <div class="stat-value">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <div class="stat-label">مرفوضة</div>
+        <div class="stat-value">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue"><img src="svg/approval.png" alt="Approvals" style="width:24px;height:24px;" /></div>
+        <div class="stat-label">إجمالي الطلبات</div>
+        <div class="stat-value">--</div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <div class="approval-tabs">
+      <button class="approval-tab active" data-tab="pending">
+        <span class="tab-badge">3</span>
+        معلقة
+      </button>
+      <button class="approval-tab" data-tab="coaches">الكوتشز</button>
+      <button class="approval-tab" data-tab="subscriptions">الاشتراكات</button>
+      <button class="approval-tab" data-tab="equipment">المعدات</button>
+      <button class="approval-tab" data-tab="approved">تمت الموافقة</button>
+      <button class="approval-tab" data-tab="rejected">مرفوضة</button>
+    </div>
+
+    <!-- Pending Tab -->
+    <div class="approval-tab-content active" id="tab-pending">
+      <div class="approval-cards-grid">
+        <!-- Coach Request -->
+        <div class="approval-card">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">مـ</div>
+              <div>
+                <div class="user-name">محمد علي</div>
+                <div class="user-email">mohamed.coach@email.com</div>
+              </div>
+            </div>
+            <span class="request-type">كوتش جديد</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">التخصص</span>
+              <span class="detail-value">كمال أجسام</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الخبرة</span>
+              <span class="detail-value">5 سنوات</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الشهادات</span>
+              <span class="detail-value">ISSA, NASM</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">نوع الطلب</span>
+              <span class="detail-value">متطوع</span>
+            </div>
+          </div>
+          <div class="approval-card-request">
+            <span class="request-label">نبذة عن المدرب</span>
+            <p class="request-text">مدرب معتمد دولياً في مجال كمال الأجسام والتغذية الرياضية، أبحث عن فرصة للتطوع في جيم محترف</p>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">19 يونيو 2024 - 10:30 ص</span>
+            <div class="approval-card-actions">
+              <button class="btn-approve" onclick="showToast('تمت الموافقة على الطلب', 'success')">موافقة</button>
+              <button class="btn-reject" onclick="showToast('تم رفض الطلب', 'error')">رفض</button>
+              <button class="btn-details" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipment Request -->
+        <div class="approval-card">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">أح</div>
+              <div>
+                <div class="user-name">أحمد محمد</div>
+                <div class="user-email">ahmed@email.com</div>
+              </div>
+            </div>
+            <span class="request-type">طلب معدات</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">الجهاز</span>
+              <span class="detail-value">دامبلز 20 كجم</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الكمية</span>
+              <span class="detail-value">4 قطع</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">التكلفة</span>
+              <span class="detail-value">2,000 ج.م</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الأولوية</span>
+              <span class="detail-value">عالية</span>
+            </div>
+          </div>
+          <div class="approval-card-request">
+            <span class="request-label">سبب الطلب</span>
+            <p class="request-text">نحتاج لدامبلز أثقل للمتدربين المتقدمين، الحالية 15 كجم غير كافية</p>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">18 يونيو 2024 - 03:00 م</span>
+            <div class="approval-card-actions">
+              <button class="btn-approve" onclick="showToast('تمت الموافقة على الطلب', 'success')">موافقة</button>
+              <button class="btn-reject" onclick="showToast('تم رفض الطلب', 'error')">رفض</button>
+              <button class="btn-details" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subscription Request -->
+        <div class="approval-card">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">سـ</div>
+              <div>
+                <div class="user-name">سارة أحمد</div>
+                <div class="user-email">sara@email.com</div>
+              </div>
+            </div>
+            <span class="request-type">خصم اشتراك</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">الخطة</span>
+              <span class="detail-value">شهرية بريميوم</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">السعر الأصلي</span>
+              <span class="detail-value">250 ج.م</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">السعر المطلوب</span>
+              <span class="detail-value">200 ج.م</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">نسبة الخصم</span>
+              <span class="detail-value">20%</span>
+            </div>
+          </div>
+          <div class="approval-card-request">
+            <span class="request-label">سبب الخصم</span>
+            <p class="request-text">طالبة جامعية وأحتاج لخصم لأتمكن من الاستمرار في التمرين</p>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">17 يونيو 2024 - 11:00 ص</span>
+            <div class="approval-card-actions">
+              <button class="btn-approve" onclick="showToast('تمت الموافقة على الطلب', 'success')">موافقة</button>
+              <button class="btn-reject" onclick="showToast('تم رفض الطلب', 'error')">رفض</button>
+              <button class="btn-details" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coaches Tab -->
+    <div class="approval-tab-content" id="tab-coaches">
+      <div class="approval-cards-grid">
+        <div class="approval-card">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">مـ</div>
+              <div>
+                <div class="user-name">محمد علي</div>
+                <div class="user-email">mohamed.coach@email.com</div>
+              </div>
+            </div>
+            <span class="request-type">كوتش جديد</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">التخصص</span>
+              <span class="detail-value">كمال أجسام</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الخبرة</span>
+              <span class="detail-value">5 سنوات</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الشهادات</span>
+              <span class="detail-value">ISSA, NASM</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">نوع الطلب</span>
+              <span class="detail-value">متطوع</span>
+            </div>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">19 يونيو 2024</span>
+            <div class="approval-card-actions">
+              <button class="btn-approve" onclick="showToast('تمت الموافقة', 'success')">موافقة</button>
+              <button class="btn-reject" onclick="showToast('تم الرفض', 'error')">رفض</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subscriptions Tab -->
+    <div class="approval-tab-content" id="tab-subscriptions">
+      <div class="approval-cards-grid">
+        <div class="approval-card">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">سـ</div>
+              <div>
+                <div class="user-name">سارة أحمد</div>
+                <div class="user-email">sara@email.com</div>
+              </div>
+            </div>
+            <span class="request-type">خصم اشتراك</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">الخطة</span>
+              <span class="detail-value">شهرية بريميوم</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">السعر الأصلي</span>
+              <span class="detail-value">250 ج.م</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">نسبة الخصم</span>
+              <span class="detail-value">20%</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الحالة</span>
+              <span class="detail-value"><span class="approval-status-badge approved">تمت الموافقة</span></span>
+            </div>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">17 يونيو 2024</span>
+            <div class="approval-card-actions">
+              <button class="btn-details" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Equipment Tab -->
+    <div class="approval-tab-content" id="tab-equipment">
+      <div class="approval-cards-grid">
+        <div class="approval-card">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">أح</div>
+              <div>
+                <div class="user-name">أحمد محمد</div>
+                <div class="user-email">ahmed@email.com</div>
+              </div>
+            </div>
+            <span class="request-type">طلب معدات</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">الجهاز</span>
+              <span class="detail-value">دامبلز 20 كجم</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الكمية</span>
+              <span class="detail-value">4 قطع</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">التكلفة</span>
+              <span class="detail-value">2,000 ج.م</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">الحالة</span>
+              <span class="detail-value"><span class="approval-status-badge approved">تمت الموافقة</span></span>
+            </div>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">18 يونيو 2024</span>
+            <div class="approval-card-actions">
+              <button class="btn-details" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approved Tab -->
+    <div class="approval-tab-content" id="tab-approved">
+      <div class="approval-cards-grid">
+        <div class="approval-card status-approved">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">مـ</div>
+              <div>
+                <div class="user-name">محمد علي</div>
+                <div class="user-email">mohamed.coach@email.com</div>
+              </div>
+            </div>
+            <span class="approval-status-badge approved">تمت الموافقة</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">النوع</span>
+              <span class="detail-value">كوتش جديد</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">تمت الموافقة بواسطة</span>
+              <span class="detail-value">المدير</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">تاريخ الموافقة</span>
+              <span class="detail-value">19 يونيو 2024</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">ملاحظات</span>
+              <span class="detail-value">تم الترحيب بالمدرب</span>
+            </div>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">19 يونيو 2024 - 10:30 ص</span>
+            <div class="approval-card-actions">
+              <button class="btn-details" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rejected Tab -->
+    <div class="approval-tab-content" id="tab-rejected">
+      <div class="approval-cards-grid">
+        <div class="approval-card status-rejected">
+          <div class="approval-card-header">
+            <div class="user-info">
+              <div class="user-avatar">سـ</div>
+              <div>
+                <div class="user-name">سارة أحمد</div>
+                <div class="user-email">sara@email.com</div>
+              </div>
+            </div>
+            <span class="approval-status-badge rejected">مرفوضة</span>
+          </div>
+          <div class="approval-card-details">
+            <div class="approval-detail">
+              <span class="detail-label">النوع</span>
+              <span class="detail-value">خصم اشتراك</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">سبب الرفض</span>
+              <span class="detail-value">نسبة الخصم مرتفعة</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">تاريخ الرفض</span>
+              <span class="detail-value">17 يونيو 2024</span>
+            </div>
+            <div class="approval-detail">
+              <span class="detail-label">البديل المقترح</span>
+              <span class="detail-value">خصم 10%</span>
+            </div>
+          </div>
+          <div class="approval-card-footer">
+            <span class="approval-card-date">17 يونيو 2024 - 11:00 ص</span>
+            <div class="approval-card-actions">
+              <button class="btn-details" onclick="showToast('سيتم عرض التفاصيل', 'info')">تفاصيل</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <script>
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    // Tab switching
+    document.querySelectorAll('.approval-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        var tabId = this.getAttribute('data-tab');
+
+        document.querySelectorAll('.approval-tab').forEach(function(t) { t.classList.remove('active'); });
+        this.classList.add('active');
+
+        document.querySelectorAll('.approval-tab-content').forEach(function(c) { c.classList.remove('active'); });
+        document.getElementById('tab-' + tabId).classList.add('active');
+      });
+    });
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

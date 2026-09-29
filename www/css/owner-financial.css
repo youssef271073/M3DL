@@ -1,0 +1,621 @@
+/* ========================================
+   OWNER FINANCIAL PAGE (Sprint 17.5 / 17.6.1 Migration)
+   All .of-* classes — moved from m3dl-website/css/main.css
+   ======================================== */
+
+.of-kpis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl, 32px);
+}
+
+.of-kpi-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.of-kpi-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.of-kpi-card.skeleton .of-kpi-value {
+  background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+  background-size: 200% 100%;
+  animation: of-shimmer 1.5s infinite;
+  height: 28px;
+  width: 80%;
+  margin: 0 auto 8px;
+  border-radius: 6px;
+}
+
+.of-kpi-card.skeleton .of-kpi-label {
+  height: 14px;
+  width: 60%;
+  margin: 0 auto;
+  background: var(--border);
+  border-radius: 4px;
+}
+
+@keyframes of-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.of-kpi-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.of-kpi-green { color: var(--accent) !important; }
+.of-kpi-amber { color: #ffc107 !important; }
+
+.of-kpi-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.of-section {
+  margin-bottom: 32px;
+}
+
+.of-section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+/* Revenue Breakdown */
+.of-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.of-breakdown-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+}
+
+.of-breakdown-card.skeleton .of-breakdown-value {
+  background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+  background-size: 200% 100%;
+  animation: of-shimmer 1.5s infinite;
+  height: 24px;
+  width: 70%;
+  margin: 0 auto 6px;
+  border-radius: 4px;
+}
+
+.of-breakdown-card.skeleton .of-breakdown-label {
+  height: 12px;
+  width: 50%;
+  margin: 0 auto;
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.of-breakdown-value {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.of-breakdown-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Trend Chart (bar) */
+.of-trend-container {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  min-height: 200px;
+}
+
+.of-trend-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 180px;
+  padding-bottom: 20px;
+}
+
+.of-trend-bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  justify-content: flex-end;
+  position: relative;
+}
+
+.of-trend-bar {
+  width: 100%;
+  max-width: 40px;
+  background: linear-gradient(to top, var(--accent), rgba(0, 230, 118, 0.6));
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+  transition: height 0.5s ease;
+  cursor: help;
+}
+
+.of-trend-label {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* Search Bar */
+.of-search-bar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.of-search-input,
+.of-filter-select {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 0.85rem;
+  flex: 1;
+  min-width: 150px;
+}
+
+.of-search-input:focus,
+.of-filter-select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Transactions Table */
+.of-table-container {
+  overflow-x: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.of-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.of-table th {
+  background: var(--surface, #1e293b);
+  color: var(--muted);
+  font-weight: 600;
+  padding: 12px 16px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.of-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary, var(--muted));
+}
+
+.of-table tr:hover td {
+  background: var(--hover, rgba(255,255,255,0.03));
+}
+
+.of-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Pagination */
+.of-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.of-page-info {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* Subscription Card */
+.of-subscription-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.of-sub-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.of-sub-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.of-sub-row:last-child {
+  border-bottom: none;
+}
+
+.of-sub-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.of-sub-value {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Status Badges */
+.of-status-paid { color: var(--accent); }
+.of-status-pending { color: #ffc107; }
+.of-status-free { color: var(--muted); }
+
+/* Loading / Empty States */
+.of-loading,
+.of-empty {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Date Range Filter */
+.of-date-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  align-items: center;
+}
+
+.of-date-presets {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.of-date-btn {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.of-date-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.of-date-btn.active {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+}
+
+.of-date-custom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+}
+
+.of-date-input {
+  padding: 6px 10px;
+  background: var(--surface, #1e293b);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.8rem;
+  outline: none;
+  direction: ltr;
+}
+
+.of-date-input:focus {
+  border-color: var(--accent);
+}
+
+.of-date-sep {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Canvas Charts */
+.of-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.of-chart-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  min-height: 250px;
+}
+
+.of-chart-card-full {
+  grid-column: 1 / -1;
+}
+
+.of-chart-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+
+.of-chart-canvas {
+  width: 100% !important;
+  height: 220px !important;
+}
+
+/* Transaction Detail Modal */
+.of-modal {
+  max-width: 600px !important;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 0 !important;
+  text-align: right !important;
+}
+
+.of-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface, #1e293b);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.of-modal-header h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.of-modal-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.of-modal-close:hover {
+  color: var(--text);
+}
+
+.of-modal-body {
+  padding: 24px;
+}
+
+.of-modal-section {
+  margin-bottom: 24px;
+}
+
+.of-modal-section h4 {
+  font-size: 0.85rem;
+  color: var(--accent);
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.of-modal-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.85rem;
+}
+
+.of-modal-label {
+  color: var(--muted);
+}
+
+.of-modal-value {
+  color: var(--text);
+  font-weight: 500;
+  text-align: left;
+  direction: ltr;
+}
+
+.of-modal-loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--muted);
+}
+
+/* Modal Loading Skeleton */
+.of-modal-skeleton {
+  padding: 24px;
+}
+
+.of-modal-skeleton-line {
+  background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+  background-size: 200% 100%;
+  animation: of-shimmer 1.5s infinite;
+  height: 16px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+}
+
+.of-modal-loading-text {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+/* Table row clickable */
+.of-table tr.of-table-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.of-table tr.of-table-row:hover td {
+  background: var(--hover, rgba(255,255,255,0.05));
+}
+
+/* Animated counter base */
+.of-counter {
+  transition: color 0.3s ease;
+}
+
+/* Super Owner Analytics (integrated inside financial page) */
+.soa-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.soa-summary-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.soa-summary-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.soa-summary-card.skeleton .soa-summary-value {
+  background: linear-gradient(90deg, var(--panel) 25%, var(--border) 50%, var(--panel) 75%);
+  background-size: 200% 100%;
+  animation: of-shimmer 1.5s infinite;
+  height: 28px;
+  width: 70%;
+  margin: 0 auto 8px;
+  border-radius: 6px;
+}
+
+.soa-summary-card.skeleton .soa-summary-label {
+  height: 14px;
+  width: 50%;
+  margin: 0 auto;
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.soa-summary-value {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.soa-summary-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.soa-summary-green { color: var(--accent) !important; }
+.soa-summary-amber { color: #ffc107 !important; }
+.soa-summary-red { color: #ff5252 !important; }
+
+.soa-section {
+  margin-bottom: 32px;
+}
+
+.soa-status-active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.soa-status-inactive {
+  color: #ff5252;
+  font-weight: 600;
+}
+
+.of-table .rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.of-table .rank-1 { background: #ffd700; color: #000; }
+.of-table .rank-2 { background: #c0c0c0; color: #000; }
+.of-table .rank-3 { background: #cd7f32; color: #000; }
+.of-table .rank-other { background: var(--border); color: var(--muted); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .of-charts-row {
+    grid-template-columns: 1fr;
+  }
+  .of-date-range {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .of-date-presets {
+    justify-content: center;
+  }
+  .of-date-custom {
+    margin-right: 0;
+    justify-content: center;
+  }
+  .of-kpis-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .of-kpis-grid {
+    grid-template-columns: 1fr;
+  }
+}

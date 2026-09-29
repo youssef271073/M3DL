@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل Trainee - التطور</title>
+  <link rel="stylesheet" href="trainee-progress-unified.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .progress-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .progress-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .progress-card h3 { font-size: 14px; color: var(--muted); margin: 0 0 8px; }
+    .progress-card .value { font-size: 28px; font-weight: 800; color: var(--text); }
+    .progress-card .sub { font-size: 13px; color: var(--muted); }
+    .chart-container { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+    .chart-container h3 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+    .chart-placeholder { height: 200px; background: var(--bg); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+    .trend-section { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 768px) { .trend-section { grid-template-columns: 1fr; } }
+    .adherence-bar { height: 12px; background: var(--bg); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .adherence-fill { height: 100%; border-radius: 99px; transition: width 0.5s; }
+    .loading-skeleton { animation: shimmer 1.5s infinite; background: linear-gradient(90deg, var(--bg) 25%, var(--border) 50%, var(--bg) 75%); background-size: 200% 100%; border-radius: 8px; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .macros-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .macro-item { background: var(--bg); border-radius: 12px; padding: 16px; text-align: center; }
+    .macro-item .label { font-size: 12px; color: var(--muted); }
+    .macro-item .val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+  </style>
+</head>
+<body data-m3dl-page="trainee-progress">
+  <main class="page-container">
+    <section class="hero-section">
+      <div>
+        <h1><img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التطور</h1>
+        <p id="progressHeroText">تابع تطورك الكامل</p>
+      </div>
+    </section>
+
+    <div class="progress-container">
+      <!-- Loading State -->
+      <div id="progressLoading" class="loading-skeleton" style="height:400px;margin-bottom:20px;"></div>
+      
+      <!-- Error State -->
+      <div id="progressError" class="empty-state" style="display:none;">
+        <div class="empty-state-icon"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+        <h3>حدث خطأ</h3>
+        <p id="progressErrorMessage">تعذر تحميل بيانات التطور</p>
+        <button class="main-btn" onclick="location.reload()">إعادة المحاولة</button>
+      </div>
+
+      <!-- Main Content -->
+      <div id="progressContent" style="display:none;">
+        <!-- Summary Cards -->
+        <div class="progress-grid">
+          <div class="progress-card">
+            <h3>الوزن الحالي</h3>
+            <div class="value" id="currentWeight">--</div>
+            <div class="sub" id="weightChange">--</div>
+          </div>
+          <div class="progress-card">
+            <h3>الالتزام بالتمارين</h3>
+            <div class="value" id="workoutAdherence">--%</div>
+            <div class="adherence-bar"><div class="adherence-fill" id="workoutAdherenceBar" style="width:0%;background:linear-gradient(90deg,#2563eb,#38bdf8);"></div></div>
+          </div>
+          <div class="progress-card">
+            <h3>الالتزام الغذائي</h3>
+            <div class="value" id="dietAdherence">--%</div>
+            <div class="adherence-bar"><div class="adherence-fill" id="dietAdherenceBar" style="width:0%;background:linear-gradient(90deg,#059669,#34d399);"></div></div>
+          </div>
+          <div class="progress-card">
+            <h3>الدرجة الكلية</h3>
+            <div class="value" id="overallScore">--</div>
+            <div class="sub">من 100</div>
+          </div>
+          <div class="progress-card">
+            <h3>أيام الالتزام</h3>
+            <div class="value" id="consistencyDays">--</div>
+            <div class="sub">آخر 30 يوم</div>
+          </div>
+          <div class="progress-card">
+            <h3>ترتيب الليدر بورد</h3>
+            <div class="value" id="leaderboardRank">--</div>
+            <div class="sub">في جيمك</div>
+          </div>
+        </div>
+
+        <!-- Weight Chart -->
+        <div class="chart-container">
+          <h3><img src="svg/progress.png" alt="progress" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تطور الوزن</h3>
+          <div class="chart-placeholder" id="weightChart">بيانات الوزن ستظهر هنا</div>
+        </div>
+
+        <!-- Strength Chart -->
+        <div class="chart-container">
+          <h3><img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تطور القوة</h3>
+          <div class="chart-placeholder" id="strengthChart">بيانات القوة ستظهر هنا</div>
+        </div>
+
+        <!-- Macros Detail -->
+        <div class="chart-container">
+          <h3><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> المغذيات الدقيقة</h3>
+          <div class="macros-detail">
+            <div class="macro-item"><div class="label">سعرات حرارية</div><div class="val" id="avgCalories" style="color:#ef4444;">--</div></div>
+            <div class="macro-item"><div class="label">بروتين</div><div class="val" id="avgProtein" style="color:#2563eb;">--</div></div>
+            <div class="macro-item"><div class="label">كارب</div><div class="val" id="avgCarbs" style="color:#059669;">--</div></div>
+            <div class="macro-item"><div class="label">دهون</div><div class="val" id="avgFats" style="color:#d97706;">--</div></div>
+            <div class="macro-item" id="waterMacroItem"><div class="label">مياه</div><div class="val" id="avgWater" style="color:#0284c7;">--</div></div>
+          </div>
+        </div>
+
+        <!-- Weekly/Monthly Trends -->
+        <div class="trend-section">
+          <div class="chart-container">
+            <h3><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الاتجاه الأسبوعي</h3>
+            <div class="chart-placeholder" id="weeklyTrend">بيانات الاتجاه الأسبوعي</div>
+          </div>
+          <div class="chart-container">
+            <h3><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الاتجاه الشهري</h3>
+            <div class="chart-placeholder" id="monthlyTrend">بيانات الاتجاه الشهري</div>
+          </div>
+        </div>
+
+        <!-- Body Measurements -->
+        <div class="chart-container">
+          <h3><img src="svg/filter.png" alt="filter" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> قياسات الجسم</h3>
+          <div class="progress-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="progress-card"><h3>الوزن</h3><div class="value" id="bodyWeight">--</div></div>
+            <div class="progress-card"><h3>الطول</h3><div class="value" id="bodyHeight">--</div></div>
+            <div class="progress-card"><h3>مؤشر الكتلة</h3><div class="value" id="bodyBMI">--</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const API = () => window.M3DLAPI;
+      if (!API().requireAuth('trainee')) return;
+
+      const loading = document.getElementById('progressLoading');
+      const error = document.getElementById('progressError');
+      const content = document.getElementById('progressContent');
+
+      try {
+        loading.style.display = 'block';
+        
+        const me = await API().fetch('/auth/me');
+        const profile = me.traineeProfile || {};
+        const logs = await API().fetch('/trainee/workout-logs');
+        const streak = await API().fetch('/streak/me');
+
+        // Current weight
+        const cw = document.getElementById('currentWeight');
+        if (cw) cw.textContent = profile.weightKg ? `${profile.weightKg} كجم` : '--';
+        document.getElementById('bodyWeight').textContent = profile.weightKg ? `${profile.weightKg} كجم` : '--';
+        document.getElementById('bodyHeight').textContent = profile.heightCm ? `${profile.heightCm} سم` : '--';
+        
+        // BMI
+        const bmiEl = document.getElementById('bodyBMI');
+        if (bmiEl && profile.weightKg && profile.heightCm) {
+          const bmi = (profile.weightKg / ((profile.heightCm / 100) ** 2)).toFixed(1);
+          bmiEl.textContent = bmi;
+        }
+
+        // Workout adherence
+        const uniqueDays = new Set((logs || []).map(l => l.loggedAt?.slice(0, 10)).filter(Boolean)).size;
+        const expectedDays = 24; // ~4 weeks
+        const adherence = Math.min(100, Math.round((uniqueDays / expectedDays) * 100));
+        document.getElementById('workoutAdherence').textContent = `${adherence}%`;
+        document.getElementById('workoutAdherenceBar').style.width = `${adherence}%`;
+
+        // Consistency
+        const consistencyDays = streak.currentStreak || 0;
+        document.getElementById('consistencyDays').textContent = `${consistencyDays} يوم`;
+
+        // Weight change
+        const wc = document.getElementById('weightChange');
+        if (wc) wc.textContent = '--';
+
+        // Load overall score
+        try {
+          const scoreData = await API().fetch('/trainee/overall-score');
+          document.getElementById('overallScore').textContent = scoreData.overallScore || '--';
+        } catch (e) {
+          document.getElementById('overallScore').textContent = '--';
+        }
+
+        // Diet data
+        try {
+          const dietData = await API().fetch('/trainee/diet');
+          const plan = dietData.plan;
+          const days = plan?.days || [];
+          const meals = days[0]?.meals || [];
+          const done = meals.filter(m => m.isDone).length;
+          const dietAdh = meals.length > 0 ? Math.round((done / meals.length) * 100) : 0;
+          document.getElementById('dietAdherence').textContent = `${dietAdh}%`;
+          document.getElementById('dietAdherenceBar').style.width = `${dietAdh}%`;
+
+          // Avg macros
+          let tp = 0, tc = 0, tf = 0, tcal = 0;
+          const doneMeals = meals.filter(m => m.isDone);
+          doneMeals.forEach(m => {
+            tp += m.protein || 0;
+            tc += m.carbs || 0;
+            tf += m.fats || 0;
+            tcal += ((m.protein || 0) * 4) + ((m.carbs || 0) * 4) + ((m.fats || 0) * 9);
+          });
+          const count = doneMeals.length || 1;
+          document.getElementById('avgProtein').textContent = `${Math.round(tp / count)}g`;
+          document.getElementById('avgCarbs').textContent = `${Math.round(tc / count)}g`;
+          document.getElementById('avgFats').textContent = `${Math.round(tf / count)}g`;
+          document.getElementById('avgCalories').textContent = `${Math.round(tcal / count)}`;
+        } catch (e) {
+          // Diet data not available
+        }
+
+        // Water
+        try {
+          const settings = await API().fetch('/trainee/settings/water-status');
+          if (!settings.waterTrackingEnabled) {
+            document.getElementById('waterMacroItem').style.display = 'none';
+          }
+        } catch (e) {}
+
+        // Leaderboard rank
+        try {
+          const lb = await API().fetch('/leaderboard');
+          const myId = me.user?.id;
+          const idx = (lb || []).findIndex(e => e.userId === myId || e.id === myId);
+          document.getElementById('leaderboardRank').textContent = idx >= 0 ? `#${idx + 1}` : '--';
+        } catch (e) {}
+
+        // Show content
+        loading.style.display = 'none';
+        content.style.display = 'block';
+      } catch (err) {
+        loading.style.display = 'none';
+        error.style.display = 'flex';
+        document.getElementById('progressErrorMessage').textContent = err.message || 'تعذر تحميل البيانات';
+        console.error('Progress load error:', err);
+      }
+    });
+  </script>
+</body>
+</html>

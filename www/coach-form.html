@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معضل - إضافة كوتش جديد</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    .message-box { display: none; }
+    .message-box.success,
+    .message-box.error,
+    .message-box.info { display: block; }
+  </style>
+</head>
+<body class="owner-page" data-m3dl-page="owner-coaches">
+
+  <div class="page-container">
+    <div class="form-page">
+      <div class="form-page-header">
+        <a href="owner-coaches.html" class="back-btn" style="display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-md);"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> رجوع</a>
+        <h1><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة كوتش جديد</h1>
+        <p>إنشاء حساب لمدرب جديد وإضافته للجيم الخاص بك</p>
+      </div>
+
+      <div class="form-card">
+        <div class="input-group">
+          <label>الاسم الكامل <span class="required">*</span></label>
+          <input type="text" id="nameInput" placeholder="اسم الكوتش" required>
+        </div>
+
+        <div class="input-group">
+          <label>البريد الإلكتروني <span class="required">*</span></label>
+          <input type="email" id="emailInput" placeholder="coach@example.com" required>
+        </div>
+
+        <div class="input-group">
+          <label>رقم الهاتف</label>
+          <input type="tel" id="phoneInput" placeholder="01234567890">
+        </div>
+
+        <div class="input-group">
+          <label>كلمة السر <span class="required">*</span></label>
+          <input type="password" id="passwordInput" placeholder="كلمة سر قوية" required minlength="6">
+          <div class="hint">يجب أن تكون 6 أحرف على الأقل</div>
+        </div>
+
+        <div id="formMessage" class="message-box"></div>
+
+        <div class="form-actions">
+          <a href="owner-coaches.html" class="btn btn-outline">إلغاء</a>
+          <button class="btn btn-primary" id="submitBtn">إضافة الكوتش</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const submitBtn = document.getElementById('submitBtn');
+      const nameInput = document.getElementById('nameInput');
+      const emailInput = document.getElementById('emailInput');
+      const phoneInput = document.getElementById('phoneInput');
+      const passwordInput = document.getElementById('passwordInput');
+      const messageBox = document.getElementById('formMessage');
+
+      function showMessage(text, type) {
+        messageBox.textContent = text;
+        messageBox.className = 'message-box ' + type;
+      }
+
+      function getToken() {
+        return localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+      }
+
+      submitBtn.addEventListener('click', async function() {
+        // Validate
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const phone = phoneInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!name || !email || !password) {
+          showMessage('الاسم والبريد الإلكتروني وكلمة السر مطلوبة', 'error');
+          return;
+        }
+
+        if (password.length < 6) {
+          showMessage('كلمة السر يجب أن تكون 6 أحرف أو أكثر', 'error');
+          return;
+        }
+
+        const token = getToken();
+        if (!token) {
+          showMessage('يجب تسجيل الدخول أولاً', 'error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'جاري الإضافة...';
+        showMessage('', '');
+
+        try {
+          const res = await fetch(API_BASE + '/owner/actions/create-coach', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token,
+            },
+            body: JSON.stringify({ name, email, phone, password }),
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.message || 'حدث خطأ');
+          }
+
+          showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم إضافة الكوتش ' + name + ' بنجاح', 'success');
+          nameInput.value = '';
+          emailInput.value = '';
+          phoneInput.value = '';
+          passwordInput.value = '';
+
+          // Redirect to coaches page after 2 seconds
+          setTimeout(function() {
+            window.location.href = 'owner-coaches.html';
+          }, 2000);
+        } catch (err) {
+          showMessage(err.message || 'فشل إضافة الكوتش', 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'إضافة الكوتش';
+        }
+      });
+
+      // Allow Enter to submit
+      document.querySelectorAll('.form-card input').forEach(function(input) {
+        input.addEventListener('keypress', function(e) {
+          if (e.key === 'Enter') submitBtn.click();
+        });
+      });
+    });
+  </script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

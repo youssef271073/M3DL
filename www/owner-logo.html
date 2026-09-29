@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F172A">
+  <title>معضل - إدارة الشعار</title>
+  
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <link rel="stylesheet" href="css/owner-logo.css">
+</head>
+<body class="owner-page" data-m3dl-page="owner-logo">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Navbar -->
+  <main class="page-container">
+
+    <!-- Page Header -->
+    <section class="logo-page-header">
+      <h1>إدارة شعار الجيم</h1>
+    </section>
+
+    <!-- Logo Preview -->
+    <section class="logo-preview-section">
+      <div class="logo-preview-box" id="logoPreview">
+        <span class="logo-placeholder-text">معضل</span>
+      </div>
+      <div class="logo-preview-info">
+        <h3>الشعار الحالي</h3>
+        <p>هذا هو الشعار الذي يظهر للمتدربين والكوتشز في التطبيق</p>
+      </div>
+      <div class="logo-actions-bar">
+        <button class="logo-action-btn primary" onclick="document.getElementById('logoInput').click()">
+          رفع شعار جديد
+        </button>
+        <button class="logo-action-btn secondary" onclick="showToast('سيتم فتح المحرر', 'info')">
+          تعديل الشعار
+        </button>
+        <button class="logo-action-btn danger" onclick="showToast('تم حذف الشعار', 'success')"><img src="svg/trash.png" alt="" style="width:14px;height:14px;vertical-align:middle;margin-left:4px;" />
+          حذف الشعار
+        </button>
+      </div>
+    </section>
+
+    <!-- Upload Area -->
+    <section class="logo-upload-area" id="dropZone" onclick="document.getElementById('logoInput').click()">
+      <span class="logo-upload-icon"><img src="svg/send.png" alt="send" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+      <div class="logo-upload-text">اسحب الصورة هنا أو اضغط للاختيار</div>
+      <div class="logo-upload-hint">PNG, JPG, SVG - الحد الأقصى 5 ميجا</div>
+      <button class="logo-upload-btn">اختر ملف</button>
+      <input type="file" class="logo-upload-input" id="logoInput" accept="image/*">
+    </section>
+
+    <!-- Guidelines -->
+    <section class="logo-guidelines">
+      <h3>إرشادات الشعار</h3>
+      <div class="guidelines-list">
+        <div class="guideline-item">
+          <span class="guideline-icon"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+          <span>الأبعاد المثالية: 500x500 بكسل أو 1:1 ratio</span>
+        </div>
+        <div class="guideline-item">
+          <span class="guideline-icon"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+          <span>الصيغ المقبولة: PNG, JPG, SVG</span>
+        </div>
+        <div class="guideline-item">
+          <span class="guideline-icon"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+          <span>الحد الأقصى للحجم: 5 ميجابايت</span>
+        </div>
+        <div class="guideline-item">
+          <span class="guideline-icon"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+          <span>يفضل خلفية شفافة للشعارات</span>
+        </div>
+        <div class="guideline-item">
+          <span class="guideline-icon"><img src="svg/check.png" alt="check" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
+          <span>تجنب النصوص الصغيرة جداً في الشعار</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logo History -->
+    <section class="logo-history">
+      <h3>الشعارات السابقة</h3>
+      <div class="logo-history-grid">
+        <div class="logo-history-item active">
+          <span class="history-placeholder">G</span>
+          <span class="history-date">الحالي</span>
+        </div>
+        <div class="logo-history-item">
+          <span class="history-placeholder">G1</span>
+          <span class="history-date">15 يونيو</span>
+        </div>
+        <div class="logo-history-item">
+          <span class="history-placeholder">G2</span>
+          <span class="history-date">1 يونيو</span>
+        </div>
+        <div class="logo-history-item">
+          <span class="history-placeholder">G3</span>
+          <span class="history-date">20 مايو</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <script>
+    function showToast(message, type) {
+      var container = document.getElementById('toastContainer');
+      var toast = document.createElement('div');
+      toast.className = 'toast ' + (type || 'info');
+      toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 4000);
+    }
+
+    // Drag and drop
+    var dropZone = document.getElementById('dropZone');
+
+    dropZone.addEventListener('dragover', function(e) {
+      e.preventDefault();
+      this.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', function() {
+      this.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', function(e) {
+      e.preventDefault();
+      this.classList.remove('dragover');
+      showToast('تم استلام الملف - سيتم الرفع عند الربط بالخادم', 'success');
+    });
+
+    // File input
+    document.getElementById('logoInput').addEventListener('change', function() {
+      if (this.files.length > 0) {
+        showToast('تم اختيار الملف: ' + this.files[0].name, 'info');
+      }
+    });
+  </script>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
+    <script src="js/navigation.js"></script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل Trainee - Progress</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .progress-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 20px;
+      gap: 16px;
+    }
+    .progress-loading .m3dl-spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-error {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .progress-error .retry-btn {
+      margin-top: 16px;
+    }
+    .score-card {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .score-card .score-value {
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .score-card .score-label {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+    .sub-scores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .sub-score-item {
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .sub-score-item .label {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+    .sub-score-item .value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .progress-section {
+      margin-bottom: 28px;
+    }
+    .progress-section h2 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .progress-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .progress-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .progress-card h3 {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .progress-card .value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .progress-card .bar-track {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-card .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .bar-primary { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+    .bar-success { background: linear-gradient(90deg, #059669, #34d399); }
+    .bar-warning { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .bar-danger { background: linear-gradient(90deg, #dc2626, #f87171); }
+    .bar-info { background: linear-gradient(90deg, #0284c7, #7dd3fc); }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .stats-row:last-child { border-bottom: none; }
+    .stats-row .label { color: var(--muted); font-size: 13px; }
+    .stats-row .value { font-weight: 600; font-size: 14px; }
+    .macros-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .macro-mini {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .macro-mini .label { font-size: 11px; color: var(--muted); }
+    .macro-mini .value { font-size: 16px; font-weight: 700; }
+    @media (max-width: 768px) {
+      .sub-scores-grid { grid-template-columns: repeat(3, 1fr); }
+      .progress-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .sub-scores-grid { grid-template-columns: repeat(2, 1fr); }
+      .score-card .score-value { font-size: 36px; }
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-progress">
+
+  <!-- Loading State -->
+  <div id="progressLoadingState" class="progress-loading">
+    <div class="m3dl-spinner"></div>
+    <p>جاري تحميل بيانات التطور...</p>
+  </div>
+
+  <!-- Error State -->
+  <div id="progressErrorState" class="progress-error">
+    <div class="empty-state-icon"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
+    <h3>حدث خطأ</h3>
+    <p class="error-message">تعذر تحميل بيانات التطور</p>
+    <button class="main-btn retry-btn" onclick="location.reload()">إعادة المحاولة</button>
+  </div>
+
+  <main class="page-container" id="progressMainContent" style="display:none;">
+    <section class="hero-section">
+      <div>
+        <h1><img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التطور</h1>
+        <p>تابع تطورك الحقيقي من التمرين الفعلي اللي اتسجل عندك.</p>
+      </div>
+      <div class="progress-hero-actions">
+        <button class="main-btn gold-btn" onclick="window.location.href='trainee-progress-muscles.html'">تطوري حسب العضلة</button>
+        <button class="main-btn" onclick="window.location.href='trainee-workout.html'">التمرين</button>
+      </div>
+    </section>
+
+    <!-- Overall Score -->
+    <section class="score-card">
+      <div class="score-label">النتيجة الإجمالية</div>
+      <div class="score-value" id="overallScoreValue">—</div>
+      <div class="sub-scores-grid">
+        <div class="sub-score-item">
+          <div class="label">تمرين</div>
+          <div class="value" id="workoutScoreValue">0</div>
+        </div>
+        <div class="sub-score-item">
+          <div class="label">غذاء</div>
+          <div class="value" id="dietScoreValue">0</div>
+        </div>
+        <div class="sub-score-item">
+          <div class="label">تطور</div>
+          <div class="value" id="progressScoreValue">0</div>
+        </div>
+        <div class="sub-score-item">
+          <div class="label">استمرارية</div>
+          <div class="value" id="consistencyScoreValue">0</div>
+        </div>
+        <div class="sub-score-item" id="waterScoreRow">
+          <div class="label">مياه</div>
+          <div class="value" id="waterScoreValue">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workout Progress -->
+    <section class="progress-section">
+      <h2><img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التمرين</h2>
+      <div class="progress-grid">
+        <div class="progress-card">
+          <h3>الالتزام بالتمرين</h3>
+          <div class="value" id="workoutAdherence">0%</div>
+          <div class="bar-track"><div class="bar-fill bar-primary" id="workoutAdherenceBar" style="width:0%"></div></div>
+        </div>
+        <div class="progress-card">
+          <h3>إحصائيات</h3>
+          <div class="stats-row"><span class="label">إجمالي الجلسات</span><span class="value" id="workoutTotalSessions">0</span></div>
+          <div class="stats-row"><span class="label">الجلسات المكتملة</span><span class="value" id="workoutCompletedSessions">0</span></div>
+          <div class="stats-row"><span class="label">هذا الأسبوع</span><span class="value" id="workoutWeeklyCompleted">0</span></div>
+          <div class="stats-row"><span class="label">معدل التحميل الزائد</span><span class="value" id="progressiveOverloadCount">0</span></div>
+          <div class="stats-row"><span class="label">متوسط المدة</span><span class="value" id="workoutAvgDuration">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diet Progress -->
+    <section class="progress-section">
+      <h2><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الغذاء</h2>
+      <div class="progress-grid">
+        <div class="progress-card">
+          <h3>الالتزام الغذائي</h3>
+          <div class="value" id="dietAdherence">0%</div>
+          <div class="bar-track"><div class="bar-fill bar-success" id="dietAdherenceBar" style="width:0%"></div></div>
+        </div>
+        <div class="progress-card">
+          <h3>إحصائيات الوجبات</h3>
+          <div class="stats-row"><span class="label">الوجبات المكتملة</span><span class="value" id="dietMealsCompleted">0</span></div>
+          <div class="stats-row"><span class="label">الوجبات المتخطاة</span><span class="value" id="dietMealsSkipped">0</span></div>
+          <div class="stats-row"><span class="label">إجمالي الوجبات</span><span class="value" id="dietTotalMeals">0</span></div>
+        </div>
+        <div class="progress-card">
+          <h3>متوسط الماكروز اليومي</h3>
+          <div class="macros-mini-grid">
+            <div class="macro-mini"><div class="label">سعرات</div><div class="value" id="dietAvgCalories">—</div></div>
+            <div class="macro-mini"><div class="label">بروتين</div><div class="value" id="dietAvgProtein">—</div></div>
+            <div class="macro-mini"><div class="label">كارب</div><div class="value" id="dietAvgCarbs">—</div></div>
+            <div class="macro-mini"><div class="label">دهون</div><div class="value" id="dietAvgFats">—</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Water Progress -->
+    <section class="progress-section" id="waterProgressSection" style="display:none;">
+      <h2><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> المياه</h2>
+      <div class="progress-grid">
+        <div class="progress-card">
+          <h3>المياه هذا الأسبوع</h3>
+          <div class="value"><span id="waterTotalLiters">0</span>L / <span id="waterGoalLiters">3.0</span>L</div>
+          <div class="bar-track"><div class="bar-fill bar-info" id="waterProgressBar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Body Progress -->
+    <section class="progress-section">
+      <h2><img src="svg/filter.png" alt="filter" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التطور البدني</h2>
+      <div class="progress-grid">
+        <div class="progress-card">
+          <h3>الوزن</h3>
+          <div class="value" id="progressWeight">—</div>
+        </div>
+        <div class="progress-card">
+          <h3>تحسن القوة</h3>
+          <div class="value" id="progressStrength">—</div>
+        </div>
+        <div class="progress-card">
+          <h3>الاستمرارية</h3>
+          <div class="value" id="progressConsistency">—</div>
+        </div>
+        <div class="progress-card">
+          <h3>القياسات</h3>
+          <div class="stats-row"><span class="label">الوزن</span><span class="value" id="bodyWeight">—</span></div>
+          <div class="stats-row"><span class="label">الطول</span><span class="value" id="bodyHeight">—</span></div>
+          <div class="stats-row"><span class="label">العمر</span><span class="value" id="bodyAge">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Historical Summaries -->
+    <section class="progress-section">
+      <h2><img src="svg/certificate.png" alt="certificate" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الملخصات الأسبوعية</h2>
+      <div id="weeklySummariesList" class="progress-grid">
+        <div class="progress-card" style="text-align:center;color:var(--muted);">
+          <p>جاري تحميل الملخصات...</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/trainee-progress.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

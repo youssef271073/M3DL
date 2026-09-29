@@ -1,0 +1,9 @@
+-- Migration: sprint8_part1
+-- Changes:
+-- 1. Add branchId to PaymentRequest
+-- 2. Add tempAccessUntil to PaymentRequest
+-- 3. Add tempAccessUntil to Subscription (for tracking)
+
+ALTER TABLE "PaymentRequest" ADD COLUMN "branchId" TEXT;
+ALTER TABLE "PaymentRequest" ADD COLUMN "tempAccessUntil" TIMESTAMP;
+ALTER TABLE "Subscription" ADD COLUMN "tempAccessUntil" TIMESTAMP;

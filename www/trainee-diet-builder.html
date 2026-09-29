@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - Diet Builder</title>
+  <link rel="stylesheet" href="css/theme.css"/>
+  <link rel="stylesheet" href="css/navigation.css"/>
+  <link rel="stylesheet" href="css/components.css"/>
+  <link rel="stylesheet" href="css/forms.css"/>
+  <link rel="stylesheet" href="trainee-style.css"/>
+  <style>
+    .db-container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .db-config { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .cf { display: flex; flex-direction: column; gap: 4px; }
+    .cf label { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .cf input, .cf select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 13px; }
+    .cf .ro { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-soft); color: var(--text); font-size: 13px; font-weight: 600; }
+    .validation-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600; display: inline-block; margin-left: 6px; }
+    .val-good { background: #dcfce7; color: #166534; }
+    .val-low { background: #fef3c7; color: #92400e; }
+    .val-high { background: #fee2e2; color: #991b1b; }
+    .val-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; padding: 4px 10px; border-radius: 6px; font-size: 11px; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+    .meal-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; transition: all 0.2s; cursor: grab; }
+    .meal-card:hover { border-color: var(--primary); }
+    .meal-card.dragging { opacity: 0.5; }
+    .meal-card.drag-over { border-color: var(--primary); border-width: 2px; }
+    .meal-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; user-select: none; }
+    .meal-header .mh-handle { cursor: grab; color: var(--muted); font-size: 14px; padding: 2px; }
+    .meal-header .mh-name { font-size: 14px; font-weight: 700; flex: 1; }
+    .meal-header .mh-time { font-size: 11px; color: var(--muted); }
+    .meal-header .mh-macros { font-size: 11px; color: var(--muted); }
+    .meal-header .collapse-icon { font-size: 11px; color: var(--muted); transition: transform 0.2s; }
+    .meal-header .collapse-icon.collapsed { transform: rotate(-90deg); }
+    .meal-body { padding: 0 14px 14px; }
+    .meal-body.hidden { display: none; }
+    .meal-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .meal-actions button { padding: 3px 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); font-size: 10px; font-weight: 600; cursor: pointer; }
+    .meal-actions button:hover { border-color: var(--primary); }
+    .meal-macro-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+    .macro-input { display: flex; flex-direction: column; gap: 2px; min-width: 55px; }
+    .macro-input label { font-size: 9px; color: var(--muted); font-weight: 600; }
+    .macro-input input, .macro-input select { padding: 4px 5px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text); font-size: 11px; width: 55px; text-align: center; }
+    .macro-input input[type="text"] { width: 80px; text-align: right; }
+    .food-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel-soft); border-radius: 8px; margin-bottom: 4px; cursor: grab; }
+    .food-item .fi-name { flex: 1; font-size: 12px; font-weight: 600; }
+    .food-item .fi-macros { font-size: 10px; color: var(--muted); }
+    .food-item .fi-fav { cursor: pointer; font-size: 12px; padding: 0 4px; color: #d97706; }
+    .food-item .fi-actions { display: flex; gap: 3px; }
+    .food-item .fi-actions button { padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px; background: var(--panel); font-size: 9px; cursor: pointer; }
+    .food-search { position: relative; }
+    .food-search input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 12px; }
+    .food-categories { display: flex; gap: 4px; flex-wrap: wrap; margin: 8px 0; }
+    .food-cat { padding: 2px 8px; border: 1px solid var(--border); border-radius: 20px; font-size: 9px; font-weight: 600; cursor: pointer; transition: all 0.2s; background: var(--panel); color: var(--text); }
+    .food-cat.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .food-results { position: absolute; top: 100%; left: 0; right: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; max-height: 280px; overflow-y: auto; z-index: 100; display: none; box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+    .food-result-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; cursor: pointer; border-bottom: 1px solid var(--border); font-size: 11px; }
+    .food-result-item:last-child { border-bottom: none; }
+    .food-result-item:hover { background: rgba(37,99,235,0.05); }
+    .food-result-item .fr-add { padding: 2px 7px; border: none; border-radius: 4px; background: var(--primary); color: #fff; font-size: 9px; font-weight: 600; cursor: pointer; }
+    .food-result-item .fr-fav { cursor: pointer; font-size: 11px; padding: 0 4px; color: #d97706; }
+    .diet-notes textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 12px; resize: vertical; min-height: 60px; }
+    .diet-plan-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; transition: all 0.2s; }
+    .diet-plan-card:hover { border-color: var(--primary); }
+    .diet-plan-card .dpc-info { flex: 1; }
+    .diet-plan-card .dpc-name { font-size: 13px; font-weight: 700; }
+    .diet-plan-card .dpc-meta { font-size: 10px; color: var(--muted); }
+    .diet-plan-card .dpc-status { font-size: 9px; padding: 2px 7px; border-radius: 20px; }
+    .diet-plan-card .dpc-status.draft { background: #fef3c7; color: #92400e; }
+    .diet-plan-card .dpc-status.published { background: #dcfce7; color: #166534; }
+    .diet-plan-card .dpc-actions { display: flex; gap: 3px; }
+    .diet-plan-card .dpc-actions button { padding: 3px 7px; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); font-size: 9px; font-weight: 600; cursor: pointer; }
+    .diet-plan-card .dpc-actions button:hover { border-color: var(--primary); }
+    .recent-foods { margin: 6px 0; padding: 6px 8px; background: rgba(37,99,235,0.04); border-radius: 8px; }
+    .recent-foods .rf-title { font-size: 10px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .recent-foods .rf-item { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; margin: 2px; background: var(--panel); border: 1px solid var(--border); border-radius: 20px; font-size: 10px; cursor: pointer; }
+    .recent-foods .rf-item:hover { border-color: var(--primary); }
+    .macro-dist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .macro-dist .md-item { text-align: center; padding: 8px; background: var(--panel-soft); border-radius: 8px; }
+    .macro-dist .md-item .md-pct { font-size: 18px; font-weight: 800; }
+    .macro-dist .md-item .md-label { font-size: 10px; color: var(--muted); }
+    .daily-check { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .daily-check-item { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .daily-check-item .dc-label { font-size: 11px; color: var(--muted); }
+    .daily-check-item .dc-value { font-size: 16px; font-weight: 700; }
+    @media(max-width: 768px) { .db-config { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-m3dl-page="trainee-diet-builder">
+<main class="page-container">
+<div class="db-container">
+
+  <!-- My Diet Plans -->
+  <section class="panel" style="border-radius:16px;padding:20px;margin-bottom:24px;">
+    <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
+      <h2 style="font-size:18px;font-weight:800;">My Diet Plans</h2>
+      <button class="main-btn" onclick="showNewDietForm()" style="padding:8px 16px;font-size:12px;">Create New Diet Plan</button>
+    </div>
+    <div id="myDietPlansList"><div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No diet plans yet. Create your first plan.</div></div>
+  </section>
+
+  <!-- Builder Panel -->
+  <section class="panel" id="dietBuilderPanel" style="border-radius:16px;padding:20px;display:none;">
+    <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
+      <h2 style="font-size:18px;font-weight:800;">Diet Builder</h2>
+      <span class="badge purple-badge" id="dietStatusBadge">New</span>
+    </div>
+
+    <!-- Daily Validation -->
+    <div class="daily-check" id="dailyCheck"></div>
+
+    <!-- Diet Info -->
+    <div class="db-config">
+      <div class="cf"><label>Diet Name</label><input type="text" id="dietName" placeholder="Muscle Gain Diet"/></div>
+      <div class="cf"><label>Goal</label><select id="dietGoal"><option value="muscle_gain">Muscle Gain</option><option value="fat_loss">Fat Loss</option><option value="maintain">Maintain Weight</option><option value="lean_bulk">Lean Bulk</option><option value="strength">Strength</option><option value="general">General Health</option></select></div>
+      <div class="cf"><label>Calories (kcal)</label><input type="number" id="dietCalories" placeholder="2800" min="500" max="10000"/></div>
+      <div class="cf"><label>Protein (g)</label><input type="number" id="dietProtein" placeholder="180" min="0"/></div>
+      <div class="cf"><label>Carbs (g)</label><input type="number" id="dietCarbs" placeholder="280" min="0"/></div>
+      <div class="cf"><label>Fat (g)</label><input type="number" id="dietFat" placeholder="65" min="0"/></div>
+      <div class="cf"><label>Water (L)</label><input type="number" id="dietWater" placeholder="3.0" min="0.5" max="10" step="0.5"/></div>
+      <div class="cf"><label>Meals</label><select id="mealCount"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option></select></div>
+      <div class="cf"><label>Experience</label><div class="ro" id="dietExpDisplay">--</div></div>
+    </div>
+
+    <!-- Undo/Redo -->
+    <div class="undo-redo-bar"><button id="dietUndoBtn" disabled onclick="dietUndo()">Undo</button><button id="dietRedoBtn" disabled onclick="dietRedo()">Redo</button></div>
+
+    <!-- Meals -->
+    <div id="mealsContainer"></div>
+
+    <!-- General Notes -->
+    <div class="diet-notes" style="margin-bottom:16px;">
+      <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">General Diet Notes</label>
+      <textarea id="dietNotes" placeholder="Drink more water, avoid sugar, pre-workout meal..."></textarea>
+    </div>
+
+    <!-- Footer -->
+    <div class="builder-footer">
+      <button class="btn-draft" onclick="saveDietDraft()">Save Draft</button>
+      <button class="btn-publish" onclick="publishDiet()">Publish Diet</button>
+      <button class="btn-preview" onclick="previewDiet()">Preview Diet</button>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- Confirm Overlay -->
+<div class="confirm-overlay" id="dietConfirmOverlay" role="dialog" aria-modal="true">
+  <div class="confirm-box">
+    <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;"/></div>
+    <h3 id="dietConfirmTitle">Publish this diet plan?</h3>
+    <p id="dietConfirmMsg">Published plans will appear in My Diet Plans.</p>
+    <div class="confirm-actions">
+      <button class="confirm-yes" id="dietConfirmYes" tabindex="0">Publish</button>
+      <button class="confirm-no" id="dietConfirmNo" tabindex="0">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="confirm-overlay" id="dietDeleteOverlay" role="dialog" aria-modal="true">
+  <div class="confirm-box">
+    <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;"/></div>
+    <h3>Delete this diet plan?</h3>
+    <p>This action cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="confirm-yes" id="dietDeleteYes" tabindex="0" style="background:#ef4444;">Delete</button>
+      <button class="confirm-no" id="dietDeleteNo" tabindex="0">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Draft Recovery -->
+<div class="confirm-overlay" id="dietDraftRecovery" role="dialog" aria-modal="true">
+  <div class="confirm-box">
+    <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;"/></div>
+    <h3>Unfinished Diet Plan Found</h3>
+    <p>We found an unfinished diet plan. Would you like to continue editing or discard it?</p>
+    <div class="confirm-actions">
+      <button class="confirm-yes" id="dietRecoveryContinue" tabindex="0">Continue Editing</button>
+      <button class="confirm-no" id="dietRecoveryDiscard" tabindex="0">Discard Draft</button>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Overlay -->
+<div class="preview-overlay" id="dietPreviewOverlay" role="dialog" aria-modal="true">
+  <div class="preview-box">
+    <h2 id="previewDietName">--</h2>
+    <div class="preview-sub" id="previewDietSub">--</div>
+    <div class="preview-stats">
+      <div class="preview-stat"><div class="pv" id="previewDietCal">0</div><div class="pl">kcal</div></div>
+      <div class="preview-stat"><div class="pv" id="previewDietProtein">0</div><div class="pl">Protein</div></div>
+      <div class="preview-stat"><div class="pv" id="previewDietCarbs">0</div><div class="pl">Carbs</div></div>
+      <div class="preview-stat"><div class="pv" id="previewDietFat">0</div><div class="pl">Fat</div></div>
+    </div>
+    <div class="macro-dist" id="previewMacroDist" style="margin-bottom:16px;"></div>
+    <div id="previewDietMeals"></div>
+    <div id="previewDietNotes" style="margin-top:16px;padding:12px;background:var(--panel-soft);border-radius:8px;font-size:12px;color:var(--text);display:none;"></div>
+    <div class="confirm-actions" style="margin-top:20px;">
+      <button class="confirm-no" onclick="closeDietPreview()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/navigation.js"></script>
+<script>
+(function(){
+  const API=()=>window.M3DLAPI;
+  let state={name:'',goal:'muscle_gain',calories:2800,protein:180,carbs:280,fat:65,water:3.0,mealCount:4,meals:[],notes:'',editingId:null};
+  let undoStack=[],redoStack=[],isDirty=false,pendingDeleteId=null,favorites=[],recentFoods=[],autoSaveTimer=null;
+  const NAME_MAP={muscle_gain:'Muscle Gain Diet',fat_loss:'Fat Loss Diet',maintain:'Maintenance Diet',lean_bulk:'Lean Bulk Diet',strength:'Strength Diet',general:'General Health Diet'};
+  const DEFAULT_MEALS=['Breakfast','Snack','Lunch','Snack','Dinner','Snack','Meal 7','Meal 8'];
+  const FOOD_CATS=['All','Protein','Carbohydrate','Fat','Vegetable','Fruit','Drink','Dairy','Supplement','Seafood','Chicken','Beef','Rice','Pasta','Fast Food','Dessert','Healthy Snack'];
+
+  function markDirty(){if(!isDirty){isDirty=true;document.getElementById('dietStatusBadge').textContent='Unsaved Changes';document.getElementById('dietStatusBadge').style.background='#f59e0b';}}
+  window.addEventListener('beforeunload',function(e){if(isDirty){e.preventDefault();e.returnValue='';}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.confirm-overlay,.preview-overlay').forEach(el=>{if(el.style.display==='flex')el.style.display='none';});}});
+
+  // Auto-save every 20 seconds
+  function startAutoSave(){clearInterval(autoSaveTimer);autoSaveTimer=setInterval(()=>{if(isDirty)saveToLocal();},20000);}
+
+  function saveToLocal(){try{localStorage.setItem('m3dl_diet_draft',JSON.stringify(collectDietData()));}catch(e){}}
+  function clearLocalDraft(){localStorage.removeItem('m3dl_diet_draft');}
+
+  function pushUndo(){undoStack.push(JSON.stringify(state.meals));redoStack=[];document.getElementById('dietUndoBtn').disabled=false;document.getElementById('dietRedoBtn').disabled=true;markDirty();}
+  window.dietUndo=function(){if(!undoStack.length)return;redoStack.push(JSON.stringify(state.meals));state.meals=JSON.parse(undoStack.pop());document.getElementById('dietUndoBtn').disabled=!undoStack.length;document.getElementById('dietRedoBtn').disabled=false;renderMeals();updateDailyValidation();};
+  window.dietRedo=function(){if(!redoStack.length)return;undoStack.push(JSON.stringify(state.meals));state.meals=JSON.parse(redoStack.pop());document.getElementById('dietRedoBtn').disabled=!redoStack.length;document.getElementById('dietUndoBtn').disabled=false;renderMeals();updateDailyValidation();};
+
+  async function init(){
+    if(!API().requireAuth('trainee'))return;
+    try{const me=await API().fetch('/auth/me');const exp=me.traineeProfile?.experienceLevel||'intermediate';document.getElementById('dietExpDisplay').textContent={beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'}[exp]||exp;}catch(e){}
+    try{const f=await API().fetch('/foods/favorites');favorites=Array.isArray(f)?f:[];}catch(e){}
+    try{const r=await API().fetch('/foods/recent');recentFoods=Array.isArray(r)?r:[];}catch(e){}
+    await loadDietPlans();
+    checkDraftRecovery();
+    buildMeals();renderMeals();bindEvents();
+    document.getElementById('dietName').value=NAME_MAP[state.goal];
+    startAutoSave();
+  }
+
+  function checkDraftRecovery(){
+    try{const saved=localStorage.getItem('m3dl_diet_draft');if(saved){const d=JSON.parse(saved);if(d&&d.meals&&d.meals.some(m=>m.foods&&m.foods.length>0)){document.getElementById('dietDraftRecovery').style.display='flex';}}}catch(e){}
+  }
+
+  async function loadDietPlans(){
+    try{
+      const data=await API().fetch('/diet-plans/mine');const plans=Array.isArray(data)?data:(data.plans||[]);
+      const c=document.getElementById('myDietPlansList');
+      if(!plans.length){c.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No diet plans yet. Create your first plan.</div>';return;}
+      c.innerHTML=plans.map(p=>{
+        const sc=p.status==='published'?'published':'draft';const st=p.status==='published'?'Published':'Draft';
+        return '<div class="diet-plan-card"><div class="dpc-info"><div class="dpc-name">'+(p.name||'Unnamed')+'</div><div class="dpc-meta">'+(p.goal||'--')+' · '+(p.calories||0)+' kcal · '+(p.meals?.length||0)+' meals</div></div><span class="dpc-status '+sc+'">'+st+'</span><div class="dpc-actions"><button onclick="openDietPlan(\''+p.id+'\')">Open</button><button onclick="duplicateDiet(\''+p.id+'\')">Dup</button><button onclick="renameDiet(\''+p.id+'\')">Rename</button><button onclick="deleteDiet(\''+p.id+'\')" style="color:#ef4444;">Del</button><button onclick="archiveDiet(\''+p.id+'\')">Archive</button></div></div>';
+      }).join('');
+    }catch(e){}
+  }
+
+  function buildMeals(){state.meals=[];const count=parseInt(document.getElementById('mealCount').value);for(let i=0;i<count;i++)state.meals.push({name:DEFAULT_MEALS[i]||'Meal '+(i+1),time:'',calories:0,protein:0,carbs:0,fat:0,foods:[],notes:'',_collapsed:false});}
+
+  function getTotals(){
+    let c=0,p=0,ca=0,f=0,fc=0;
+    state.meals.forEach(m=>{fc+=m.foods.length;m.foods.forEach(fd=>{c+=(fd.calories||0)*(fd.qty||1);p+=(fd.protein||0)*(fd.qty||1);ca+=(fd.carbs||0)*(fd.qty||1);f+=(fd.fat||0)*(fd.qty||1);});});
+    return{calories:Math.round(c),protein:Math.round(p),carbs:Math.round(ca),fat:Math.round(f),foodCount:fc,mealCount:state.meals.length};
+  }
+
+  function updateDailyValidation(){
+    const t=state;const a=getTotals();const tc=t.calories||1;const tp=t.protein||1;
+    const calPct=((a.calories/tc)*100).toFixed(0);const proPct=((a.protein/tp)*100).toFixed(0);
+    const carbPct=t.carbs?((a.carbs/t.carbs)*100).toFixed(0):'0';const fatPct=t.fat?((a.fat/t.fat)*100).toFixed(0):'0';
+    const calStatus=a.calories<tc*0.9?'low':a.calories>tc*1.1?'high':'good';
+    const proStatus=a.protein<tp*0.85?'low':a.protein>tp*1.15?'high':'good';
+    const carbStatus=t.carbs?(a.carbs<t.carbs*0.85?'low':a.carbs>t.carbs*1.15?'high':'good'):'--';
+    const fatStatus=t.fat?(a.fat<t.fat*0.85?'low':a.fat>t.fat*1.15?'high':'good'):'--';
+    const badge=(s)=>'<span class="validation-badge val-'+s+'">'+{good:'Good',low:'Low',high:'High','--':'--'}[s]+'</span>';
+    document.getElementById('dailyCheck').innerHTML=
+      '<div class="daily-check-item"><div class="dc-label">Calories</div><div class="dc-value">'+a.calories+' / '+t.calories+'</div>'+badge(calStatus)+'<div style="font-size:10px;color:var(--muted);margin-top:2px;">'+calPct+'%</div></div>'+
+      '<div class="daily-check-item"><div class="dc-label">Protein</div><div class="dc-value">'+a.protein+' / '+t.protein+'g</div>'+badge(proStatus)+'<div style="font-size:10px;color:var(--muted);margin-top:2px;">'+proPct+'%</div></div>'+
+      '<div class="daily-check-item"><div class="dc-label">Carbs</div><div class="dc-value">'+a.carbs+' / '+(t.carbs||0)+'g</div>'+badge(carbStatus)+'<div style="font-size:10px;color:var(--muted);margin-top:2px;">'+(t.carbs?((a.carbs/t.carbs)*100).toFixed(0):'0')+'%</div></div>'+
+      '<div class="daily-check-item"><div class="dc-label">Fat</div><div class="dc-value">'+a.fat+' / '+(t.fat||0)+'g</div>'+badge(fatStatus)+'<div style="font-size:10px;color:var(--muted);margin-top:2px;">'+(t.fat?((a.fat/t.fat)*100).toFixed(0):'0')+'%</div></div>'+
+      '<div class="daily-check-item"><div class="dc-label">Foods</div><div class="dc-value">'+a.foodCount+'</div><div style="font-size:10px;color:var(--muted);">items</div></div>'+
+      '<div class="daily-check-item"><div class="dc-label">Meals</div><div class="dc-value">'+a.mealCount+'</div><div style="font-size:10px;color:var(--muted);">of '+state.mealCount+'</div></div>';
+  }
+
+  function renderMeals(){
+    const c=document.getElementById('mealsContainer');
+    if(!state.meals.length){c.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No meals yet. Add meals above.</div>';return;}
+    c.innerHTML=state.meals.map((m,mi)=>{
+      const coll=m._collapsed?'collapsed':'';const bh=m._collapsed?'hidden':'';
+      const totalCal=m.foods.reduce((s,f)=>s+(f.calories||0)*(f.qty||1),0);
+      const totalPro=m.foods.reduce((s,f)=>s+(f.protein||0)*(f.qty||1),0);
+      const totalCarb=m.foods.reduce((s,f)=>s+(f.carbs||0)*(f.qty||1),0);
+      const totalFat=m.foods.reduce((s,f)=>s+(f.fat||0)*(f.qty||1),0);
+      const noFood=m.foods.length===0;const noProtein=totalPro<5&&m.foods.some(f=>(f.calories||0)>0);const supplementOnly=m.foods.length>0&&m.foods.every(f=>f.category==='supplement');
+      const warnings=[];
+      if(noFood)warnings.push('No foods added');
+      else{if(noProtein&&!supplementOnly)warnings.push('No significant protein source');if(totalCal<50)warnings.push('Very low calories');if(supplementOnly)warnings.push('Only supplements');}
+      const warnHtml=warnings.length?'<div class="val-warn"><img src="svg/yellow-warning.png" alt="warn" style="width:14px;height:14px;"/> '+warnings.join(' · ')+'</div>':'';
+      return '<div class="meal-card" data-mi="'+mi+'" draggable="true"><div class="meal-header" onclick="toggleMeal('+mi+')"><span class="mh-handle">&#9776;</span><span class="mh-name">'+m.name+'</span><span class="mh-time">'+(m.time||'')+'</span><span class="mh-macros">'+Math.round(totalCal)+' kcal</span><span class="collapse-icon '+coll+'">&#9660;</span></div><div class="meal-body '+bh+'">'+
+        '<div style="display:flex;gap:8px;margin-bottom:8px;"><input type="text" value="'+m.name+'" onchange="renameMeal('+mi+',this.value)" placeholder="Meal name" style="flex:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg);color:var(--text);"/>'+
+        '<input type="time" value="'+m.time+'" onchange="setMealTime('+mi+',this.value)" style="width:90px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--bg);color:var(--text);"/>'+
+        '<div class="meal-actions"><button onclick="event.stopPropagation();duplicateMealPrompt('+mi+')">Dup</button><button onclick="event.stopPropagation();removeMeal('+mi+')" style="color:#ef4444;">Del</button></div></div>'+
+        warnHtml+
+        '<div class="meal-macro-grid">'+
+        '<div class="macro-input"><label>Cal</label><input type="number" class="meal-cal" value="'+m.calories+'" data-mi="'+mi+'" min="0"/></div>'+
+        '<div class="macro-input"><label>Protein</label><input type="number" class="meal-pro" value="'+m.protein+'" data-mi="'+mi+'" min="0"/></div>'+
+        '<div class="macro-input"><label>Carbs</label><input type="number" class="meal-carb" value="'+m.carbs+'" data-mi="'+mi+'" min="0"/></div>'+
+        '<div class="macro-input"><label>Fat</label><input type="number" class="meal-fat" value="'+m.fat+'" data-mi="'+mi+'" min="0"/></div>'+
+        '</div>'+
+        '<div style="font-size:10px;color:var(--muted);margin-bottom:6px;">Food totals: '+Math.round(totalCal)+' kcal · P:'+Math.round(totalPro)+'g · C:'+Math.round(totalCarb)+'g · F:'+Math.round(totalFat)+'g</div>'+
+        '<div class="food-list" id="foodList_'+mi+'">'+
+        (m.foods.length?m.foods.map((f,fi)=>'<div class="food-item" draggable="true" data-mi="'+mi+'" data-fi="'+fi+'"><span class="fi-name">'+f.name+'</span><span class="fi-fav" onclick="toggleFoodFav(\''+f.foodId+'\',this)">'+(favorites.includes(f.foodId)?'<img src="svg/best.png" alt="fav" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />':'<img src="svg/1st place.png" alt="fav" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />')+'</span><span class="fi-macros">'+(f.qty||1)+'x · '+(f.calories||0)+'kcal · P'+(f.protein||0)+'</span><div class="fi-actions"><input type="number" value="'+(f.qty||1)+'" min="0.5" max="20" step="0.5" onchange="setFoodQty('+mi+','+fi+',this.value)" style="width:35px;padding:2px 4px;border:1px solid var(--border);border-radius:4px;font-size:10px;text-align:center;"/><button onclick="removeFood('+mi+','+fi+')" style="color:#ef4444;">X</button></div></div>'):'<div style="font-size:11px;color:var(--muted);padding:4px 0;">No foods added.</div>')+
+        '</div>'+
+        (recentFoods.length?'<div class="recent-foods"><div class="rf-title">Recently Used</div>'+recentFoods.slice(0,8).map(r=>'<span class="rf-item" onclick="addRecentFood(\''+r.id+'\',\''+(r.nameAr||r.name).replace(/'/g,"\\'")+'\','+(r.calories||0)+','+(r.protein||0)+','+(r.carbs||0)+','+(r.fat||0)+','+mi+')">'+(r.nameAr||r.name)+'</span>').join('')+'</div>':'')+
+        '<div class="food-search" style="margin-top:6px;"><input type="text" placeholder="Search food..." oninput="searchFood(this.value,'+mi+')"/><div class="food-results" id="foodResults_'+mi+'"></div></div>'+
+        '<div class="food-categories" id="foodCats_'+mi+'">'+FOOD_CATS.map(c=>'<span class="food-cat'+(c==='All'?' active':'')+'" data-cat="'+c.toLowerCase()+'" onclick="filterFoodCat(\''+c.toLowerCase()+'\','+mi+')">'+c+'</span>').join('')+'</div>'+
+        '<div style="margin-top:6px;"><textarea placeholder="Meal notes..." rows="2" style="width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:var(--bg);color:var(--text);resize:vertical;" onchange="setMealNotes('+mi+',this.value)">'+(m.notes||'')+'</textarea></div>'+
+        '</div></div>';
+    }).join('');
+    c.querySelectorAll('.meal-cal').forEach(inp=>{inp.addEventListener('change',function(){const mi=parseInt(this.dataset.mi);state.meals[mi].calories=parseInt(this.value)||0;updateDailyValidation();});});
+    c.querySelectorAll('.meal-pro').forEach(inp=>{inp.addEventListener('change',function(){const mi=parseInt(this.dataset.mi);state.meals[mi].protein=parseInt(this.value)||0;updateDailyValidation();});});
+    c.querySelectorAll('.meal-carb').forEach(inp=>{inp.addEventListener('change',function(){const mi=parseInt(this.dataset.mi);state.meals[mi].carbs=parseInt(this.value)||0;updateDailyValidation();});});
+    c.querySelectorAll('.meal-fat').forEach(inp=>{inp.addEventListener('change',function(){const mi=parseInt(this.dataset.mi);state.meals[mi].fat=parseInt(this.value)||0;updateDailyValidation();});});
+    // Drag & drop meals
+    c.querySelectorAll('.meal-card').forEach(card=>{
+      card.addEventListener('dragstart',function(e){e.dataTransfer.setData('text/plain','meal_'+this.dataset.mi);this.classList.add('dragging');});
+      card.addEventListener('dragend',function(){this.classList.remove('dragging');document.querySelectorAll('.meal-card').forEach(c=>c.classList.remove('drag-over'));});
+      card.addEventListener('dragover',function(e){e.preventDefault();this.classList.add('drag-over');});
+      card.addEventListener('dragleave',function(){this.classList.remove('drag-over');});
+      card.addEventListener('drop',function(e){e.preventDefault();this.classList.remove('drag-over');const data=e.dataTransfer.getData('text/plain');if(!data.startsWith('meal_'))return;const fromIdx=parseInt(data.replace('meal_',''));const toIdx=parseInt(this.dataset.mi);if(fromIdx!==toIdx){pushUndo();const[m]=state.meals.splice(fromIdx,1);state.meals.splice(toIdx,0,m);renderMeals();updateDailyValidation();}});
+    });
+    updateDailyValidation();
+  }
+
+  window.toggleMeal=function(mi){const m=state.meals[mi];if(m)m._collapsed=!m._collapsed;renderMeals();};
+  window.renameMeal=function(mi,v){state.meals[mi].name=v||'Meal '+(mi+1);};
+  window.setMealTime=function(mi,v){state.meals[mi].time=v;};
+  window.setMealNotes=function(mi,v){state.meals[mi].notes=v;};
+  window.duplicateMealPrompt=function(mi){const name=prompt('Meal name:',state.meals[mi].name+' Copy');if(!name)return;pushUndo();const clone=JSON.parse(JSON.stringify(state.meals[mi]));clone.name=name;state.meals.splice(mi+1,0,clone);renderMeals();updateDailyValidation();};
+  window.removeMeal=function(mi){if(state.meals.length<=1){showDietToast('Cannot remove the last meal','error');return;}pushUndo();state.meals.splice(mi,1);renderMeals();updateDailyValidation();};
+  window.setFoodQty=function(mi,fi,v){state.meals[mi].foods[fi].qty=parseFloat(v)||1;renderMeals();};
+  window.removeFood=function(mi,fi){pushUndo();state.meals[mi].foods.splice(fi,1);renderMeals();};
+  window.toggleFoodFav=async function(id,el){const idx=favorites.indexOf(id);if(idx>-1)favorites.splice(idx,1);else favorites.push(id);try{await API().fetch('/foods/favorites',{method:'PUT',body:JSON.stringify({foodId:id,favorite:idx===-1})});}catch(e){}renderMeals();};
+
+  window.addRecentFood=async function(id,name,cal,pro,carb,fat,mi){pushUndo();state.meals[mi].foods.push({foodId:id,name,calories:cal,protein:pro,carbs:carb,fat:fat,qty:1});recentFoods=recentFoods.filter(r=>r.id!==id);recentFoods.unshift({id,name:name,calories:cal,protein:pro,carbs:carb,fat:fat});if(recentFoods.length>15)recentFoods.pop();renderMeals();};
+
+  let foodSearchTimeout={};
+  window.searchFood=function(q,mi){
+    clearTimeout(foodSearchTimeout[mi]);
+    if(q.length<2){document.getElementById('foodResults_'+mi).style.display='none';return;}
+    foodSearchTimeout[mi]=setTimeout(async()=>{
+      try{
+        const activeCat=document.querySelector('#foodCats_'+mi+' .food-cat.active');const cat=activeCat?.dataset?.cat||'all';
+        const params=new URLSearchParams({q,limit:15});if(cat!=='all')params.set('category',cat);
+        const data=await API().fetch('/foods/search?'+params.toString());
+        const results=Array.isArray(data)?data:[];
+        const container=document.getElementById('foodResults_'+mi);
+        // Sort favorites first
+        results.sort((a,b)=>(favorites.includes(b.id)?1:0)-(favorites.includes(a.id)?1:0));
+        container.innerHTML=(results.length?results.map(f=>'<div class="food-result-item"><span>'+(favorites.includes(f.id)?'<img src="svg/best.png" alt="fav" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />':'')+(f.nameAr||f.name)+' · '+(f.calories||0)+'kcal</span><span><span class="fr-fav" onclick="event.stopPropagation();toggleFoodFav(\''+f.id+'\',this)">'+(favorites.includes(f.id)?'<img src="svg/best.png" alt="fav" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />':'<img src="svg/1st place.png" alt="fav" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />')+'</span><button class="fr-add" onclick="addFood(\''+f.id+'\',\''+(f.nameAr||f.name).replace(/'/g,"\\'")+'\','+(f.calories||0)+','+(f.protein||0)+','+(f.carbs||0)+','+(f.fat||0)+','+mi+')">Add</button></span></div>'):'<div style="padding:8px;text-align:center;color:var(--muted);font-size:11px;">No foods found</div>');
+        container.style.display='block';
+      }catch(e){}
+    },300);
+  };
+
+  window.addFood=function(id,name,cal,pro,carb,fat,mi){pushUndo();state.meals[mi].foods.push({foodId:id,name,calories:cal,protein:pro,carbs:carb,fat:fat,qty:1});recentFoods=recentFoods.filter(r=>r.id!==id);recentFoods.unshift({id,name,calories:cal,protein:pro,carbs:carb,fat:fat});if(recentFoods.length>15)recentFoods.pop();document.getElementById('foodResults_'+mi).style.display='none';renderMeals();};
+
+  window.filterFoodCat=function(cat,mi){
+    document.querySelectorAll('#foodCats_'+mi+' .food-cat').forEach(c=>c.classList.toggle('active',c.dataset.cat===cat));
+    const input=document.querySelector('#foodList_'+mi)?.closest('.meal-body')?.querySelector('input[type="text"]');
+    if(input&&input.value.length>=2)searchFood(input.value,mi);
+  };
+
+  function collectDietData(){
+    return{
+      name:document.getElementById('dietName').value.trim()||'My Diet Plan',goal:state.goal,
+      calories:parseInt(document.getElementById('dietCalories').value)||0,protein:parseInt(document.getElementById('dietProtein').value)||0,
+      carbs:parseInt(document.getElementById('dietCarbs').value)||0,fat:parseInt(document.getElementById('dietFat').value)||0,
+      waterL:parseFloat(document.getElementById('dietWater').value)||3.0,mealCount:parseInt(document.getElementById('mealCount').value),
+      notes:document.getElementById('dietNotes').value,
+      meals:state.meals.map(m=>({name:m.name,time:m.time,calories:m.calories,protein:m.protein,carbs:m.carbs,fat:m.fat,notes:m.notes,
+        foods:m.foods.map(f=>({foodId:f.foodId,name:f.name,calories:f.calories,protein:f.protein,carbs:f.carbs,fat:f.fat,qty:f.qty})),
+      })),
+    };
+  }
+
+  window.saveDietDraft=async function(){try{const d=collectDietData();d.status='draft';await API().fetch('/diet-plans/draft',{method:'POST',body:JSON.stringify(d)});clearLocalDraft();showDietToast('Draft saved','success');await loadDietPlans();}catch(err){showDietToast(err.message||'Failed','error');}};
+
+  window.publishDiet=function(){
+    const d=collectDietData();
+    if(!d.meals.length||d.meals.every(m=>!m.foods.length)){showDietToast('Add at least one food before publishing','error');return;}
+    if(!d.calories||!d.protein||!d.carbs||!d.fat){showDietToast('Fill calories, protein, carbs, and fat targets','error');return;}
+    document.getElementById('dietConfirmOverlay').style.display='flex';
+  };
+
+  document.getElementById('dietConfirmYes')?.addEventListener('click',async function(){try{const d=collectDietData();d.status='published';await API().fetch('/diet-plans',{method:'POST',body:JSON.stringify(d)});clearLocalDraft();document.getElementById('dietConfirmOverlay').style.display='none';showDietToast('Diet published!','success');await loadDietPlans();document.getElementById('dietBuilderPanel').style.display='none';}catch(err){showDietToast(err.message||'Failed','error');}});
+  document.getElementById('dietConfirmNo')?.addEventListener('click',function(){document.getElementById('dietConfirmOverlay').style.display='none';});
+  document.getElementById('dietDeleteYes')?.addEventListener('click',async function(){if(pendingDeleteId){const id=pendingDeleteId;pendingDeleteId=null;try{await API().fetch('/diet-plans/'+id,{method:'DELETE'});showDietToast('Plan deleted','success');await loadDietPlans();}catch(err){showDietToast(err.message||'Failed','error');}}document.getElementById('dietDeleteOverlay').style.display='none';});
+  document.getElementById('dietDeleteNo')?.addEventListener('click',function(){pendingDeleteId=null;document.getElementById('dietDeleteOverlay').style.display='none';});
+  document.getElementById('dietRecoveryContinue')?.addEventListener('click',function(){document.getElementById('dietDraftRecovery').style.display='none';try{const saved=localStorage.getItem('m3dl_diet_draft');if(saved){const d=JSON.parse(saved);restoreFromDraft(d);}}catch(e){}});
+  document.getElementById('dietRecoveryDiscard')?.addEventListener('click',function(){clearLocalDraft();document.getElementById('dietDraftRecovery').style.display='none';});
+
+  function restoreFromDraft(d){
+    document.getElementById('dietBuilderPanel').style.display='block';document.getElementById('dietName').value=d.name||'';
+    document.getElementById('dietGoal').value=d.goal||'muscle_gain';document.getElementById('dietCalories').value=d.calories||0;
+    document.getElementById('dietProtein').value=d.protein||0;document.getElementById('dietCarbs').value=d.carbs||0;
+    document.getElementById('dietFat').value=d.fat||0;document.getElementById('dietWater').value=d.waterL||3.0;
+    document.getElementById('mealCount').value=d.mealCount||4;document.getElementById('dietNotes').value=d.notes||'';
+    state.goal=d.goal||'muscle_gain';
+    state.meals=(d.meals||[]).map(m=>({name:m.name||'Meal',time:m.time||'',calories:m.calories||0,protein:m.protein||0,carbs:m.carbs||0,fat:m.fat||0,notes:m.notes||'',_collapsed:false,
+      foods:(m.foods||[]).map(f=>({foodId:f.foodId,name:f.name,calories:f.calories||0,protein:f.protein||0,carbs:f.carbs||0,fat:f.fat||0,qty:f.qty||1})),
+    }));
+    renderMeals();
+  }
+
+  window.previewDiet=function(){
+    const d=collectDietData();const a=getTotals();
+    document.getElementById('previewDietName').textContent=d.name;
+    document.getElementById('previewDietSub').textContent=d.goal+' · '+d.mealCount+' meals · '+a.foodCount+' foods · Water: '+d.waterL+'L';
+    document.getElementById('previewDietCal').textContent=d.calories;document.getElementById('previewDietProtein').textContent=d.protein+'g';
+    document.getElementById('previewDietCarbs').textContent=d.carbs+'g';document.getElementById('previewDietFat').textContent=d.fat+'g';
+    // Macro distribution
+    const totalCals=a.calories||1;const proCals=a.protein*4;const carbCals=a.carbs*4;const fatCals=a.fat*9;
+    document.getElementById('previewMacroDist').innerHTML=
+      '<div class="md-item"><div class="md-pct" style="color:#2563eb;">'+Math.round((proCals/totalCals)*100)+'%</div><div class="md-label">Protein</div></div>'+
+      '<div class="md-item"><div class="md-pct" style="color:#059669;">'+Math.round((carbCals/totalCals)*100)+'%</div><div class="md-label">Carbs</div></div>'+
+      '<div class="md-item"><div class="md-pct" style="color:#d97706;">'+Math.round((fatCals/totalCals)*100)+'%</div><div class="md-label">Fat</div></div>';
+    document.getElementById('previewDietMeals').innerHTML=d.meals.map(m=>'<div class="preview-day"><h4>'+(m.name||'Meal')+(m.time?' · '+m.time:'')+'</h4>'+
+      (m.foods.length?m.foods.map(f=>'<div class="preview-ex"><span class="pe-name">'+(f.qty||1)+'x '+f.name+'</span><span class="pe-detail">'+(f.calories||0)+'kcal · P'+(f.protein||0)+'</span></div>').join(''):'<div style="font-size:12px;color:var(--muted);">No foods</div>')+
+      '<div style="font-size:11px;color:var(--muted);margin-top:4px;">Meal: '+Math.round(m.calories)+'kcal · P:'+(m.protein||0)+'g · C:'+(m.carbs||0)+'g · F:'+(m.fat||0)+'g</div></div>').join('');
+    const notesEl=document.getElementById('previewDietNotes');
+    if(d.notes){notesEl.style.display='block';notesEl.innerHTML='<strong>Notes:</strong> '+d.notes;}else notesEl.style.display='none';
+    document.getElementById('dietPreviewOverlay').style.display='flex';
+  };
+  window.closeDietPreview=function(){document.getElementById('dietPreviewOverlay').style.display='none';};
+
+  window.showNewDietForm=function(){
+    document.getElementById('dietBuilderPanel').style.display='block';document.getElementById('dietStatusBadge').textContent='New';
+    state.editingId=null;state.meals=[];buildMeals();renderMeals();updateDietNameDefault();document.getElementById('dietNotes').value='';
+  };
+
+  window.openDietPlan=async function(id){
+    try{
+      const data=await API().fetch('/diet-plans/'+id);const p=data.plan||data;
+      document.getElementById('dietBuilderPanel').style.display='block';document.getElementById('dietStatusBadge').textContent=p.status==='published'?'Published':'Draft';
+      document.getElementById('dietName').value=p.name||'';document.getElementById('dietGoal').value=p.goal||'muscle_gain';
+      document.getElementById('dietCalories').value=p.calories||0;document.getElementById('dietProtein').value=p.protein||0;
+      document.getElementById('dietCarbs').value=p.carbs||0;document.getElementById('dietFat').value=p.fat||0;
+      document.getElementById('dietWater').value=p.waterL||3.0;document.getElementById('mealCount').value=p.mealCount||4;
+      document.getElementById('dietNotes').value=p.notes||'';state.editingId=id;state.goal=p.goal||'muscle_gain';
+      state.meals=(p.meals||[]).map(m=>({name:m.name||'Meal',time:m.time||'',calories:m.calories||0,protein:m.protein||0,carbs:m.carbs||0,fat:m.fat||0,notes:m.notes||'',_collapsed:false,
+        foods:(m.foods||[]).map(f=>({foodId:f.foodId,name:f.name,calories:f.calories||0,protein:f.protein||0,carbs:f.carbs||0,fat:f.fat||0,qty:f.qty||1})),
+      }));
+      renderMeals();
+    }catch(err){showDietToast('Failed to load plan','error');}
+  };
+
+  window.duplicateDiet=async function(id){try{await API().fetch('/diet-plans/'+id+'/duplicate',{method:'POST'});showDietToast('Plan duplicated','success');await loadDietPlans();}catch(err){showDietToast(err.message||'Failed','error');}};
+  window.renameDiet=async function(id){const n=prompt('Enter new name:');if(!n)return;try{await API().fetch('/diet-plans/'+id,{method:'PUT',body:JSON.stringify({name:n})});showDietToast('Plan renamed','success');await loadDietPlans();}catch(err){showDietToast(err.message||'Failed','error');}};
+  window.deleteDiet=function(id){pendingDeleteId=id;document.getElementById('dietDeleteOverlay').style.display='flex';};
+  window.archiveDiet=async function(id){try{await API().fetch('/diet-plans/'+id+'/archive',{method:'PUT'});showDietToast('Plan archived','success');await loadDietPlans();}catch(err){showDietToast(err.message||'Failed','error');}};
+
+  function updateDietNameDefault(){const inp=document.getElementById('dietName');if(!inp.value||undoStack.length===0)inp.value=NAME_MAP[state.goal]||'My Diet Plan';}
+
+  function bindEvents(){
+    document.getElementById('dietGoal').addEventListener('change',function(){state.goal=this.value;updateDietNameDefault();});
+    document.getElementById('mealCount').addEventListener('change',function(){buildMeals();renderMeals();});
+    document.getElementById('dietName').addEventListener('input',function(){markDirty();});
+    ['dietCalories','dietProtein','dietCarbs','dietFat','dietWater'].forEach(id=>{document.getElementById(id).addEventListener('input',function(){markDirty();});});
+    document.getElementById('dietNotes').addEventListener('input',function(){markDirty();});
+  }
+
+  function showDietToast(msg,type){
+    const existing=document.querySelector('.m3dl-toast');if(existing)existing.remove();
+    const t=document.createElement('div');t.className='m3dl-toast';
+    t.style.cssText='position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:'+(type==='success'?'#22c55e':type==='error'?'#ef4444':'#1d4ed8')+';color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:99999;max-width:90vw;text-align:center;';
+    t.textContent=msg;document.body.appendChild(t);
+    setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(()=>t.remove(),300);},3000);
+  }
+
+  document.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+</body>
+</html>

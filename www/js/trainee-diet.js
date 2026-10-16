@@ -17,12 +17,6 @@
   async function loadDiet() {
     showLoading();
     try {
-      const me = await API().fetch('/auth/me');
-      const gymLink = me.traineeProfile?.gymLinks?.[0];
-      setText('dietGymText', gymLink?.gym?.name || 'بدون جيم');
-      const coachLink = me.traineeProfile?.coachRelations?.[0];
-      setText('dietCoachText', coachLink?.coach?.user?.name || 'بدون كوتش');
-
       const data = await API().fetch('/trainee/diet');
       currentData = data;
       const plan = data.plan;
@@ -38,7 +32,6 @@
       setText('dietDayTitleText', day?.title || 'اليوم الأول');
       setText('dietDayTypeText', day?.type === 'regular' ? 'يوم عادي' : (day?.type || 'عادي'));
       setText('dietCoachNoteText', plan?.coachNote || 'التزم بالوجبات والمياه اليوم.');
-      setText('dietMealsCountText', `${meals.length}`);
       setText('dietCurrentDayIndexText', `يوم ${day?.dayNumber || 1}`);
 
       const done = meals.filter((m) => m.isDone).length;
@@ -71,6 +64,14 @@
       setText('carbsValue', `${currentCarbs.toFixed(1)} / ${carbsGoal} g`);
       setText('fatsValue', `${currentFats.toFixed(1)} / ${fatsGoal} g`);
       setText('caloriesValue', `${Math.round(currentCalories)} / ${Math.round(totalCalGoal)} kcal`);
+
+      // معلومات اليوم — دايت فقط (بدون جيم/كوتش)
+      const mealIds = new Set(meals.map((m) => m.id));
+      const skippedToday = (data.skippedMeals || []).filter((s) => mealIds.has(s.mealId)).length;
+      setText('dietKcalGoalInfo', totalCalGoal ? `${Math.round(totalCalGoal)} kcal` : '--');
+      setText('dietKcalLeftInfo', totalCalGoal ? `${Math.max(0, Math.round(totalCalGoal - currentCalories))} kcal` : '--');
+      setText('dietMealsDoneInfo', `${done} / ${meals.length}`);
+      setText('dietSkippedInfo', `${skippedToday}`);
 
       // Animated progress bars
       animateBar('proteinBar', currentProtein, proteinGoal);

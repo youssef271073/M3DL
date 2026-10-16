@@ -257,7 +257,7 @@
 
         // Subscription
         try {
-          const sub = await API().fetch('/payments/subscription');
+          const sub = await API().fetch('/trainee/subscription');
           if (sub && sub.status) {
             document.getElementById('subscriptionMini').style.display = 'flex';
             const isActive = sub.status.hasActiveSubscription;

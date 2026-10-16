@@ -188,7 +188,7 @@ function decodeRole() {
         var unread = !a.isRead;
         var typeBadge = '<span class="announ-type-badge" style="' + (TYPE_STYLES[a.type] || TYPE_STYLES.announcement) + '">' + esc(TYPE_LABELS[a.type] || a.type) + '</span>';
         var gymTag = a.gym ? '<span class="gym-tag">🏋 ' + esc(a.gym.name) + '</span>' : '<span class="gym-tag">منصة معضل</span>';
-        var unreadDot = unread ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc2626;margin-inline-end:4px;"></span>' : '';
+        var unreadDot = unread ? '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--danger);margin-inline-end:4px;"></span>' : '';
         return '<div class="announ-card ' + (unread ? 'unread' : 'read') + '" onclick="openDetail(\'' + a.id + '\')">' +
           '<div class="announ-icon">' + (a.icon ? esc(a.icon) : '📢') + '</div>' +
           '<div style="flex:1;min-width:0;">' +
@@ -242,7 +242,7 @@ async function openDetail(id) {
         '<div class="list-row"><span style="font-weight:600; color:var(--muted);">التاريخ</span><strong>' + fmtDate(a.createdAt) + '</strong></div>' +
       '</div>' +
       '<p style="margin-top:14px; font-size:14px; line-height:1.9; white-space:pre-wrap;">' + esc(a.body) + '</p>' +
-      (a.link ? '<p style="margin-top:10px;"><a class="btn" style="background:#2563eb;color:#fff;" href="' + esc(a.link) + '" target="_blank">فتح الرابط ←</a></p>' : '');
+      (a.link ? '<p style="margin-top:10px;"><a class="btn" style="background:var(--primary);color:#fff;" href="' + esc(a.link) + '" target="_blank">فتح الرابط ←</a></p>' : '');
     document.getElementById('detailModal').style.display = 'flex';
     if (!a.isRead) {
       var m = await M3DLAPI.fetch('/announcements/inbox/' + id + '/read', { method: 'POST' });

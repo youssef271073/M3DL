@@ -7,10 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>معضل - تأكيد البريد الإلكتروني</title>
-  <link rel="stylesheet" href="auth-blue.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="css/auth-pages.css" />
+
   <script src="js/api-config.js"></script>
 </head>
-<body>
+<body class="auth-page auth-shell">
   <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
 
   <div class="page-shell">
@@ -129,7 +133,15 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'فشل الإرسال');
-        showToast('تم إرسال الكود! تحقق من بريدك', 'success');
+
+        // If OTP is returned in response (dev mode), auto-fill it
+        const otp = data.data?.otp || data.otp;
+        if (otp) {
+          otpInput.value = String(otp);
+          showToast('تم إرسال الكود! تحقق من بريدك', 'success');
+        } else {
+          showToast('تم إرسال الكود! تحقق من بريدك', 'success');
+        }
         return true;
       } catch (err) {
         showToast(err.message, 'error');

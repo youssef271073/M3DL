@@ -1,0 +1,17 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+
+26 migrations found in prisma/migrations
+
+Applying migration `20261003000000_add_store_delivery_discount`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261003000000_add_store_delivery_discount/
+    └─ migration.sql
+      
+All migrations have been successfully applied.

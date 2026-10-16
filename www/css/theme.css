@@ -82,6 +82,28 @@
   /* Navbar heights - compact */
   --navbar-height: 60px;
   --bottom-nav-height: 60px;
+
+  /* Typography scale (merged from legacy auth-blue.css) */
+  --font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 28px;
+
+  /* Brand dark blues — hero/backdrop (merged from legacy auth-blue.css) */
+  --bg-dark: #0f172a;
+  --bg-mid: #1e3a8a;
+  --bg-light: #2563eb;
+
+  /* Misc (merged from legacy auth-blue.css) */
+  --primary-glow: rgba(37, 99, 235, 0.2);
+  --radius-pill: 999px;
+  --shadow-primary: 0 8px 20px rgba(37, 99, 235, 0.2);
+  --transition-base: 0.2s ease;
 }
 
 /* Dark Mode — M3DL Dark UI Palette (Sprint 17.9 UI Polish) */
@@ -313,6 +335,7 @@ body.theme-transitioning *::after {
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

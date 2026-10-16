@@ -145,7 +145,7 @@
       '</div>' +
       '<div style="display:flex; align-items:center; gap:8px;">' + statusBadge(f.status) +
         '<button class="btn btn-sm" onclick="openReview(\'' + f.id + '\')">تفاصيل</button>' +
-        (f.status === 'pending' ? '<button class="btn btn-sm" style="background:#16a34a;color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button><button class="btn btn-sm" style="background:#dc2626;color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' : '') +
+        (f.status === 'pending' ? '<button class="btn btn-sm" style="background:var(--success);color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button><button class="btn btn-sm" style="background:var(--danger);color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' : '') +
       '</div></div>';
   }
 
@@ -159,7 +159,7 @@
       '<td style="padding:8px; text-align:center;">' + statusBadge(f.status) + '</td>' +
       '<td style="padding:8px; text-align:center;">' +
         '<button class="btn btn-sm" onclick="openReview(\'' + f.id + '\')">تفاصيل</button> ' +
-        (f.status === 'pending' ? '<button class="btn btn-sm" style="background:#16a34a;color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button> <button class="btn btn-sm" style="background:#dc2626;color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' : '') +
+        (f.status === 'pending' ? '<button class="btn btn-sm" style="background:var(--success);color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button> <button class="btn btn-sm" style="background:var(--danger);color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' : '') +
       '</td></tr>';
   }
 
@@ -280,8 +280,8 @@
     var footer = document.getElementById('reviewFooter');
     if (f.status === 'pending') {
       footer.innerHTML =
-        '<button class="btn" style="background:#16a34a; color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة وتفعيل</button>' +
-        '<button class="btn" style="background:#dc2626; color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' +
+        '<button class="btn" style="background:var(--success); color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة وتفعيل</button>' +
+        '<button class="btn" style="background:var(--danger); color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' +
         '<button class="btn" onclick="closeReview()">إغلاق</button>';
     } else {
       footer.innerHTML = '<button class="btn" onclick="closeReview()">إغلاق</button>';

@@ -5,9 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <title>معضل - الدفع</title>
-  <link rel="stylesheet" href="auth-blue.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="css/auth-pages.css" />
+
 </head>
-<body>
+<body class="auth-page auth-shell">
   <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال</div>
 
   <div class="page-shell">
@@ -185,7 +189,7 @@
       if (!API.requireAuth('trainee')) return;
 
       try {
-        const data = await API.fetch('/payments/subscription');
+        const data = await API.fetch('/trainee/subscription');
         const pkg = data.subscription?.package || data.pendingRequest?.package || {};
         const pendingRequest = data.pendingRequest;
         

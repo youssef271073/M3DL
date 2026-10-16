@@ -7,7 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>معضل - إنشاء حساب متدرب</title>
-  <link rel="stylesheet" href="auth-blue.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="css/auth-pages.css" />
+
   <link rel="stylesheet" href="css/terms-agreement.css" />
   <script src="js/api-config.js"></script>
   <style>
@@ -206,7 +210,7 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-page auth-shell">
   <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
 
   <button class="page-back-btn" type="button" onclick="window.location.href='index.html'" aria-label="العودة">
@@ -703,7 +707,7 @@
     }
 
     // ===== SHOW VERIFY MODAL =====
-    function showVerifyModal(email) {
+    function showVerifyModal(email, otp) {
       pendingEmail = email;
       verifyEmailDisplay.textContent = email;
       verifyError.classList.remove('show');
@@ -712,6 +716,18 @@
       verifyOverlay.classList.add('show');
       resetOtp();
       startResendTimer();
+
+      // If OTP is provided (from send-verification), display it to the user
+      if (otp) {
+        // Auto-fill the OTP inputs for convenience
+        const otpStr = String(otp);
+        otpInputs.forEach((input, i) => {
+          if (otpStr[i]) {
+            input.value = otpStr[i];
+            input.classList.add('filled');
+          }
+        });
+      }
     }
 
     // ===== RESEND TIMER =====
@@ -764,7 +780,7 @@
         if (token) localStorage.setItem('token', token);
 
         setTimeout(() => {
-          window.location.href = 'trainee-home.html';
+          window.location.href = localStorage.getItem('m3dl_onboarding_role_done_trainee') ? 'trainee-home.html' : 'onboarding.html?mode=role&role=trainee';
         }, 2000);
 
       } catch (err) {
@@ -900,9 +916,24 @@
         showMessage('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحقق من بريدك الإلكتروني.', 'success');
         showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحقق من بريدك الإلكتروني', 'success');
 
-        setTimeout(() => {
-          showVerifyModal(payload.email);
-        }, 800);
+        // Send verification OTP and show modal with it
+        try {
+          const verifyRes = await fetch(`${API_BASE}/auth/send-verification`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: payload.email })
+          });
+          const verifyData = await verifyRes.json();
+          const otp = verifyData.data?.otp || verifyData.otp;
+          setTimeout(() => {
+            showVerifyModal(payload.email, otp);
+          }, 800);
+        } catch (verifyErr) {
+          // If send-verification fails, still show modal (user can retry)
+          setTimeout(() => {
+            showVerifyModal(payload.email);
+          }, 800);
+        }
 
       } catch (err) {
         showMessage(err.message, 'error');

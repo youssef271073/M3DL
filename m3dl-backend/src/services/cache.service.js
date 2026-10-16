@@ -442,6 +442,8 @@ const keys = {
     return parts.join(':');
   },
   publicCatalogPrefix: (domain) => `${PREFIX}:public:global:${domain}`,
+  /** Sprint 20 — Store delivery-areas catalog (Super-Owner-configured, short TTL). */
+  storeDeliveryAreas: () => `${PREFIX}:public:global:store-delivery-areas:active`,
   /** Phase 4 — per-user trainee summary caches (no client-supplied id). */
   waterStatus: (userId) => `${PREFIX}:user:${userId}:waterStatus`,
   traineeWorkoutStats: (userId) => `${PREFIX}:user:${userId}:workoutStats`,

@@ -7,10 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>معضل - تسجيل دخول المالك</title>
-  <link rel="stylesheet" href="auth-blue.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="css/auth-pages.css" />
+
   <script src="js/api-config.js"></script>
 </head>
-<body>
+<body class="auth-page auth-shell">
   <!-- Offline Indicator -->
   <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
 
@@ -166,11 +170,11 @@
 
         if (res.ok && me) {
           if (me.role === 'super_owner') {
-            window.location.href = 'super-owner-home.html';
+            window.location.href = localStorage.getItem('m3dl_onboarding_role_done_super_owner') ? 'super-owner-home.html' : 'onboarding.html?mode=role&role=super_owner';
           } else if (me.role === 'owner') {
             // Backend exposes ownerApproved (Boolean) — false means awaiting Super Owner review
             if (me.ownerApproved) {
-              window.location.href = 'owner-home.html';
+              window.location.href = localStorage.getItem('m3dl_onboarding_role_done_owner') ? 'owner-home.html' : 'onboarding.html?mode=role&role=owner';
             } else {
               window.location.href = 'owner-pending.html';
             }
@@ -240,11 +244,11 @@
         // Backend exposes ownerApproved (Boolean) — false means awaiting Super Owner review
         if (userData && userData.role === 'super_owner') {
           showToast('تم تسجيل الدخول كـ Super Owner! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
-          setTimeout(() => window.location.href = 'super-owner-home.html', 800);
+          setTimeout(() => { window.location.href = localStorage.getItem('m3dl_onboarding_role_done_super_owner') ? 'super-owner-home.html' : 'onboarding.html?mode=role&role=super_owner'; }, 800);
         } else if (userData && userData.role === 'owner') {
           if (userData.ownerApproved) {
             showToast('تم تسجيل الدخول! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
-            setTimeout(() => window.location.href = 'owner-home.html', 800);
+            setTimeout(() => { window.location.href = localStorage.getItem('m3dl_onboarding_role_done_owner') ? 'owner-home.html' : 'onboarding.html?mode=role&role=owner'; }, 800);
           } else {
             showToast('حسابك في انتظار موافقة Super Owner ⏳', 'success');
             setTimeout(() => window.location.href = 'owner-pending.html', 1500);

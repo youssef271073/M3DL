@@ -7,11 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>معضل - تسجيل دخول المتدرب</title>
-  <link rel="stylesheet" href="auth-blue.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="css/auth-pages.css" />
+
   <script src="js/api-config.js"></script>
   <script src="js/m3dl-avatar.js"></script>
 </head>
-<body>
+<body class="auth-page auth-shell">
   <!-- Offline Indicator -->
   <div class="offline-indicator" id="offlineIndicator">
     <img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت
@@ -284,7 +288,7 @@
 
         // Redirect after animation
         setTimeout(() => {
-          window.location.href = 'trainee-home.html';
+          window.location.href = localStorage.getItem('m3dl_onboarding_role_done_trainee') ? 'trainee-home.html' : 'onboarding.html?mode=role&role=trainee';
         }, 800);
 
       } catch (error) {

@@ -1188,7 +1188,7 @@
   // ========== PAGE INIT ==========
 
   document.addEventListener('DOMContentLoaded', () => {
-    if (!API().requireAuth('trainee')) return;
+    if (!API.requireAuth('trainee')) return;
 
     setupTimerControls();
 
@@ -1249,7 +1249,7 @@
     });
 
     initWorkout();
-  }
+  });
 
   // ========== EXERCISE SWAP ==========
   window.openSwapModal = async function(planExerciseId, exerciseId, exerciseName) {

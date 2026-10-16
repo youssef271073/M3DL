@@ -1,0 +1,182 @@
+[
+  {
+    "file": "slide-1-login",
+    "url": "http://localhost:3000/login-trainee.html",
+    "title": "معضل - تسجيل دخول المتدرب",
+    "finalUrl": "http://localhost:3000/login-trainee.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-2-dashboard",
+    "url": "http://localhost:3000/trainee-home.html",
+    "title": "معضل Trainee - Home",
+    "finalUrl": "http://localhost:3000/trainee-home.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-3-workouts",
+    "url": "http://localhost:3000/trainee-workout.html",
+    "title": "معضل - التمرين",
+    "finalUrl": "http://localhost:3000/trainee-workout.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-4-nutrition",
+    "url": "http://localhost:3000/trainee-diet.html",
+    "title": "معضل Trainee - Diet",
+    "finalUrl": "http://localhost:3000/trainee-diet.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-5-store",
+    "url": "http://localhost:3000/trainee-store.html",
+    "title": "معضل - متجري",
+    "finalUrl": "http://localhost:3000/trainee-store.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-6-product",
+    "url": "http://localhost:3000/trainee-store-product.html?id=dd0bf81c-ce55-45f7-8087-ae2aaf21b0d5",
+    "title": "معضل - تفاصيل المنتج",
+    "finalUrl": "http://localhost:3000/trainee-store-product.html?id=dd0bf81c-ce55-45f7-8087-ae2aaf21b0d5",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-7-cart",
+    "url": "http://localhost:3000/trainee-store-checkout.html",
+    "title": "معضل - إتمام الطلب",
+    "finalUrl": "http://localhost:3000/trainee-store-checkout.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-8-checkout",
+    "url": "http://localhost:3000/trainee-store-checkout.html",
+    "title": "معضل - إتمام الطلب",
+    "finalUrl": "http://localhost:3000/trainee-store-checkout.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-9-coach",
+    "url": "http://localhost:3000/coach-home.html",
+    "title": "معضل - لوحة الكابتن",
+    "finalUrl": "http://localhost:3000/coach-home.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-10-owner",
+    "url": "http://localhost:3000/owner-home.html",
+    "title": "معضل - لوحة تحكم المالك",
+    "finalUrl": "http://localhost:3000/owner-home.html",
+    "ok": true,
+    "note": "",
+    "png": "1920x1080"
+  },
+  {
+    "file": "slide-1-login-mobile",
+    "url": "http://localhost:3000/login-trainee.html",
+    "title": "معضل - تسجيل دخول المتدرب",
+    "finalUrl": "http://localhost:3000/login-trainee.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-2-dashboard-mobile",
+    "url": "http://localhost:3000/trainee-home.html",
+    "title": "معضل Trainee - Home",
+    "finalUrl": "http://localhost:3000/trainee-home.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-3-workouts-mobile",
+    "url": "http://localhost:3000/trainee-workout.html",
+    "title": "معضل - التمرين",
+    "finalUrl": "http://localhost:3000/trainee-workout.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-4-nutrition-mobile",
+    "url": "http://localhost:3000/trainee-diet.html",
+    "title": "معضل Trainee - Diet",
+    "finalUrl": "http://localhost:3000/trainee-diet.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-5-store-mobile",
+    "url": "http://localhost:3000/trainee-store.html",
+    "title": "معضل - متجري",
+    "finalUrl": "http://localhost:3000/trainee-store.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-6-product-mobile",
+    "url": "http://localhost:3000/trainee-store-product.html?id=dd0bf81c-ce55-45f7-8087-ae2aaf21b0d5",
+    "title": "معضل - تفاصيل المنتج",
+    "finalUrl": "http://localhost:3000/trainee-store-product.html?id=dd0bf81c-ce55-45f7-8087-ae2aaf21b0d5",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-7-cart-mobile",
+    "url": "http://localhost:3000/trainee-store-checkout.html",
+    "title": "معضل - إتمام الطلب",
+    "finalUrl": "http://localhost:3000/trainee-store-checkout.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-8-checkout-mobile",
+    "url": "http://localhost:3000/trainee-store-checkout.html",
+    "title": "معضل - إتمام الطلب",
+    "finalUrl": "http://localhost:3000/trainee-store-checkout.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-9-coach-mobile",
+    "url": "http://localhost:3000/coach-home.html",
+    "title": "معضل - لوحة الكابتن",
+    "finalUrl": "http://localhost:3000/coach-home.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  },
+  {
+    "file": "slide-10-owner-mobile",
+    "url": "http://localhost:3000/owner-home.html",
+    "title": "معضل - لوحة تحكم المالك",
+    "finalUrl": "http://localhost:3000/owner-home.html",
+    "ok": true,
+    "note": "",
+    "png": "780x1688"
+  }
+]

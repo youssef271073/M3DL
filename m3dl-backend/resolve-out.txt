@@ -1,0 +1,9 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+Error: P3008
+
+The migration `20260925000000_add_freeze_announcement_systems` is already recorded as applied in the database.
+

@@ -215,8 +215,8 @@
       var scopeBadge = f.gymId ? st(gymName(f.gymId), '#e0e7ff', '#4338ca') : st('مستقل ⭐', '#f5d0fe', '#a21caf');
       var actions = '<button class="btn btn-sm" onclick="openReview(\'' + f.id + '\')">تفاصيل</button>';
       if (canApprove(f)) {
-        actions += '<button class="btn btn-sm" style="background:#16a34a;color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button>' +
-                   '<button class="btn btn-sm" style="background:#dc2626;color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>';
+        actions += '<button class="btn btn-sm" style="background:var(--success);color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button>' +
+                   '<button class="btn btn-sm" style="background:var(--danger);color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>';
       } else if (f.status === 'pending' && f.gymId) {
         actions += '<span style="font-size:11px; color:var(--muted);">بانتظار مالك الجيم</span>';
       }
@@ -234,8 +234,8 @@
       var pkg = f.subscription && f.subscription.package ? (f.subscription.package.name || ('باقة ' + f.subscription.package.months + ' شهور')) : 'باقة';
       var actions = '<button class="btn btn-sm" onclick="openReview(\'' + f.id + '\')">تفاصيل</button>';
       if (canApprove(f)) {
-        actions += ' <button class="btn btn-sm" style="background:#16a34a;color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button>' +
-                   ' <button class="btn btn-sm" style="background:#dc2626;color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>';
+        actions += ' <button class="btn btn-sm" style="background:var(--success);color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة</button>' +
+                   ' <button class="btn btn-sm" style="background:var(--danger);color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>';
       }
       return '<tr>' +
         '<td style="padding:8px; border-bottom:1px solid var(--border); text-align:right;">' + esc(t) + '</td>' +
@@ -309,8 +309,8 @@
       var footer = document.getElementById('reviewFooter');
       if (canApprove(f)) {
         footer.innerHTML =
-          '<button class="btn" style="background:#16a34a; color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة وتفعيل</button>' +
-          '<button class="btn" style="background:#dc2626; color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' +
+          '<button class="btn" style="background:var(--success); color:#fff;" onclick="approve(\'' + f.id + '\')">موافقة وتفعيل</button>' +
+          '<button class="btn" style="background:var(--danger); color:#fff;" onclick="reject(\'' + f.id + '\')">رفض</button>' +
           '<button class="btn" onclick="closeReview()">إغلاق</button>';
       } else if (f.status === 'pending' && f.gymId) {
         footer.innerHTML = '<p style="font-size:12px; color:var(--muted);">هذا الطلب يخص متدرباً تابعاً لجيم — الموافقة من صلاحية مالك الجيم.</p><button class="btn" onclick="closeReview()">إغلاق</button>';

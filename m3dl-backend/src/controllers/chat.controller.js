@@ -13,51 +13,15 @@ const {
   assertCoachTraineeShareGym,
   assertCanAccessDirectChat,
   findActiveRelationByUserIds,
+  getOrCreateDirectChatForPair,
   conversationRoom,
 } = require('../utils/ownerChatAccess');
 
 /**
  * Get or create a DIRECT_CHAT conversation for a coach↔trainee pair.
- * This is the modern Conversation architecture — legacy coach/trainee chat
- * now uses the same Conversation + ChatMessage(conversationId) model as
- * the owner chat, so notifications and read-sync work uniformly.
+ * Shared helper lives in utils/ownerChatAccess.js (also used by the Store
+ * Ask My Coach flow so Store inquiries reuse the exact same conversation).
  */
-async function getOrCreateDirectChatForPair(coachUserId, traineeUserId) {
-  const existing = await prisma.conversation.findFirst({
-    where: {
-      type: 'DIRECT_CHAT',
-      AND: [
-        { participants: { some: { userId: coachUserId } } },
-        { participants: { some: { userId: traineeUserId } } },
-      ],
-    },
-    include: {
-      participants: { select: { userId: true, permission: true } },
-    },
-  });
-
-  if (existing) return existing;
-
-  const created = await prisma.conversation.create({
-    data: {
-      type: 'DIRECT_CHAT',
-      participants: {
-        create: [
-          { userId: coachUserId, permission: 'WRITE' },
-          { userId: traineeUserId, permission: 'WRITE' },
-        ],
-      },
-    },
-    include: {
-      participants: { select: { userId: true, permission: true } },
-    },
-  });
-
-  // Phase 2 — conversation created -> participant cache invalidated
-  await cacheService.invalidateConversationParticipants(created.id);
-
-  return created;
-}
 
 function buildMessagePayload(chatMessage) {
   return {

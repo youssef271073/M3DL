@@ -216,6 +216,7 @@ async function buildCurrentPlanPayload(traineeProfile) {
       plan: {
         include: {
           exercises: { include: { exercise: true } },
+          createdBy: { select: { name: true, role: true } },
         },
       },
     },
@@ -224,9 +225,15 @@ async function buildCurrentPlanPayload(traineeProfile) {
 
   if (!assignedPlan) throw new AppError('No active plan assigned', 404, 'NOT_FOUND');
 
+  // "خطتك" — a self-built plan is the trainee's own; otherwise it came from
+  // their coach (createdBy is the coach user).
+  const isSelfBuilt = assignedPlan.plan.source === 'self';
+
   return {
     assignedPlanId: assignedPlan.id,
     plan: serializePlan(assignedPlan.plan),
+    source: isSelfBuilt ? 'self' : 'coach',
+    coachName: isSelfBuilt ? null : (assignedPlan.plan.createdBy?.name || null),
   };
 }
 

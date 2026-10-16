@@ -152,6 +152,9 @@ function serializeDietPlan(plan, mealLogs = []) {
     title: plan.title,
     coachNote: plan.coachNote,
     isActive: plan.isActive,
+    source: plan.source || 'coach',
+    cheatMeals: Array.isArray(plan.cheatMeals) ? plan.cheatMeals : [],
+    builderMeta: plan.builderMeta || null,
     createdAt: plan.createdAt,
     updatedAt: plan.updatedAt,
     days: Array.isArray(plan.days)

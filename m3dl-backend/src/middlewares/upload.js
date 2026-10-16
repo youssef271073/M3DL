@@ -105,6 +105,30 @@ const uploadCertificate = multer({
   },
 }).single('certificate');
 
+// Store module — product image upload (same validation + memory storage as the
+// existing uploaders; persisted via the shared storage service).
+const ALLOWED_STORE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_STORE_IMAGE_SIZE = MAX_UPLOAD_SIZE; // 10MB
+
+const uploadStoreImage = multer({
+  storage: memoryStorage,
+  limits: { fileSize: MAX_STORE_IMAGE_SIZE },
+  fileFilter: function (req, file, cb) {
+    const mime = (file.mimetype || '').toLowerCase();
+    if (!ALLOWED_STORE_IMAGE_TYPES.includes(mime)) {
+      return cb(new AppError('Invalid file type. Allowed: JPG, PNG, WebP', 400, 'INVALID_FILE_TYPE'), false);
+    }
+    cb(null, true);
+  },
+}).single('image');
+
+// Store module — payment-proof screenshot upload (single field 'screenshot').
+const uploadStorePaymentProof = multer({
+  storage: memoryStorage,
+  limits: { fileSize: MAX_UPLOAD_SIZE },
+  fileFilter: uploadFileFilter,
+}).single('screenshot');
+
 const FILE_SIZE_ERROR = 'File too large. Max: 10MB';
 
 module.exports = {
@@ -112,6 +136,8 @@ module.exports = {
   uploadRegister,
   uploadAvatar,
   uploadCertificate,
+  uploadStoreImage,
+  uploadStorePaymentProof,
   uploadFileFilter,
   MAX_UPLOAD_SIZE,
   FILE_SIZE_ERROR,

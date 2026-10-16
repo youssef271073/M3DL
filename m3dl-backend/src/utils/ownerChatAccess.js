@@ -149,6 +149,51 @@ function conversationRoom(conversationId) {
   return `conversation:${conversationId}`;
 }
 
+/**
+ * Get or create a DIRECT_CHAT conversation for a coach<->trainee pair.
+ * Shared by the coach/trainee chat (chat.controller) and the Store module
+ * (Ask My Coach) — a Store inquiry is always appended to the SAME existing
+ * coach<->trainee conversation. Never a second chat system.
+ */
+async function getOrCreateDirectChatForPair(coachUserId, traineeUserId) {
+  const existing = await prisma.conversation.findFirst({
+    where: {
+      type: 'DIRECT_CHAT',
+      AND: [
+        { participants: { some: { userId: coachUserId } } },
+        { participants: { some: { userId: traineeUserId } } },
+      ],
+    },
+    include: {
+      participants: { select: { userId: true, permission: true } },
+    },
+  });
+
+  if (existing) return existing;
+
+  const created = await prisma.conversation.create({
+    data: {
+      type: 'DIRECT_CHAT',
+      participants: {
+        create: [
+          { userId: coachUserId, permission: 'WRITE' },
+          { userId: traineeUserId, permission: 'WRITE' },
+        ],
+      },
+    },
+    include: {
+      participants: { select: { userId: true, permission: true } },
+    },
+  });
+
+  // Invalidate the participant cache for the new conversation (no await: the
+  // cache simply self-heals on the next miss if this fires a beat late).
+  const cacheService = require('../services/cache.service');
+  await cacheService.invalidateConversationParticipants(created.id).catch(() => {});
+
+  return created;
+}
+
 async function assertCanAccessDirectChat(viewerId, viewerRole, otherUserId) {
   if (viewerId === otherUserId) {
     throw new AppError('Invalid conversation', 400, 'VALIDATION_ERROR');
@@ -228,5 +273,6 @@ module.exports = {
   assertCoachTraineeShareGym,
   assertCanAccessDirectChat,
   findActiveRelationByUserIds,
+  getOrCreateDirectChatForPair,
   conversationRoom,
 };

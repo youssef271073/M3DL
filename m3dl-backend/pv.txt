@@ -1,0 +1,19 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+
+Error: Prisma schema validation - (validate wasm)
+Error code: P1012
+[1;91merror[0m: [1mError validating field `order` in model `StoreCouponUsage`: The relation field `order` on model `StoreCouponUsage` is missing an opposite relation field on the model `StoreOrder`. Either run `prisma format` or add it manually.[0m
+  [1;94m-->[0m  [4mprisma\schema.prisma:2018[0m
+[1;94m   | [0m
+[1;94m2017 | [0m  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+[1;94m2018 | [0m  [1;91morder        StoreOrder?       @relation(fields: [orderId], references: [id], onDelete: SetNull)[0m
+[1;94m2019 | [0m
+[1;94m   | [0m
+
+Validation Error Count: 1
+[Context: validate]
+
+Prisma CLI Version : 6.19.3

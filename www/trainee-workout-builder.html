@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>معضل - Workout Builder</title>
+  <title>معضل - خطتك</title>
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/navigation.css" />
   <link rel="stylesheet" href="css/components.css" />
@@ -128,74 +128,74 @@
       <!-- My Plans Section -->
       <section class="panel" style="border-radius:16px;padding:20px;margin-bottom:24px;">
         <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
-          <h2 style="font-size:18px;font-weight:800;">My Plans</h2>
-          <button class="main-btn" onclick="showNewPlanForm()" style="padding:8px 16px;font-size:12px;">Create New Plan</button>
+          <h2 style="font-size:18px;font-weight:800;">خططي</h2>
+          <button class="main-btn" onclick="showNewPlanForm()" style="padding:8px 16px;font-size:12px;">خطة جديدة</button>
         </div>
         <div id="myPlansList">
-          <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No plans yet. Create your first plan.</div>
+          <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">لا توجد خطط بعد. أنشئ خطتك الأولى.</div>
         </div>
       </section>
 
       <!-- Builder Panel -->
       <section class="panel" id="builderPanel" style="border-radius:16px;padding:20px;display:none;">
         <div class="section-head" style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;">
-          <h2 style="font-size:18px;font-weight:800;">Workout Builder</h2>
-          <span class="badge purple-badge" id="builderStatusBadge">New</span>
+          <h2 style="font-size:18px;font-weight:800;">منشئ خطتك</h2>
+          <span class="badge purple-badge" id="builderStatusBadge">جديد</span>
         </div>
 
         <!-- Workout Info Section -->
         <div class="builder-config">
           <div class="config-field">
-            <label>Plan Name</label>
-            <input type="text" id="planName" placeholder="My Workout Plan" />
+            <label>اسم الخطة</label>
+            <input type="text" id="planName" placeholder="خطتي الخاصة" />
           </div>
           <div class="config-field">
-            <label>Training Goal</label>
+            <label>هدف التمرين</label>
             <select id="trainingGoal">
-              <option value="muscle_gain">Muscle Gain</option>
-              <option value="fat_loss">Fat Loss</option>
-              <option value="strength">Strength</option>
-              <option value="endurance">Endurance</option>
-              <option value="general">General Fitness</option>
+              <option value="muscle_gain">زيادة العضلات</option>
+              <option value="fat_loss">حرق الدهون</option>
+              <option value="strength">القوة</option>
+              <option value="endurance">التحمّل</option>
+              <option value="general">لياقة عامة</option>
             </select>
           </div>
           <div class="config-field">
-            <label>Experience</label>
+            <label>مستوى الخبرة</label>
             <div class="readonly-value" id="experienceDisplay">--</div>
           </div>
           <div class="config-field">
-            <label>Days</label>
+            <label>الأيام</label>
             <div class="readonly-value" id="daysDisplay">3</div>
           </div>
         </div>
 
         <div class="builder-config" style="grid-template-columns:1fr 1fr;">
           <div class="config-field">
-            <label>Split Type</label>
+            <label>نوع التقسيم</label>
             <select id="splitType">
               <option value="ppl">Push Pull Legs</option>
               <option value="arnold">Arnold</option>
               <option value="bro">Bro Split</option>
               <option value="upper_lower">Upper Lower</option>
-              <option value="custom">Custom</option>
+              <option value="custom">تقسيم مخصص</option>
             </select>
           </div>
           <div class="config-field">
-            <label>Training Days</label>
+            <label>أيام التمرين</label>
             <select id="trainingDays">
-              <option value="2">2 Days</option>
-              <option value="3" selected>3 Days</option>
-              <option value="4">4 Days</option>
-              <option value="5">5 Days</option>
-              <option value="6">6 Days</option>
+              <option value="2">يومين</option>
+              <option value="3" selected>3 أيام</option>
+              <option value="4">4 أيام</option>
+              <option value="5">5 أيام</option>
+              <option value="6">6 أيام</option>
             </select>
           </div>
         </div>
 
         <!-- Undo/Redo Bar -->
         <div class="undo-redo-bar">
-          <button id="undoBtn" disabled onclick="undo()">Undo</button>
-          <button id="redoBtn" disabled onclick="redo()">Redo</button>
+          <button id="undoBtn" disabled onclick="undo()">تراجع</button>
+          <button id="redoBtn" disabled onclick="redo()">إعادة</button>
         </div>
 
         <!-- Day Tabs -->
@@ -203,35 +203,35 @@
 
         <!-- Filter Row -->
         <div class="filter-row" id="filterRow">
-          <span class="filter-chip active" data-filter="all">All Muscles</span>
-          <span class="filter-chip" data-filter="chest">Chest</span>
-          <span class="filter-chip" data-filter="back">Back</span>
-          <span class="filter-chip" data-filter="shoulders">Shoulders</span>
-          <span class="filter-chip" data-filter="biceps">Biceps</span>
-          <span class="filter-chip" data-filter="triceps">Triceps</span>
-          <span class="filter-chip" data-filter="legs">Legs</span>
-          <span class="filter-chip" data-filter="abs">Abs</span>
+          <span class="filter-chip active" data-filter="all">كل العضلات</span>
+          <span class="filter-chip" data-filter="chest">صدر</span>
+          <span class="filter-chip" data-filter="back">ظهر</span>
+          <span class="filter-chip" data-filter="shoulders">أكتاف</span>
+          <span class="filter-chip" data-filter="biceps">بايسبس</span>
+          <span class="filter-chip" data-filter="triceps">ترايسبس</span>
+          <span class="filter-chip" data-filter="legs">رجلين</span>
+          <span class="filter-chip" data-filter="abs">بطن</span>
         </div>
 
         <!-- Add Exercise Bar -->
         <div class="add-exercise-bar">
           <div class="search-wrapper">
-            <input type="text" id="exerciseSearch" placeholder="Search exercises..." />
+            <input type="text" id="exerciseSearch" placeholder="ابحث عن تمرين..." />
             <div class="search-results" id="searchResults"></div>
           </div>
-          <button onclick="clearDay()">Clear Day</button>
+          <button onclick="clearDay()">تفريغ اليوم</button>
         </div>
 
         <!-- Exercise List -->
         <div class="exercise-list" id="exerciseList">
-          <div class="empty-day">Select a day and add exercises to build your workout.</div>
+          <div class="empty-day">اختر يومًا وأضف التمارين لبناء خطتك.</div>
         </div>
 
         <!-- Footer Actions -->
         <div class="builder-footer">
-          <button class="btn-draft" onclick="saveDraft()">Save Draft</button>
-          <button class="btn-publish" onclick="publishPlan()">Publish Plan</button>
-          <button class="btn-preview" onclick="previewWorkout()">Preview Plan</button>
+          <button class="btn-draft" onclick="saveDraft()">حفظ مسودة</button>
+          <button class="btn-publish" onclick="publishPlan()">نشر وتفعيل الخطة</button>
+          <button class="btn-preview" onclick="previewWorkout()">معاينة الخطة</button>
         </div>
       </section>
     </div>
@@ -241,11 +241,11 @@
   <div class="confirm-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="confirm-box">
       <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;" /></div>
-      <h3 id="confirmTitle">Publish this workout plan?</h3>
-      <p id="confirmMessage">Published plans will appear in My Plans and become available for your workouts.</p>
+      <h3 id="confirmTitle">تنشر وتفعيل خطة التمرين دي؟</h3>
+      <p id="confirmMessage">بعد النشر هتبقى الخطة هي خطتك الحالية اللي بتمرن عليها.</p>
       <div class="confirm-actions">
-        <button class="confirm-yes" id="confirmYesBtn" tabindex="0">Publish</button>
-        <button class="confirm-no" id="confirmNoBtn" tabindex="0">Cancel</button>
+        <button class="confirm-yes" id="confirmYesBtn" tabindex="0">نشر وتفعيل</button>
+        <button class="confirm-no" id="confirmNoBtn" tabindex="0">إلغاء</button>
       </div>
     </div>
   </div>
@@ -254,11 +254,11 @@
   <div class="confirm-overlay" id="deleteConfirmOverlay" role="dialog" aria-modal="true">
     <div class="confirm-box">
       <div style="margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warning" style="width:48px;height:48px;" /></div>
-      <h3 id="deleteConfirmTitle">Delete this plan?</h3>
-      <p id="deleteConfirmMessage">This action cannot be undone.</p>
+      <h3 id="deleteConfirmTitle">تحذف الخطة دي؟</h3>
+      <p id="deleteConfirmMessage">مفيش تراجع عن الحذف.</p>
       <div class="confirm-actions">
-        <button class="confirm-yes" id="deleteConfirmYes" tabindex="0" style="background:#ef4444;">Delete</button>
-        <button class="confirm-no" id="deleteConfirmNo" tabindex="0">Cancel</button>
+        <button class="confirm-yes" id="deleteConfirmYes" tabindex="0" style="background:#ef4444;">حذف</button>
+        <button class="confirm-no" id="deleteConfirmNo" tabindex="0">إلغاء</button>
       </div>
     </div>
   </div>
@@ -448,21 +448,22 @@
           const plans = Array.isArray(data) ? data : (data.plans || []);
           const container = document.getElementById('myPlansList');
           if (plans.length === 0) {
-            container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No plans yet. Create your first plan.</div>';
+            container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">لا توجد خطط بعد. أنشئ خطتك الأولى.</div>';
             return;
           }
           container.innerHTML = plans.map(p => {
-            const statusClass = p.status === 'published' ? 'published' : 'draft';
-            const statusText = p.status === 'published' ? 'Published' : 'Draft';
+            const statusClass = p.isActive ? 'published' : 'draft';
+            const statusText = p.isActive ? 'مفعّلة' : (p.status === 'published' ? 'منشورة' : 'مسودة');
+            const goalLabels = { muscle_gain: 'زيادة العضلات', fat_loss: 'حرق الدهون', strength: 'القوة', endurance: 'التحمّل', general: 'لياقة عامة' };
             return '<div class="plan-card">' +
-              '<div class="pc-info"><div class="pc-name">' + (p.name || 'Unnamed') + '</div><div class="pc-meta">' + (p.splitType || '--') + ' · ' + (p.totalDays || 0) + ' days · ' + new Date(p.createdAt || p.createdDate).toLocaleDateString('ar-EG') + '</div></div>' +
+              '<div class="pc-info"><div class="pc-name">' + (p.title || 'بدون اسم') + '</div>' +
+              '<div class="pc-meta">' + (goalLabels[p.goal] || p.goal || '--') + ' · ' + (p.dayCount || 0) + ' أيام · ' + (p.exerciseCount || 0) + ' تمرين · ' + new Date(p.updatedAt || p.createdAt).toLocaleDateString('ar-EG') + '</div></div>' +
               '<span class="pc-status ' + statusClass + '">' + statusText + '</span>' +
               '<div class="pc-actions">' +
-              '<button onclick="openPlan(\'' + p.id + '\')">Open</button>' +
-              '<button onclick="duplicatePlan(\'' + p.id + '\')">Duplicate</button>' +
-              '<button onclick="renamePlan(\'' + p.id + '\')">Rename</button>' +
-              '<button onclick="deletePlan(\'' + p.id + '\')" style="color:#ef4444;">Delete</button>' +
-              '<button onclick="archivePlan(\'' + p.id + '\')">Archive</button>' +
+              '<button onclick="openPlan(\'' + p.id + '\')">فتح</button>' +
+              (p.isActive ? '' : '<button onclick="activatePlan(\'' + p.id + '\')" style="color:#22c55e;">' + (p.status === 'draft' ? 'نشر وتفعيل' : 'تفعيل') + '</button>') +
+              '<button onclick="renamePlan(\'' + p.id + '\')">إعادة تسمية</button>' +
+              '<button onclick="deletePlan(\'' + p.id + '\')" style="color:#ef4444;">حذف</button>' +
               '</div></div>';
           }).join('');
         } catch (e) {
@@ -751,7 +752,7 @@
 
       function collectPlanData() {
         return {
-          name: document.getElementById('planName').value.trim() || 'My Workout Plan',
+          name: document.getElementById('planName').value.trim() || 'خطتي',
           trainingGoal: state.trainingGoal,
           splitType: state.splitType,
           totalDays: state.totalDays,
@@ -776,36 +777,60 @@
         };
       }
 
+      function buildSavePayload() {
+        const data = collectPlanData();
+        return {
+          id: state.editingPlanId || undefined,
+          title: data.name,
+          goal: data.trainingGoal,
+          builderMeta: {
+            splitType: data.splitType,
+            trainingGoal: data.trainingGoal,
+            totalDays: data.totalDays,
+            dayNames: data.days.map(d => d.name),
+          },
+          days: data.days.map(d => ({
+            dayNumber: d.dayNumber,
+            exercises: d.exercises.map(ex => ({
+              exerciseId: ex.exerciseId,
+              sets: ex.sets,
+              reps: ex.reps,
+              restSeconds: ex.restSeconds,
+              notes: ex.note || null,
+            })),
+          })),
+        };
+      }
+
       window.saveDraft = async function() {
         try {
-          const data = collectPlanData();
-          data.status = 'draft';
-          await API().fetch('/plans/draft', { method: 'POST', body: JSON.stringify(data) });
-          showToast('Draft saved', 'success');
+          const saved = await API().fetch('/plans/mine', { method: 'POST', body: JSON.stringify(buildSavePayload()) });
+          if (saved && saved.id) state.editingPlanId = saved.id;
+          showToast('تم حفظ المسودة', 'success');
           await loadMyPlans();
         } catch (err) {
-          showToast(err.message || 'Failed to save draft', 'error');
+          showToast(err.message || 'فشل حفظ المسودة', 'error');
         }
       };
 
       window.publishPlan = function() {
         const data = collectPlanData();
         const hasExercises = data.days.some(d => d.exercises.length > 0);
-        if (!hasExercises) { showToast('Add at least one exercise before publishing', 'error'); return; }
+        if (!hasExercises) { showToast('أضف تمرين واحد على الأقل قبل النشر', 'error'); return; }
         document.getElementById('confirmOverlay').style.display = 'flex';
       };
 
       window.confirmPublish = async function() {
         try {
-          const data = collectPlanData();
-          data.status = 'published';
-          await API().fetch('/plans', { method: 'POST', body: JSON.stringify(data) });
+          const saved = await API().fetch('/plans/mine', { method: 'POST', body: JSON.stringify(buildSavePayload()) });
+          if (saved && saved.id) state.editingPlanId = saved.id;
+          await API().fetch('/plans/mine/' + saved.id + '/publish', { method: 'POST' });
           closeConfirm();
-          showToast('Plan published!', 'success');
+          showToast('تم نشر وتفعيل خطتك!', 'success');
           await loadMyPlans();
           document.getElementById('builderPanel').style.display = 'none';
         } catch (err) {
-          showToast(err.message || 'Failed to publish', 'error');
+          showToast(err.message || 'فشل نشر الخطة', 'error');
         }
       };
 
@@ -837,7 +862,7 @@
 
       window.showNewPlanForm = function() {
         document.getElementById('builderPanel').style.display = 'block';
-        document.getElementById('builderStatusBadge').textContent = 'New';
+        document.getElementById('builderStatusBadge').textContent = 'جديد';
         state.editingPlanId = null;
         buildDays();
         renderDayTabs();
@@ -848,80 +873,83 @@
 
       window.openPlan = async function(id) {
         try {
-          const data = await API().fetch('/plans/' + id);
-          const p = data.plan || data;
+          const p = await API().fetch('/plans/mine/' + id);
+          const meta = p.builderMeta || {};
           document.getElementById('builderPanel').style.display = 'block';
-          document.getElementById('builderStatusBadge').textContent = p.status === 'published' ? 'Published' : 'Draft';
-          document.getElementById('planName').value = p.name || '';
-          document.getElementById('trainingGoal').value = p.trainingGoal || 'muscle_gain';
-          document.getElementById('splitType').value = p.splitType || 'custom';
-          document.getElementById('trainingDays').value = p.totalDays || 3;
-          state.splitType = p.splitType || 'custom';
-          state.totalDays = p.totalDays || 3;
+          document.getElementById('builderStatusBadge').textContent = p.status === 'published' ? 'منشورة' : 'مسودة';
+          document.getElementById('planName').value = p.title || '';
+          document.getElementById('trainingGoal').value = meta.trainingGoal || p.goal || 'muscle_gain';
+          document.getElementById('splitType').value = meta.splitType || 'custom';
+          // Use the MAX day number (not the count): plans may skip day numbers
+          // (e.g. exercises only on day 2) — a count-based total would drop them.
+          const dayNums = (p.days || []).map(d => (d && d.dayNumber) || 0);
+          const totalDays = Math.max(meta.totalDays || 0, ...dayNums) || 3;
+          document.getElementById('trainingDays').value = Math.min(6, Math.max(2, totalDays));
+          state.splitType = meta.splitType || 'custom';
+          state.totalDays = totalDays;
+          state.trainingGoal = meta.trainingGoal || p.goal || 'muscle_gain';
           state.editingPlanId = id;
-          state.days = (p.days || []).map(d => ({
-            dayNumber: d.dayNumber,
-            name: d.name || 'Day ' + d.dayNumber,
-            exercises: (d.exercises || []).map(ex => ({
-              exerciseId: ex.exerciseId,
-              name: ex.name,
-              muscle: ex.muscle,
-              sets: ex.sets || 3,
-              reps: ex.reps || '8-12',
-              rest: ex.restSeconds || 90,
-              rpe: ex.rpe || null,
-              tempo: ex.tempo || '',
-              note: ex.note || '',
-              warmupSets: ex.warmupSets || 0,
-              failureSet: ex.failureSet || false,
-              replaceReason: ex.replaceReason || null,
-              _collapsed: false,
-            })),
-          }));
+          const byDay = {};
+          (p.days || []).forEach(d => { byDay[d.dayNumber] = d.exercises || []; });
+          state.days = [];
+          for (let i = 1; i <= totalDays; i++) {
+            state.days.push({
+              dayNumber: i,
+              name: (meta.dayNames && meta.dayNames[i - 1]) || 'يوم ' + i,
+              exercises: (byDay[i] || []).map(item => {
+                const ex = item.exercise || {};
+                return {
+                  exerciseId: ex.id || item.exerciseId,
+                  name: ex.nameAr || ex.name || '--',
+                  muscle: ex.category || '--',
+                  sets: item.sets || 3,
+                  reps: item.reps || '8-12',
+                  rest: item.restSeconds || 90,
+                  rpe: null,
+                  tempo: '',
+                  note: item.notes || '',
+                  warmupSets: 0,
+                  failureSet: false,
+                  replaceReason: null,
+                  _collapsed: false,
+                };
+              }),
+            });
+          }
           state.currentDay = 0;
           renderDayTabs();
           renderExercises();
           window.scrollTo({ top: document.getElementById('builderPanel').offsetTop - 20, behavior: 'smooth' });
         } catch (err) {
-          showToast('Failed to load plan', 'error');
+          showToast('فشل تحميل الخطة', 'error');
         }
       };
 
-      window.duplicatePlan = async function(id) {
+      window.activatePlan = async function(id) {
         try {
-          await API().fetch('/plans/' + id + '/duplicate', { method: 'POST' });
-          showToast('Plan duplicated', 'success');
+          await API().fetch('/plans/mine/' + id + '/publish', { method: 'POST' });
+          showToast('تم تفعيل الخطة', 'success');
           await loadMyPlans();
         } catch (err) {
-          showToast(err.message || 'Failed to duplicate', 'error');
+          showToast(err.message || 'فشل تفعيل الخطة', 'error');
         }
       };
 
       window.renamePlan = async function(id) {
-        const newName = prompt('Enter new name:');
+        const newName = prompt('اسم الخطة الجديد:');
         if (!newName) return;
         try {
-          await API().fetch('/plans/' + id, { method: 'PUT', body: JSON.stringify({ name: newName }) });
-          showToast('Plan renamed', 'success');
+          await API().fetch('/plans/mine', { method: 'POST', body: JSON.stringify({ id: id, title: newName }) });
+          showToast('تم تغيير الاسم', 'success');
           await loadMyPlans();
         } catch (err) {
-          showToast(err.message || 'Failed to rename', 'error');
+          showToast(err.message || 'فشل تغيير الاسم', 'error');
         }
       };
 
       window.deletePlan = function(id) {
         pendingDeleteId = id;
         document.getElementById('deleteConfirmOverlay').style.display = 'flex';
-      };
-
-      window.archivePlan = async function(id) {
-        try {
-          await API().fetch('/plans/' + id + '/archive', { method: 'PUT' });
-          showToast('Plan archived', 'success');
-          await loadMyPlans();
-        } catch (err) {
-          showToast(err.message || 'Failed to archive', 'error');
-        }
       };
 
       function showToast(msg, type) {
@@ -941,10 +969,10 @@
           const id = pendingDeleteId;
           pendingDeleteId = null;
           try {
-            await API().fetch('/plans/' + id, { method: 'DELETE' });
-            showToast('Plan deleted', 'success');
+            await API().fetch('/plans/mine/' + id, { method: 'DELETE' });
+            showToast('تم حذف الخطة', 'success');
             await loadMyPlans();
-          } catch (err) { showToast(err.message || 'Failed to delete', 'error'); }
+          } catch (err) { showToast(err.message || 'فشل حذف الخطة', 'error'); }
         }
         document.getElementById('deleteConfirmOverlay').style.display = 'none';
       });

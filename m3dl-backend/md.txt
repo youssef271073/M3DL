@@ -1,0 +1,13 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+
+Error: P3006
+
+Migration `20260706000000_add_cms_features` failed to apply cleanly to the shadow database. 
+Error code: P1014
+Error:
+The underlying table for model `Achievement` does not exist.
+

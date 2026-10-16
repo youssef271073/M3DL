@@ -1,0 +1,8 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+
+Migration 20261003000000_add_store_delivery_discount marked as rolled back.
+

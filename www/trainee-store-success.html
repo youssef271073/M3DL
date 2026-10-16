@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - تأكيد الطلب</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <link rel="stylesheet" href="store.css" />
+  <style>
+    main.page-container { max-width: 640px; margin: 0 auto; padding: 24px 16px 110px; }
+    .confirmation-hero { text-align: center; padding: 34px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; margin-bottom: 18px; }
+    .confirmation-hero .check-badge { width: 64px; height: 64px; border-radius: 50%; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .confirmation-hero h1 { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+    .confirmation-hero p { font-size: 0.9rem; color: var(--text-secondary); }
+    .order-number { font-weight: 800; color: var(--primary); }
+    .summary-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .summary-card h2 { font-size: 0.95rem; font-weight: 800; margin: 0 0 12px; color: var(--text); }
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 8px 0; color: var(--text); border-bottom: 1px dashed var(--border); }
+    .summary-row:last-child { border-bottom: none; }
+    .item-line { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 0.86rem; }
+    .item-line img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: var(--bg); }
+    .item-line .qty { color: var(--text-secondary); font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <main class="page-container">
+    <div id="loading" class="store-empty">
+      <h3>جاري تحميل الطلب...</h3>
+    </div>
+
+    <div id="content" style="display:none;">
+      <div class="confirmation-hero">
+        <div class="check-badge">
+          <img src="svg/approval.png" alt="ok" style="width:34px;height:34px;" />
+        </div>
+        <h1>تم إنشاء طلبك بنجاح</h1>
+        <p>رقم الطلب: <span class="order-number" id="orderNumber"></span></p>
+        <p id="statusText" style="font-size:0.82rem;"></p>
+      </div>
+
+      <div class="summary-card">
+        <h2>ملخص الطلب</h2>
+        <div id="items"></div>
+        <div class="summary-row"><span>الإجمالي</span><strong id="totalAmount" style="color:var(--primary);"></strong></div>
+        <div class="summary-row"><span>حالة الدفع</span><span id="paymentStatus"></span></div>
+        <div class="summary-row"><span>حالة الطلب</span><span id="orderStatus"></span></div>
+      </div>
+
+      <div id="nextSteps" class="summary-card">
+        <h2>الخطوات القادمة</h2>
+        <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.8;" id="nextStepsText"></p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn-store primary" style="text-decoration:none;" href="trainee-store-orders.html">متابعة الطلبات</a>
+        <a class="btn-store secondary" style="text-decoration:none;" href="trainee-store.html">العودة للمتجر</a>
+      </div>
+    </div>
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    // Store pages consume the { success, data, error, meta } envelope — use
+    // fetchEnvelope(), NOT raw fetch() (which resolves to the bare payload).
+    const API = () => ({ ...window.M3DLAPI, fetch: window.M3DLAPI.fetchEnvelope });
+    const Store = () => window.M3DLStore;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!API().requireAuth('trainee')) return;
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get('orderId');
+      if (!orderId) { window.location.href = 'trainee-store-orders.html'; return; }
+      await loadOrder(orderId);
+    });
+
+    async function loadOrder(orderId) {
+      try {
+        const res = await API().fetch('/store/orders/' + encodeURIComponent(orderId));
+        if (!res.success || !res.data) throw new Error(res.error?.message || 'الطلب غير موجود');
+        const order = res.data;
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+
+        document.getElementById('orderNumber').textContent = order.orderNumber;
+        document.getElementById('totalAmount').textContent = Store().formatPrice(order.totalAmount, order.currency);
+        document.getElementById('paymentStatus').innerHTML =
+          `<span class="store-status ${Store().statusClass(order.paymentStatus)}">${Store().statusLabel('payment', order.paymentStatus)}</span>`;
+        document.getElementById('orderStatus').innerHTML =
+          `<span class="store-status ${Store().statusClass(order.status)}">${Store().statusLabel('order', order.status)}</span>`;
+
+        document.getElementById('items').innerHTML = (order.items || []).map((i) => {
+          const img = Store().imageOrPlaceholder(i.productImage, i.productName);
+          return `
+            <div class="item-line">
+              <img src="${img}" alt="" onerror="this.src='svg/package.png'"/>
+              <div style="flex:1;">
+                <div style="font-weight:700;">${Store().escapeHtml(i.productName)}</div>
+                <div class="qty">${i.quantity} × ${Store().formatPrice(i.finalPrice, order.currency)}</div>
+              </div>
+              <div style="font-weight:800; color:var(--primary);">${Store().formatPrice(i.lineTotal, order.currency)}</div>
+            </div>`;
+        }).join('');
+
+        const steps = document.getElementById('nextStepsText');
+        if (order.paymentStatus === 'paid') {
+          steps.textContent = 'تم تأكيد الدفع. سيقوم فريق M3DL بتجهيز طلبك؛ تابع حالة الطلب من صفحة الطلبات.';
+        } else if (order.status === 'cancelled' || order.status === 'failed') {
+          steps.textContent = 'لم يتم تأكيد الدفع لهذا الطلب. يمكنك إعادة إنشاء طلب جديد من المتجر.';
+        } else {
+          steps.textContent = 'قم بإرسال بيانات الدفع (طريقة الدفع + رقم العملية) خلال 72 ساعة حتى يتم تأكيد طلبك. في حال عدم الإرسال، يمكنك إلغاء الطلب من صفحة الطلبات ليتم تحرير المخزون.';
+        }
+
+        document.getElementById('statusText').textContent =
+          order.paymentStatus === 'pending' ? 'يرجى إتمام خطوة الدفع لقبول الطلب' : '';
+      } catch (e) {
+        document.getElementById('loading').innerHTML =
+          `<h3>تعذر تحميل الطلب</h3><p>${Store().escapeHtml(e.message)}</p>
+           <a class="btn-store primary" style="text-decoration:none; margin-top:12px;" href="trainee-store-orders.html">الانتقال للطلبات</a>`;
+      }
+    }
+  </script>
+</main>
+</body>
+</html>

@@ -57,6 +57,7 @@ model User {
   sentMessages            ChatMessage[]           @relation("SentMessages")
   receivedMessages        ChatMessage[]           @relation("ReceivedMessages")
   systemMessages          SystemMessage[]
+  customMealRequests      CustomMealRequest[]
   streaks                 Streak[]
   yearlyBests             CoachYearlyBest[]
   gyms                    Gym[]
@@ -73,6 +74,8 @@ model User {
   userAchievements        UserAchievement[]
   superOwnerNotes         SuperOwnerNote[]
   announcements           Announcement[]
+  foodFavorites           UserFoodFavorite[]
+  foodRecent              UserFoodRecent[]
   announcementReads       AnnouncementRead[]
   typingIndicators        TypingIndicator[]       @relation("TypingSender")
   typingConversations     TypingIndicator[]       @relation("TypingReceiver")
@@ -82,6 +85,15 @@ model User {
   conversationParticipants ConversationParticipant[]
   notifications           Notification[]
   notificationPreference  NotificationPreference?
+
+  storeProductsCreated      StoreProduct[]          @relation("StoreProductCreated")
+  storeOrdersReviewed       StoreOrder[]            @relation("StoreOrderReviewed")
+  storeInventoryAdjustments StoreInventoryAdjustment[]
+  storeLedgerEntries        StoreLedgerEntry[]      @relation("StoreLedgerTrainee")
+  storeLedgerActed          StoreLedgerEntry[]      @relation("StoreLedgerActor")
+  storeDeliveryAreasCreated StoreDeliveryArea[]     @relation("StoreDeliveryAreaCreated")
+  storeDiscountCodesCreated StoreDiscountCode[]     @relation("StoreDiscountCodeCreated")
+  storeCouponUsages         StoreCouponUsage[]
 
   @@index([role])
 }
@@ -128,6 +140,7 @@ model TraineeProfile {
   carbsGoal     Float?
   fatsGoal      Float?
   customGymName String?
+  gymType       String?
   isSuspended   Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -154,6 +167,9 @@ model TraineeProfile {
   reminderLogs            ReminderLog[]
   subscriptionFreezes     SubscriptionFreeze[]
   workoutPlans            WorkoutPlan[]
+
+  storeCart   StoreCart[]
+  storeOrders StoreOrder[]
 
   @@index([age])
 }
@@ -347,6 +363,12 @@ model Plan {
   level       String?
   isTemplate  Boolean  @default(false)
   isPublic    Boolean  @default(false)
+  // "خطتك" self-built plans: draft until the trainee publishes; source marks
+  // coach-created vs trainee-self-built. Defaults preserve coach behavior.
+  status      String   @default("published")
+  source      String   @default("coach")
+  // Builder round-trip data for self plans: { splitType, totalDays, dayNames[] }
+  builderMeta Json?
   createdById String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -522,11 +544,19 @@ model ReminderLog {
 // ================= DIET =================
 
 model DietPlan {
-  id        String   @id @default(uuid())
-  traineeId String
-  title     String?
-  coachNote String?
-  isActive  Boolean  @default(true)
+  id         String   @id @default(uuid())
+  traineeId  String
+  title      String?
+  coachNote  String?
+  isActive   Boolean  @default(true)
+  // "خطتك الغذائية" self-built diets: draft until activated; source marks
+  // coach-created vs trainee-self-built; cheatMeals = flexibility schedule
+  // [{ day: 1-7, time?, note? }] chosen by the trainee, changeable anytime.
+  status     String   @default("active")
+  source     String   @default("coach")
+  cheatMeals Json?
+  // Builder round-trip data for self diets: { goal, calories, mealCount, meals[] }
+  builderMeta Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -569,6 +599,81 @@ model DietMeal {
   dietMealSkips DietMealSkip[]
 
   @@index([dietDayId])
+}
+
+// ================= FOOD CATALOG ("خطتك الغذائية" self-builder) =================
+
+model Food {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  nameAr   String?
+  category String?
+  calories Float   @default(0)
+  protein  Float   @default(0)
+  carbs    Float   @default(0)
+  fat      Float   @default(0)
+  isGlobal Boolean @default(true)
+  // Macros above represent this many grams (per-100g style scaling).
+  basisG       Int      @default(100)
+  // Composite meals: [{ name, grams, calories, protein, carbs, fat }]
+  components   Json?
+  // Custom foods submitted by trainees (private until approved).
+  submittedById String?
+  approvedById  String?
+  status        String   @default("active") // active | pending_approval | rejected
+  reviewNote    String?
+
+  favoritedBy UserFoodFavorite[]
+  usage       UserFoodRecent[]
+
+  @@index([name])
+  @@index([category])
+  @@index([status])
+  @@index([submittedById])
+}
+
+// Trainee-submitted custom meals awaiting super-owner approval.
+model CustomMealRequest {
+  id           String   @id @default(uuid())
+  userId       String
+  foodId       String
+  name         String
+  components   Json     // [{ name, grams }]
+  note         String?
+  status       String   @default("pending") // pending | approved | rejected
+  reviewedById String?
+  reviewNote   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model UserFoodFavorite {
+  id        String   @id @default(uuid())
+  userId    String
+  foodId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, foodId])
+}
+
+model UserFoodRecent {
+  id     String   @id @default(uuid())
+  userId String
+  foodId String
+  usedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, foodId])
 }
 
 model DietMealLog {
@@ -881,6 +986,7 @@ model ChatMessage {
   attachmentUrl  String?
   attachmentType String?
   attachmentName String?
+  payload        Json?     // structured data for system/action cards
   createdAt      DateTime  @default(now())
 
   conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
@@ -916,6 +1022,9 @@ model SystemMessage {
   userId    String
   message   String
   type      String   @default("system")
+  // Structured data for typed system messages, e.g. food_meal_request
+  // approval cards: { customMealId, foodId, name, components[], ... }.
+  payload   Json?
   isRead    Boolean  @default(false)
   icon      String?
   action    String?
@@ -1741,4 +1850,277 @@ model ExerciseAudit {
   exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
 
   @@index([exerciseId])
+}
+
+// ================= M3DL STORE MODULE (Sprint 19) =================
+// The Store is owned and operated exclusively by M3DL. There is only one
+// seller: M3DL (the Super Owner is the Store administrator). No marketplace.
+
+model StoreCategory {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  name      String
+  nameAr    String?
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products StoreProduct[]
+
+  @@index([isActive, sortOrder])
+}
+
+model StoreProduct {
+  id                  String   @id @default(uuid())
+  name                String
+  description         String?
+  categoryId          String
+  imageUrl            String?
+  // priceBeforeDiscount is the original/reference price (EGP). When a discount
+  // is enabled, discountedPrice MUST be strictly lower than priceBeforeDiscount
+  // — enforced server-side in store.service (never trusted from the frontend).
+  priceBeforeDiscount Float
+  hasDiscount         Boolean  @default(false)
+  discountedPrice     Float?
+  stockQuantity       Int      @default(0)
+  lowStockThreshold   Int      @default(5)
+  isActive            Boolean  @default(true)
+  salesCount          Int      @default(0)
+  // Vendor info (managed by super owner): when set, the product card renders
+  // with a premium golden gradient in the store.
+  manufacturer        String?  // الشركة المصنعة
+  supplier            String?  // المورد / التاجر
+  deletedAt           DateTime? // soft-delete marker (hard delete only when no historical orders)
+  createdById         String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  category             StoreCategory           @relation(fields: [categoryId], references: [id])
+  createdBy            User                    @relation("StoreProductCreated", fields: [createdById], references: [id])
+  cartItems            StoreCartItem[]
+  orderItems           StoreOrderItem[]
+  inventoryAdjustments StoreInventoryAdjustment[]
+
+  @@index([categoryId, isActive])
+  @@index([isActive, deletedAt])
+  @@index([name])
+}
+
+model StoreCart {
+  id        String   @id @default(uuid())
+  traineeId String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trainee TraineeProfile @relation(fields: [traineeId], references: [id], onDelete: Cascade)
+  items   StoreCartItem[]
+
+  @@index([traineeId])
+}
+
+model StoreCartItem {
+  id        String   @id @default(uuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart    StoreCart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product StoreProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@index([productId])
+}
+
+model StoreOrder {
+  id               String    @id @default(uuid())
+  orderNumber      String    @unique
+  traineeId        String
+  status           String    @default("pending") // pending | paid | processing | out_for_delivery | completed | cancelled | failed
+  paymentStatus    String    @default("pending") // pending | submitted | paid | failed | refunded
+  totalAmount      Float
+  currency         String    @default("EGP")
+  paymentMethod    String?   // vodafone_cash | instapay (existing M3DL payment types)
+  paymentReference String?   // trainee-supplied transaction id
+  paymentProofUrl  String?   // uploaded payment screenshot (existing storage service)
+  idempotencyKey   String?   @unique // duplicate-order prevention (same pattern as PaymentRequest)
+  note             String?
+  cancelledAt      DateTime?
+  paidAt           DateTime?
+  completedAt      DateTime?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  // ── Delivery snapshot (governorate + fee frozen at order time) ── historical
+  // orders must NOT change when the Super Owner later edits a delivery
+  // area or changes its fee.
+  deliveryAreaId    String?
+  deliveryAreaName  String? // governorate snapshot (e.g. "Sohag")
+  deliveryFee       Float    @default(0) // fee snapshot in order currency
+  deliveryCity      String?  // city / area
+  deliveryAddress   String?  // full address + building/street details
+  deliveryPhone     String?  // contact phone
+  deliveryNotes     String?  // optional delivery notes
+  // ── Coupon snapshot (code + percentage + amount frozen at order time) ──
+  couponDiscountCodeId  String?
+  couponCode            String?
+  couponDiscountPercent Float?
+  couponDiscountAmount  Float    @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  trainee           TraineeProfile        @relation(fields: [traineeId], references: [id], onDelete: Cascade)
+  reviewedBy        User?                 @relation("StoreOrderReviewed", fields: [reviewedById], references: [id])
+  deliveryArea      StoreDeliveryArea?    @relation(fields: [deliveryAreaId], references: [id], onDelete: SetNull)
+  couponDiscountCode StoreDiscountCode?   @relation(fields: [couponDiscountCodeId], references: [id], onDelete: SetNull)
+  items             StoreOrderItem[]
+  ledger            StoreLedgerEntry?
+  inventory         StoreInventoryAdjustment[]
+  couponUsages      StoreCouponUsage[]
+
+  @@index([traineeId, status])
+  @@index([traineeId, createdAt])
+  @@index([status, createdAt])
+  @@index([paymentStatus])
+  @@index([orderNumber])
+  @@index([deliveryAreaId])
+  @@index([couponDiscountCodeId])
+}
+
+model StoreOrderItem {
+  id           String @id @default(uuid())
+  orderId      String
+  productId    String?
+  // ─── Price/name snapshots — historical orders must never change when the
+  // Super Owner later edits the product name/price/discount/category/image.
+  productName  String
+  productImage String?
+  categoryName String?
+  originalPriceSnapshot Float
+  finalPriceSnapshot   Float
+  quantity     Int
+  lineTotal    Float
+
+  order   StoreOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product StoreProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model StoreLedgerEntry {
+  id               String   @id @default(uuid())
+  orderId          String   @unique // exactly one ledger entry per order (idempotent)
+  orderNumber      String
+  traineeUserId    String
+  amount           Float
+  currency         String   @default("EGP")
+  source           String   @default("STORE_PURCHASE")
+  status           String   @default("settled") // settled | failed | refunded
+  paymentReference String?
+  actorUserId      String?
+  createdAt        DateTime @default(now())
+
+  order   StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  trainee User       @relation("StoreLedgerTrainee", fields: [traineeUserId], references: [id])
+  actor   User?      @relation("StoreLedgerActor", fields: [actorUserId], references: [id])
+
+  @@index([traineeUserId])
+  @@index([createdAt])
+  @@index([source])
+  @@index([status])
+}
+
+model StoreInventoryAdjustment {
+  id            String   @id @default(uuid())
+  productId     String
+  changeAmount  Int // negative = consumed, positive = restocked
+  previousStock Int
+  newStock      Int
+  reason        String?
+  type          String   @default("manual") // manual | order_created | order_cancelled | order_failed | order_refund
+  orderId       String?
+  adjustedById  String
+  createdAt     DateTime @default(now())
+
+  product    StoreProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order      StoreOrder?  @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  adjustedBy User         @relation(fields: [adjustedById], references: [id])
+
+  @@index([productId, createdAt])
+  @@index([orderId])
+}
+
+// ================= M3DL STORE — DELIVERY (Governorates) =================
+// Delivery pricing is controlled ONLY by the Super Owner (Store Settings ->
+// Delivery Areas). Prices live in the DB — NEVER hardcoded in the frontend.
+// Orders snapshot `deliveryFee` + `deliveryAreaName` so historical orders stay
+// correct even when this row is later edited/disabled.
+
+model StoreDeliveryArea {
+  id          String   @id @default(uuid())
+  name        String // display name, e.g. "Sohag"
+  nameKey     String   @unique // normalized lookup key (trimmed, lowercased, no diacritics)
+  deliveryFee Float // delivery price in `currency` — DB-configured by Super Owner
+  currency    String   @default("EGP") // existing M3DL currency configuration
+  isActive    Boolean  @default(true)
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User?        @relation("StoreDeliveryAreaCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  orders    StoreOrder[]
+
+  @@index([isActive])
+  @@index([name])
+}
+
+// ================= M3DL STORE — DISCOUNT CODES (Coupons) =================
+// Super Owner-controlled percentage coupons (MVP: percentage only). Usage is
+// tracked transaction-safe (StoreCouponUsage) and snapshotted onto orders.
+
+model StoreDiscountCode {
+  id              String    @id @default(uuid())
+  code            String    @unique // normalized to uppercase, trimmed
+  discountPercent Float // > 0 and <= 100 (server-validated)
+  startsAt        DateTime? // optional validity window start
+  expiresAt       DateTime? // optional validity window end (must be > startsAt)
+  maxUses         Int? // optional global usage cap
+  maxUsesPerUser  Int? // optional per-user usage cap
+  minOrderAmount  Float     @default(0) // optional minimum eligible order subtotal
+  usageCount      Int       @default(0) // atomic counter (guarded increment)
+  isActive        Boolean   @default(true)
+  createdById     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  createdBy User?               @relation("StoreDiscountCodeCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  usages    StoreCouponUsage[]
+  orders    StoreOrder[]
+
+  @@index([isActive])
+  @@index([expiresAt])
+}
+
+// One row per successful coupon application (order creation). Unique orderId
+// guarantees a coupon can't be consumed twice for the same order. Rows are
+// removed (and the code's usageCount decremented) when an order is cancelled,
+// fails, or is refunded — typing a coupon into Checkout never consumes it.
+
+model StoreCouponUsage {
+  id             String   @id @default(uuid())
+  discountCodeId String
+  userId         String
+  orderId        String?  @unique
+  createdAt      DateTime @default(now())
+
+  discountCode StoreDiscountCode @relation(fields: [discountCodeId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order        StoreOrder?       @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([discountCodeId, userId])
+  @@index([discountCodeId])
+  @@index([userId])
+  @@index([orderId])
 }

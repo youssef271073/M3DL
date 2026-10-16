@@ -13,3 +13,21 @@ logs/
 # Load-testing generated artifacts (contain live Supabase tokens — do not commit)
 test/load-test-fixtures.json
 test/k6-output/
+
+# Dev/test scripts (one-off utilities, not part of the application)
+check-super-owner.js
+check-users.js
+create-super-owner.js
+create-test-users.js
+setup-test-data.js
+test-login.js
+db-introspect.js
+schema-check.js
+modules-check.js
+debug-notifs.js
+seed-achievements.js
+seed-muscles-equipment.js
+seed.js
+seed-global-exercises.js
+seed-integration.js
+seed-legal-content.js

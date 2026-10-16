@@ -72,7 +72,7 @@
 /* Submit Button Area */
 .submit-wrap {
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: var(--space-sm);
   margin-top: var(--space-md);
   flex-wrap: wrap;

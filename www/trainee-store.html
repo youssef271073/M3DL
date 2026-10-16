@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - متجري</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <style>
+    .store-hero {
+      background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(56,189,248,0.04));
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      text-align: center;
+      border: 1px solid rgba(37,99,235,0.15);
+    }
+    .store-hero h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+    .store-hero p { color: var(--text-secondary); font-size: 0.95rem; }
+
+    .store-search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .store-search-bar input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .store-search-bar select {
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      min-width: 140px;
+    }
+
+    .store-filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .store-chip {
+      padding: 8px 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .store-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .store-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 14px;
+    }
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .product-card.out-of-stock { opacity: 0.6; }
+
+    /* Premium golden card — products with vendor info (مورد) */
+    .product-card.premium-vendor {
+      border: 1px solid transparent;
+      background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        linear-gradient(135deg, #fbbf24 0%, #f59e0b 25%, #fde68a 50%, #d97706 75%, #fbbf24 100%) border-box;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
+    }
+    .product-card.premium-vendor:hover { box-shadow: 0 6px 26px rgba(245, 158, 11, 0.35); }
+    .product-card.premium-vendor .product-image-wrapper {
+      background: linear-gradient(160deg, rgba(253, 230, 138, 0.35), rgba(245, 158, 11, 0.12));
+    }
+    .vendor-ribbon {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #451a03;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.45);
+      z-index: 2;
+    }
+    .vendor-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .vendor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(217, 119, 6, 0.12));
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #92400e;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .product-card.premium-vendor .product-name {
+      background: linear-gradient(90deg, #b45309, #d97706, #92400e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .product-image-wrapper {
+      aspect-ratio: 1 / 1;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .product-image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .product-card:hover .product-image-wrapper img { transform: scale(1.05); }
+
+    .product-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      z-index: 2;
+    }
+    .badge-discount { background: #ef4444; color: white; }
+    .badge-out-of-stock { background: #6b7280; color: white; }
+    .badge-low-stock { background: #f59e0b; color: white; }
+
+    .product-info { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+    .product-category { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .product-name { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 8px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .product-prices { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .price-final { font-size: 1.1rem; font-weight: 800; color: var(--primary); }
+    .price-original { font-size: 0.8rem; color: var(--text-secondary); text-decoration: line-through; }
+    .price-discount-pct { font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: #fef2f2; color: #ef4444; font-weight: 700; }
+
+    .product-stock { font-size: 0.75rem; font-weight: 600; }
+    .stock-in { color: #16a34a; }
+    .stock-low { color: #f59e0b; }
+    .stock-out { color: #ef4444; }
+
+    .product-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+    .btn-add-cart {
+      flex: 1;
+      padding: 10px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.2s;
+    }
+    .btn-add-cart:hover { opacity: 0.9; }
+    .btn-add-cart:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ask-coach {
+      padding: 10px 14px;
+      background: #fef3c7;
+      color: #92400e;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-ask-coach:hover { background: #fde68a; }
+    .btn-ask-coach:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .skeleton-product {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .skeleton-image { aspect-ratio: 1/1; background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    .skeleton-text { height: 12px; background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin: 10px; border-radius: 4px; }
+    .skeleton-text.short { width: 60%; }
+    .skeleton-price { height: 18px; background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; margin: 0 10px 10px; border-radius: 4px; width: 80px; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+    .empty-state img { width: 80px; height: 80px; opacity: 0.4; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--text); }
+    .empty-state p { font-size: 0.9rem; max-width: 300px; margin: 0 auto; }
+
+    .store-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+      padding: 16px 0;
+    }
+    .store-pagination button {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .store-pagination button:hover { border-color: var(--primary); color: var(--primary); }
+    .store-pagination button.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .store-pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .store-pagination .page-info { font-size: 0.85rem; color: var(--text-secondary); }
+
+    .toast-container { position: fixed; top: 80px; left: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+    .toast { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 10px; animation: slideIn 0.3s ease; pointer-events: auto; }
+    .toast.success { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+    .toast.error { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+    .toast.info { border-color: var(--primary); background: #eff6ff; color: #1e40af; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 480px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .product-info { padding: 10px; }
+      .product-name { font-size: 0.8rem; }
+      .price-final { font-size: 1rem; }
+      .btn-ask-coach { padding: 10px 8px; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body data-m3dl-page="trainee-store">
+  <main class="page-container">
+    <!-- Hero -->
+    <section class="store-hero">
+      <h1><img src="svg/package.png" alt="Store" style="width:24px;height:24px;vertical-align:middle;margin-left:6px;" /> متجر معضل</h1>
+      <p>اكتشف منتجاتنا الرسمية: ملابس جيم، ملابس رياضية، ومكملات غذائية</p>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="store-search-bar" id="searchSection">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج..." />
+      <select id="categoryFilter">
+        <option value="">جميع الفئات</option>
+      </select>
+    </section>
+
+    <div class="store-filter-chips" id="filterChips">
+      <button class="store-chip active" data-filter="all">الكل</button>
+      <button class="store-chip" data-filter="discounted">بخصم</button>
+      <button class="store-chip" data-filter="in_stock">متوفر</button>
+    </div>
+
+    <!-- Products Grid -->
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h2 style="font-size:1rem;font-weight:700;color:var(--text);">المنتجات</h2>
+        <span style="font-size:0.8rem;color:var(--text-secondary);" id="productsCount">0 منتج</span>
+      </div>
+      <div class="products-grid" id="productsGrid">
+        <!-- Skeletons -->
+        <div class="skeleton-product"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-price"></div></div>
+        <div class="skeleton-product"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-price"></div></div>
+        <div class="skeleton-product"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-price"></div></div>
+        <div class="skeleton-product"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-price"></div></div>
+        <div class="skeleton-product"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-price"></div></div>
+        <div class="skeleton-product"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div><div class="skeleton-price"></div></div>
+      </div>
+    </section>
+
+    <!-- Pagination -->
+    <nav class="store-pagination" id="pagination" style="display:none;">
+      <button id="prevPage" disabled>السابق</button>
+      <span class="page-info" id="pageInfo">الصفحة 1 من 1</span>
+      <button id="nextPage" disabled>التالي</button>
+    </nav>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    // Store pages consume the { success, data, error, meta } envelope — use
+    // fetchEnvelope(), NOT raw fetch() (which resolves to the bare payload).
+    const API = () => ({ ...window.M3DLAPI, fetch: window.M3DLAPI.fetchEnvelope });
+    let currentPage = 1;
+    const PAGE_SIZE = 20;
+    let allCategories = [];
+    let currentFilters = { q: '', category: '', discounted: false, inStock: false };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(-10px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+    }
+
+    function formatPrice(amount) {
+      return new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);
+    }
+
+    function renderProductCard(p) {
+      const isOutOfStock = p.stockQuantity <= 0;
+      const isLowStock = p.stockQuantity > 0 && p.stockQuantity <= 5;
+      const finalPrice = p.finalPrice;
+      const hasDiscount = p.hasDiscount && p.discountedPrice != null && p.priceBeforeDiscount > 0;
+      const discountPct = hasDiscount ? Math.round((1 - p.discountedPrice / p.priceBeforeDiscount) * 100) : 0;
+
+      let badgeHtml = '';
+      if (hasDiscount) badgeHtml = `<span class="product-badge badge-discount">-${discountPct}%</span>`;
+      else if (isOutOfStock) badgeHtml = `<span class="product-badge badge-out-of-stock">غير متوفر</span>`;
+      else if (isLowStock) badgeHtml = `<span class="product-badge badge-low-stock">كمية محدودة</span>`;
+
+      let priceHtml = `<span class="price-final">${formatPrice(finalPrice)}</span>`;
+      if (hasDiscount) {
+        priceHtml += `<span class="price-original">${formatPrice(p.priceBeforeDiscount)}</span>`;
+        priceHtml += `<span class="price-discount-pct">-${discountPct}%</span>`;
+      }
+
+      let stockClass = 'stock-in', stockText = `متوفر (${p.stockQuantity})`;
+      if (isOutOfStock) { stockClass = 'stock-out'; stockText = 'غير متوفر'; }
+      else if (isLowStock) { stockClass = 'stock-low'; stockText = `كمية محدودة (${p.stockQuantity})`; }
+
+      const categoryName = p.category?.name || p.category?.nameAr || '—';
+      const imageUrl = p.imageUrl || 'svg/package.png';
+      const isPremium = !!(p.supplier || p.manufacturer);
+      const vendorHtml = isPremium ? `
+        <span class="vendor-ribbon">🏆 منتج مميز</span>
+      ` : '';
+      const vendorChips = isPremium ? `
+        <div class="vendor-line">
+          ${p.manufacturer ? `<span class="vendor-chip">🏭 ${p.manufacturer}</span>` : ''}
+          ${p.supplier ? `<span class="vendor-chip">🚚 ${p.supplier}</span>` : ''}
+        </div>
+      ` : '';
+
+      return `
+        <article class="product-card ${isOutOfStock ? 'out-of-stock' : ''} ${isPremium ? 'premium-vendor' : ''}" data-id="${p.id}">
+          <div class="product-image-wrapper">
+            ${badgeHtml}
+            ${vendorHtml}
+            <img src="${imageUrl}" alt="${p.name}" loading="lazy" onerror="this.src='svg/package.png'">
+          </div>
+          <div class="product-info">
+            <div class="product-category">${categoryName}</div>
+            <h3 class="product-name">${p.name}</h3>
+            <div class="product-prices">${priceHtml}</div>
+            ${vendorChips}
+            <div class="product-stock ${stockClass}">${stockText}</div>
+            <div class="product-actions">
+              <button class="btn-add-cart" ${isOutOfStock ? 'disabled' : ''} onclick="addToCart('${p.id}', event)">
+                <img src="svg/add.png" alt="" style="width:16px;height:16px;"> أضف للسلة
+              </button>
+              <button class="btn-ask-coach" onclick="askCoach('${p.id}', '${p.name.replace(/'/g, "\\'")}')" title="اسأل مدربك">اسأل مدربك</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    async function loadCategories() {
+      try {
+        const res = await API().fetch('/store/categories');
+        if (res.success && res.data) {
+          allCategories = res.data;
+          const select = document.getElementById('categoryFilter');
+          allCategories.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.nameAr || c.name;
+            select.appendChild(opt);
+          });
+        }
+      } catch (e) { console.error('Failed to load categories:', e); }
+    }
+
+    async function loadProducts(page = 1) {
+      currentPage = page;
+      const grid = document.getElementById('productsGrid');
+      const params = new URLSearchParams({ page, limit: PAGE_SIZE });
+      if (currentFilters.q) params.set('q', currentFilters.q);
+      if (currentFilters.category) params.set('category', currentFilters.category);
+      if (currentFilters.discounted) params.set('discounted', 'true');
+      if (currentFilters.inStock) params.set('inStock', 'true');
+
+      try {
+        const res = await API().fetch(`/store/products?${params.toString()}`);
+        if (!res.success) throw new Error(res.error?.message || 'فشل التحميل');
+
+        const products = res.data || [];
+        const meta = res.meta || {};
+        const total = meta.total || products.length;
+
+        document.getElementById('productsCount').textContent = `${total} منتج`;
+
+        if (products.length === 0) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <img src="svg/package.png" alt="">
+              <h3>لا توجد منتجات</h3>
+              <p>${currentFilters.q || currentFilters.category ? 'جرب تغيير معايير البحث' : 'لا توجد منتجات متاحة حالياً'}</p>
+            </div>`;
+        } else {
+          grid.innerHTML = products.map(renderProductCard).join('');
+        }
+
+        // Pagination
+        const pagination = document.getElementById('pagination');
+        const hasMore = meta.hasMore !== false && (page * PAGE_SIZE < total);
+        if (total > PAGE_SIZE) {
+          pagination.style.display = 'flex';
+          document.getElementById('prevPage').disabled = page <= 1;
+          document.getElementById('nextPage').disabled = !hasMore;
+          document.getElementById('pageInfo').textContent = `الصفحة ${page} من ${Math.ceil(total / PAGE_SIZE)}`;
+        } else {
+          pagination.style.display = 'none';
+        }
+      } catch (e) {
+        console.error('Load products error:', e);
+        grid.innerHTML = `<div class="empty-state"><h3>تعذر تحميل المنتجات</h3><p>${e.message}</p></div>`;
+      }
+    }
+
+    async function addToCart(productId, event) {
+      const btn = event.target.closest('button');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span style="display:inline-block;width:14px;height:14px;border:2px solid #fff;border-radius:50%;border-right-color:transparent;animation:spin 0.6s linear infinite;"></span>';
+      try {
+        const res = await API().fetch('/store/cart/items', {
+          method: 'POST',
+          body: JSON.stringify({ productId, quantity: 1 })
+        });
+        if (res.success) {
+          showToast('تم إضافة المنتج للسلة', 'success');
+        } else {
+          showToast(res.error?.message || 'فشل الإضافة', 'error');
+        }
+      } catch (e) {
+        showToast('خطأ في الاتصال', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    async function askCoach(productId, productName) {
+      const reason = prompt(`لماذا تريد شراء "${productName}"؟\n(السبب مطلوب، 10 أحرف على الأقل)`);
+      if (!reason || reason.trim().length < 10) {
+        if (reason !== null) showToast('السبب قصير جداً (10 أحرف على الأقل)', 'error');
+        return;
+      }
+      try {
+        const res = await API().fetch(`/store/products/${productId}/ask-coach`, {
+          method: 'POST',
+          body: JSON.stringify({ reason: reason.trim() })
+        });
+        if (res.success) {
+          showToast('تم إرسال استفسارك للمدرب', 'success');
+        } else if (res.error?.code === 'NO_COACH') {
+          showToast('ليس لديك مدرب مُعين حالياً', 'error');
+        } else {
+          showToast(res.error?.message || 'فشل الإرسال', 'error');
+        }
+      } catch (e) {
+        showToast('خطأ في الاتصال', 'error');
+      }
+    }
+
+    // Search debounce
+    let searchTimeout;
+    document.getElementById('searchInput').addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        currentFilters.q = document.getElementById('searchInput').value.trim();
+        loadProducts(1);
+      }, 300);
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', () => {
+      currentFilters.category = document.getElementById('categoryFilter').value;
+      loadProducts(1);
+    });
+
+    document.querySelectorAll('.store-chip[data-filter]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const filter = chip.dataset.filter;
+        document.querySelectorAll('.store-chip[data-filter]').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        currentFilters.discounted = filter === 'discounted';
+        currentFilters.inStock = filter === 'in_stock';
+        loadProducts(1);
+      });
+    });
+
+    document.getElementById('prevPage').addEventListener('click', () => { if (currentPage > 1) loadProducts(currentPage - 1); });
+    document.getElementById('nextPage').addEventListener('click', () => { loadProducts(currentPage + 1); });
+
+    // Product card click -> navigate to details
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.product-card');
+      if (card && !e.target.closest('button')) {
+        window.location.href = `trainee-store-product.html?id=${card.dataset.id}`;
+      }
+    });
+
+    // Init
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!API().requireAuth('trainee')) return;
+      await loadCategories();
+      loadProducts(1);
+    });
+  </script>
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</body>
+</html>

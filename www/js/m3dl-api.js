@@ -90,6 +90,40 @@
   }
 
   /**
+   * Envelope variant of fetch() for pages written against the
+   * `{ success, data, error, meta, pagination }` contract (the M3DL Store pages).
+   *
+   * fetchApi() resolves to the RAW `data` payload on success and to
+   * `{ success:false, data:null, error:{...} }` on business/network failures —
+   * the convention most (older) pages consume directly (e.g. `me.user`).
+   * The Store pages instead check `res.success` / read `res.data` / `res.error`
+   * on every call, so they need successes normalized into that envelope while
+   * failures pass through untouched. The non-enumerable `meta` / `pagination`
+   * props parked on the payload by attachMeta() are re-exposed on the envelope
+   * (store pages read `res.meta.total` for pagination).
+   *
+   * Old pages keep calling fetch() — do NOT change one to the other.
+   */
+  async function fetchEnvelope(path, options = {}) {
+    const payload = await fetchApi(path, options);
+    // fetchApi's failure shape already matches the envelope — pass it through.
+    if (payload && typeof payload === 'object' && payload.success === false && payload.error) {
+      return payload;
+    }
+    const envelope = { success: true, data: payload };
+    if (payload && typeof payload === 'object') {
+      for (const key of ['meta', 'pagination']) {
+        if (payload[key] !== undefined) {
+          Object.defineProperty(envelope, key, {
+            value: payload[key], enumerable: false, writable: true, configurable: true,
+          });
+        }
+      }
+    }
+    return envelope;
+  }
+
+  /**
    * Preserve pagination metadata on the resolved payload WITHOUT changing the
    * payload's shape. Attached as non-enumerable props so:
    *   - `res.meta` / `res.pagination` are readable by pages that need paging,
@@ -137,6 +171,7 @@
   global.M3DLAPI = {
     getToken,
     fetch: fetchApi,
+    fetchEnvelope,
     requireAuth,
     setText,
     animateCounter,

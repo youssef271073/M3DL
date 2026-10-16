@@ -44,7 +44,7 @@
 
     <section class="payment-page-header">
       <h1 id="pageTitle">إدارة الإعلانات</h1>
-      <button class="btn" style="background:#2563eb;color:#fff;" onclick="openCreate()">+ إعلان جديد</button>
+      <button class="btn" style="background:var(--primary);color:#fff;" onclick="openCreate()">+ إعلان جديد</button>
     </section>
 
     <section class="owner-stats-grid">
@@ -79,9 +79,9 @@
       <div class="modal-header"><h2 id="createTitle">إعلان جديد</h2><button class="modal-close" onclick="closeCreate()">×</button></div>
       <div class="modal-body">
         <div class="form-grid">
-          <label>العنوان <span style="color:#dc2626;">*</span></label>
+          <label>العنوان <span style="color:var(--danger);">*</span></label>
           <input type="text" id="fTitle" maxlength="200" placeholder="عنوان الإعلان" />
-          <label>المحتوى <span style="color:#dc2626;">*</span></label>
+          <label>المحتوى <span style="color:var(--danger);">*</span></label>
           <textarea id="fBody" rows="4" maxlength="5000" placeholder="نص الإعلان..."></textarea>
           <label>النوع</label>
           <select id="fType">
@@ -111,7 +111,7 @@
       </div>
       <div class="modal-footer">
         <button class="btn" onclick="closeCreate()">إلغاء</button>
-        <button class="btn" id="createSubmitBtn" style="background:#2563eb;color:#fff;" onclick="submitCreate()">إنشاء الإعلان</button>
+        <button class="btn" id="createSubmitBtn" style="background:var(--primary);color:#fff;" onclick="submitCreate()">إنشاء الإعلان</button>
       </div>
     </div>
   </div>
@@ -233,7 +233,7 @@
           '<td style="text-align:center;">' +
             '<button class="btn" style="padding:4px 10px; font-size:12px;" onclick="openStats(\'' + a.id + '\')">إحصائيات</button> ' +
             '<button class="btn" style="padding:4px 10px; font-size:12px;" onclick="openEdit(\'' + a.id + '\')">تعديل</button> ' +
-            '<button class="btn" style="padding:4px 10px; font-size:12px; background:#dc2626; color:#fff;" onclick="removeAnnouncement(\'' + a.id + '\')">حذف</button>' +
+            '<button class="btn" style="padding:4px 10px; font-size:12px; background:var(--danger); color:#fff;" onclick="removeAnnouncement(\'' + a.id + '\')">حذف</button>' +
           '</td>' +
         '</tr>';
       }).join('');

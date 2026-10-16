@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - إتمام الطلب</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <link rel="stylesheet" href="store.css" />
+  <style>
+    body { background: var(--bg); }
+    main.page-container { max-width: 860px; margin: 0 auto; padding: 20px 16px 110px; }
+    .checkout-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 18px; color: var(--text); }
+
+    .checkout-section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px; }
+    .checkout-section h2 { font-size: 0.95rem; font-weight: 800; margin: 0 0 14px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+
+    .cart-line { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .cart-line:last-child { border-bottom: none; }
+    .cart-line img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--bg); }
+    .cart-line .info { flex: 1; }
+    .cart-line .name { font-size: 0.88rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .cart-line .sub { font-size: 0.78rem; color: var(--text-secondary); }
+    .cart-line .line-total { font-weight: 800; color: var(--primary); font-size: 0.92rem; white-space: nowrap; }
+
+    .summary-row { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 8px 0; color: var(--text); }
+    .summary-row .discount { color: var(--danger); font-weight: 700; }
+    .summary-row .delivery { color: var(--primary); font-weight: 700; }
+    .summary-row.final-total { font-size: 1.05rem; font-weight: 800; border-top: 2px solid var(--border); margin-top: 6px; padding-top: 12px; }
+    .summary-row.final-total .amount { color: var(--primary); }
+
+    .store-field { margin-bottom: 12px; }
+    .store-field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .store-field input, .store-field select, .store-field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.88rem;
+    }
+    .store-field input:focus, .store-field select:focus, .store-field textarea:focus {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    .store-field .hint { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    .coupon-row { display: flex; gap: 8px; }
+    .coupon-row input { flex: 1; }
+    .coupon-row .btn-store { white-space: nowrap; }
+
+    .coupon-applied {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; padding: 10px 14px;
+      font-size: 0.85rem; color: #065f46;
+    }
+    .coupon-applied .remove-btn {
+      background: none; border: 1px solid #d1d5db; border-radius: 8px; padding: 4px 10px;
+      font-size: 0.75rem; cursor: pointer; color: #6b7280; font-family: inherit;
+    }
+    .coupon-applied .remove-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    .delivery-fee-preview {
+      display: none; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--primary);
+    }
+
+    .pm-option { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; cursor: pointer; background: var(--bg); }
+    .pm-option.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .pm-option input { accent-color: var(--primary); }
+    .pm-option .pm-name { font-weight: 800; font-size: 0.9rem; }
+    .pm-option .pm-account { font-size: 0.8rem; color: var(--text-secondary); direction: ltr; text-align: right; }
+    .pm-option .pm-unknown { font-size: 0.75rem; color: var(--muted); }
+
+    .payment-tip { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 14px; font-size: 0.8rem; color: #1e40af; margin-bottom: 14px; line-height: 1.6; }
+
+    .required-star { color: var(--danger); }
+
+    .loading-spinner {
+      display: inline-block; width: 16px; height: 16px; border: 2px solid var(--primary);
+      border-radius: 50%; border-right-color: transparent; animation: spin 0.6s linear infinite; vertical-align: middle;
+    }
+    .btn-store .loading-spinner { border-color: #fff; border-right-color: transparent; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .delivery-sections-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    @media (max-width: 600px) { .delivery-sections-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="page-container">
+    <h1 class="checkout-title">إتمام الطلب</h1>
+
+    <!-- ===================== STEP 1: CART + DELIVERY + COUPON ===================== -->
+    <section id="stepCart" class="checkout-section">
+      <h2>مراجعة السلة</h2>
+      <div id="cartEmpty" class="store-empty" style="display:none;">
+        <img src="svg/package.png" alt="empty cart" />
+        <h3>سلتك فارغة</h3>
+        <p>أضف منتجات من المتجر ثم ارجع لإتمام الطلب.</p>
+        <button class="btn-store primary" onclick="location.href='trainee-store.html'">تصفح المتجر</button>
+      </div>
+      <div id="cartItems"></div>
+
+      <div id="cartSummary" style="display:none;">
+        <div id="summaryRows" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- ===================== DELIVERY AREA ===================== -->
+    <section id="stepDeliveryArea" class="checkout-section" style="display:none;">
+      <h2>المحافظة <span class="required-star">*</span></h2>
+      <div class="store-field">
+        <label for="deliveryAreaSelect">اختر محافظتك</label>
+        <select id="deliveryAreaSelect" onchange="onDeliveryAreaChange()">
+          <option value="">— جاري التحميل —</option>
+        </select>
+        <div class="delivery-fee-preview" id="deliveryFeePreview"></div>
+        <span class="hint" id="deliveryAreaHint">سيتم تحديث سعر التوصيل تلقائياً بعد الاختيار.</span>
+      </div>
+    </section>
+
+    <!-- ===================== DELIVERY ADDRESS ===================== -->
+    <section id="stepDeliveryAddress" class="checkout-section" style="display:none;">
+      <h2>عنوان التوصيل <span class="required-star">*</span></h2>
+      <div class="delivery-sections-grid">
+        <div class="store-field">
+          <label for="deliveryCity">المدينة / المنطقة <span class="required-star">*</span></label>
+          <input type="text" id="deliveryCity" maxlength="100" placeholder="مثال: حدائق أكتوبر" />
+        </div>
+        <div class="store-field">
+          <label for="deliveryPhone">رقم الهاتف <span class="required-star">*</span></label>
+          <input type="tel" id="deliveryPhone" maxlength="20" placeholder="مثال: 01012345678" dir="ltr" />
+        </div>
+      </div>
+      <div class="store-field">
+        <label for="deliveryAddress">العنوان بالكامل <span class="required-star">*</span></label>
+        <textarea id="deliveryAddress" rows="2" maxlength="500" placeholder="الشارع، رقم العمارة، الدور، الشقة..."></textarea>
+      </div>
+      <div class="store-field">
+        <label for="deliveryNotes">ملاحظات للتوصيل (اختياري)</label>
+        <textarea id="deliveryNotes" rows="2" maxlength="500" placeholder="أي ملاحظات لمندوب التوصيل..."></textarea>
+      </div>
+    </section>
+
+    <!-- ===================== COUPON CODE ===================== -->
+    <section id="stepCoupon" class="checkout-section" style="display:none;">
+      <h2>كود الخصم</h2>
+      <div id="couponInputArea">
+        <div class="coupon-row">
+          <input type="text" id="couponCodeInput" maxlength="32" placeholder="أدخل كود الخصم" dir="ltr" style="text-align:left;" />
+          <button class="btn-store primary" id="btnApplyCoupon" onclick="applyCoupon()">تطبيق</button>
+        </div>
+        <span class="hint" style="display:block; margin-top:6px; font-size:0.75rem; color:var(--muted);">أدخل كود الخصم ثم اضغط "تطبيق" لحساب الخصم.</span>
+      </div>
+      <div id="couponApplied" class="coupon-applied">
+        <span id="couponAppliedText"></span>
+        <button class="remove-btn" onclick="removeCoupon()">إزالة الكوبون</button>
+      </div>
+      <div id="couponError" style="display:none; margin-top:8px; font-size:0.8rem; color:var(--danger); font-weight:600;"></div>
+    </section>
+
+    <!-- ===================== ORDER NOTE + PLACE ORDER ===================== -->
+    <section id="stepPlaceOrder" class="checkout-section" style="display:none;">
+      <h2>ملاحظات الطلب</h2>
+      <div class="store-field">
+        <label for="orderNote">ملاحظات (اختياري)</label>
+        <textarea id="orderNote" rows="2" maxlength="500" placeholder="أي ملاحظات على الطلب..."></textarea>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+        <button class="btn-store secondary" onclick="location.href='trainee-store.html'">متابعة التسوق</button>
+        <button class="btn-store success" id="btnPlaceOrder" onclick="placeOrder()">إتمام الطلب</button>
+      </div>
+    </section>
+
+    <!-- ===================== STEP 2: PAYMENT ===================== -->
+    <section id="stepPayment" class="checkout-section" style="display:none;">
+      <h2>خطوة الدفع</h2>
+      <div id="paymentOrderSummary"></div>
+      <div class="payment-tip">
+        قم بتحويل المبلغ إلى حساب M3DL الرسمي ثم أدخل رقم العملية (Transaction ID) بالأسفل.
+        بعد إرسال البيانات، سيقوم فريق M3DL بمراجعتها وتأكيد طلبك.
+      </div>
+      <div id="paymentMethods"></div>
+      <div class="store-field" style="display:none;" id="txnField">
+        <label for="transactionId">رقم العملية (Transaction ID) <span class="required-star">*</span></label>
+        <input type="text" id="transactionId" maxlength="200" placeholder="مثال: 3XK9FQ2T1A" dir="ltr" />
+      </div>
+      <div class="store-field">
+        <label for="proofFile">صورة إثبات التحويل (اختياري)</label>
+        <input type="file" id="proofFile" accept="image/jpeg,image/png,image/webp" />
+        <span class="hint">JPG / PNG / WebP — بحد أقصى 10MB</span>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn-store secondary" onclick="backToCart()">رجوع</button>
+        <button class="btn-store primary" id="btnSubmitPayment" onclick="submitPayment()">إرسال بيانات الدفع</button>
+      </div>
+    </section>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    // Store pages consume the { success, data, error, meta } envelope — use
+    // fetchEnvelope(), NOT raw fetch() (which resolves to the bare payload).
+    const API = () => ({ ...window.M3DLAPI, fetch: window.M3DLAPI.fetchEnvelope });
+    const Store = () => window.M3DLStore;
+
+    let order = null;
+    let cartData = null;           // { items, total, currency }
+    let deliveryAreas = [];        // [{ id, name, deliveryFee, currency }]
+    let selectedDeliveryArea = null;
+    let appliedCoupon = null;      // { code, discount, discountPercent }
+
+    // ---------------------------------------------------------------------------
+    // INIT
+    // ---------------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!API().requireAuth('trainee')) return;
+      await Promise.all([loadCart(), loadDeliveryAreas()]);
+    });
+
+    // ---------------------------------------------------------------------------
+    // CART
+    // ---------------------------------------------------------------------------
+    async function loadCart() {
+      const box = document.getElementById('cartItems');
+      const empty = document.getElementById('cartEmpty');
+      try {
+        const res = await API().fetch('/store/cart');
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل السلة');
+        const cart = res.data;
+        if (!cart.items.length) {
+          empty.style.display = 'block';
+          box.innerHTML = '';
+          hideAllCheckoutSections();
+          return;
+        }
+        empty.style.display = 'none';
+        cartData = cart;
+        box.innerHTML = cart.items.map((i) => {
+          const img = Store().imageOrPlaceholder(i.product.imageUrl, i.product.name);
+          return `
+            <div class="cart-line">
+              <img src="${img}" alt="${Store().escapeHtml(i.product.name)}" onerror="this.src='svg/package.png'"/>
+              <div class="info">
+                <div class="name">${Store().escapeHtml(i.product.name)}</div>
+                <div class="sub">الكمية: ${i.quantity} × ${Store().formatPrice(i.product.finalPrice, cart.currency)}</div>
+                ${i.product.hasDiscount ? `<div class="sub" style="color:var(--danger);">خصم ${i.product.discountPercent || ''}%</div>` : ''}
+              </div>
+              <div class="line-total">${Store().formatPrice(i.lineTotal, cart.currency)}</div>
+            </div>`;
+        }).join('');
+        showAllCheckoutSections();
+        renderSummary();
+      } catch (e) {
+        empty.style.display = 'block';
+        empty.querySelector('p').textContent = e.message;
+        box.innerHTML = '';
+      }
+    }
+
+    function hideAllCheckoutSections() {
+      ['cartSummary','stepDeliveryArea','stepDeliveryAddress','stepCoupon','stepPlaceOrder'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
+    function showAllCheckoutSections() {
+      ['cartSummary','stepDeliveryArea','stepDeliveryAddress','stepCoupon','stepPlaceOrder'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = id === 'cartSummary' ? 'block' : '';
+      });
+    }
+
+    // ---------------------------------------------------------------------------
+    // DELIVERY AREAS
+    // ---------------------------------------------------------------------------
+    async function loadDeliveryAreas() {
+      const select = document.getElementById('deliveryAreaSelect');
+      try {
+        const res = await API().fetch('/store/delivery-areas');
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل المحافظات');
+        deliveryAreas = res.data || [];
+        if (!deliveryAreas.length) {
+          select.innerHTML = '<option value="">لا توجد محافظات متاحة حالياً</option>';
+          return;
+        }
+        select.innerHTML = '<option value="">— اختر المحافظة —</option>' +
+          deliveryAreas.map(a => `<option value="${a.id}">${Store().escapeHtml(a.name)} — ${Store().formatPrice(a.deliveryFee, a.currency)}</option>`).join('');
+      } catch (e) {
+        select.innerHTML = '<option value="">تعذر تحميل المحافظات</option>';
+        Store().showToast(e.message, 'error');
+      }
+    }
+
+    function onDeliveryAreaChange() {
+      const select = document.getElementById('deliveryAreaSelect');
+      const preview = document.getElementById('deliveryFeePreview');
+      const areaId = select.value;
+      selectedDeliveryArea = deliveryAreas.find(a => a.id === areaId) || null;
+      if (selectedDeliveryArea) {
+        preview.style.display = 'block';
+        preview.textContent = `سعر التوصيل: ${Store().formatPrice(selectedDeliveryArea.deliveryFee, selectedDeliveryArea.currency)}`;
+      } else {
+        preview.style.display = 'none';
+        preview.textContent = '';
+      }
+      renderSummary();
+    }
+
+    // ---------------------------------------------------------------------------
+    // COUPON
+    // ---------------------------------------------------------------------------
+    async function applyCoupon() {
+      const input = document.getElementById('couponCodeInput');
+      const btn = document.getElementById('btnApplyCoupon');
+      const errorBox = document.getElementById('couponError');
+      const code = input.value.trim().toUpperCase();
+      if (!code) { Store().showToast('أدخل كود الخصم أولاً', 'error'); return; }
+      if (!cartData || !cartData.total) { Store().showToast('لا توجد سلة لتطبيق الكوبون', 'error'); return; }
+
+      btn.disabled = true;
+      const original = btn.innerHTML;
+      btn.innerHTML = '<span class="loading-spinner"></span>';
+      errorBox.style.display = 'none';
+      try {
+        const res = await API().fetch('/store/checkout/apply-coupon', {
+          method: 'POST',
+          body: JSON.stringify({ code, cartTotal: cartData.total }),
+        });
+        if (!res.success) throw new Error(res.error?.message || 'تعذر تطبيق الكوبون');
+        const data = res.data;
+        if (data.valid) {
+          appliedCoupon = { code: data.code || code, discount: data.discount, discountPercent: data.discountPercent };
+          document.getElementById('couponAppliedText').innerHTML =
+            `تم تطبيق الكوبون <strong dir="ltr">${Store().escapeHtml(appliedCoupon.code)}</strong> — خصم ${Store().formatPrice(appliedCoupon.discount, cartData.currency)}`;
+          document.getElementById('couponApplied').style.display = 'flex';
+          document.getElementById('couponInputArea').style.display = 'none';
+          Store().showToast(data.message || 'تم تطبيق الكوبون بنجاح', 'success');
+          renderSummary();
+        } else {
+          errorBox.textContent = data.message || 'كود الخصم غير صالح';
+          errorBox.style.display = 'block';
+        }
+      } catch (e) {
+        errorBox.textContent = e.message || 'تعذر تطبيق الكوبون';
+        errorBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }
+    }
+
+    function removeCoupon() {
+      appliedCoupon = null;
+      document.getElementById('couponApplied').style.display = 'none';
+      document.getElementById('couponInputArea').style.display = 'block';
+      document.getElementById('couponCodeInput').value = '';
+      document.getElementById('couponError').style.display = 'none';
+      renderSummary();
+    }
+
+    // ---------------------------------------------------------------------------
+    // SUMMARY (subtotal, discounts, coupon, delivery, final total)
+    // ---------------------------------------------------------------------------
+    function renderSummary() {
+      const box = document.getElementById('summaryRows');
+      if (!cartData || !cartData.items || !cartData.items.length) { box.innerHTML = ''; return; }
+
+      const subtotal = cartData.total;
+      const couponDiscount = appliedCoupon ? appliedCoupon.discount : 0;
+      const deliveryFee = selectedDeliveryArea ? selectedDeliveryArea.deliveryFee : 0;
+      const finalTotal = Math.max(0, subtotal - couponDiscount + deliveryFee);
+      const currency = cartData.currency || 'EGP';
+
+      box.innerHTML = `
+        <div class="summary-row"><span>المجموع الفرعي</span><span>${Store().formatPrice(subtotal, currency)}</span></div>
+        ${couponDiscount > 0 ? `<div class="summary-row"><span>خصم الكوبون (${Store().escapeHtml(appliedCoupon.code)})</span><span class="discount">- ${Store().formatPrice(couponDiscount, currency)}</span></div>` : ''}
+        ${selectedDeliveryArea ? `<div class="summary-row"><span>التوصيل (${Store().escapeHtml(selectedDeliveryArea.name)})</span><span class="delivery">+ ${Store().formatPrice(deliveryFee, currency)}</span></div>` : '<div class="summary-row"><span>التوصيل</span><span style="color:var(--muted);">اختر المحافظة</span></div>'}
+        <div class="summary-row final-total"><span>الإجمالي النهائي</span><span class="amount">${Store().formatPrice(finalTotal, currency)}</span></div>
+      `;
+    }
+
+    // ---------------------------------------------------------------------------
+    // PLACE ORDER
+    // ---------------------------------------------------------------------------
+    function validateDeliveryForm() {
+      if (!selectedDeliveryArea) { Store().showToast('اختر المحافظة أولاً', 'error'); return false; }
+      const city = document.getElementById('deliveryCity').value.trim();
+      if (!city) { Store().showToast('أدخل المدينة / المنطقة', 'error'); return false; }
+      const phone = document.getElementById('deliveryPhone').value.trim();
+      if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) { Store().showToast('أدخل رقم هاتف صحيح', 'error'); return false; }
+      const address = document.getElementById('deliveryAddress').value.trim();
+      if (address.length < 10) { Store().showToast('أدخل العنوان بالكامل (10 أحرف على الأقل)', 'error'); return false; }
+      return true;
+    }
+
+    async function placeOrder() {
+      if (!validateDeliveryForm()) return;
+      const btn = document.getElementById('btnPlaceOrder');
+      btn.disabled = true;
+      const original = btn.innerHTML;
+      btn.innerHTML = '<span class="loading-spinner"></span> جاري إنشاء الطلب...';
+      try {
+        const idempotencyKey = sessionStorage.getItem('store_checkout_key') || Store().generateIdempotencyKey();
+        sessionStorage.setItem('store_checkout_key', idempotencyKey);
+        const res = await API().fetch('/store/checkout', {
+          method: 'POST',
+          body: JSON.stringify({
+            idempotencyKey,
+            note: document.getElementById('orderNote').value.trim() || undefined,
+            deliveryAreaId: selectedDeliveryArea.id,
+            deliveryCity: document.getElementById('deliveryCity').value.trim() || undefined,
+            deliveryAddress: document.getElementById('deliveryAddress').value.trim(),
+            deliveryPhone: document.getElementById('deliveryPhone').value.trim(),
+            deliveryNotes: document.getElementById('deliveryNotes').value.trim() || undefined,
+            couponCode: appliedCoupon ? appliedCoupon.code : undefined,
+          }),
+        });
+        if (!res.success) {
+          Store().showToast(res.error?.message || 'تعذر إنشاء الطلب', 'error');
+          if (res.error && (res.error.code === 'INSUFFICIENT_STOCK' || res.error.code === 'PRODUCT_UNAVAILABLE')) {
+            sessionStorage.removeItem('store_checkout_key');
+            await loadCart();
+          }
+          return;
+        }
+        order = res.data.order;
+        sessionStorage.removeItem('store_checkout_key');
+        if (order.status === 'pending') {
+          await showPaymentStep(order);
+        } else {
+          window.location.href = 'trainee-store-success.html?orderId=' + encodeURIComponent(order.id);
+        }
+      } catch (e) {
+        Store().showToast('خطأ في الاتصال', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }
+    }
+
+    // ---------------------------------------------------------------------------
+    // PAYMENT STEP
+    // ---------------------------------------------------------------------------
+    async function showPaymentStep(ord) {
+      const pmRes = await API().fetch('/store/payment-methods');
+      const paymentMethods = (pmRes.success && pmRes.data) ? pmRes.data : [];
+
+      document.getElementById('stepCart').style.display = 'none';
+      document.getElementById('stepDeliveryArea').style.display = 'none';
+      document.getElementById('stepDeliveryAddress').style.display = 'none';
+      document.getElementById('stepCoupon').style.display = 'none';
+      document.getElementById('stepPlaceOrder').style.display = 'none';
+      document.getElementById('stepPayment').style.display = 'block';
+
+      const d = ord.delivery || {};
+      document.getElementById('paymentOrderSummary').innerHTML = `
+        <div class="summary-row"><span>رقم الطلب</span><strong>${Store().escapeHtml(ord.orderNumber)}</strong></div>
+        <div class="summary-row"><span>عدد الأصناف</span><span>${(ord.items || []).reduce((s, i) => s + i.quantity, 0)}</span></div>
+        ${d.areaName ? `<div class="summary-row"><span>المحافظة</span><span>${Store().escapeHtml(d.areaName)}</span></div>` : ''}
+        ${d.deliveryFee > 0 ? `<div class="summary-row"><span>التوصيل</span><span class="delivery">${Store().formatPrice(d.deliveryFee, ord.currency)}</span></div>` : ''}
+        ${ord.coupon ? `<div class="summary-row"><span>كوبون (${Store().escapeHtml(ord.coupon.code)})</span><span class="discount">- ${Store().formatPrice(ord.coupon.discountAmount, ord.currency)}</span></div>` : ''}
+        <div class="summary-row final-total"><span>المبلغ المطلوب</span><strong style="color:var(--primary);">${Store().formatPrice(ord.totalAmount, ord.currency)}</strong></div>`;
+
+      const pmBox = document.getElementById('paymentMethods');
+      if (!paymentMethods.length) {
+        pmBox.innerHTML = '<div class="store-empty" style="padding:24px;"><h3>طرق الدفع غير متاحة حالياً</h3><p>سيتم تفعيلها قريباً بواسطة إدارة M3DL.</p></div>';
+        document.getElementById('txnField').style.display = 'none';
+        document.getElementById('btnSubmitPayment').style.display = 'none';
+        return;
+      }
+      pmBox.innerHTML = paymentMethods.map((pm, idx) => {
+        const enabled = pm.enabled !== false && pm.account;
+        return `
+          <label class="pm-option ${idx === 0 ? 'selected' : ''}">
+            <input type="radio" name="pm" value="${Store().escapeHtml(pm.type)}" ${idx === 0 ? 'checked' : ''} onchange="selectPm(this)"/>
+            <span>
+              <div class="pm-name">${Store().escapeHtml(pm.label || pm.type)}</div>
+              ${enabled ? `<div class="pm-account">${Store().escapeHtml(pm.account)}</div>` : `<div class="pm-unknown">لم يتم تفعيل هذه الطريقة</div>`}
+            </span>
+          </label>`;
+      }).join('');
+      document.getElementById('txnField').style.display = 'block';
+      document.getElementById('btnSubmitPayment').style.display = 'inline-flex';
+    }
+
+    function selectPm(input) {
+      document.querySelectorAll('.pm-option').forEach((el) => el.classList.remove('selected'));
+      input.closest('.pm-option').classList.add('selected');
+    }
+
+    function backToCart() {
+      document.getElementById('stepPayment').style.display = 'none';
+      showAllCheckoutSections();
+      loadCart().catch(() => {});
+    }
+
+    async function submitPayment() {
+      const btn = document.getElementById('btnSubmitPayment');
+      btn.disabled = true;
+      const original = btn.innerHTML;
+      btn.innerHTML = '<span class="loading-spinner"></span> جاري الإرسال...';
+      try {
+        const selected = document.querySelector('input[name="pm"]:checked');
+        if (!selected) { Store().showToast('اختر طريقة دفع أولاً', 'error'); return; }
+        const transactionId = document.getElementById('transactionId').value.trim();
+        if (!transactionId) { Store().showToast('أدخل رقم العملية (Transaction ID)', 'error'); return; }
+
+        const res = await API().fetch(`/store/orders/${order.id}/payment`, {
+          method: 'POST',
+          body: JSON.stringify({ paymentMethod: selected.value, transactionId }),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'فشل إرسال بيانات الدفع', 'error'); return; }
+
+        const fileInput = document.getElementById('proofFile');
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+          const fd = new FormData();
+          fd.append('screenshot', fileInput.files[0]);
+          const up = await API().fetch(`/store/orders/${order.id}/proof`, {
+            method: 'POST',
+            body: fd,
+            headers: { 'Content-Type': undefined },
+          });
+          if (!up.success) Store().showToast('تم إرسال البيانات لكن تعذر رفع الصورة', 'error');
+        }
+
+        window.location.href = 'trainee-store-success.html?orderId=' + encodeURIComponent(order.id);
+      } catch (e) {
+        Store().showToast('خطأ في الاتصال', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = original;
+      }
+    }
+  </script>
+</main>
+</body>
+</html>

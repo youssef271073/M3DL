@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>معضل - التمارين</title>
-  <link rel="stylesheet" href="auth-blue.css">
+  <link rel="stylesheet" href="css/auth-pages.css">
   
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/navigation.css">
@@ -156,7 +156,8 @@
       font-size: 14px;
     }
     
-    .page-back-btn {
+    /* scoped: page-level override must outrank the shared auth-pages layer */
+    .auth-page .page-back-btn {
       position: fixed;
       top: 18px;
       left: 18px;
@@ -176,12 +177,12 @@
       justify-content: center;
     }
     
-    .page-back-btn:hover {
+    .auth-page .page-back-btn:hover {
       opacity: 0.92;
     }
   </style>
 </head>
-<body>
+<body class="auth-page">
   <button class="page-back-btn" type="button" onclick="window.location.href='trainee-home.html'"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;" /></button>
   
   <div class="workout-container">

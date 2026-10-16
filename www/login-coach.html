@@ -7,10 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>معضل - تسجيل دخول الكوتش</title>
-  <link rel="stylesheet" href="auth-blue.css" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/forms.css" />
+  <link rel="stylesheet" href="css/auth-pages.css" />
+
   <script src="js/api-config.js"></script>
 </head>
-<body>
+<body class="auth-page auth-shell">
   <!-- Offline Indicator -->
   <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
 
@@ -166,7 +170,7 @@
         const me = (data && data.data && data.data.user) || (data && data.user);
 
         if (res.ok && me && me.role === 'coach') {
-          window.location.href = 'coach-home.html';
+          window.location.href = localStorage.getItem('m3dl_onboarding_role_done_coach') ? 'coach-home.html' : 'onboarding.html?mode=role&role=coach';
         }
       } catch (e) {
         localStorage.removeItem('token');
@@ -232,7 +236,7 @@
         }
 
         showToast('تم تسجيل الدخول! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
-        setTimeout(() => window.location.href = 'coach-home.html', 800);
+        setTimeout(() => { window.location.href = localStorage.getItem('m3dl_onboarding_role_done_coach') ? 'coach-home.html' : 'onboarding.html?mode=role&role=coach'; }, 800);
 
       } catch (err) {
         showError(err.message || 'البريد أو كلمة السر غير صحيحة');

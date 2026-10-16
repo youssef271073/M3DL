@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معضل - عن التطبيق والمساعدة</title>
+  <style>
+    :root {
+      --bg: #08101f;
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --muted: #94a3b8;
+      --border: rgba(59, 130, 246, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
+      background:
+        radial-gradient(1000px 560px at 88% -10%, rgba(37, 99, 235, 0.26), transparent 60%),
+        var(--bg);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      width: min(640px, 100%);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(24px, 5vw, 44px);
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(2, 8, 23, 0.7);
+    }
+    .logo {
+      width: 62px; height: 62px; margin: 0 auto 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      display: grid; place-items: center;
+      font-size: 26px; font-weight: 900;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5);
+    }
+    h1 { font-size: clamp(22px, 4vw, 30px); margin-bottom: 10px; }
+    .sub { color: var(--muted); font-size: 15px; line-height: 1.8; margin-bottom: 26px; }
+    .actions { display: flex; flex-direction: column; gap: 12px; }
+    .btn {
+      font-family: inherit; font-size: 16px; font-weight: 800;
+      border: none; border-radius: 999px; cursor: pointer;
+      padding: 14px 28px; text-decoration: none; display: block;
+      transition: transform 0.18s ease, box-shadow 0.25s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #fff; box-shadow: 0 12px 32px rgba(37, 99, 235, 0.45);
+    }
+    .btn.ghost {
+      background: transparent; color: #bfdbfe;
+      border: 1px solid var(--border);
+    }
+    .btn.ghost:hover { background: rgba(37, 99, 235, 0.12); }
+    .btn.plain { background: transparent; color: var(--muted); font-weight: 700; }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 18px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo">M</div>
+    <h1>عن معضل M3DL</h1>
+    <p class="sub">
+      نظام متكامل لإدارة صالات اللياقة والتدريب — يجمع المتدربين والكوتشز وأصحاب الجيم
+      في مكان واحد: خطط التمارين، التغذية، الاشتراكات، المتجر، والتقارير.
+    </p>
+
+    <div class="actions">
+      <a class="btn primary" href="onboarding.html?mode=intro">عرض شاشة التعريف (Intro)</a>
+      <a class="btn ghost" href="onboarding.html?mode=role">عرض تعريف حسب دورك</a>
+      <a class="btn plain" href="index.html">العودة للصفحة الرئيسية</a>
+    </div>
+
+    <p class="hint">ملاحظة: شاشة التعريف تظهر تلقائياً للزوار لأول مرة فقط، وكذلك تعريف كل دور يظهر مرة واحدة لكل دور.</p>
+  </main>
+</body>
+</html>

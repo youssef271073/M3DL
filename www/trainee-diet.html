@@ -65,11 +65,11 @@
       border-radius: 99px;
       transition: width 0.5s ease;
     }
-    .bar-protein { background: linear-gradient(90deg, #2563eb, #38bdf8); }
+    .bar-protein { background: linear-gradient(90deg, var(--primary), #38bdf8); }
     .bar-carbs { background: linear-gradient(90deg, #059669, #34d399); }
     .bar-fats { background: linear-gradient(90deg, #d97706, #fbbf24); }
     .bar-water { background: linear-gradient(90deg, #0284c7, #7dd3fc); }
-    .bar-calories { background: linear-gradient(90deg, #dc2626, #f87171); }
+    .bar-calories { background: linear-gradient(90deg, var(--danger), #f87171); }
 
     .meal-card {
       background: var(--panel);
@@ -370,6 +370,7 @@
             <h2>وجبات اليوم</h2>
             <span class="badge purple-badge">Meals</span>
           </div>
+          <div id="dietOverLimitBanner" style="display:none;align-items:center;gap:8px;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;margin-bottom:12px;"><img src="svg/yellow-warning.png" alt="warn" style="width:18px;height:18px;"/><span id="dietOverLimitText"></span></div>
           <div id="mealsList" class="meal-list"></div>
         </div>
 
@@ -381,16 +382,20 @@
             </div>
             <div class="summary-list">
               <div class="list-row">
-                <span>الجيم</span>
-                <strong id="dietGymText">--</strong>
+                <span>هدف السعرات اليوم</span>
+                <strong id="dietKcalGoalInfo">--</strong>
               </div>
               <div class="list-row">
-                <span>الكوتش</span>
-                <strong id="dietCoachText">--</strong>
+                <span>المتبقي من السعرات</span>
+                <strong id="dietKcalLeftInfo">--</strong>
               </div>
               <div class="list-row">
-                <span>عدد الوجبات</span>
-                <strong id="dietMealsCountText">0</strong>
+                <span>وجبات مكتملة</span>
+                <strong id="dietMealsDoneInfo">0 / 0</strong>
+              </div>
+              <div class="list-row">
+                <span>وجبات متخطية</span>
+                <strong id="dietSkippedInfo">0</strong>
               </div>
               <div class="list-row">
                 <span>اليوم الغذائي الحالي</span>
@@ -401,12 +406,21 @@
 
           <div class="diet-panel small-panel">
             <div class="section-head">
-              <h2>ملاحظة الكوتش</h2>
-              <span class="badge blue-badge">Coach</span>
+              <h2 id="dietCoachNoteTitle">ملاحظة الكوتش</h2>
+              <span class="badge blue-badge" id="dietCoachNoteBadge">Coach</span>
             </div>
             <div class="diet-tip-box">
               <p id="dietCoachNoteText">--</p>
             </div>
+          </div>
+
+          <div class="diet-panel small-panel" id="cheatMealsBox" style="display:none;">
+            <div class="section-head">
+              <h2>🍕 وجبات الـ Cheat</h2>
+              <span class="badge orange-badge">Cheat</span>
+            </div>
+            <div id="cheatMealsList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+            <p style="font-size:11px;color:var(--muted);margin-top:8px;">تقدر تغيّرها في أي وقت من "خطتك الغذائية".</p>
           </div>
 
           <div class="diet-panel small-panel" id="waterSection">

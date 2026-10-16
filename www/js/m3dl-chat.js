@@ -310,12 +310,43 @@
     createBubbleMessage(msg) {
       const mine = msg.senderId === this.user.id;
       const div = document.createElement('div');
-      div.className = `chat-bubble ${mine ? 'sent' : 'received'}`;
+      const isStoreInquiry = msg.messageType === 'STORE_PRODUCT_INQUIRY';
+      const isFoodSystem = msg.messageType === 'food_meal_status' || msg.messageType === 'food_meal_update';
+      div.className = `chat-bubble ${mine ? 'sent' : 'received'}${isStoreInquiry ? ' store-inquiry' : ''}${isFoodSystem ? ' store-inquiry' : ''}`;
       div.dataset.id = msg.id;
 
-      const textSpan = document.createElement('div');
-      textSpan.className = 'chat-bubble-text';
-      textSpan.textContent = msg.message;
+      if (isStoreInquiry || isFoodSystem) {
+        // Store Product Inquiry / Food system message — visually distinguishable from ordinary chat.
+        const badge = document.createElement('div');
+        badge.className = 'chat-bubble-store-badge';
+        badge.textContent = isFoodSystem
+          ? (msg.messageType === 'food_meal_update' ? '[سيستم ماسيدج] تحديث وجبة من المشرف' : '[سيستم ماسيدج] حالة وجبتك المخصصة')
+          : '[Store Product Inquiry] استفسار منتج من المتجر';
+        div.appendChild(badge);
+
+        const body = String(msg.message || '').split('\n').map((line) => {
+          const el = document.createElement('div');
+          if (/^Trainee:|^Product:|^Reason:|^The trainee is considering/.test(line)) {
+            el.className = 'store-inquiry-line';
+          }
+          el.textContent = line;
+          return el;
+        });
+        body.forEach((el) => div.appendChild(el));
+      } else {
+        const textSpan = document.createElement('div');
+        textSpan.className = 'chat-bubble-text';
+        if (msg.messageType && String(msg.messageType).startsWith('food_meal')) {
+          // System food messages use **bold** markers — render them safely
+          textSpan.innerHTML = String(msg.message || '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br/>');
+        } else {
+          textSpan.textContent = msg.message;
+        }
+        div.appendChild(textSpan);
+      }
 
       const metaSpan = document.createElement('div');
       metaSpan.className = 'chat-bubble-meta';
@@ -328,7 +359,6 @@
         metaSpan.appendChild(statusSpan);
       }
 
-      div.appendChild(textSpan);
       div.appendChild(metaSpan);
       return div;
     }

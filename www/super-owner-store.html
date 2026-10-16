@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - إدارة المتجر</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="owner-dashboard.css" />
+  <link rel="stylesheet" href="store.css" />
+  <style>
+    body { background: var(--bg); color: var(--text); }
+    main.page-container { max-width: 1200px; margin: 0 auto; padding: 20px 16px 110px; }
+    .so-store-hero { background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(56,189,248,0.04)); border-radius: 18px; border: 1px solid rgba(37,99,235,0.15); padding: 22px; margin-bottom: 20px; }
+    .so-store-hero h1 { font-size: 1.35rem; font-weight: 800; margin: 0 0 4px; }
+    .so-store-hero p { font-size: 0.88rem; color: var(--text-secondary); margin: 0; }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; border-right-color: transparent; animation: spin 0.6s linear infinite; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .prod-img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: var(--bg); }
+    .mono { direction: ltr; text-align: right; font-family: monospace; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <main class="page-container">
+    <div class="so-store-hero">
+      <h1>إدارة متجر معضل</h1>
+      <p>المتجر مملوك ومُدار حصرياً بواسطة M3DL — أنت مدير المتجر.</p>
+    </div>
+
+    <div class="so-tabs">
+      <button class="so-tab active" data-tab="overview" onclick="showTab('overview')">نظرة عامة</button>
+      <button class="so-tab" data-tab="products" onclick="showTab('products')">المنتجات</button>
+      <button class="so-tab" data-tab="categories" onclick="showTab('categories')">الفئات</button>
+      <button class="so-tab" data-tab="orders" onclick="showTab('orders')">الطلبات</button>
+      <button class="so-tab" data-tab="inventory" onclick="showTab('inventory')">المخزون</button>
+      <button class="so-tab" data-tab="settings" onclick="showTab('settings')">الإعدادات</button>
+    </div>
+
+    <!-- ================= OVERVIEW ================= -->
+    <section class="page-section active" id="tab-overview">
+      <div class="so-stat-grid">
+        <div class="so-stat-card"><div class="label">إجمالي المنتجات</div><div class="value" id="stTotalProducts">0</div></div>
+        <div class="so-stat-card"><div class="label">منتجات نشطة</div><div class="value" id="stActiveProducts">0</div></div>
+        <div class="so-stat-card"><div class="label">منتجات غير نشطة</div><div class="value" id="stInactiveProducts">0</div></div>
+        <div class="so-stat-card"><div class="label">نفدت من المخزون</div><div class="value" id="stOutOfStock">0</div></div>
+        <div class="so-stat-card"><div class="label">إجمالي الطلبات</div><div class="value" id="stTotalOrders">0</div></div>
+        <div class="so-stat-card"><div class="label">طلبات معلقة</div><div class="value" id="stPendingOrders">0</div></div>
+        <div class="so-stat-card"><div class="label">قيد التجهيز</div><div class="value" id="stProcessingOrders">0</div></div>
+        <div class="so-stat-card"><div class="label">طلبات مكتملة</div><div class="value" id="stCompletedOrders">0</div></div>
+        <div class="so-stat-card"><div class="label">طلبات ملغاة</div><div class="value" id="stCancelledOrders">0</div></div>
+        <div class="so-stat-card"><div class="label">إيراد المتجر</div><div class="value primary" id="stRevenue">0</div></div>
+        <div class="so-stat-card"><div class="label">وحدات مباعة</div><div class="value" id="stSales">0</div></div>
+      </div>
+
+      <div class="so-admin-row">
+        <div class="so-admin-panel">
+          <h4>أحدث الطلبات</h4>
+          <div class="so-table-wrap">
+            <table class="so-table">
+              <thead><tr><th>رقم الطلب</th><th>المتدرب</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+              <tbody id="recentOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="so-admin-panel">
+          <h4>منتجات قاربت على النفاد</h4>
+          <div id="lowStockList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PRODUCTS ================= -->
+    <section class="page-section" id="tab-products">
+      <div class="so-store-toolbar">
+        <input type="search" id="prodSearch" placeholder="ابحث بالاسم..." />
+        <select id="prodCategory"><option value="">كل الفئات</option></select>
+        <select id="prodStatus">
+          <option value="">كل الحالات</option>
+          <option value="active">نشط</option>
+          <option value="inactive">غير نشط</option>
+          <option value="out_of_stock">نفد المخزون</option>
+          <option value="deleted">محذوف</option>
+        </select>
+        <select id="prodSort">
+          <option value="created_desc">الأحدث أولاً</option>
+          <option value="price_asc">السعر تصاعدي</option>
+          <option value="price_desc">السعر تنازلي</option>
+          <option value="stock_asc">المخزون تصاعدي</option>
+          <option value="sales_desc">الأكثر مبيعاً</option>
+          <option value="name_asc">الاسم</option>
+        </select>
+        <button class="btn-store primary" onclick="openProductForm()">
+          <img src="svg/add.png" alt="" style="width:16px;height:16px;"> إضافة منتج
+        </button>
+      </div>
+      <div id="productsTable"></div>
+      <div id="productsPagination" class="store-pagination" style="display:none;">
+        <button id="prodPrev">السابق</button><span id="prodPageInfo"></span><button id="prodNext">التالي</button>
+      </div>
+    </section>
+
+    <!-- ================= CATEGORIES ================= -->
+    <section class="page-section" id="tab-categories">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <p style="color:var(--text-secondary); font-size:0.85rem;">الفئات الرسمية للمتجر: Gym Wear، Sports Wear، Supplements.</p>
+        <button class="btn-store primary" onclick="openCategoryForm()">إضافة فئة</button>
+      </div>
+      <div class="so-table-wrap">
+        <table class="so-table">
+          <thead><tr><th>الاسم (EN)</th><th>الاسم (AR)</th><th>المفتاح</th><th>الترتيب</th><th>المنتجات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="categoriesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= ORDERS ================= -->
+    <section class="page-section" id="tab-orders">
+      <div class="so-store-toolbar">
+        <input type="search" id="orderSearch" placeholder="بحث برقم الطلب / المتدرب / رقم العملية..." />
+        <select id="orderStatus">
+          <option value="">كل حالات الطلب</option>
+          <option value="pending">معلق</option>
+          <option value="paid">مدفوع</option>
+          <option value="processing">قيد التجهيز</option>
+          <option value="completed">مكتمل</option>
+          <option value="cancelled">ملغي</option>
+          <option value="failed">فاشل</option>
+        </select>
+        <select id="orderPaymentStatus">
+          <option value="">كل حالات الدفع</option>
+          <option value="pending">في انتظار الدفع</option>
+          <option value="submitted">أُرسلت بيانات الدفع</option>
+          <option value="paid">مدفوع</option>
+          <option value="failed">فشل</option>
+          <option value="refunded">مسترجع</option>
+        </select>
+      </div>
+      <div id="ordersTable"></div>
+      <div id="ordersPagination" class="store-pagination" style="display:none;">
+        <button id="ordPrev">السابق</button><span id="ordPageInfo"></span><button id="ordNext">التالي</button>
+      </div>
+    </section>
+
+    <!-- ================= INVENTORY ================= -->
+    <section class="page-section" id="tab-inventory">
+      <div class="so-store-toolbar">
+        <input type="search" id="invSearch" placeholder="ابحث بالاسم..." />
+        <select id="invStatus">
+          <option value="">الكل</option>
+          <option value="low">منخفض المخزون</option>
+          <option value="out">نفد المخزون</option>
+          <option value="in_stock">متوفر</option>
+          <option value="active">نشط فقط</option>
+        </select>
+      </div>
+      <div class="so-table-wrap">
+        <table class="so-table">
+          <thead><tr><th>المنتج</th><th>الفئة</th><th>المخزون الحالي</th><th>حد التنبيه</th><th>المبيعات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+      <div id="inventoryPagination" class="store-pagination" style="display:none;">
+        <button id="invPrev">السابق</button><span id="invPageInfo"></span><button id="invNext">التالي</button>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="page-section" id="tab-settings">
+      <div class="so-admin-row">
+        <div class="so-admin-panel">
+          <h4>طرق الدفع الرسمية (M3DL)</h4>
+          <div class="store-field">
+            <label>Vodafone Cash</label>
+            <div class="store-inline">
+              <div class="store-field"><input type="text" id="vcAccount" placeholder="رقم محفظة فودافون" /></div>
+              <div class="store-field"><input type="text" id="vcLabel" placeholder="اسم يظهر للمتدرب (اختياري)" /></div>
+            </div>
+          </div>
+          <div class="store-field">
+            <label>InstaPay</label>
+            <div class="store-inline">
+              <div class="store-field"><input type="text" id="ipAccount" placeholder="حساب InstaPay" /></div>
+              <div class="store-field"><input type="text" id="ipLabel" placeholder="اسم يظهر للمتدرب (اختياري)" /></div>
+            </div>
+          </div>
+          <div class="store-field">
+            <label>حد تنبيه المخزون المنخفض (افتراضي)</label>
+            <input type="number" id="lowStockThreshold" min="1" max="1000" />
+          </div>
+          <div class="store-field">
+            <label>العملة</label>
+            <input type="text" id="currencySetting" value="EGP" readonly />
+            <span class="hint">مضبوطة حالياً على الجنيه المصري (EGP).</span>
+          </div>
+          <button class="btn-store primary" onclick="saveSettings()">حفظ الإعدادات</button>
+        </div>
+        <div class="so-admin-panel">
+          <h4>إدارة التوصيل والخصومات</h4>
+          <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px; line-height:1.7;">أضف المحافظات وأسعار التوصيل، وأدر أكواد الخصم الخاصة بالمتجر.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-store primary" onclick="openDeliveryAreasModal()">المحافظات (Delivery Areas)</button>
+            <button class="btn-store primary" onclick="openDiscountCodesModal()">أكواد الخصم (Discount Codes)</button>
+          </div>
+        </div>
+        <div class="so-admin-panel">
+          <h4>ملاحظات تشغيلية</h4>
+          <ul style="font-size:0.82rem; color:var(--text-secondary); line-height:2; padding-right:18px; margin:0;">
+            <li>عند إنشاء طلب يُحجز المخزون تلقائياً (منع البيع الزائد).</li>
+            <li>عند رفض/إلغاء طلب يُعاد المخزون للمنتج تلقائياً.</li>
+            <li>كل تأكيد/رفض دفع يُسجل في السجل المالي للمتجر.</li>
+            <li>تعديل سعر/اسم منتج بعد الطلب لا يغيّر الطلبات التاريخية (Snapshots).</li>
+            <li>المتجر متاح للمتدربين فقط كعملاء.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= PRODUCT FORM MODAL ================= -->
+  <div class="store-modal-overlay" id="productModal">
+    <div class="store-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="productModalTitle">إضافة منتج</h3>
+        <button class="btn-link" onclick="closeModal('productModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <input type="hidden" id="pfId" />
+      <div class="store-field">
+        <label>اسم المنتج <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="pfName" maxlength="200" placeholder="مثال: M3DL Performance T-Shirt" />
+      </div>
+      <div class="store-field">
+        <label>الفئة <span style="color:var(--danger)">*</span></label>
+        <select id="pfCategory"></select>
+      </div>
+      <div class="store-field">
+        <label>السعر قبل الخصم (EGP) <span style="color:var(--danger)">*</span></label>
+        <input type="number" id="pfPrice" min="1" step="0.01" placeholder="1000" />
+        <span class="hint">السعر المرجعي/الأصلي للمنتج.</span>
+      </div>
+      <div class="store-field">
+        <label>هل يوجد خصم على المنتج؟</label>
+        <div class="discount-pills">
+          <label><input type="radio" name="pfDiscount" value="no" checked onchange="toggleDiscount()"><span>لا</span></label>
+          <label><input type="radio" name="pfDiscount" value="yes" onchange="toggleDiscount()"><span>نعم</span></label>
+        </div>
+      </div>
+      <div class="store-field" id="pfDiscountedRow" style="display:none;">
+        <label>السعر بعد الخصم (EGP) <span style="color:var(--danger)">*</span></label>
+        <input type="number" id="pfDiscounted" min="1" step="0.01" placeholder="750" />
+        <span class="hint">يجب أن يكون أقل من السعر قبل الخصم.</span>
+      </div>
+      <div class="store-inline">
+        <div class="store-field">
+          <label>كمية المخزون <span style="color:var(--danger)">*</span></label>
+          <input type="number" id="pfStock" min="0" step="1" value="0" />
+        </div>
+        <div class="store-field">
+          <label>حد تنبيه المخزون</label>
+          <input type="number" id="pfLowStock" min="0" max="1000" step="1" value="5" />
+        </div>
+      </div>
+      <div class="store-field" style="border:1px solid rgba(245,158,11,.35); background:rgba(245,158,11,.06); border-radius:10px; padding:12px;">
+        <label style="color:#f59e0b; font-weight:800;">🏆 بيانات المورد (بريميوم)</label>
+        <span class="hint">لو حطيت مورد، المنتج هيتعرض للعملاء بشكل ذهبي مميز في المتجر. اختياري.</span>
+        <div class="store-inline" style="margin-top:8px;">
+          <div class="store-field">
+            <label>الشركة المصنعة</label>
+            <input type="text" id="pfManufacturer" maxlength="120" placeholder="مثال: Optimum Nutrition" />
+          </div>
+          <div class="store-field">
+            <label>المورد / التاجر</label>
+            <input type="text" id="pfSupplier" maxlength="120" placeholder="مثال: شركة XYZ للتوريدات" />
+          </div>
+        </div>
+      </div>
+      <div class="store-field">
+        <label>الوصف</label>
+        <textarea id="pfDescription" rows="3" maxlength="5000" placeholder="وصف المنتج (اختياري)"></textarea>
+      </div>
+      <div class="store-field">
+        <label>صورة المنتج</label>
+        <input type="file" id="pfImage" accept="image/jpeg,image/png,image/webp" onchange="previewImage(this)" />
+        <span class="hint">JPG / PNG / WebP — بحد أقصى 10MB.</span>
+        <div id="pfImagePreview" style="margin-top:8px;"></div>
+        <button type="button" class="btn-store secondary sm" id="pfRemoveImageBtn" style="display:none; margin-top:8px;" onclick="removeImageOfCurrent()">إزالة الصورة</button>
+      </div>
+      <div class="store-modal-actions">
+        <button class="btn-store secondary" onclick="closeModal('productModal')">إلغاء</button>
+        <button class="btn-store primary" id="pfSaveBtn" onclick="saveProduct()">حفظ المنتج</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CATEGORY FORM MODAL ================= -->
+  <div class="store-modal-overlay" id="categoryModal">
+    <div class="store-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="categoryModalTitle">إضافة فئة</h3>
+        <button class="btn-link" onclick="closeModal('categoryModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <input type="hidden" id="cfId" />
+      <div class="store-field"><label>المفتاح (Key) <span style="color:var(--danger)">*</span></label><input type="text" id="cfKey" maxlength="50" placeholder="gym_wear" /><span class="hint">أحرف إنجليزية صغيرة وأرقام وشرطة سفلية فقط.</span></div>
+      <div class="store-field"><label>الاسم (EN) <span style="color:var(--danger)">*</span></label><input type="text" id="cfName" maxlength="100" placeholder="Gym Wear" /></div>
+      <div class="store-field"><label>الاسم (AR)</label><input type="text" id="cfNameAr" maxlength="100" placeholder="ملابس الجيم" /></div>
+      <div class="store-field"><label>الترتيب</label><input type="number" id="cfSortOrder" step="1" value="0" /></div>
+      <div class="store-field"><label>نشطة</label><select id="cfActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
+      <div class="store-modal-actions">
+        <button class="btn-store secondary" onclick="closeModal('categoryModal')">إلغاء</button>
+        <button class="btn-store primary" onclick="saveCategory()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ORDER DETAILS MODAL ================= -->
+  <div class="store-modal-overlay" id="orderModal">
+    <div class="store-modal" style="max-width:640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="orderModalTitle">تفاصيل الطلب</h3>
+        <button class="btn-link" onclick="closeModal('orderModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <div id="orderModalContent"></div>
+      <div class="store-modal-actions" id="orderModalActions"></div>
+    </div>
+  </div>
+
+  <!-- ================= INVENTORY ADJUST MODAL ================= -->
+  <div class="store-modal-overlay" id="invModal">
+    <div class="store-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>تعديل المخزون</h3>
+        <button class="btn-link" onclick="closeModal('invModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <input type="hidden" id="invProductId" />
+      <div id="invProductInfo" style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:10px;"></div>
+      <div class="store-field">
+        <label>التغيير (+ للزيادة، - للنقصان) <span style="color:var(--danger)">*</span></label>
+        <input type="number" id="invChange" step="1" placeholder="مثال: 10 أو -3" />
+      </div>
+      <div class="store-field">
+        <label>السبب <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="invReason" maxlength="500" placeholder="مثال: جرد جديد، إتلاف..." />
+      </div>
+      <div class="store-modal-actions">
+        <button class="btn-store secondary" onclick="closeModal('invModal')">إلغاء</button>
+        <button class="btn-store primary" onclick="saveInventoryAdjust()">تسجيل التعديل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DELIVERY AREAS MANAGEMENT MODAL ================= -->
+  <div class="store-modal-overlay" id="deliveryAreasModal">
+    <div class="store-modal" style="max-width:820px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>إدارة المحافظات (Delivery Areas)</h3>
+        <button class="btn-link" onclick="closeModal('deliveryAreasModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <div class="so-store-toolbar" style="margin-bottom:12px;">
+        <input type="search" id="daSearch" placeholder="ابحث بالاسم..." oninput="searchDeliveryAreas()" style="flex:1;" />
+        <button class="btn-store primary" onclick="openDeliveryAreaForm()">+ إضافة محافظة</button>
+      </div>
+      <div class="so-table-wrap" style="max-height:400px; overflow-y:auto;">
+        <table class="so-table">
+          <thead><tr><th>المحافظة</th><th>رسوم التوصيل</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="deliveryAreasBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DELIVERY AREA FORM MODAL ================= -->
+  <div class="store-modal-overlay" id="deliveryAreaFormModal">
+    <div class="store-modal" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="daFormTitle">إضافة محافظة</h3>
+        <button class="btn-link" onclick="closeModal('deliveryAreaFormModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <input type="hidden" id="daId" />
+      <div class="store-field">
+        <label>اسم المحافظة (بالإنجليزية) <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="daName" maxlength="100" placeholder="مثال: Cairo, Sohag, Alexandria..." />
+        <span class="hint">الاسم يجب أن يكون فريداً — يُستخدم كمفتاح البحث الداخلي.</span>
+      </div>
+      <div class="store-field">
+        <label>رسوم التوصيل (EGP) <span style="color:var(--danger)">*</span></label>
+        <input type="number" id="daFee" min="0" max="1000000" step="0.01" placeholder="50" />
+      </div>
+      <div class="store-field">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="daActive" checked style="width:auto; accent-color:var(--primary);" />
+          نشطة (تظهر للمتدربين في صفحة الدفع)
+        </label>
+      </div>
+      <div id="daFormError" style="display:none; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; padding:10px 12px; font-size:0.8rem; color:#991b1b; margin-bottom:10px;"></div>
+      <div class="store-modal-actions">
+        <button class="btn-store secondary" onclick="closeModal('deliveryAreaFormModal')">إلغاء</button>
+        <button class="btn-store primary" id="daSaveBtn" onclick="saveDeliveryArea()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DISCOUNT CODES MANAGEMENT MODAL ================= -->
+  <div class="store-modal-overlay" id="discountCodesModal">
+    <div class="store-modal" style="max-width:920px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>إدارة أكواد الخصم (Discount Codes)</h3>
+        <button class="btn-link" onclick="closeModal('discountCodesModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <div class="so-store-toolbar" style="margin-bottom:12px;">
+        <input type="search" id="dcSearch" placeholder="ابحث بالكود..." oninput="searchDiscountCodes()" style="flex:1;" />
+        <select id="dcStatusFilter" onchange="searchDiscountCodes()">
+          <option value="">الكل</option>
+          <option value="active">نشط</option>
+          <option value="inactive">معطل</option>
+          <option value="expired">منتهي</option>
+        </select>
+        <button class="btn-store primary" onclick="openDiscountCodeForm()">+ إضافة كود</button>
+      </div>
+      <div class="so-table-wrap" style="max-height:400px; overflow-y:auto;">
+        <table class="so-table">
+          <thead><tr><th>الكود</th><th>الخصم %</th><th>الاستخدام</th><th>الانتهاء</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+          <tbody id="discountCodesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DISCOUNT CODE FORM MODAL ================= -->
+  <div class="store-modal-overlay" id="discountCodeFormModal">
+    <div class="store-modal" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="dcFormTitle">إضافة كود خصم</h3>
+        <button class="btn-link" onclick="closeModal('discountCodeFormModal')" style="font-size:1.2rem;">×</button>
+      </div>
+      <input type="hidden" id="dcId" />
+      <div class="store-field">
+        <label>الكود <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="dcCode" maxlength="32" placeholder="SAVE20" dir="ltr" style="text-align:left; text-transform:uppercase;" />
+        <span class="hint">أحرف إنجليزية كبيرة + أرقام + شرطات (2-32 حرف).</span>
+      </div>
+      <div class="store-field">
+        <label>نسبة الخصم % <span style="color:var(--danger)">*</span></label>
+        <input type="number" id="dcPercent" min="1" max="100" step="0.5" placeholder="20" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0 12px;">
+        <div class="store-field">
+          <label>تاريخ البدء (اختياري)</label>
+          <input type="date" id="dcStart" />
+        </div>
+        <div class="store-field">
+          <label>تاريخ الانتهاء (اختياري)</label>
+          <input type="date" id="dcExpiry" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 12px;">
+        <div class="store-field">
+          <label>الحد الأقصى للاستخدام</label>
+          <input type="number" id="dcMaxUses" min="1" max="1000000" placeholder="∞" />
+        </div>
+        <div class="store-field">
+          <label>حد الاستخدام/مستخدم</label>
+          <input type="number" id="dcMaxPerUser" min="1" max="10000" placeholder="∞" />
+        </div>
+        <div class="store-field">
+          <label>الحد الأدنى للطلب</label>
+          <input type="number" id="dcMinOrder" min="0" step="0.01" placeholder="0" />
+        </div>
+      </div>
+      <div class="store-field">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="dcActive" checked style="width:auto; accent-color:var(--primary);" />
+          نشط (صالح للاستخدام في الدفع)
+        </label>
+      </div>
+      <div id="dcFormError" style="display:none; background:#fef2f2; border:1px solid #fca5a5; border-radius:8px; padding:10px 12px; font-size:0.8rem; color:#991b1b; margin-bottom:10px;"></div>
+      <div class="store-modal-actions">
+        <button class="btn-store secondary" onclick="closeModal('discountCodeFormModal')">إلغاء</button>
+        <button class="btn-store primary" id="dcSaveBtn" onclick="saveDiscountCode()">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    // Store pages consume the { success, data, error, meta } envelope — use
+    // fetchEnvelope(), NOT raw fetch() (which resolves to the bare payload).
+    const API = () => ({ ...window.M3DLAPI, fetch: window.M3DLAPI.fetchEnvelope });
+    const Store = () => window.M3DLStore;
+    const API_PREFIX = '/store/super-owner';
+    let categories = [];
+    let currentProductPage = 1;
+    let currentOrderPage = 1;
+    let currentInvPage = 1;
+
+    // ---------- Tabs ----------
+    function showTab(name) {
+      document.querySelectorAll('.so-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.page-section').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + name));
+      if (name === 'overview') loadOverview();
+      if (name === 'products') loadProducts(1);
+      if (name === 'categories') loadCategories();
+      if (name === 'orders') loadOrders(1);
+      if (name === 'inventory') loadInventory(1);
+      if (name === 'settings') loadSettings();
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+
+    // ---------- Overview ----------
+    async function loadOverview() {
+      try {
+        const res = await API().fetch(API_PREFIX + '/dashboard');
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل البيانات');
+        const d = res.data;
+        const s = d.summary || {};
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('stTotalProducts', s.totalProducts ?? 0);
+        set('stActiveProducts', s.activeProducts ?? 0);
+        set('stInactiveProducts', s.inactiveProducts ?? 0);
+        set('stOutOfStock', s.outOfStock ?? 0);
+        set('stTotalOrders', s.totalOrders ?? 0);
+        set('stPendingOrders', s.pendingOrders ?? 0);
+        set('stProcessingOrders', s.processingOrders ?? 0);
+        set('stCompletedOrders', s.completedOrders ?? 0);
+        set('stCancelledOrders', s.cancelledOrders ?? 0);
+        set('stRevenue', Store().formatPrice((d.revenue && d.revenue.storeRevenue) || 0, (d.revenue && d.revenue.currency) || 'EGP'));
+        set('stSales', (d.sales && d.sales.unitsSold) || 0);
+
+        document.getElementById('recentOrdersBody').innerHTML = (d.recentOrders || []).length
+          ? d.recentOrders.map((o) => `
+              <tr>
+                <td class="mono">${Store().escapeHtml(o.orderNumber)}</td>
+                <td>${Store().escapeHtml(o.traineeName)}</td>
+                <td>${Store().formatPrice(o.totalAmount, o.currency)}</td>
+                <td><span class="store-status ${Store().statusClass(o.paymentStatus)}">${Store().statusLabel('payment', o.paymentStatus)}</span></td>
+                <td><span class="store-status ${Store().statusClass(o.status)}">${Store().statusLabel('order', o.status)}</span></td>
+                <td>${Store().formatDate(o.createdAt)}</td>
+              </tr>`).join('')
+          : '<tr><td colspan="6" style="text-align:center; color:var(--text-secondary);">لا توجد طلبات بعد</td></tr>';
+
+        document.getElementById('lowStockList').innerHTML = (d.lowStockProducts || []).length
+          ? d.lowStockProducts.map((p) => `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px dashed var(--border); font-size:0.85rem;">
+                <span style="font-weight:700;">${Store().escapeHtml(p.name)}</span>
+                <span style="color:#f59e0b; font-weight:800;">${p.stockQuantity} / حد ${p.lowStockThreshold}</span>
+              </div>`).join('')
+          : '<p style="color:var(--text-secondary); font-size:0.82rem; padding:12px 0;">لا توجد منتجات منخفضة المخزون.</p>';
+      } catch (e) { Store().showToast(e.message, 'error'); }
+    }
+
+    // ---------- Orders ----------
+    async function loadOrders(page = 1) {
+      currentOrderPage = page;
+      const params = new URLSearchParams({ page, limit: 50 });
+      const q = document.getElementById('orderSearch').value.trim();
+      const status = document.getElementById('orderStatus').value;
+      const pay = document.getElementById('orderPaymentStatus').value;
+      if (q) params.set('q', q);
+      if (status) params.set('status', status);
+      if (pay) params.set('paymentStatus', pay);
+      try {
+        const res = await API().fetch(API_PREFIX + '/orders?' + params.toString());
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل الطلبات');
+        const orders = res.data || [];
+        const total = (res.meta && res.meta.total) || orders.length;
+
+        if (!orders.length) {
+          document.getElementById('ordersTable').innerHTML =
+            '<div class="store-empty"><h3>لا توجد طلبات</h3><p>لا توجد طلبات مطابقة لمعايير البحث.</p></div>';
+          document.getElementById('ordersPagination').style.display = 'none';
+          return;
+        }
+
+        document.getElementById('ordersTable').innerHTML = `
+          <div class="so-table-wrap"><table class="so-table">
+            <thead><tr><th>الطلب</th><th>المتدرب</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>التاريخ</th><th>إجراءات</th></tr></thead>
+            <tbody>${orders.map(renderOrderRow).join('')}</tbody>
+          </table></div>`;
+
+        const pg = document.getElementById('ordersPagination');
+        pg.style.display = total > 50 ? 'flex' : 'none';
+        document.getElementById('ordPrev').disabled = page <= 1;
+        document.getElementById('ordNext').disabled = page * 50 >= total;
+        document.getElementById('ordPageInfo').textContent = `الصفحة ${page} من ${Math.max(1, Math.ceil(total / 50))}`;
+      } catch (e) {
+        document.getElementById('ordersTable').innerHTML =
+          `<div class="store-empty"><h3>تعذر تحميل الطلبات</h3><p>${Store().escapeHtml(e.message)}</p>
+           <button class="btn-store primary" style="margin-top:12px;" onclick="loadOrders(${page})">إعادة المحاولة</button></div>`;
+      }
+    }
+
+    function renderOrderRow(o) {
+      return `
+        <tr>
+          <td class="mono">${Store().escapeHtml(o.orderNumber)}</td>
+          <td>${o.trainee ? Store().escapeHtml(o.trainee.name) : '—'}</td>
+          <td>${Store().formatPrice(o.totalAmount, o.currency)}</td>
+          <td><span class="store-status ${Store().statusClass(o.paymentStatus)}">${Store().statusLabel('payment', o.paymentStatus)}</span></td>
+          <td><span class="store-status ${Store().statusClass(o.status)}">${Store().statusLabel('order', o.status)}</span></td>
+          <td>${Store().formatDate(o.createdAt)}</td>
+          <td class="actions">
+            <button class="btn-store secondary sm" onclick="openOrderModal('${o.id}')">تفاصيل</button>
+          </td>
+        </tr>`;
+    }
+
+    async function openOrderModal(orderId) {
+      try {
+        const res = await API().fetch(API_PREFIX + '/orders/' + orderId);
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر تحميل الطلب', 'error'); return; }
+        const o = res.data;
+        document.getElementById('orderModalTitle').textContent = 'الطلب ' + o.orderNumber;
+
+        const d = o.delivery || {};
+        const hasDelivery = d.areaName || d.city || d.address || d.phone;
+        const c = o.coupon;
+
+        document.getElementById('orderModalContent').innerHTML = `
+          <div style="font-size:0.85rem; line-height:1.9;">
+            <div class="detail-row"><span>المتدرب</span><span>${o.trainee ? Store().escapeHtml(o.trainee.name) + ' (' + Store().escapeHtml(o.trainee.email || '') + ')' : '—'}</span></div>
+            <div class="detail-row"><span>تاريخ الإنشاء</span><span>${Store().formatDate(o.createdAt)}</span></div>
+            <div class="detail-row"><span>الإجمالي</span><strong style="color:var(--primary);">${Store().formatPrice(o.totalAmount, o.currency)}</strong></div>
+            <div class="detail-row"><span>حالة الدفع</span><span class="store-status ${Store().statusClass(o.paymentStatus)}">${Store().statusLabel('payment', o.paymentStatus)}</span></div>
+            <div class="detail-row"><span>حالة الطلب</span><span class="store-status ${Store().statusClass(o.status)}">${Store().statusLabel('order', o.status)}</span></div>
+            <div class="detail-row"><span>طريقة الدفع</span><span>${Store().escapeHtml(o.paymentMethod || '—')}</span></div>
+            ${o.paymentReference ? `<div class="detail-row"><span>رقم العملية</span><span class="mono">${Store().escapeHtml(o.paymentReference)}</span></div>` : ''}
+            ${o.note ? `<div class="detail-row"><span>ملاحظات</span><span>${Store().escapeHtml(o.note)}</span></div>` : ''}
+            ${o.ledger ? `<div class="detail-row"><span>السجل المالي</span><span class="store-status ${Store().statusClass(o.ledger.status)}">${Store().statusLabel('payment', o.ledger.status)} — ${Store().formatPrice(o.ledger.amount, o.ledger.currency)}</span></div>` : ''}
+            ${o.paymentProofUrl ? `<div class="detail-row"><span>إثبات الدفع</span><a href="${Store().escapeHtml(o.paymentProofUrl)}" target="_blank" rel="noopener" style="color:var(--primary);">عرض الصورة</a></div>` : ''}
+          </div>
+          ${hasDelivery ? `
+          <h4 style="font-size:0.9rem; font-weight:800; margin:14px 0 8px;">معلومات التوصيل</h4>
+          <div style="font-size:0.85rem; line-height:1.9;">
+            ${d.areaName ? `<div class="detail-row"><span>المحافظة</span><span>${Store().escapeHtml(d.areaName)}</span></div>` : ''}
+            ${d.city ? `<div class="detail-row"><span>المدينة / المنطقة</span><span>${Store().escapeHtml(d.city)}</span></div>` : ''}
+            ${d.address ? `<div class="detail-row"><span>العنوان بالكامل</span><span>${Store().escapeHtml(d.address)}</span></div>` : ''}
+            ${d.phone ? `<div class="detail-row"><span>رقم الهاتف</span><span class="mono">${Store().escapeHtml(d.phone)}</span></div>` : ''}
+            ${d.notes ? `<div class="detail-row"><span>ملاحظات التوصيل</span><span>${Store().escapeHtml(d.notes)}</span></div>` : ''}
+            <div class="detail-row"><span>رسوم التوصيل</span><span style="color:var(--primary); font-weight:700;">${Store().formatPrice(d.deliveryFee || 0, o.currency)}</span></div>
+          </div>` : ''}
+          ${c ? `
+          <h4 style="font-size:0.9rem; font-weight:800; margin:14px 0 8px;">كوبون الخصم</h4>
+          <div style="font-size:0.85rem; line-height:1.9;">
+            <div class="detail-row"><span>الكود</span><span class="mono" style="font-weight:700;">${Store().escapeHtml(c.code)}</span></div>
+            ${c.discountPercent ? `<div class="detail-row"><span>نسبة الخصم</span><span>${c.discountPercent}%</span></div>` : ''}
+            <div class="detail-row"><span>مبلغ الخصم</span><span style="color:var(--danger); font-weight:700;">- ${Store().formatPrice(c.discountAmount, o.currency)}</span></div>
+          </div>` : ''}
+          <h4 style="font-size:0.9rem; font-weight:800; margin:14px 0 8px;">المنتجات (بقيمتها وقت الشراء)</h4>
+          ${(o.items || []).map((i) => `
+            <div class="store-order-item">
+              <img src="${Store().imageOrPlaceholder(i.productImage, i.productName)}" alt="" onerror="this.src='svg/package.png'"/>
+              <div style="flex:1;">
+                <div style="font-weight:700;">${Store().escapeHtml(i.productName)}</div>
+                <div class="qty">${i.quantity} × ${Store().formatPrice(i.finalPrice, o.currency)} ${i.originalPrice > i.finalPrice ? `(<s>${Store().formatPrice(i.originalPrice, o.currency)}</s>)` : ''}</div>
+              </div>
+              <div style="font-weight:800; color:var(--primary);">${Store().formatPrice(i.lineTotal, o.currency)}</div>
+            </div>`).join('')}`;
+
+        const actions = [];
+        if (o.status === 'pending') {
+          actions.push(`<button class="btn-store success sm" onclick="approveOrder('${o.id}')">تأكيد الدفع</button>`);
+          actions.push(`<button class="btn-store danger sm" onclick="rejectOrder('${o.id}')">رفض الدفع</button>`);
+        }
+        if (o.status === 'paid' || o.status === 'processing') {
+          actions.push(`
+            <select id="orderStatusSelect" style="padding:8px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-family:inherit;">
+              <option value="">تغيير الحالة...</option>
+              ${o.status === 'paid' ? '<option value="processing">قيد التجهيز</option>' : ''}
+              <option value="completed">مكتمل</option>
+              <option value="cancelled">ملغي (استرجاع المخزون)</option>
+            </select>
+            <button class="btn-store primary sm" onclick="updateOrderStatus('${o.id}')">تطبيق</button>`);
+        }
+        document.getElementById('orderModalActions').innerHTML = actions.join('') + '<button class="btn-store secondary sm" onclick="closeModal(\'orderModal\')">إغلاق</button>';
+        openModal('orderModal');
+      } catch (e) {
+        Store().showToast('خطأ في الاتصال', 'error');
+      }
+    }
+
+    async function approveOrder(orderId) {
+      if (!confirm('تأكيد دفع هذا الطلب؟ سيُسجل المبلغ في السجل المالي للمتجر.')) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/orders/' + orderId + '/approve', { method: 'POST' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر التأكيد', 'error'); return; }
+        Store().showToast('تم تأكيد الدفع وتسجيله مالياً', 'success');
+        closeModal('orderModal');
+        loadOrders(currentOrderPage);
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function rejectOrder(orderId) {
+      const note = prompt('سبب رفض الدفع (اختياري):');
+      if (note === null) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/orders/' + orderId + '/reject', {
+          method: 'POST', body: JSON.stringify({ note: note.trim() || undefined }),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر الرفض', 'error'); return; }
+        Store().showToast('تم رفض الدفع وإعادة المخزون', 'success');
+        closeModal('orderModal');
+        loadOrders(currentOrderPage);
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function updateOrderStatus(orderId) {
+      const sel = document.getElementById('orderStatusSelect');
+      if (!sel || !sel.value) { Store().showToast('اختر الحالة الجديدة', 'error'); return; }
+      try {
+        const res = await API().fetch(API_PREFIX + '/orders/' + orderId + '/status', {
+          method: 'POST', body: JSON.stringify({ status: sel.value }),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر التحديث', 'error'); return; }
+        Store().showToast('تم تحديث حالة الطلب', 'success');
+        closeModal('orderModal');
+        loadOrders(currentOrderPage);
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    // ---------- Delivery Areas Management ----------
+    let deliveryAreas = [];
+    let editingDeliveryAreaId = null;
+
+    async function loadDeliveryAreas() {
+      const tbody = document.getElementById('deliveryAreasBody');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;"><span class="spinner" style="border-color:var(--primary);"></span> جاري التحميل...</td></tr>';
+      try {
+        const res = await API().fetch(API_PREFIX + '/delivery-areas?limit=200');
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل المحافظات');
+        deliveryAreas = res.data || [];
+        renderDeliveryAreas(deliveryAreas);
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--danger);">${Store().escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    function renderDeliveryAreas(areas) {
+      const tbody = document.getElementById('deliveryAreasBody');
+      if (!areas.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-secondary); padding:24px;">لا توجد محافظات بعد. أضف محافظة جديدة.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = areas.map((a) => `
+        <tr>
+          <td style="font-weight:700;">${Store().escapeHtml(a.name)}</td>
+          <td>${Store().formatPrice(a.deliveryFee, a.currency)}</td>
+          <td><span class="store-status ${a.isActive ? 'paid' : 'cancelled'}">${a.isActive ? 'نشط' : 'معطل'}</span></td>
+          <td class="actions">
+            <button class="btn-store secondary sm" onclick="openDeliveryAreaForm('${a.id}')">تعديل</button>
+            <button class="btn-store ${a.isActive ? 'warning' : 'success'} sm" onclick="toggleDeliveryArea('${a.id}', ${!a.isActive})">${a.isActive ? 'تعطيل' : 'تفعيل'}</button>
+            <button class="btn-store danger sm" onclick="deleteDeliveryArea('${a.id}', '${Store().escapeHtml(a.name)}')">حذف</button>
+          </td>
+        </tr>`).join('');
+    }
+
+    function openDeliveryAreaForm(id) {
+      editingDeliveryAreaId = id || null;
+      const a = id ? deliveryAreas.find((x) => x.id === id) : null;
+      document.getElementById('daFormTitle').textContent = a ? 'تعديل محافظة' : 'إضافة محافظة جديدة';
+      document.getElementById('daId').value = a ? a.id : '';
+      document.getElementById('daName').value = a ? a.name : '';
+      document.getElementById('daFee').value = a ? a.deliveryFee : '';
+      document.getElementById('daActive').checked = a ? a.isActive : true;
+      document.getElementById('daFormError').style.display = 'none';
+      openModal('deliveryAreaFormModal');
+    }
+
+    async function saveDeliveryArea() {
+      const id = document.getElementById('daId').value;
+      const name = document.getElementById('daName').value.trim();
+      const fee = parseFloat(document.getElementById('daFee').value);
+      const isActive = document.getElementById('daActive').checked;
+      const errBox = document.getElementById('daFormError');
+
+      if (!name || name.length < 2) { errBox.textContent = 'اسم المحافظة مطلوب (حرفان على الأقل)'; errBox.style.display = 'block'; return; }
+      if (!Number.isFinite(fee) || fee < 0) { errBox.textContent = 'سعر التوصيل يجب أن يكون رقماً موجباً'; errBox.style.display = 'block'; return; }
+
+      const btn = document.getElementById('daSaveBtn');
+      btn.disabled = true;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span> جاري الحفظ...';
+      try {
+        const payload = { name, deliveryFee: fee, isActive };
+        const res = await API().fetch(id ? API_PREFIX + '/delivery-areas/' + id : API_PREFIX + '/delivery-areas', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (!res.success) { errBox.textContent = res.error?.message || 'فشل الحفظ'; errBox.style.display = 'block'; return; }
+        Store().showToast(id ? 'تم تحديث المحافظة' : 'تمت إضافة المحافظة', 'success');
+        closeModal('deliveryAreaFormModal');
+        loadDeliveryAreas();
+      } catch (e) { errBox.textContent = 'خطأ في الاتصال'; errBox.style.display = 'block'; }
+      finally { btn.disabled = false; btn.innerHTML = orig; }
+    }
+
+    async function toggleDeliveryArea(id, makeActive) {
+      const a = deliveryAreas.find((x) => x.id === id);
+      const label = a ? a.name : '';
+      if (!makeActive && !confirm(`هل أنت متأكد من تعطيل "${label}"؟ لن تظهر للمتدربين في صفحة الدفع.`)) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/delivery-areas/' + id + '/active', {
+          method: 'POST', body: JSON.stringify({ isActive: makeActive }),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر التحديث', 'error'); return; }
+        Store().showToast(makeActive ? 'تم تفعيل المحافظة' : 'تم تعطيل المحافظة', 'success');
+        loadDeliveryAreas();
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function deleteDeliveryArea(id, name) {
+      if (!confirm(`هل أنت متأكد من حذف "${name}"؟\nإذا كانت المحافظة مرتبطة بطلبات سابقة، سيتم تعطيلها بدلاً من حذفها.`)) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/delivery-areas/' + id, { method: 'DELETE' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر الحذف', 'error'); return; }
+        Store().showToast(res.data && res.data.deleted ? 'تم حذف المحافظة' : 'تم تعطيل المحافظة (لها طلبات سابقة)', 'success');
+        loadDeliveryAreas();
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    function searchDeliveryAreas() {
+      const q = document.getElementById('daSearch').value.trim().toLowerCase();
+      const filtered = q ? deliveryAreas.filter((a) => a.name.toLowerCase().includes(q)) : deliveryAreas;
+      renderDeliveryAreas(filtered);
+    }
+
+    // ---------- Discount Codes Management ----------
+    let discountCodes = [];
+    let editingDiscountCodeId = null;
+
+    async function loadDiscountCodes() {
+      const tbody = document.getElementById('discountCodesBody');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;"><span class="spinner" style="border-color:var(--primary);"></span> جاري التحميل...</td></tr>';
+      try {
+        const params = new URLSearchParams({ limit: 200 });
+        const q = document.getElementById('dcSearch').value.trim();
+        const status = document.getElementById('dcStatusFilter').value;
+        if (q) params.set('q', q);
+        if (status) params.set('status', status);
+        const res = await API().fetch(API_PREFIX + '/discount-codes?' + params.toString());
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل أكواد الخصم');
+        discountCodes = res.data || [];
+        renderDiscountCodes(discountCodes);
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--danger);">${Store().escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    function renderDiscountCodes(codes) {
+      const tbody = document.getElementById('discountCodesBody');
+      if (!codes.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--text-secondary); padding:24px;">لا توجد أكواد خصم بعد. أضف كود جديد.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = codes.map((c) => {
+        let statusBadge;
+        if (c.isExpired) statusBadge = '<span class="store-status failed">منتهي</span>';
+        else if (!c.isActive) statusBadge = '<span class="store-status cancelled">معطل</span>';
+        else if (c.notYetStarted) statusBadge = '<span class="store-status pending">لم يبدأ</span>';
+        else statusBadge = '<span class="store-status paid">نشط</span>';
+
+        const expiry = c.expiresAt ? new Date(c.expiresAt).toLocaleDateString('ar-EG') : '—';
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700;">${Store().escapeHtml(c.code)}</td>
+            <td>${c.discountPercent}%</td>
+            <td>${c.usageCount || 0}${c.maxUses ? ' / ' + c.maxUses : ''}</td>
+            <td>${expiry}</td>
+            <td>${statusBadge}</td>
+            <td class="actions">
+              <button class="btn-store secondary sm" onclick="openDiscountCodeForm('${c.id}')">تعديل</button>
+              <button class="btn-store ${c.isActive ? 'warning' : 'success'} sm" onclick="toggleDiscountCode('${c.id}', ${!c.isActive})">${c.isActive ? 'تعطيل' : 'تفعيل'}</button>
+              <button class="btn-store danger sm" onclick="deleteDiscountCode('${c.id}', '${Store().escapeHtml(c.code)}')">حذف</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openDiscountCodeForm(id) {
+      editingDiscountCodeId = id || null;
+      const c = id ? discountCodes.find((x) => x.id === id) : null;
+      document.getElementById('dcFormTitle').textContent = c ? 'تعديل كود خصم' : 'إضافة كود خصم جديد';
+      document.getElementById('dcId').value = c ? c.id : '';
+      document.getElementById('dcCode').value = c ? c.code : '';
+      document.getElementById('dcCode').disabled = !!c;
+      document.getElementById('dcPercent').value = c ? c.discountPercent : '';
+      document.getElementById('dcStart').value = c && c.startsAt ? c.startsAt.split('T')[0] : '';
+      document.getElementById('dcExpiry').value = c && c.expiresAt ? c.expiresAt.split('T')[0] : '';
+      document.getElementById('dcMaxUses').value = c && c.maxUses ? c.maxUses : '';
+      document.getElementById('dcMaxPerUser').value = c && c.maxUsesPerUser ? c.maxUsesPerUser : '';
+      document.getElementById('dcMinOrder').value = c && c.minOrderAmount ? c.minOrderAmount : '';
+      document.getElementById('dcActive').checked = c ? c.isActive : true;
+      document.getElementById('dcFormError').style.display = 'none';
+      openModal('discountCodeFormModal');
+    }
+
+    async function saveDiscountCode() {
+      const id = document.getElementById('dcId').value;
+      const code = document.getElementById('dcCode').value.trim().toUpperCase();
+      const percent = parseFloat(document.getElementById('dcPercent').value);
+      const errBox = document.getElementById('dcFormError');
+
+      if (!code || code.length < 2 || code.length > 32) { errBox.textContent = 'الكود مطلوب (2-32 حرف: أحرف إنجليزية كبيرة وأرقام وشرطات)'; errBox.style.display = 'block'; return; }
+      if (!Number.isFinite(percent) || percent < 1 || percent > 100) { errBox.textContent = 'نسبة الخصم يجب أن تكون بين 1 و 100'; errBox.style.display = 'block'; return; }
+
+      const btn = document.getElementById('dcSaveBtn');
+      btn.disabled = true;
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span> جاري الحفظ...';
+      try {
+        const payload = {
+          code,
+          discountPercent: percent,
+          startsAt: document.getElementById('dcStart').value || null,
+          expiresAt: document.getElementById('dcExpiry').value || null,
+          maxUses: document.getElementById('dcMaxUses').value ? parseInt(document.getElementById('dcMaxUses').value, 10) : null,
+          maxUsesPerUser: document.getElementById('dcMaxPerUser').value ? parseInt(document.getElementById('dcMaxPerUser').value, 10) : null,
+          minOrderAmount: document.getElementById('dcMinOrder').value ? parseFloat(document.getElementById('dcMinOrder').value) : null,
+          isActive: document.getElementById('dcActive').checked,
+        };
+        const res = await API().fetch(id ? API_PREFIX + '/discount-codes/' + id : API_PREFIX + '/discount-codes', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (!res.success) { errBox.textContent = res.error?.message || 'فشل الحفظ'; errBox.style.display = 'block'; return; }
+        Store().showToast(id ? 'تم تحديث الكود' : 'تم إنشاء الكود', 'success');
+        closeModal('discountCodeFormModal');
+        loadDiscountCodes();
+      } catch (e) { errBox.textContent = 'خطأ في الاتصال'; errBox.style.display = 'block'; }
+      finally { btn.disabled = false; btn.innerHTML = orig; }
+    }
+
+    async function toggleDiscountCode(id, makeActive) {
+      const c = discountCodes.find((x) => x.id === id);
+      const label = c ? c.code : '';
+      if (!makeActive && !confirm(`هل أنت متأكد من تعطيل الكود "${label}"؟`)) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/discount-codes/' + id + '/active', {
+          method: 'POST', body: JSON.stringify({ isActive: makeActive }),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر التحديث', 'error'); return; }
+        Store().showToast(makeActive ? 'تم تفعيل الكود' : 'تم تعطيل الكود', 'success');
+        loadDiscountCodes();
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function deleteDiscountCode(id, code) {
+      if (!confirm(`هل أنت متأكد من حذف الكود "${code}"؟\nإذا كان مستخدماً في طلبات سابقة، سيتم تعطيله بدلاً من حذفه.`)) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/discount-codes/' + id, { method: 'DELETE' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر الحذف', 'error'); return; }
+        Store().showToast(res.data && res.data.deleted ? 'تم حذف الكود' : 'تم تعطيل الكود (مستخدم في طلبات)', 'success');
+        loadDiscountCodes();
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    function searchDiscountCodes() { loadDiscountCodes(); }
+    async function loadCategories() {
+      try {
+        const res = await API().fetch(API_PREFIX + '/categories');
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل الفئات');
+        categories = res.data || [];
+        const sel = document.getElementById('prodCategory');
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">كل الفئات</option>' + categories.map((c) =>
+          `<option value="${c.id}">${Store().escapeHtml(c.nameAr || c.name)}</option>`).join('');
+        sel.value = cur;
+
+        document.getElementById('categoriesBody').innerHTML = categories.length
+          ? categories.map((c) => `
+              <tr>
+                <td>${Store().escapeHtml(c.name)}</td>
+                <td>${Store().escapeHtml(c.nameAr || '—')}</td>
+                <td class="mono">${Store().escapeHtml(c.key)}</td>
+                <td>${c.sortOrder}</td>
+                <td>${c._count ? c._count.products : 0}</td>
+                <td><span class="store-status ${c.isActive ? 'paid' : 'cancelled'}">${c.isActive ? 'نشطة' : 'غير نشطة'}</span></td>
+                <td class="actions">
+                  <button class="btn-store secondary sm" onclick="openCategoryForm('${c.id}')">تعديل</button>
+                  <button class="btn-store danger sm" onclick="deleteCategory('${c.id}')">حذف</button>
+                </td>
+              </tr>`).join('')
+          : '<tr><td colspan="7" style="text-align:center;">لا توجد فئات بعد</td></tr>';
+      } catch (e) {
+        Store().showToast(e.message, 'error');
+      }
+    }
+
+    function openCategoryForm(id) {
+      const c = id ? categories.find((x) => x.id === id) : null;
+      document.getElementById('categoryModalTitle').textContent = c ? 'تعديل فئة' : 'إضافة فئة';
+      document.getElementById('cfId').value = c ? c.id : '';
+      document.getElementById('cfKey').value = c ? c.key : '';
+      document.getElementById('cfKey').disabled = !!c;
+      document.getElementById('cfName').value = c ? c.name : '';
+      document.getElementById('cfNameAr').value = c ? (c.nameAr || '') : '';
+      document.getElementById('cfSortOrder').value = c ? c.sortOrder : 0;
+      document.getElementById('cfActive').value = c ? String(c.isActive) : 'true';
+      openModal('categoryModal');
+    }
+
+    async function saveCategory() {
+      const id = document.getElementById('cfId').value;
+      const payload = {
+        key: document.getElementById('cfKey').value,
+        name: document.getElementById('cfName').value,
+        nameAr: document.getElementById('cfNameAr').value || null,
+        sortOrder: parseInt(document.getElementById('cfSortOrder').value, 10) || 0,
+        isActive: document.getElementById('cfActive').value === 'true',
+      };
+      try {
+        const res = await API().fetch(id ? API_PREFIX + '/categories/' + id : API_PREFIX + '/categories', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'فشل الحفظ', 'error'); return; }
+        Store().showToast(id ? 'تم تحديث الفئة' : 'تمت إضافة الفئة', 'success');
+        closeModal('categoryModal');
+        loadCategories();
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function deleteCategory(id) {
+      if (!confirm('هل أنت متأكد من حذف هذه الفئة؟')) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/categories/' + id, { method: 'DELETE' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر الحذف', 'error'); return; }
+        Store().showToast('تم حذف الفئة', 'success');
+        loadCategories();
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    // ---------- Settings ----------
+    async function loadSettings() {
+      try {
+        const res = await API().fetch(API_PREFIX + '/settings');
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل الإعدادات');
+        const st = res.data;
+        const vc = (st.paymentMethods || []).find((m) => m.type === 'vodafone_cash');
+        const ip = (st.paymentMethods || []).find((m) => m.type === 'instapay');
+        document.getElementById('vcAccount').value = (vc && vc.account) || '';
+        document.getElementById('vcLabel').value = (vc && vc.label && vc.label !== 'Vodafone Cash') ? vc.label : '';
+        document.getElementById('ipAccount').value = (ip && ip.account) || '';
+        document.getElementById('ipLabel').value = (ip && ip.label && ip.label !== 'InstaPay') ? ip.label : '';
+        document.getElementById('lowStockThreshold').value = st.lowStockThreshold || 5;
+        document.getElementById('currencySetting').value = st.currency || 'EGP';
+      } catch (e) { Store().showToast(e.message, 'error'); }
+    }
+
+    async function saveSettings() {
+      try {
+        const payload = {
+          vodafoneCash: {
+            account: document.getElementById('vcAccount').value.trim(),
+            label: document.getElementById('vcLabel').value.trim() || 'Vodafone Cash',
+            enabled: !!document.getElementById('vcAccount').value.trim(),
+          },
+          instapay: {
+            account: document.getElementById('ipAccount').value.trim(),
+            label: document.getElementById('ipLabel').value.trim() || 'InstaPay',
+            enabled: !!document.getElementById('ipAccount').value.trim(),
+          },
+          lowStockThreshold: parseInt(document.getElementById('lowStockThreshold').value, 10) || 5,
+          currency: document.getElementById('currencySetting').value || 'EGP',
+        };
+        const res = await API().fetch(API_PREFIX + '/settings', { method: 'PUT', body: JSON.stringify(payload) });
+        if (!res.success) { Store().showToast(res.error?.message || 'فشل الحفظ', 'error'); return; }
+        Store().showToast('تم حفظ الإعدادات', 'success');
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    // ---------- Products ----------
+    async function loadProducts(page = 1) {
+      currentProductPage = page;
+      const params = new URLSearchParams({ page, limit: 50 });
+      const q = document.getElementById('prodSearch').value.trim();
+      const cat = document.getElementById('prodCategory').value;
+      const status = document.getElementById('prodStatus').value;
+      const sort = document.getElementById('prodSort').value;
+      if (q) params.set('q', q);
+      if (cat) params.set('category', cat);
+      if (status) params.set('status', status);
+      if (sort && sort !== 'created_desc') params.set('sort', sort);
+      try {
+        const res = await API().fetch(API_PREFIX + '/products?' + params.toString());
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل المنتجات');
+        const products = res.data || [];
+        const total = (res.meta && res.meta.total) || products.length;
+
+        if (!products.length) {
+          document.getElementById('productsTable').innerHTML =
+            '<div class="store-empty"><h3>لا توجد منتجات</h3><p>لا توجد منتجات مطابقة. أضف منتجك الأول من زر "إضافة منتج".</p></div>';
+          document.getElementById('productsPagination').style.display = 'none';
+          return;
+        }
+
+        document.getElementById('productsTable').innerHTML = `
+          <div class="so-table-wrap"><table class="so-table">
+            <thead><tr><th>المنتج</th><th>الفئة</th><th>السعر</th><th>المخزون</th><th>المبيعات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody>${products.map(renderProductRow).join('')}</tbody>
+          </table></div>`;
+
+        const pg = document.getElementById('productsPagination');
+        pg.style.display = total > 50 ? 'flex' : 'none';
+        document.getElementById('prodPrev').disabled = page <= 1;
+        document.getElementById('prodNext').disabled = page * 50 >= total;
+        document.getElementById('prodPageInfo').textContent = `الصفحة ${page} من ${Math.max(1, Math.ceil(total / 50))}`;
+      } catch (e) {
+        document.getElementById('productsTable').innerHTML =
+          `<div class="store-empty"><h3>تعذر تحميل المنتجات</h3><p>${Store().escapeHtml(e.message)}</p>
+           <button class="btn-store primary" style="margin-top:12px;" onclick="loadProducts(${page})">إعادة المحاولة</button></div>`;
+      }
+    }
+
+    function renderProductRow(p) {
+      const img = Store().imageOrPlaceholder(p.imageUrl, p.name);
+      const priceHtml = p.hasDiscount
+        ? `<span class="store-price-original">${Store().formatPrice(p.priceBeforeDiscount, 'EGP')}</span> <span class="store-price-final">${Store().formatPrice(p.finalPrice, 'EGP')}</span> <span class="store-discount-pct">${p.discountPercent || ''}%</span>`
+        : `<span class="store-price-final">${Store().formatPrice(p.finalPrice, 'EGP')}</span>`;
+      const stockClass = p.isOutOfStock ? 'failed' : (p.isLowStock ? 'pending' : 'paid');
+      const stockLabel = p.isOutOfStock ? 'نفد المخزون' : (p.isLowStock ? 'منخفض (' + p.stockQuantity + ')' : p.stockQuantity);
+      let statusBadge;
+      if (p.deletedAt) statusBadge = '<span class="store-status cancelled">محذوف</span>';
+      else if (p.isActive) statusBadge = '<span class="store-status paid">نشط</span>';
+      else statusBadge = '<span class="store-status cancelled">غير نشط</span>';
+
+      const actions = [];
+      if (!p.deletedAt) {
+        actions.push(`<button class="btn-store secondary sm" onclick="openProductForm('${p.id}')">تعديل</button>`);
+        if (p.isActive) actions.push(`<button class="btn-store warning sm" onclick="setProductActive('${p.id}', false)">تعطيل</button>`);
+        else actions.push(`<button class="btn-store success sm" onclick="setProductActive('${p.id}', true)">تفعيل</button>`);
+        actions.push(`<button class="btn-store danger sm" onclick="deleteProduct('${p.id}')">حذف</button>`);
+      } else {
+        actions.push('<span style="color:var(--text-secondary); font-size:0.78rem;">محذوف</span>');
+      }
+
+      return `
+        <tr${p.supplier || p.manufacturer ? ' style="background:linear-gradient(90deg, rgba(245,158,11,.10), transparent 70%);"' : ''}>
+          <td>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img class="prod-img" src="${img}" alt="" onerror="this.src='svg/package.png'" />
+              <div>
+                <span style="font-weight:700;">${Store().escapeHtml(p.name)}</span>
+                ${p.supplier || p.manufacturer ? `<div style="font-size:0.72rem; color:#b45309; font-weight:700;">🏆 ${p.manufacturer ? Store().escapeHtml(p.manufacturer) : ''}${p.manufacturer && p.supplier ? ' · ' : ''}${p.supplier ? Store().escapeHtml(p.supplier) : ''}</div>` : ''}
+              </div>
+            </div>
+          </td>
+          <td>${p.categoryName ? Store().escapeHtml(p.categoryName) : '—'}</td>
+          <td>${priceHtml}</td>
+          <td><span class="store-status ${stockClass}">${stockLabel}</span></td>
+          <td>${p.salesCount || 0}</td>
+          <td>${statusBadge}</td>
+          <td class="actions">${actions.join('')}</td>
+        </tr>`;
+    }
+
+    function openProductForm(id) {
+      const editing = !!id;
+      document.getElementById('productModalTitle').textContent = editing ? 'تعديل منتج' : 'إضافة منتج';
+      document.getElementById('pfId').value = id || '';
+      document.getElementById('pfImagePreview').innerHTML = '';
+      document.getElementById('pfImage').value = '';
+      document.getElementById('pfRemoveImageBtn').style.display = 'none';
+      document.getElementById('pfDiscountedRow').style.display = 'none';
+      document.querySelector('input[name="pfDiscount"][value="no"]').checked = true;
+      document.getElementById('pfName').value = '';
+      document.getElementById('pfPrice').value = '';
+      document.getElementById('pfDiscounted').value = '';
+      document.getElementById('pfStock').value = 0;
+      document.getElementById('pfLowStock').value = 5;
+      document.getElementById('pfManufacturer').value = '';
+      document.getElementById('pfSupplier').value = '';
+      document.getElementById('pfDescription').value = '';
+      const catSel = document.getElementById('pfCategory');
+      catSel.innerHTML = categories.map((c) => `<option value="${c.id}">${Store().escapeHtml(c.nameAr || c.name)}</option>`).join('');
+      if (categories.length) catSel.value = categories[0].id;
+      openModal('productModal');
+      if (id) fetchProductForEdit(id);
+    }
+
+    async function fetchProductForEdit(id) {
+      try {
+        const res = await API().fetch(API_PREFIX + '/products/' + id);
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر تحميل المنتج', 'error'); return; }
+        const p = res.data;
+        document.getElementById('pfName').value = p.name;
+        document.getElementById('pfCategory').innerHTML =
+          categories.map((c) => `<option value="${c.id}" ${c.id === p.categoryId ? 'selected' : ''}>${Store().escapeHtml(c.nameAr || c.name)}</option>`).join('');
+        document.getElementById('pfPrice').value = p.priceBeforeDiscount;
+        document.getElementById('pfDiscounted').value = p.discountedPrice || '';
+        document.getElementById('pfStock').value = p.stockQuantity;
+        document.getElementById('pfLowStock').value = p.lowStockThreshold;
+        document.getElementById('pfManufacturer').value = p.manufacturer || '';
+        document.getElementById('pfSupplier').value = p.supplier || '';
+        document.getElementById('pfDescription').value = p.description || '';
+        if (p.hasDiscount) {
+          document.querySelector('input[name="pfDiscount"][value="yes"]').checked = true;
+          document.getElementById('pfDiscountedRow').style.display = 'block';
+        }
+        if (p.imageUrl) {
+          document.getElementById('pfImagePreview').innerHTML =
+            `<img src="${Store().imageOrPlaceholder(p.imageUrl, p.name)}" onerror="this.src='svg/package.png'" style="width:96px;height:96px;border-radius:12px;object-fit:cover;"/>`;
+          document.getElementById('pfRemoveImageBtn').style.display = 'inline-flex';
+        }
+      } catch (e) {
+        Store().showToast('خطأ في الاتصال', 'error');
+      }
+    }
+
+    function toggleDiscount() {
+      const yes = document.querySelector('input[name="pfDiscount"]:checked').value === 'yes';
+      document.getElementById('pfDiscountedRow').style.display = yes ? 'block' : 'none';
+    }
+
+    function previewImage(input) {
+      const file = input.files && input.files[0];
+      const box = document.getElementById('pfImagePreview');
+      if (!file) return;
+      if (!/image\/(jpeg|png|webp)/.test(file.type)) {
+        Store().showToast('صيغة غير صالحة — JPG / PNG / WebP فقط', 'error');
+        input.value = '';
+        box.innerHTML = '';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        Store().showToast('حجم الصورة كبير — الحد الأقصى 10MB', 'error');
+        input.value = '';
+        box.innerHTML = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        box.innerHTML = `<img src="${ev.target.result}" style="width:96px;height:96px;border-radius:12px;object-fit:cover;"/>`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function removeImageOfCurrent() {
+      const id = document.getElementById('pfId').value;
+      if (!id) { document.getElementById('pfImagePreview').innerHTML = ''; return; }
+      try {
+        const res = await API().fetch(API_PREFIX + '/products/' + id + '/image', { method: 'DELETE' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر إزالة الصورة', 'error'); return; }
+        document.getElementById('pfImagePreview').innerHTML = '';
+        document.getElementById('pfRemoveImageBtn').style.display = 'none';
+        Store().showToast('تمت إزالة الصورة', 'success');
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function saveProduct() {
+      const id = document.getElementById('pfId').value;
+      const hasDiscount = document.querySelector('input[name="pfDiscount"]:checked').value === 'yes';
+      const payload = {
+        name: document.getElementById('pfName').value.trim(),
+        categoryId: document.getElementById('pfCategory').value,
+        priceBeforeDiscount: parseFloat(document.getElementById('pfPrice').value),
+        hasDiscount,
+        discountedPrice: hasDiscount ? parseFloat(document.getElementById('pfDiscounted').value) : null,
+        stockQuantity: parseInt(document.getElementById('pfStock').value, 10) || 0,
+        lowStockThreshold: parseInt(document.getElementById('pfLowStock').value, 10) || 5,
+        manufacturer: document.getElementById('pfManufacturer').value.trim() || null,
+        supplier: document.getElementById('pfSupplier').value.trim() || null,
+        description: document.getElementById('pfDescription').value.trim() || null,
+      };
+      if (hasDiscount && payload.discountedPrice >= payload.priceBeforeDiscount) {
+        Store().showToast('السعر بعد الخصم يجب أن يكون أقل من السعر قبل الخصم', 'error');
+        return;
+      }
+      try {
+        const res = await API().fetch(id ? API_PREFIX + '/products/' + id : API_PREFIX + '/products', {
+          method: id ? 'PUT' : 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'فشل الحفظ', 'error'); return; }
+        const saved = res.data;
+
+        const fileInput = document.getElementById('pfImage');
+        if (fileInput && fileInput.files && fileInput.files.length > 0) {
+          const fd = new FormData();
+          fd.append('image', fileInput.files[0]);
+          const up = await API().fetch(API_PREFIX + '/products/' + saved.id + '/image', {
+            method: 'POST', body: fd, headers: { 'Content-Type': undefined },
+          });
+          if (!up.success) Store().showToast('تم حفظ المنتج لكن تعذر رفع الصورة', 'error');
+        }
+
+        Store().showToast(id ? 'تم تحديث المنتج' : 'تمت إضافة المنتج', 'success');
+        closeModal('productModal');
+        loadProducts(currentProductPage);
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function setProductActive(id, isActive) {
+      try {
+        const res = await API().fetch(API_PREFIX + '/products/' + id + (isActive ? '/activate' : '/deactivate'), { method: 'POST' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر التحديث', 'error'); return; }
+        Store().showToast(isActive ? 'تم تفعيل المنتج' : 'تم تعطيل المنتج', 'success');
+        loadProducts(currentProductPage);
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    async function deleteProduct(id) {
+      const ok = confirm('حذف المنتج؟ إذا كان للمنتج طلبات سابقة فسيتم تعطيله بدلاً من حذفه للحفاظ على سجل الطلبات.');
+      if (!ok) return;
+      try {
+        const res = await API().fetch(API_PREFIX + '/products/' + id, { method: 'DELETE' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر الحذف', 'error'); return; }
+        Store().showToast(res.data && res.data.deleted ? 'تم حذف المنتج' : 'تم تعطيل المنتج (له سجل طلبات)', 'success');
+        loadProducts(currentProductPage);
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    // ---------- Inventory ----------
+    async function loadInventory(page = 1) {
+      currentInvPage = page;
+      const params = new URLSearchParams({ page, limit: 50 });
+      const q = document.getElementById('invSearch').value.trim();
+      const status = document.getElementById('invStatus').value;
+      if (q) params.set('q', q);
+      if (status) params.set('status', status);
+      try {
+        const res = await API().fetch(API_PREFIX + '/inventory?' + params.toString());
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل المخزون');
+        const items = res.data || [];
+        const total = (res.meta && res.meta.total) || items.length;
+
+        if (!items.length) {
+          document.getElementById('inventoryBody').innerHTML =
+            '<tr><td colspan="7" style="text-align:center; color:var(--text-secondary); padding:32px;">لا توجد منتجات مطابقة</td></tr>';
+          document.getElementById('inventoryPagination').style.display = 'none';
+          return;
+        }
+
+        document.getElementById('inventoryBody').innerHTML = items.map((i) => `
+          <tr>
+            <td style="display:flex; align-items:center; gap:10px;">
+              <img class="prod-img" src="${Store().imageOrPlaceholder(i.imageUrl, i.name)}" alt="" onerror="this.src='svg/package.png'"/>
+              <span style="font-weight:700;">${Store().escapeHtml(i.name)}</span>
+            </td>
+            <td>${i.category ? Store().escapeHtml(i.category.nameAr || i.category.name) : '—'}</td>
+            <td><strong>${i.stockQuantity}</strong></td>
+            <td>${i.lowStockThreshold}</td>
+            <td>${i.salesCount || 0}</td>
+            <td>
+              ${i.isOutOfStock ? '<span class="store-status failed">نفد المخزون</span>' : (i.isLowStock ? '<span class="store-status pending">منخفض</span>' : (i.isActive ? '<span class="store-status paid">متوفر</span>' : '<span class="store-status cancelled">غير نشط</span>'))}
+            </td>
+            <td class="actions">
+              <button class="btn-store secondary sm" onclick="openInventoryAdjust('${i.id}', '${Store().escapeHtml(i.name)}', ${i.stockQuantity})">تعديل</button>
+            </td>
+          </tr>`).join('');
+
+        const pg = document.getElementById('inventoryPagination');
+        pg.style.display = total > 50 ? 'flex' : 'none';
+        document.getElementById('invPrev').disabled = page <= 1;
+        document.getElementById('invNext').disabled = page * 50 >= total;
+        document.getElementById('invPageInfo').textContent = `الصفحة ${page} من ${Math.max(1, Math.ceil(total / 50))}`;
+      } catch (e) {
+        document.getElementById('inventoryBody').innerHTML =
+          `<tr><td colspan="7" style="text-align:center;"><p>${Store().escapeHtml(e.message)}</p>
+           <button class="btn-store primary sm" onclick="loadInventory(${page})">إعادة المحاولة</button></td></tr>`;
+      }
+    }
+
+    function openInventoryAdjust(productId, productName, currentStock) {
+      document.getElementById('invProductId').value = productId;
+      document.getElementById('invProductInfo').textContent = productName + ' — المخزون الحالي: ' + currentStock;
+      document.getElementById('invChange').value = '';
+      document.getElementById('invReason').value = '';
+      openModal('invModal');
+    }
+
+    async function saveInventoryAdjust() {
+      const productId = document.getElementById('invProductId').value;
+      const change = parseInt(document.getElementById('invChange').value, 10);
+      const reason = document.getElementById('invReason').value.trim();
+      if (!Number.isFinite(change) || change === 0) { Store().showToast('أدخل قيمة تغيير صحيحة (غير صفرية)', 'error'); return; }
+      if (!reason) { Store().showToast('السبب مطلوب لتوثيق التعديل', 'error'); return; }
+      try {
+        const res = await API().fetch(API_PREFIX + '/inventory/' + productId + '/adjust', {
+          method: 'POST', body: JSON.stringify({ change, reason }),
+        });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر التعديل', 'error'); return; }
+        Store().showToast('تم تسجيل تعديل المخزون', 'success');
+        closeModal('invModal');
+        loadInventory(currentInvPage);
+        loadProducts(currentProductPage);
+      } catch (e) { Store().showToast('خطأ في الاتصال', 'error'); }
+    }
+
+    // ---------- Event wiring + init ----------
+    function debounce(fn, ms) { let t; return function () { clearTimeout(t); t = setTimeout(fn, ms); }; }
+
+    // Delivery Areas / Discount Codes modal openers
+    function openDeliveryAreasModal() { openModal('deliveryAreasModal'); loadDeliveryAreas(); }
+    function openDiscountCodesModal() { openModal('discountCodesModal'); loadDiscountCodes(); }
+
+    document.getElementById('prodSearch').addEventListener('input', debounce(() => loadProducts(1), 350));
+    document.getElementById('prodCategory').addEventListener('change', () => loadProducts(1));
+    document.getElementById('prodStatus').addEventListener('change', () => loadProducts(1));
+    document.getElementById('prodSort').addEventListener('change', () => loadProducts(1));
+    document.getElementById('prodPrev').addEventListener('click', () => loadProducts(currentProductPage - 1));
+    document.getElementById('prodNext').addEventListener('click', () => loadProducts(currentProductPage + 1));
+
+    document.getElementById('orderSearch').addEventListener('input', debounce(() => loadOrders(1), 350));
+    document.getElementById('orderStatus').addEventListener('change', () => loadOrders(1));
+    document.getElementById('orderPaymentStatus').addEventListener('change', () => loadOrders(1));
+    document.getElementById('ordPrev').addEventListener('click', () => loadOrders(currentOrderPage - 1));
+    document.getElementById('ordNext').addEventListener('click', () => loadOrders(currentOrderPage + 1));
+
+    document.getElementById('invSearch').addEventListener('input', debounce(() => loadInventory(1), 350));
+    document.getElementById('invStatus').addEventListener('change', () => loadInventory(1));
+    document.getElementById('invPrev').addEventListener('click', () => loadInventory(currentInvPage - 1));
+    document.getElementById('invNext').addEventListener('click', () => loadInventory(currentInvPage + 1));
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!API().requireAuth('super_owner')) { window.location.href = 'login-owner.html'; return; }
+      await loadCategories();
+      loadOverview();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معضل - طلباتي</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/navigation.css" />
+  <link rel="stylesheet" href="trainee-style.css" />
+  <link rel="stylesheet" href="store.css" />
+  <style>
+    main.page-container { max-width: 720px; margin: 0 auto; padding: 20px 16px 110px; }
+    .page-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 18px; color: var(--text); }
+    .order-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-link { background: none; border: none; color: var(--primary); font-size: 0.78rem; font-weight: 700; cursor: pointer; padding: 6px 8px; border-radius: 8px; font-family: inherit; }
+    .btn-link:hover { background: var(--bg); }
+    .btn-cancel { color: var(--danger); }
+    .order-details { display: none; background: var(--bg); border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .order-details.open { display: block; }
+    .detail-row { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 5px 0; color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <main class="page-container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h1 class="page-title">طلباتي</h1>
+      <a class="btn-store secondary sm" style="text-decoration:none;" href="trainee-store.html">العودة للمتجر</a>
+    </div>
+
+    <div id="loading" class="store-empty"><h3>جاري تحميل الطلبات...</h3></div>
+    <div id="ordersList"></div>
+    <div id="pagination" class="store-pagination" style="display:none;">
+      <button id="prevPage">السابق</button>
+      <span id="pageInfo"></span>
+      <button id="nextPage">التالي</button>
+    </div>
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/navigation.js"></script>
+  <script>
+    // Store pages consume the { success, data, error, meta } envelope — use
+    // fetchEnvelope(), NOT raw fetch() (which resolves to the bare payload).
+    const API = () => ({ ...window.M3DLAPI, fetch: window.M3DLAPI.fetchEnvelope });
+    const Store = () => window.M3DLStore;
+    const PAGE_SIZE = 20;
+    let currentPage = 1;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!API().requireAuth('trainee')) return;
+      await loadOrders(1);
+      document.getElementById('prevPage').addEventListener('click', () => loadOrders(currentPage - 1));
+      document.getElementById('nextPage').addEventListener('click', () => loadOrders(currentPage + 1));
+    });
+
+    async function loadOrders(page = 1) {
+      currentPage = page;
+      const list = document.getElementById('ordersList');
+      const loading = document.getElementById('loading');
+      loading.style.display = 'block';
+      list.innerHTML = '';
+      try {
+        const res = await API().fetch('/store/orders?page=' + page + '&limit=' + PAGE_SIZE);
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل الطلبات');
+        const orders = res.data || [];
+        const total = (res.meta && res.meta.total) || orders.length;
+        loading.style.display = 'none';
+
+        if (orders.length === 0) {
+          list.innerHTML = `
+            <div class="store-empty">
+              <img src="svg/package.png" alt=""/>
+              <h3>لا توجد طلبات بعد</h3>
+              <p>عند قيامك بأول طلب من المتجر سيظهر هنا.</p>
+              <a class="btn-store primary" style="text-decoration:none; margin-top:12px;" href="trainee-store.html">تصفح المتجر</a>
+            </div>`;
+          document.getElementById('pagination').style.display = 'none';
+          return;
+        }
+
+        list.innerHTML = orders.map(renderOrderCard).join('');
+        document.getElementById('pagination').style.display = total > PAGE_SIZE ? 'flex' : 'none';
+        document.getElementById('prevPage').disabled = page <= 1;
+        document.getElementById('nextPage').disabled = page * PAGE_SIZE >= total;
+        document.getElementById('pageInfo').textContent = `الصفحة ${page} من ${Math.max(1, Math.ceil(total / PAGE_SIZE))}`;
+      } catch (e) {
+        loading.style.display = 'none';
+        list.innerHTML = `<div class="store-empty"><h3>تعذر تحميل الطلبات</h3><p>${Store().escapeHtml(e.message)}</p>
+          <button class="btn-store primary" style="margin-top:12px;" onclick="loadOrders(${page})">إعادة المحاولة</button></div>`;
+      }
+    }
+
+    function renderOrderCard(o) {
+      const itemCount = (o.items || []).reduce((s, i) => s + i.quantity, 0);
+      const canCancel = o.status === 'pending' && o.paymentStatus === 'pending';
+      return `
+        <div class="store-order-card" id="order-${o.id}">
+          <div class="store-order-head">
+            <div>
+              <div class="store-order-number">${Store().escapeHtml(o.orderNumber)}</div>
+              <div class="store-order-meta">${Store().formatDate(o.createdAt)} — ${itemCount} صنف</div>
+            </div>
+            <div class="order-head-actions">
+              <span class="store-status ${Store().statusClass(o.paymentStatus)}">${Store().statusLabel('payment', o.paymentStatus)}</span>
+              <span class="store-status ${Store().statusClass(o.status)}">${Store().statusLabel('order', o.status)}</span>
+            </div>
+          </div>
+          <div class="store-order-head">
+            <div class="store-order-total">${Store().formatPrice(o.totalAmount, o.currency)}</div>
+            <div class="order-head-actions">
+              <button class="btn-link" onclick="toggleOrderDetails('${o.id}')">التفاصيل</button>
+              ${canCancel ? `<button class="btn-link btn-cancel" onclick="cancelOrder('${o.id}')">إلغاء الطلب</button>` : ''}
+            </div>
+          </div>
+          <div class="order-details" id="details-${o.id}">
+            ${(o.items || []).map((i) => `
+              <div class="store-order-item">
+                <img src="${Store().imageOrPlaceholder(i.productImage, i.productName)}" alt="" onerror="this.src='svg/package.png'"/>
+                <div style="flex:1;">
+                  <div style="font-weight:700;">${Store().escapeHtml(i.productName)}</div>
+                  <div class="qty">${i.quantity} × ${Store().formatPrice(i.finalPrice, o.currency)}</div>
+                  ${i.originalPrice > i.finalPrice ? `<div class="qty">السعر قبل الخصم: ${Store().formatPrice(i.originalPrice, o.currency)}</div>` : ''}
+                </div>
+                <div style="font-weight:800; color:var(--primary);">${Store().formatPrice(i.lineTotal, o.currency)}</div>
+              </div>`).join('')}
+            <div class="detail-row"><span>طريقة الدفع</span><span>${Store().escapeHtml(o.paymentMethod || '—')}</span></div>
+            ${o.paymentReference ? `<div class="detail-row"><span>رقم العملية</span><span dir="ltr">${Store().escapeHtml(o.paymentReference)}</span></div>` : ''}
+            ${o.note ? `<div class="detail-row"><span>ملاحظات</span><span>${Store().escapeHtml(o.note)}</span></div>` : ''}
+            ${o.ledger ? `<div class="detail-row"><span>سجل مالي</span><span>${Store().statusLabel('payment', o.ledger.status)}</span></div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function toggleOrderDetails(id) {
+      const el = document.getElementById('details-' + id);
+      if (el) el.classList.toggle('open');
+    }
+
+    async function cancelOrder(orderId) {
+      if (!confirm('هل أنت متأكد من إلغاء الطلب؟ سيتم تحرير المخزون المحجوز لهذا الطلب.')) return;
+      try {
+        const res = await API().fetch('/store/orders/' + orderId + '/cancel', { method: 'POST' });
+        if (!res.success) { Store().showToast(res.error?.message || 'تعذر الإلغاء', 'error'); return; }
+        Store().showToast('تم إلغاء الطلب', 'success');
+        await loadOrders(currentPage);
+      } catch (e) {
+        Store().showToast('خطأ في الاتصال', 'error');
+      }
+    }
+  </script>
+</body>
+</html>

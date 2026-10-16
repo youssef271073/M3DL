@@ -8,6 +8,20 @@
 
   const Utils = global.M3DLChatUtils;
 
+  // Local toast (owner-chat page doesn't load m3dl-reminder.js)
+  function showToast(msg, type) {
+    const existing = document.querySelector('.oc-toast');
+    if (existing) existing.remove();
+    const t = document.createElement('div');
+    t.className = 'oc-toast';
+    t.style.cssText = 'position:fixed;bottom:24px;right:50%;transform:translateX(50%);background:' +
+      (type === 'success' ? '#22c55e' : type === 'error' ? '#ef4444' : '#1d4ed8') +
+      ';color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:99999;max-width:90vw;text-align:center;';
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3000);
+  }
+
   const COLLAPSE_STORAGE_KEY = 'oc_collapsed_sections';
 
   class OwnerChat {
@@ -35,10 +49,11 @@
       if (!this.user) {
         try {
           const me = await Utils.apiFetch('/auth/me');
-          if (me && me.user) {
-            this.user = me.user;
-            localStorage.setItem('user', JSON.stringify(me.user));
-            localStorage.setItem('m3dl_user', JSON.stringify(me.user));
+          const payload = (me && me.data && me.data.user) ? me.data : me;
+          if (payload && payload.user) {
+            this.user = payload.user;
+            localStorage.setItem('user', JSON.stringify(me.user || payload.user));
+            localStorage.setItem('m3dl_user', JSON.stringify(me.user || payload.user));
           }
         } catch (err) {
           console.error('Failed to fetch user:', err);
@@ -149,10 +164,10 @@
       let html = '';
 
       // === System Chat (always pinned) ===
-      html += this.renderSectionHeader('📢', 'النظام', system.length, 'system');
+      html += this.renderSectionHeader('📢', 'سيستم ماسيدج', system.length, 'system');
       html += `<div class="oc-section-body${this.isCollapsed('system') ? ' collapsed' : ''}" data-section-body="system">`;
       if (system.length === 0) {
-        html += '<div class="oc-conv-item" onclick="ocChat.selectSystemChat()"><div class="oc-conv-info"><div class="oc-conv-name oc-conv-name-system">💪 M3DL System</div><div class="oc-conv-preview">نظام التطبيق — الإشعارات والأحداث</div></div></div>';
+        html += '<div class="oc-conv-item" onclick="ocChat.selectSystemChat()"><div class="oc-conv-info"><div class="oc-conv-name oc-conv-name-system">💪 سيستم ماسيدج</div><div class="oc-conv-preview">نظام التطبيق — الإشعارات والأحداث</div></div></div>';
       } else {
         system.forEach(c => { html += this.renderConvItem(c, 'system', this.selectedConv?.id === c.id); });
       }
@@ -306,7 +321,7 @@
       if (!nameEl) return;
 
       if (type === 'SYSTEM_CHAT') {
-        nameEl.textContent = '💪 M3DL System';
+        nameEl.textContent = '💪 سيستم ماسيدج';
         if (statusEl) statusEl.textContent = 'نشط';
         if (badgeEl) { badgeEl.textContent = '📢 نظام'; badgeEl.className = 'oc-room-badge system-badge'; }
       } else if (permission === 'READ_ONLY') {
@@ -428,16 +443,75 @@
       const div = document.createElement('div');
       div.className = `oc-message ${isMine ? 'sent' : 'received'}`;
       if (isSystem) div.className = 'oc-message system';
+      if (msg.type) div.classList.add('oc-type-' + msg.type);
 
       const label = document.createElement('div');
       label.className = 'oc-message-label';
       label.textContent = `${msg.sender?.name || ''} · ${Utils.formatTime(msg.createdAt)}`;
 
       const body = document.createElement('div');
-      body.textContent = msg.message;
+      if (isSystem && typeof msg.message === 'string') {
+        // System messages may contain **bold** markers — render safely
+        const safe = msg.message
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+        body.innerHTML = safe;
+      } else {
+        body.textContent = msg.message;
+      }
 
       div.appendChild(label);
       div.appendChild(body);
+
+      // ---- Custom meal request card (سيستم ماسيدج) — super owner approve/reject ----
+      if (msg.type === 'food_meal_request' && msg.payload && this.user.role === 'super_owner') {
+        const p = msg.payload;
+        if (!this._handledRequests) this._handledRequests = new Set();
+        const card = document.createElement('div');
+        card.className = 'oc-food-card';
+        const rows = (Array.isArray(p.components) ? p.components : []).map((c, i) => `
+          <div class="oc-food-row">
+            <span>${i + 1}. ${String(c.name || '').replace(/</g, '&lt;')}</span>
+            <span>${Number(c.grams) || 0} جم</span>
+          </div>`).join('');
+        const totalG = (Array.isArray(p.components) ? p.components : []).reduce((s, c) => s + (Number(c.grams) || 0), 0);
+        card.innerHTML = `
+          <div class="oc-food-head">🍽️ وجبة جديدة: ${String(p.name || '').replace(/</g, '&lt;')} <span style="opacity:.7;">(${totalG} جم)</span></div>
+          ${p.note ? `<div class="oc-food-note">ملاحظة المتدرب: ${String(p.note).replace(/</g, '&lt;')}</div>` : ''}
+          <div class="oc-food-rows">${rows}</div>
+          <div class="oc-food-actions">
+            <button class="oc-food-approve" data-cmr="${p.customMealId}">اعتماد + إضافة المكروز</button>
+            <button class="oc-food-reject" data-cmr="${p.customMealId}">رفض</button>
+          </div>`;
+        div.appendChild(card);
+        const approveBtn = card.querySelector('.oc-food-approve');
+        const rejectBtn = card.querySelector('.oc-food-reject');
+        const done = this._handledRequests.has(p.customMealId);
+        if (done) {
+          const doneEl = document.createElement('div');
+          doneEl.className = 'oc-food-done';
+          doneEl.textContent = '✓ تمت مراجعة هذا الطلب';
+          card.querySelector('.oc-food-actions').replaceWith(doneEl);
+        } else {
+          approveBtn.addEventListener('click', () => this.openApproveMealModal(msg));
+          rejectBtn.addEventListener('click', async () => {
+            if (!confirm('رفض الوجبة "' + p.name + '"؟ هتفضل خاصة بالمتدرب مش هتظهر لحد تاني.')) return;
+            try {
+              await Utils.apiFetch('/custom-meals/' + p.customMealId + '/reject', { method: 'POST', body: JSON.stringify({}) });
+              this._handledRequests.add(p.customMealId);
+              rejectBtn.closest('.oc-food-actions').outerHTML = '<div class="oc-food-done">✓ تم الرفض — الوجبة خاصة بالمتدرب</div>';
+              showToast('تم رفض الوجبة', 'info');
+            } catch (err) { showToast(err.message || 'فشل الرفض', 'error'); }
+          });
+        }
+      } else if (msg.type === 'food_meal_request' && msg.payload && this.user.role === 'owner') {
+        const p = msg.payload;
+        const note = document.createElement('div');
+        note.className = 'oc-food-note';
+        note.textContent = 'بانتظار اعتماد السوبر أونر';
+        div.appendChild(note);
+      }
 
       if (isMine) {
         const status = document.createElement('div');
@@ -447,6 +521,52 @@
       }
 
       return div;
+    }
+
+    openApproveMealModal(msg) {
+      const p = msg.payload || {};
+      const overlay = document.getElementById('ocApproveMealModal');
+      if (!overlay) return;
+      const list = Array.isArray(p.components) ? p.components : [];
+      document.getElementById('ocApproveMealName').textContent = p.name || '--';
+      const rows = document.getElementById('ocApproveMealRows');
+      rows.innerHTML = list.map((c, i) => `
+        <div class="oc-approve-row" data-i="${i}">
+          <span class="oc-ar-name">${String(c.name || '').replace(/</g, '&lt;')}</span>
+          <input type="number" class="oc-ar-g" value="${Number(c.grams) || 0}" min="1" max="3000" title="جرام"/>
+          <input type="number" class="oc-ar-c" placeholder="سعرات" min="0" step="0.1"/>
+          <input type="number" class="oc-ar-p" placeholder="بروتين" min="0" step="0.1"/>
+          <input type="number" class="oc-ar-cb" placeholder="كربو" min="0" step="0.1"/>
+          <input type="number" class="oc-ar-f" placeholder="دهون" min="0" step="0.1"/>
+        </div>`).join('');
+      overlay.dataset.cmr = p.customMealId;
+      overlay.style.display = 'flex';
+    }
+
+    async confirmApproveMeal() {
+      const overlay = document.getElementById('ocApproveMealModal');
+      if (!overlay) return;
+      const id = overlay.dataset.cmr;
+      const comps = [...overlay.querySelectorAll('.oc-approve-row')].map((r) => ({
+        grams: parseInt(r.querySelector('.oc-ar-g').value) || 0,
+        calories: parseFloat(r.querySelector('.oc-ar-c').value) || 0,
+        protein: parseFloat(r.querySelector('.oc-ar-p').value) || 0,
+        carbs: parseFloat(r.querySelector('.oc-ar-cb').value) || 0,
+        fat: parseFloat(r.querySelector('.oc-ar-f').value) || 0,
+      }));
+      const missing = comps.some((c) => !c.grams);
+      if (missing) { showToast('لازم تحدد جرام كل مكوّن', 'error'); return; }
+      const btn = document.getElementById('ocApproveMealConfirm');
+      btn.disabled = true; btn.textContent = 'جاري الاعتماد...';
+      try {
+        await Utils.apiFetch('/custom-meals/' + id + '/approve', { method: 'POST', body: JSON.stringify({ components: comps }) });
+        if (!this._handledRequests) this._handledRequests = new Set();
+        this._handledRequests.add(id);
+        overlay.style.display = 'none';
+        showToast('تم اعتماد الوجبة ونشرها للجميع ✓', 'success');
+        this.loadMessages();
+      } catch (err) { showToast(err.message || 'فشل الاعتماد', 'error'); }
+      btn.disabled = false; btn.textContent = 'اعتماد ونشر الوجبة';
     }
 
     onNewMessage(data) {

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>معضل - التعريف بالتطبيق</title>
+  <style>
+    :root {
+      --bg: #08101f;
+      --bg-2: #0b1530;
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --accent-green: #16a34a;
+      --text: #ffffff;
+      --muted: #94a3b8;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(59, 130, 246, 0.28);
+      --radius: 22px;
+      --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
+      background:
+        radial-gradient(1100px 600px at 85% -10%, rgba(37, 99, 235, 0.28), transparent 60%),
+        radial-gradient(900px 700px at 5% 110%, rgba(59, 130, 246, 0.16), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* ============ Header ============ */
+    .ob-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(14px, 2.5vh, 26px) clamp(16px, 4vw, 44px);
+      flex: 0 0 auto;
+      z-index: 5;
+    }
+
+    .ob-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: clamp(16px, 2.2vw, 20px);
+      letter-spacing: 0.4px;
+    }
+
+    .ob-brand .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+    }
+
+    .ob-role-badge {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #bfdbfe;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-inline-start: 8px;
+    }
+
+    .ob-skip {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--muted);
+      font-size: clamp(13px, 1.6vw, 15px);
+      font-weight: 700;
+      font-family: inherit;
+      padding: 9px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s var(--ease);
+    }
+
+    .ob-skip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
+
+    /* ============ Stage / Slides ============ */
+    .ob-stage {
+      flex: 1 1 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 0 clamp(14px, 4vw, 44px);
+    }
+
+    .ob-track {
+      position: relative;
+      width: min(980px, 100%);
+      height: min(100%, 760px);
+    }
+
+    .ob-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2.4vh, 26px);
+      opacity: 0;
+      transform: translateX(-46px) scale(0.97);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+      pointer-events: none;
+      text-align: center;
+      padding-bottom: clamp(6px, 2vh, 18px);
+    }
+
+    .ob-slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .ob-slide.leaving-right { transform: translateX(46px) scale(0.97); }
+
+    .ob-figure {
+      position: relative;
+      width: min(720px, 92%);
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      box-shadow: 0 26px 70px rgba(2, 8, 23, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.03), 0 18px 60px rgba(37, 99, 235, 0.22);
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+
+    .ob-figure img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      opacity: 0;
+      transform: scale(1.05);
+      transition: opacity 0.7s var(--ease), transform 0.9s var(--ease);
+    }
+
+    .ob-figure img.loaded { opacity: 1; transform: scale(1); }
+
+    .ob-figure::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 62%, rgba(8, 16, 31, 0.55));
+      pointer-events: none;
+    }
+
+    .ob-slide h1 {
+      font-size: clamp(22px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.3;
+      background: linear-gradient(90deg, #ffffff, #bfdbfe);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      max-width: 800px;
+    }
+
+    .ob-slide p {
+      font-size: clamp(14px, 2vw, 19px);
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 640px;
+      font-weight: 500;
+    }
+
+    /* ============ Footer ============ */
+    .ob-footer {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(12px, 2vh, 20px);
+      padding: clamp(12px, 2.5vh, 26px) clamp(16px, 4vw, 44px) clamp(18px, 3.5vh, 34px);
+      z-index: 5;
+    }
+
+    .ob-dots { display: flex; gap: 9px; align-items: center; }
+
+    .ob-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.35s var(--ease);
+    }
+
+    .ob-dot.active { width: 30px; background: linear-gradient(90deg, var(--primary-light), var(--primary)); box-shadow: 0 0 12px rgba(59, 130, 246, 0.7); }
+
+    .ob-actions { display: flex; align-items: center; gap: 14px; width: min(980px, 100%); justify-content: center; }
+
+    .ob-btn {
+      font-family: inherit;
+      font-size: clamp(14px, 1.8vw, 17px);
+      font-weight: 800;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 13px 44px;
+      min-width: 170px;
+      transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease), opacity 0.25s;
+    }
+
+    .ob-btn:active { transform: scale(0.96); }
+
+    .ob-btn.primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #fff;
+      box-shadow: 0 12px 34px rgba(37, 99, 235, 0.45);
+    }
+
+    .ob-btn.primary:hover { box-shadow: 0 16px 42px rgba(37, 99, 235, 0.6); }
+
+    .ob-btn.success {
+      background: linear-gradient(135deg, #22c55e, var(--accent-green));
+      color: #fff;
+      box-shadow: 0 12px 34px rgba(22, 163, 74, 0.45);
+    }
+
+    .ob-btn.success:hover { box-shadow: 0 16px 42px rgba(22, 163, 74, 0.6); }
+
+    .ob-btn[hidden] { display: none; }
+
+    .ob-counter {
+      position: absolute;
+      top: clamp(10px, 2vh, 18px);
+      right: clamp(14px, 4vw, 44px);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      direction: ltr;
+      opacity: 0.8;
+    }
+
+    /* ============ Responsive ============ */
+    @media (max-width: 640px) {
+      .ob-figure { width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; }
+      .ob-btn { min-width: 130px; padding: 13px 26px; }
+      .ob-actions { gap: 10px; }
+      .ob-slide { gap: 12px; }
+      .ob-skip { padding: 8px 16px; }
+    }
+
+    @media (max-height: 700px) {
+      .ob-figure { max-height: 44vh; }
+      .ob-slide h1 { font-size: clamp(19px, 3.4vh, 30px); }
+      .ob-slide p { font-size: clamp(13px, 2.4vh, 16px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ob-slide, .ob-figure img { transition: opacity 0.3s ease; }
+      .ob-slide { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="ob-header">
+    <div class="ob-brand">
+      <span class="logo">M</span>
+      <span>معضل <span style="color: var(--primary-light);">M3DL</span></span>
+      <span class="ob-role-badge" id="roleBadge"></span>
+    </div>
+    <button class="ob-skip" id="btnSkip" type="button">تخطي</button>
+  </header>
+
+  <main class="ob-stage">
+    <span class="ob-counter" id="counter"></span>
+    <div class="ob-track" id="track"><!-- slides injected by JS --></div>
+  </main>
+
+  <footer class="ob-footer">
+    <div class="ob-dots" id="dots"></div>
+    <div class="ob-actions">
+      <button class="ob-btn primary" id="btnNext" type="button">التالي</button>
+      <button class="ob-btn success" id="btnStart" type="button" hidden>ابدأ الآن</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ================= Content ================= */
+      var INTRO = [
+        { img: 'assets/onboarding/slide-1.png', title: 'مرحباً بك في M3DL', desc: 'نظام متكامل يجمع احتياجات اللياقة في مكان واحد' },
+        { img: 'assets/onboarding/slide-2.png', title: 'تتبع تقدمك', desc: 'سجل تمارينك وتابع تطورك يوم بيوم' },
+        { img: 'assets/onboarding/slide-3.png', title: 'تغذية صحية', desc: 'خطط غذائية مخصصة حسب أهدافك' },
+        { img: 'assets/onboarding/slide-4.png', title: 'تواصل مع مدربك', desc: 'استشارات مباشرة وإدارة كاملة لتجربتك' }
+      ];
+
+      var ROLES = {
+        trainee: {
+          home: 'trainee-home.html', label: 'المتدرب',
+          slides: [
+            { img: 'assets/onboarding/slide-2-dashboard.png', title: 'لوحة التحكم الخاصة بك', desc: 'اشتراكك وتمارينك وتغذيتك — كل تفاصيل رحلتك في مكان واحد' },
+            { img: 'assets/onboarding/slide-3-workouts.png', title: 'تتبع التمارين والتقدم', desc: 'سجل حصصك وتابع تطورك أسبوعاً بعد أسبوع' },
+            { img: 'assets/onboarding/slide-5-store.png', title: 'المتجر والمكملات', desc: 'اطلب احتياجاتك من متجر معضل مع توصيل لباب البيت' }
+          ]
+        },
+        coach: {
+          home: 'coach-home.html', label: 'الكوتش',
+          slides: [
+            { img: 'assets/onboarding/role-coach-manage.png', title: 'إدارة المتدربين', desc: 'أضف متدربيك ونظّم خططهم التدريبية بسهولة' },
+            { img: 'assets/onboarding/role-coach-progress.png', title: 'متابعة التقدم', desc: 'راقب نتائج متدربيك وتحليلاتهم يوماً بيوم' },
+            { img: 'assets/onboarding/role-coach-messages.png', title: 'التواصل المباشر', desc: 'محادثات فورية مع متدربيك والإشعارات في مكان واحد' }
+          ]
+        },
+        owner: {
+          home: 'owner-home.html', label: 'المالك',
+          slides: [
+            { img: 'assets/onboarding/slide-10-owner.png', title: 'إدارة الجيم', desc: 'تحكم كامل في الجيم والاشتراكات والمدربين' },
+            { img: 'assets/onboarding/role-owner-charts.png', title: 'التقارير والإحصائيات', desc: 'تحليلات مالية ورسوم بيانية تساعدك على قرارات أذكى' },
+            { img: 'assets/onboarding/role-owner-team.png', title: 'إدارة الفريق', desc: 'أضف الكوتشز وحدّد الأدوار وصلاحيات فريقك' }
+          ]
+        }
+      };
+      ROLES.super_owner = {
+        home: 'super-owner-home.html', label: 'المالك الأعلى',
+        slides: ROLES.owner.slides
+      };
+
+      var INTRO_KEY = 'm3dl_onboarding_intro_done';
+      function roleKey(r) { return 'm3dl_onboarding_role_done_' + r; }
+
+      /* ================= Storage helpers ================= */
+      function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function setLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+      function detectRole() {
+        var r = null;
+        try { r = localStorage.getItem('m3dl_user_role'); } catch (e) {}
+        if (!r) {
+          try {
+            var t = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+            if (t) {
+              var payload = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+              r = payload.role || (payload.user && payload.user.role);
+            }
+          } catch (e) {}
+        }
+        return (r && ROLES[r]) ? r : null;
+      }
+
+      function hasSession() {
+        return !!(getLS('token') || getLS('m3dl_access_token'));
+      }
+
+      /* ================= Mode selection ================= */
+      var params = new URLSearchParams(location.search);
+      var force = params.get('mode');
+      var roleParam = params.get('role');
+      var currentRole = null;
+      var slides = null;
+      var mode = null;
+
+      if (force === 'role') {
+        currentRole = (roleParam && ROLES[roleParam]) ? roleParam : detectRole();
+        if (currentRole) { mode = 'role'; slides = ROLES[currentRole].slides; }
+        else { mode = 'intro'; slides = INTRO; }   // no role known → show intro instead
+      } else if (force === 'intro') {
+        mode = 'intro'; slides = INTRO;
+      } else {
+        // Auto: first time → intro; then pending role onboarding → role slides; else nothing to show
+        if (!getLS(INTRO_KEY)) {
+          mode = 'intro'; slides = INTRO;
+        } else {
+          var r = detectRole();
+          if (r && !getLS(roleKey(r))) { mode = 'role'; currentRole = r; slides = ROLES[r].slides; }
+          else { location.replace('index.html'); return; }  // everything seen already
+        }
+      }
+
+      /* ================= Render ================= */
+      var track = document.getElementById('track');
+      var dotsBox = document.getElementById('dots');
+      var btnNext = document.getElementById('btnNext');
+      var btnStart = document.getElementById('btnStart');
+      var btnSkip = document.getElementById('btnSkip');
+      var counter = document.getElementById('counter');
+      var roleBadge = document.getElementById('roleBadge');
+
+      if (mode === 'role') {
+        roleBadge.style.display = 'inline-block';
+        roleBadge.textContent = 'تعريف حسب دورك: ' + ROLES[currentRole].label;
+      }
+
+      var index = 0;
+
+      slides.forEach(function (s, i) {
+        var sec = document.createElement('section');
+        sec.className = 'ob-slide' + (i === 0 ? ' active' : '');
+        sec.innerHTML =
+          '<figure class="ob-figure"><img alt="' + s.title.replace(/"/g, '') + '"></figure>' +
+          '<h1></h1><p></p>';
+        sec.querySelector('h1').textContent = s.title;
+        sec.querySelector('p').textContent = s.desc;
+        var img = sec.querySelector('img');
+        img.addEventListener('load', function () { img.classList.add('loaded'); });
+        img.addEventListener('error', function () { img.classList.add('loaded'); img.style.opacity = 0; });
+        img.src = s.img;
+        track.appendChild(sec);
+
+        var dot = document.createElement('button');
+        dot.className = 'ob-dot' + (i === 0 ? ' active' : '');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'الشريحة ' + (i + 1));
+        dot.addEventListener('click', function () { go(i); });
+        dotsBox.appendChild(dot);
+      });
+
+      var slideEls = track.querySelectorAll('.ob-slide');
+      var dotEls = dotsBox.querySelectorAll('.ob-dot');
+
+      function render() {
+        slideEls.forEach(function (el, i) {
+          el.classList.toggle('active', i === index);
+          el.classList.toggle('leaving-right', i < index);
+        });
+        dotEls.forEach(function (el, i) { el.classList.toggle('active', i === index); });
+        var last = index === slides.length - 1;
+        btnNext.hidden = last;
+        btnStart.hidden = !last;
+        counter.textContent = (index + 1) + ' / ' + slides.length;
+      }
+
+      function go(i) {
+        if (i < 0 || i >= slides.length || i === index) return;
+        index = i;
+        render();
+      }
+
+      /* ================= Completion ================= */
+      function finishIntro() {
+        setLS(INTRO_KEY, '1');
+        var r = detectRole();
+        if (r && !getLS(roleKey(r))) {
+          // intro done → continue straight to role-based onboarding for this role
+          currentRole = r; mode = 'role'; slides = ROLES[r].slides; index = 0;
+          rebuild();
+        } else {
+          location.replace('index.html');
+        }
+      }
+
+      function finishRole() {
+        setLS(roleKey(currentRole), '1');
+        if (hasSession()) location.replace(ROLES[currentRole].home);
+        else location.replace('index.html');
+      }
+
+      function finish() {
+        if (mode === 'intro') finishIntro();
+        else finishRole();
+      }
+
+      function rebuild() {
+        track.innerHTML = ''; dotsBox.innerHTML = '';
+        roleBadge.style.display = mode === 'role' ? 'inline-block' : 'none';
+        if (mode === 'role') roleBadge.textContent = 'تعريف حسب دورك: ' + ROLES[currentRole].label;
+        slides.forEach(function (s, i) {
+          var sec = document.createElement('section');
+          sec.className = 'ob-slide' + (i === 0 ? ' active' : '');
+          sec.innerHTML = '<figure class="ob-figure"><img alt=""></figure><h1></h1><p></p>';
+          sec.querySelector('h1').textContent = s.title;
+          sec.querySelector('p').textContent = s.desc;
+          var img = sec.querySelector('img');
+          img.addEventListener('load', function () { img.classList.add('loaded'); });
+          img.src = s.img;
+          track.appendChild(sec);
+          var dot = document.createElement('button');
+          dot.className = 'ob-dot' + (i === 0 ? ' active' : '');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'الشريحة ' + (i + 1));
+          dot.addEventListener('click', (function (n) { return function () { go(n); }; })(i));
+          dotsBox.appendChild(dot);
+        });
+        slideEls = track.querySelectorAll('.ob-slide');
+        dotEls = dotsBox.querySelectorAll('.ob-dot');
+        render();
+      }
+
+      /* ================= Events ================= */
+      btnNext.addEventListener('click', function () { go(index + 1); });
+      btnStart.addEventListener('click', finish);
+      btnSkip.addEventListener('click', finish);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') go(index + 1);        // RTL: next is to the left
+        else if (e.key === 'ArrowRight') go(index - 1);
+        else if (e.key === 'Enter' && index === slides.length - 1) finish();
+      });
+
+      // swipe support (mobile)
+      var touchX = null;
+      document.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+      document.addEventListener('touchend', function (e) {
+        if (touchX === null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 55) { if (dx > 0) go(index - 1); else go(index + 1); }
+        touchX = null;
+      }, { passive: true });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

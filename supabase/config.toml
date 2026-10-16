@@ -1,0 +1,95 @@
+# Supabase Configuration for M3DL Project
+# Generated automatically - matches the Prisma schema
+
+project_id = "m3dll"
+
+[db]
+  port = 5432
+  shadow_port = 5433
+  major_version = 17
+
+[api]
+  enabled = true
+  port = 54321
+  schemas = ["public", "storage", "graphql_public"]
+  extra_search_path = ["public", "extensions"]
+  max_rows = 1000
+
+[auth]
+  enabled = true
+  port = 54321
+  site_url = "http://localhost:3000"
+  additional_redirect_urls = ["http://localhost:3000/**", "https://*.vercel.app/**"]
+  jwt_expiry = 3600
+  enable_refresh_token_rotation = true
+  enable_secp256k1 = false
+  sessions_timebox = 24
+
+  [auth.email]
+    enable_signup = true
+    double_confirm_changes = true
+    enable_confirmations = true
+    secure_email_change = true
+    min_password_length = 8
+
+  [auth.sms]
+    enable_signup = true
+    enable_confirmations = true
+    min_password_length = 8
+
+  [auth.external]
+    providers = ["google", "github", "apple"]
+    [auth.external.github]
+      enabled = true
+    [auth.external.google]
+      enabled = true
+    [auth.external.apple]
+      enabled = true
+
+[storage]
+  enabled = true
+  port = 54321
+  file_size_limit = "50MiB"
+  upload_backend = "local"
+
+[edge_functions]
+  enabled = true
+  port = 54321
+  import_map = "./supabase/functions/import_map.json"
+
+[functions]
+  # Deno runtime configuration
+  node_version = "20"
+  verify_jwt = true
+
+[studio]
+  enabled = true
+  port = 54323
+
+[logs]
+  level = "info"
+  [logs.server]
+    enabled = true
+  [logs.database]
+    enabled = true
+    level = "warn"
+
+[realtime]
+  enabled = true
+  port = 54321
+  ip_version = "ipv4"
+
+[pgbouncer]
+  enabled = true
+  port = 6543
+  pool_mode = "transaction"
+  default_pool_size = 20
+  max_client_conn = 100
+
+[network]
+  # IPv6 support
+  ip_version = "ipv4"
+
+[experimental]
+  # Enable experimental features if needed
+  # native_typescript = false

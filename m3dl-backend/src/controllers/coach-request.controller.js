@@ -20,6 +20,50 @@ const createRequest = asyncHandler(async (req, res) => {
     throw new AppError('You already have a pending request', 400, 'DUPLICATE_REQUEST');
   }
 
+  // "طلب تعديل الخطة" — a coached trainee asks the CURRENT coach to adjust the
+  // plan. Routed to the active coach directly (no coachId from the client).
+  if (requestType === 'plan_edit') {
+    const activeRelation = await prisma.coachTrainee.findFirst({
+      where: { traineeId, status: 'active' },
+      include: { coach: { select: { id: true, userId: true } } },
+    });
+    if (!activeRelation) {
+      throw new AppError('No active coach to receive this request', 400, 'NO_COACH');
+    }
+
+    const planEditReq = await prisma.coachRequest.create({
+      data: {
+        traineeId,
+        coachId: activeRelation.coach.id,
+        requestType: 'plan_edit',
+        notes: notes || 'طلب تعديل الخطة',
+        status: 'pending',
+      },
+    });
+
+    try {
+      await prisma.systemMessage.create({
+        data: {
+          userId: activeRelation.coach.userId,
+          message: '📝 طلب تعديل خطة من متدرب',
+          type: 'plan_edit_request',
+          icon: '📝',
+        },
+      });
+    } catch (msgErr) {
+      console.error('[coach-request] plan_edit notify failed:', msgErr.message);
+    }
+
+    try {
+      const links = await prisma.gymTrainee.findMany({ where: { traineeId }, select: { gymId: true } });
+      await Promise.all(links.map((l) => cacheService.invalidateDashboardV2ForGym(l.gymId)));
+    } catch (cacheErr) {
+      console.error('[Phase 3] dashboard V2 invalidation failed:', cacheErr.message);
+    }
+
+    return success(res, planEditReq, 'Request created', 201);
+  }
+
   // Check if sending to current coach
   const activeRelation = await prisma.coachTrainee.findFirst({
     where: { traineeId, status: 'active' },
@@ -119,6 +163,33 @@ const approveRequest = asyncHandler(async (req, res) => {
   }
   if (coachReq.status !== 'pending') {
     throw new AppError('Request already processed', 400, 'ALREADY_PROCESSED');
+  }
+
+  // "طلب تعديل الخطة" — approving only acknowledges the request (the coach
+  // updates the plan through the chat/planning flow); no relation changes.
+  if (coachReq.requestType === 'plan_edit') {
+    const updated = await prisma.coachRequest.update({
+      where: { id: reqId },
+      data: { status: 'approved' },
+    });
+
+    await prisma.systemMessage.create({
+      data: {
+        userId: coachReq.trainee.userId,
+        message: '✅ المدرب قبل طلب تعديل الخطة',
+        type: 'plan_edit_approved',
+        icon: '✅',
+      },
+    });
+
+    try {
+      const links = await prisma.gymTrainee.findMany({ where: { traineeId: coachReq.traineeId }, select: { gymId: true } });
+      await Promise.all(links.map((l) => cacheService.invalidateDashboardV2ForGym(l.gymId)));
+    } catch (cacheErr) {
+      console.error('[Phase 3] dashboard V2 invalidation failed:', cacheErr.message);
+    }
+
+    return success(res, updated, 'Request approved');
   }
 
   // If this is a change request, close old active relation
@@ -249,8 +320,8 @@ const rejectRequest = asyncHandler(async (req, res) => {
   await prisma.systemMessage.create({
     data: {
       userId: coachReq.trainee.userId,
-      message: `✕ تم رفض طلب الانضمام`,
-      type: 'coach_rejected',
+      message: coachReq.requestType === 'plan_edit' ? `✕ تم رفض طلب تعديل الخطة` : `✕ تم رفض طلب الانضمام`,
+      type: coachReq.requestType === 'plan_edit' ? 'plan_edit_rejected' : 'coach_rejected',
       icon: '✕',
     }
   });

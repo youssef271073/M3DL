@@ -272,19 +272,6 @@ class AuthService {
     };
   }
 
-  /**
-   * Create a user in Supabase Auth with email pre-confirmed.
-   * Used by the /auth/register bridge so the frontend's OTP flow
-   * can complete without requiring a separate Supabase email confirmation.
-   * @param {string} email - User's email
-   * @param {string} password - User's password
-   * @param {object} [userData={}] - Additional user metadata
-   * @returns {Promise<object>} Supabase user object
-   */
-  async adminCreateUserConfirmed(email, password, userData = {}) {
-    return this.adminCreateUser(email, password, userData, true);
-  }
-
 }
 
 module.exports = new AuthService();

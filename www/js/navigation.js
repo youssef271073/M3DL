@@ -13,25 +13,27 @@
     trainee: {
       brand: 'معضل',
       brandLink: 'trainee-home.html',
+      // Primary row (navbar redesign): 7 clear essentials.
+      // Secondary tools moved OUT of the navbar entirely:
+      //   - "خطتك" (self-built plan builder) -> from التمرين page + حسابي (self-builders only)
+      //   - "خطتك الغذائية" (diet builder)   -> from التغذية page + حسابي (self-builders only)
+      //   - الاشتراكات والمدفوعات            -> hub from حسابي
+      //   - الإعلانات                        -> inside the unified bell center
       topLinks: [
         { href: 'trainee-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
-        { href: 'trainee-workout.html', label: 'التمرين', icon: 'svg/trainee.png' },
-        { href: 'trainee-workout-builder.html', label: 'المبني', icon: 'svg/plans.png' },
-        { href: 'trainee-diet.html', label: 'النظام الغذائي', icon: 'svg/money.png' },
-        { href: 'trainee-diet-builder.html', label: 'دايت بلان', icon: 'svg/plans.png' },
+        { href: 'trainee-workout.html', label: 'التمرين', icon: 'svg/dumbbell.png' },
+        { href: 'trainee-diet.html', label: 'التغذية', icon: 'svg/diet.png' },
         { href: 'trainee-progress.html', label: 'التطور', icon: 'svg/bar-chart.png' },
         { href: 'trainee-chat.html', label: 'الشات', icon: 'svg/chat.png' },
-        { href: 'trainee-payment-history.html', label: 'المدفوعات', icon: 'svg/money.png' },
-        { href: 'trainee-subscription.html', label: 'الاشتراكات', icon: 'svg/money.png' },
-        { href: 'announcement-inbox.html', label: 'الإعلانات', icon: 'svg/notes.png' },
+        { href: 'trainee-store.html', label: 'متجري', icon: 'svg/package.png' },
         { href: 'trainee-myacc.html', label: 'حسابي', icon: 'svg/my-account.png' }
       ],
       bottomLinks: [
         { href: 'trainee-home.html', label: 'الرئيسية', icon: 'svg/home page button.png' },
-        { href: 'trainee-workout.html', label: 'التمرين', icon: 'svg/trainee.png' },
+        { href: 'trainee-workout.html', label: 'التمرين', icon: 'svg/dumbbell.png' },
         { href: 'trainee-progress.html', label: 'التطور', icon: 'svg/bar-chart.png' },
         { href: 'trainee-chat.html', label: 'الشات', icon: 'svg/chat.png' },
-        { href: 'trainee-payment-history.html', label: 'المدفوعات', icon: 'svg/money.png' },
+        { href: 'trainee-store.html', label: 'متجري', icon: 'svg/package.png' },
         { href: 'trainee-myacc.html', label: 'حسابي', icon: 'svg/my-account.png' }
       ]
     },
@@ -87,6 +89,7 @@
         { href: 'super-owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
         { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
         { href: 'announcements-management.html', label: 'الإعلانات', icon: 'svg/notes.png' },
+        { href: 'super-owner-store.html', label: 'المتجر', icon: 'svg/package.png' },
         { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }
       ],
       bottomLinks: [
@@ -95,6 +98,7 @@
         { href: 'super-owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
         { href: 'super-owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
         { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
+        { href: 'super-owner-store.html', label: 'المتجر', icon: 'svg/package.png' },
         { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }
       ]
     }
@@ -150,6 +154,28 @@
       </a>`;
     }).join('');
 
+    // "المزيد" dropdown — secondary links (only for roles that define moreMenu)
+    let moreHtml = '';
+    if (config.moreMenu && config.moreMenu.length) {
+      const moreActive = config.moreMenu.some(l => currentPage === l.href);
+      const moreItemsHtml = config.moreMenu.map(link => {
+        const isActive = currentPage === link.href;
+        return `<a href="${link.href}" class="more-item${isActive ? ' active' : ''}">
+          <img src="${link.icon}" alt="" loading="lazy" onerror="this.style.display='none'">
+          <span>${link.label}</span>
+        </a>`;
+      }).join('');
+      moreHtml = `
+        <div class="nav-more">
+          <button type="button" class="nav-more-btn${moreActive ? ' active-link' : ''}" onclick="toggleMoreNav(this)" title="صفحات إضافية" aria-haspopup="true">
+            <span>المزيد</span>
+            <span class="nav-more-caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div class="nav-more-dropdown" id="navMoreDropdown">${moreItemsHtml}</div>
+        </div>
+      `;
+    }
+
     const topNavHtml = `
       <nav class="top-navbar">
         <a href="${config.brandLink}" class="navbar-brand">
@@ -157,7 +183,7 @@
           <span class="brand-text">${config.brand}</span>
         </a>
         <div class="nav-links">
-          ${topLinksHtml}
+          ${topLinksHtml}${moreHtml}
         </div>
         <div class="navbar-actions">
           <a href="notifications.html" class="notif-bell-btn" title="مركز الإشعارات" style="text-decoration:none;display:flex;align-items:center;justify-content:center;position:relative;line-height:1;">
@@ -196,9 +222,17 @@
       </a>`;
     }).join('');
 
+    // "المزيد" button on mobile bottom nav (same dropdown, positioned bottom)
+    const bottomMoreHtml = (config.moreMenu && config.moreMenu.length)
+      ? `<button type="button" class="bottom-nav-item nav-more-btn-bottom" onclick="toggleMoreNav(this, true)" title="صفحات إضافية">
+          <span class="bottom-more-glyph" aria-hidden="true">&#8943;</span>
+          <span>المزيد</span>
+        </button>`
+      : '';
+
     const bottomNavHtml = `
       <nav class="bottom-nav">
-        ${bottomLinksHtml}
+        ${bottomLinksHtml}${bottomMoreHtml}
       </nav>
     `;
 
@@ -260,7 +294,7 @@
       const M3DLAPI = window.M3DLAPI;
       if (!M3DLAPI || !M3DLAPI.getToken || !M3DLAPI.getToken()) return;
 
-      const data = await M3DLAPI.fetch('/payments/subscription');
+      const data = await M3DLAPI.fetch('/trainee/subscription');
       if (data && data.status) {
         if (!data.status.hasActiveSubscription) {
           window.location.href = 'payment-vodafone.html';
@@ -292,6 +326,43 @@
     var overlay = document.getElementById('notifOverlay');
     if (dropdown) dropdown.style.display = 'none';
     if (overlay) overlay.classList.remove('show');
+  };
+
+  // ============================================
+  // "المزيد" DROPDOWN (secondary nav links)
+  // ============================================
+  function closeMoreNav() {
+    var dd = document.getElementById('navMoreDropdown');
+    if (dd) dd.classList.remove('show');
+  }
+  window.closeMoreNav = closeMoreNav;
+
+  function outsideMoreHandler(e) {
+    document.removeEventListener('click', outsideMoreHandler);
+    var dd = document.getElementById('navMoreDropdown');
+    if (!dd) return;
+    var insideDropdown = dd.contains(e.target);
+    var onTrigger = e.target.closest && e.target.closest('.nav-more-btn, .nav-more-btn-bottom');
+    if (insideDropdown || onTrigger) {
+      // keep listening for the next outside click
+      document.addEventListener('click', outsideMoreHandler);
+    } else {
+      closeMoreNav();
+    }
+  }
+
+  window.toggleMoreNav = function(btn, fromBottom) {
+    var dd = document.getElementById('navMoreDropdown');
+    if (!dd) return;
+    var wasOpen = dd.classList.contains('show');
+    document.removeEventListener('click', outsideMoreHandler);
+    closeMoreNav();
+    if (!wasOpen) {
+      dd.classList.toggle('from-bottom', !!fromBottom);
+      dd.classList.add('show');
+      // close when clicking anywhere outside
+      document.addEventListener('click', outsideMoreHandler);
+    }
   };
 
   async function loadNotifDropdown() {

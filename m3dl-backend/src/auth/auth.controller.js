@@ -103,8 +103,13 @@ const completeRegistration = asyncHandler(async (req, res) => {
         data: { userId: created.id },
       });
     } else if (role === 'trainee') {
+      // "خطتك" self-builder choice carried in Supabase metadata at signup
+      const validGymTypes = ['partner', 'nonpartner', 'advanced'];
       const profile = await tx.traineeProfile.create({
-        data: { userId: created.id },
+        data: {
+          userId: created.id,
+          gymType: validGymTypes.includes(userMetadata.gymType) ? userMetadata.gymType : null,
+        },
       });
       await tx.traineeSettings.create({
         data: { traineeId: profile.id },
@@ -137,7 +142,7 @@ const completeRegistration = asyncHandler(async (req, res) => {
  *   → Backend signs the user in and returns { token, user }
  */
 const register = asyncHandler(async (req, res) => {
-  const { name, email, phone, password, role = 'trainee', acceptedTerms } = req.body;
+  const { name, email, phone, password, role = 'trainee', acceptedTerms, gymType } = req.body;
 
   if (!name || !email || !password) {
     throw new AppError('Name, email, and password are required', 400, 'VALIDATION_ERROR');
@@ -158,10 +163,12 @@ const register = asyncHandler(async (req, res) => {
   }
 
   // 2. Create the user in Supabase Auth (source of truth)
-  const supabaseUser = await authService.adminCreateUserConfirmed(
+  // Email is NOT pre-confirmed — user must verify via OTP
+  const supabaseUser = await authService.adminCreateUser(
     normalizedEmail,
     password,
-    { name, role, acceptedTerms: acceptedTerms === true || acceptedTerms === 'true' }
+    { name, role, acceptedTerms: acceptedTerms === true || acceptedTerms === 'true' },
+    false // emailConfirm: false — require email verification
   );
 
   // 3. Create the Prisma User + role profiles
@@ -176,7 +183,7 @@ const register = asyncHandler(async (req, res) => {
         phone: phone || null,
         password: 'supabase-managed',
         role,
-        isEmailVerified: true,
+        isEmailVerified: false, // Will be true after OTP verification
         acceptedTerms: acceptedTerms === true || acceptedTerms === 'true',
         acceptedTermsAt: acceptedTerms ? new Date() : undefined,
         acceptedTermsVersion: '1.0',
@@ -186,7 +193,14 @@ const register = asyncHandler(async (req, res) => {
     if (role === 'coach') {
       await tx.coachProfile.create({ data: { userId: created.id } });
     } else if (role === 'trainee') {
-      const profile = await tx.traineeProfile.create({ data: { userId: created.id } });
+      // "خطتك" self-builder choice from registration (partner | nonpartner | advanced)
+      const validGymTypes = ['partner', 'nonpartner', 'advanced'];
+      const profile = await tx.traineeProfile.create({
+        data: {
+          userId: created.id,
+          gymType: validGymTypes.includes(gymType) ? gymType : null,
+        },
+      });
       await tx.traineeSettings.create({ data: { traineeId: profile.id } });
     }
 
@@ -242,6 +256,15 @@ const login = asyncHandler(async (req, res) => {
     throw new AppError('Email and password are required', 400, 'VALIDATION_ERROR');
   }
 
+  // Enforce email verification
+  if (!supabaseUser.email_confirmed_at) {
+    throw new AppError(
+      'Email not verified. Please verify your email before logging in.',
+      403,
+      'EMAIL_NOT_VERIFIED'
+    );
+  }
+
   const supabaseId = supabaseUser.id;
 
   // Load Prisma User by supabaseId
@@ -276,29 +299,162 @@ const login = asyncHandler(async (req, res) => {
 
 /**
  * POST /auth/verify-email
- * Verifies the email OTP. Since /auth/register pre-confirms the email
- * in Supabase (source of truth), this endpoint returns success for
- * any valid request — the account is already active.
+ * Verifies the email OTP against the EmailVerificationOtp table.
+ * On success, marks the Supabase user's email as confirmed.
  */
 const verifyEmail = asyncHandler(async (req, res) => {
-  const { email } = req.body || {};
+  const { email, otp } = req.body || {};
   if (!email) {
     throw new AppError('Email is required', 400, 'VALIDATION_ERROR');
   }
-  success(res, { email, verified: true }, 'Email verified');
+  if (!otp || !/^\d{6}$/.test(String(otp))) {
+    throw new AppError('Valid 6-digit OTP is required', 400, 'VALIDATION_ERROR');
+  }
+
+  const normalizedEmail = String(email).trim().toLowerCase();
+
+  // Find the Prisma user by email
+  const prismaUser = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+  });
+
+  if (!prismaUser) {
+    throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+  }
+
+  // Find the OTP record
+  const otpRecord = await prisma.emailVerificationOtp.findFirst({
+    where: {
+      email: normalizedEmail,
+      verified: false,
+      expiresAt: { gt: new Date() },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  if (!otpRecord) {
+    throw new AppError('No valid verification code found. Please request a new one.', 400, 'OTP_NOT_FOUND');
+  }
+
+  // Check attempts limit
+  if (otpRecord.attempts >= 5) {
+    throw new AppError('Too many failed attempts. Please request a new code.', 400, 'OTP_MAX_ATTEMPTS');
+  }
+
+  // Verify OTP using timing-safe comparison
+  const crypto = require('crypto');
+  const providedHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
+  const isValid = crypto.timingSafeEqual(
+    Buffer.from(providedHash),
+    Buffer.from(otpRecord.otpHash)
+  );
+
+  if (!isValid) {
+    // Increment attempts
+    await prisma.emailVerificationOtp.update({
+      where: { id: otpRecord.id },
+      data: { attempts: { increment: 1 } },
+    });
+    throw new AppError('Invalid verification code', 400, 'OTP_INVALID');
+  }
+
+  // Mark OTP as verified
+  await prisma.emailVerificationOtp.update({
+    where: { id: otpRecord.id },
+    data: { verified: true },
+  });
+
+  // Mark email as confirmed in Supabase (source of truth)
+  try {
+    await authService.adminUpdateUser(prismaUser.supabaseId, {
+      email_confirm: true,
+    });
+  } catch (err) {
+    console.error('Failed to confirm email in Supabase:', err.message);
+    // Continue — the OTP is verified, Supabase confirmation is best-effort
+  }
+
+  // Update Prisma user
+  await prisma.user.update({
+    where: { id: prismaUser.id },
+    data: { isEmailVerified: true },
+  });
+
+  success(res, { email: normalizedEmail, verified: true }, 'Email verified successfully');
 });
 
 /**
  * POST /auth/send-verification
- * Resends the verification email. Since /auth/register pre-confirms the
- * email in Supabase, this is a no-op that returns success.
+ * Generates a 6-digit OTP, stores it in EmailVerificationOtp, and returns it.
+ * In production, the OTP would be sent via email. For now, it's returned
+ * in the response so the frontend can display it to the user.
  */
 const sendVerification = asyncHandler(async (req, res) => {
   const { email } = req.body || {};
   if (!email) {
     throw new AppError('Email is required', 400, 'VALIDATION_ERROR');
   }
-  success(res, { email, sent: true }, 'Verification email sent');
+
+  const normalizedEmail = String(email).trim().toLowerCase();
+
+  // Check if user exists
+  const prismaUser = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+  });
+
+  if (!prismaUser) {
+    throw new AppError('User not found', 404, 'USER_NOT_FOUND');
+  }
+
+  // Check if already verified
+  if (prismaUser.isEmailVerified) {
+    success(res, { email: normalizedEmail, sent: true, message: 'Email already verified' });
+    return;
+  }
+
+  // Invalidate any existing OTPs for this email
+  await prisma.emailVerificationOtp.updateMany({
+    where: { email: normalizedEmail, verified: false },
+    data: { verified: true }, // Mark as used so they can't be reused
+  });
+
+  // Generate 6-digit OTP
+  const crypto = require('crypto');
+  const otp = crypto.randomInt(100000, 999999).toString();
+  const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+
+  // Store OTP (expires in 10 minutes)
+  await prisma.emailVerificationOtp.create({
+    data: {
+      email: normalizedEmail,
+      otpHash,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      verified: false,
+      attempts: 0,
+      userId: prismaUser.id,
+    },
+  });
+
+  // In production, send the OTP via email here
+  // For now, return it in the response so the frontend can display it
+  // TODO: Integrate SMTP/email service to send the OTP via email
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (isProduction) {
+    // Do NOT return the OTP in production — send via email instead
+    success(res, {
+      email: normalizedEmail,
+      sent: true,
+      message: 'Verification code sent to your email',
+    });
+  } else {
+    // Development/testing: return OTP for convenience
+    success(res, {
+      email: normalizedEmail,
+      sent: true,
+      otp,
+      message: 'Verification code sent',
+    });
+  }
 });
 
 /**

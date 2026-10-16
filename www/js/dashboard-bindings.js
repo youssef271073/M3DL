@@ -309,6 +309,26 @@
       API().setText('exerciseCountText', String(exercises.length));
       API().setText('workoutStateText', 'جاهز');
 
+      // Plan source awareness — "خطتك" (self-built) vs coach plan
+      const planSource = planData.source || 'coach';
+      const coachName = planData.coachName || null;
+      API().setText('workoutSubtitle', planSource === 'self'
+        ? (plan.description || 'خطتك — بنيتها بنفسك')
+        : (coachName ? `خطة الكوتش ${coachName}` : (plan.description || 'خطة التمرين الحالية')));
+      const sourceActions = document.getElementById('planSourceActions');
+      if (sourceActions) {
+        if (planSource === 'self') {
+          sourceActions.innerHTML =
+            '<span class="workout-header-badge" style="background:rgba(34,197,94,.15);color:#16a34a;">خطتك — منشئ ذاتي</span>' +
+            '<a href="trainee-workout-builder.html" style="display:inline-block;padding:8px 16px;border-radius:10px;background:var(--primary);color:#fff;font-size:13px;font-weight:700;text-decoration:none;">✏️ عدّل خطتك</a>';
+        } else {
+          sourceActions.innerHTML =
+            '<span class="workout-header-badge">خطة الكوتش' + (coachName ? ' ' + coachName : '') + '</span>' +
+            '<button type="button" id="requestPlanEditBtn" onclick="requestPlanEdit()" style="padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;">📨 طلب تعديل الخطة</button>';
+        }
+        sourceActions.style.display = 'flex';
+      }
+
       // Load previous logs to check if logged already today
       let loggedToday = [];
       try {
@@ -474,18 +494,47 @@
       document.getElementById('workoutEmptyState').style.display = 'block';
       document.getElementById('workoutMainContent').style.display = 'none';
       API().setText('workoutEmptyMessage', 'لا توجد خطة تدريبية نشطة. تواصل مع الكوتش.');
+      // Self-builders (gymType=advanced) get a direct path to their builder
+      const emptyActions = document.getElementById('workoutEmptyActions');
+      if (emptyActions) {
+        emptyActions.innerHTML = '';
+        try {
+          const me = await loadAuthMe();
+          if (me.traineeProfile?.gymType === 'advanced') {
+            API().setText('workoutEmptyMessage', 'لسه مبنيتش خطتك — ابدأ بناء "خطتك" دلوقتي.');
+            emptyActions.innerHTML = '<a href="trainee-workout-builder.html" style="display:inline-block;padding:10px 20px;border-radius:10px;background:var(--primary);color:#fff;font-size:14px;font-weight:700;text-decoration:none;">💪 ابنِ خطتك الآن</a>';
+          }
+        } catch (e) { /* profile unavailable — keep coach message */ }
+      }
     }
   }
+
+  // "طلب تعديل" — coached trainees ask their active coach to adjust the plan
+  window.requestPlanEdit = async function () {
+    const btn = document.getElementById('requestPlanEditBtn');
+    let notes;
+    try {
+      notes = prompt('تحب تقول إيه للكوتش عن التعديل المطلوب؟ (اختياري)');
+    } catch (e) { return; }
+    if (notes === null) return;
+    notes = notes.trim() || 'طلب تعديل على خطة التمرين';
+    try {
+      await API().fetch('/coach-requests', { method: 'POST', body: JSON.stringify({ requestType: 'plan_edit', notes }) });
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '✓ تم إرسال الطلب';
+        btn.style.opacity = '0.7';
+        btn.style.cursor = 'default';
+      }
+      if (typeof showToast !== 'undefined') showToast('تم إرسال طلب التعديل للكوتش', 'success');
+    } catch (err) {
+      if (typeof showToast !== 'undefined') showToast(err.message || 'فشل إرسال الطلب', 'error');
+    }
+  };
 
   async function _initTraineeDiet() {
     if (!API().requireAuth('trainee')) return;
     try {
-      const me = await loadAuthMe();
-      const gymLink = me.traineeProfile?.gymLinks?.[0];
-      API().setText('dietGymText', gymLink?.gym?.name || 'بدون جيم');
-      const coachLink = me.traineeProfile?.coachRelations?.[0];
-      API().setText('dietCoachText', coachLink?.coach?.user?.name || 'بدون كوتش');
-
       const data = await safeFetch('/trainee/diet');
       const plan = data.plan;
       const days = plan?.days || [];
@@ -499,8 +548,29 @@
       API().setText('dietDayTitleText', day?.title || 'اليوم الأول');
       API().setText('dietDayTypeText', day?.type === 'regular' ? 'يوم عادي' : (day?.type || 'عادي'));
       API().setText('dietCoachNoteText', plan?.coachNote || 'التزم بالوجبات والمياه اليوم.');
-      API().setText('dietMealsCountText', `${meals.length}`);
       API().setText('dietCurrentDayIndexText', `يوم ${day?.dayNumber || 1}`);
+
+      // Self-built diet ("خطتك الغذائية") awareness + cheat meals schedule
+      if (plan?.source === 'self') {
+        API().setText('dietCoachNoteTitle', 'ملاحظتك');
+        const noteBadge = document.getElementById('dietCoachNoteBadge');
+        if (noteBadge) noteBadge.textContent = 'Self';
+      }
+      const cheatBox = document.getElementById('cheatMealsBox');
+      if (cheatBox) {
+        const cheats = plan?.cheatMeals || [];
+        const cheatList = document.getElementById('cheatMealsList');
+        if (cheats.length && cheatList) {
+          const dayNames = ['', 'السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+          cheatList.innerHTML = cheats.map((c) =>
+            '<span style="padding:6px 12px;border-radius:999px;background:rgba(217,119,6,.12);color:#d97706;font-size:12px;font-weight:700;border:1px solid rgba(217,119,6,.3);">' +
+            (dayNames[c.day] || 'يوم ' + c.day) + (c.time ? ' · ' + c.time : '') + (c.note ? ' — ' + c.note : '') + '</span>'
+          ).join('');
+          cheatBox.style.display = 'block';
+        } else {
+          cheatBox.style.display = 'none';
+        }
+      }
 
       const done = meals.filter((m) => m.isDone).length;
       API().setText('dietMealsDoneStat', `${done} / ${meals.length}`);
@@ -510,6 +580,17 @@
       const carbsGoal = targets.carbsGoal || targets.carbs || 0;
       const fatsGoal = targets.fatsGoal || targets.fats || 0;
       const waterGoal = targets.waterGoalL || 3.0;
+
+      // معلومات اليوم — دايت فقط (بدون جيم/كوتش)
+      const kcalGoal = (proteinGoal && carbsGoal && fatsGoal) ? Math.round((Number(proteinGoal) + Number(carbsGoal)) * 4 + Number(fatsGoal) * 9) : 0;
+      const dayKcal = meals.reduce((s, m) => s + (m.calories || 0), 0);
+      const doneKcal = meals.reduce((s, m) => s + (m.isDone ? (m.calories || ((m.protein || 0) * 4) + ((m.carbs || 0) * 4) + ((m.fats || 0) * 9)) : 0), 0);
+      const mealIds = new Set(meals.map((m) => m.id));
+      const skippedToday = (data.skippedMeals || []).filter((s) => mealIds.has(s.mealId)).length;
+      API().setText('dietKcalGoalInfo', kcalGoal ? `${kcalGoal} kcal` : '--');
+      API().setText('dietKcalLeftInfo', kcalGoal ? `${Math.max(0, kcalGoal - Math.round(doneKcal))} kcal` : '--');
+      API().setText('dietMealsDoneInfo', `${done} / ${meals.length}`);
+      API().setText('dietSkippedInfo', `${skippedToday}`);
 
       // Calculate total proteins/carbs/fats completed
       let currentProtein = 0;
@@ -544,17 +625,49 @@
 
       const list = document.getElementById('mealsList');
       if (list) {
-        list.innerHTML = meals.map((m) => `
-          <div style="padding:16px;background:var(--panel);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <strong>${m.title || 'وجبة'}</strong>
-              <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">${(m.items || []).join(' · ')}</p>
-              <span style="font-size:11px;color:var(--text-secondary);">بروتين: ${m.protein || 0}g | كارب: ${m.carbs || 0}g | دهون: ${m.fats || 0}g</span>
+        // Grams-aware food details (self-built diets carry builderMeta foods)
+        const metaMeals = (plan?.builderMeta && Array.isArray(plan.builderMeta.meals)) ? plan.builderMeta.meals : [];
+        const foodDetails = {};
+        metaMeals.forEach((mm) => {
+          const key = (mm.name || '').trim();
+          if (key && Array.isArray(mm.foods)) foodDetails[key] = mm.foods;
+        });
+        const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        const overBanner = document.getElementById('dietOverLimitBanner');
+        if (overBanner) {
+          if (kcalGoal > 0 && dayKcal > kcalGoal) {
+            const txt = document.getElementById('dietOverLimitText');
+            if (txt) txt.textContent = `مجموع سعرات اليوم ${dayKcal} kcal زايد عن هدفك ${kcalGoal} kcal — راجع الكميات في منشئ خطتك الغذائية.`;
+            overBanner.style.display = 'flex';
+          } else overBanner.style.display = 'none';
+        }
+
+        list.innerHTML = meals.map((m) => {
+          const details = foodDetails[(m.title || '').trim()] || [];
+          const detailHtml = details.length
+            ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' + details.map((f) => {
+                const pending = f.status === 'pending_approval' ? ' <span style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:10px;font-size:9px;padding:1px 6px;font-weight:700;">بانتظار الاعتماد</span>' : '';
+                const rejected = f.status === 'rejected' ? ' <span style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:10px;font-size:9px;padding:1px 6px;font-weight:700;">مرفوض</span>' : '';
+                return '<span style="padding:5px 10px;border-radius:8px;background:var(--panel-soft);border:1px solid var(--border);font-size:11px;">' +
+                  '<strong>' + esc(f.name) + '</strong> · ' + (f.grams || 0) + ' جم — ' + (f.calories || 0) + ' kcal · P' + (f.protein || 0) + ' · C' + (f.carbs || 0) + ' · F' + (f.fat || 0) + pending + rejected + '</span>';
+              }).join('') + '</div>'
+            : '';
+          return `
+          <div style="padding:16px;background:var(--panel);border:1px solid var(--border);border-radius:12px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="flex:1;">
+                <strong>${m.title || 'وجبة'}</strong>
+                <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">${(m.items || []).join(' · ')}</p>
+                <span style="font-size:11px;color:var(--text-secondary);">${m.calories || 0} kcal · بروتين: ${m.protein || 0}g | كارب: ${m.carbs || 0}g | دهون: ${m.fats || 0}g</span>
+              </div>
+              ${m.isDone
+                ? `<div style="display:flex; align-items:center; gap:8px;"><span style="color:var(--success);font-weight:bold;">✅ مكتملة</span> <button class="main-btn btn-small btn-soft" type="button" data-undo-meal-id="${m.id}" style="padding:4px 8px; font-size:11px;">تراجع</button></div>`
+                : `<button class="main-btn btn-small" type="button" data-meal-id="${m.id}">تحديد كمكتملة</button>`}
             </div>
-            ${m.isDone
-              ? `<div style="display:flex; align-items:center; gap:8px;"><span style="color:var(--success);font-weight:bold;">✅ مكتملة</span> <button class="main-btn btn-small btn-soft" type="button" data-undo-meal-id="${m.id}" style="padding:4px 8px; font-size:11px;">تراجع</button></div>`
-              : `<button class="main-btn btn-small" type="button" data-meal-id="${m.id}">تحديد كمكتملة</button>`}
-          </div>`).join('');
+            ${detailHtml}
+          </div>`;
+        }).join('');
         
         list.querySelectorAll('[data-meal-id]').forEach((btn) => {
           btn.addEventListener('click', async () => {
@@ -645,6 +758,10 @@
       document.getElementById('heightInput').value = profile.heightCm ?? '';
       document.getElementById('weightInput').value = profile.weightKg ?? '';
       if (profile.goal) document.getElementById('goalInput').value = profile.goal;
+
+      // "خطتي" entries — only for self-builders (registration: Build Your Own Plan)
+      const selfPlanSection = document.getElementById('selfPlanSection');
+      if (selfPlanSection && profile.gymType === 'advanced') selfPlanSection.style.display = 'block';
 
       API().setText('statusPlan', 'من الخادم');
       API().setText('statusAccount', 'نشط');
@@ -1253,25 +1370,25 @@
   }
 
   const INIT = {
-    'trainee-home': initTraineeHome,
-    'trainee-workout': initTraineeWorkout,
-    'trainee-diet': initTraineeDiet,
-    'trainee-progress': initTraineeProgress,
-    'trainee-myacc': initTraineeMyacc,
-    'trainee-subscription': initTraineeSubscription,
-    'coach-home': initCoachHome,
-    'coach-trainees': initCoachTrainees,
-    'coach-plans': initCoachPlans,
-    'coach-progress': initCoachProgress,
-    'coach-exercises': initCoachExercises,
-    'coach-manage-trainee': initCoachManageTrainee,
-    'coach-manage-plan': initCoachManagePlan,
-    'owner-home': initOwnerHome,
-    'owner-coaches': initOwnerCoaches,
-    'owner-trainees': initOwnerTrainees,
-    'owner-financial': initOwnerFinancial,
-    'owner-charts': initOwnerCharts,
-    'owner-settings': initOwnerSettings,
+    'trainee-home': _initTraineeHome,
+    'trainee-workout': _initTraineeWorkout,
+    'trainee-diet': _initTraineeDiet,
+    'trainee-progress': _initTraineeProgress,
+    'trainee-myacc': _initTraineeMyacc,
+    'trainee-subscription': _initTraineeSubscription,
+    'coach-home': _initCoachHome,
+    'coach-trainees': _initCoachTrainees,
+    'coach-plans': _initCoachPlans,
+    'coach-progress': _initCoachProgress,
+    'coach-exercises': _initCoachExercises,
+    'coach-manage-trainee': _initCoachManageTrainee,
+    'coach-manage-plan': _initCoachManagePlan,
+    'owner-home': _initOwnerHome,
+    'owner-coaches': _initOwnerCoaches,
+    'owner-trainees': _initOwnerTrainees,
+    'owner-financial': _initOwnerFinancial,
+    'owner-charts': _initOwnerCharts,
+    'owner-settings': _initOwnerSettings,
   };
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -50,6 +50,14 @@ const ALLOWED_RELATIVE_PATHS = new Set([
   '/super-owner-freezes.html',
   '/announcement-inbox.html',
   '/coach-trainees.html',
+  // Sprint 19 — M3DL Store pages (trainee Store + Super Owner Store management)
+  '/trainee-store.html',
+  '/trainee-store-product.html',
+  '/trainee-store-checkout.html',
+  '/trainee-store-orders.html',
+  '/trainee-store-success.html',
+  '/super-owner-store.html',
+  '/trainee-chat.html',
 ]);
 const QUERY_OR_FRAGMENT_RE = /[?#]/;
 const PATH_TRAVERSAL_RE = /\.\./;

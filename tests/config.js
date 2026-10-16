@@ -224,10 +224,10 @@ const config = {
       name: 'Ali Salah',
     },
     superOwner: {
-      email: process.env.TEST_SUPER_OWNER_EMAIL || 'super@m3dl.com',
+      email: process.env.TEST_SUPER_OWNER_EMAIL || 'super.test@m3dl.com',
       password: process.env.TEST_SUPER_OWNER_PASSWORD || '123456',
       role: 'super_owner',
-      name: 'Super Owner',
+      name: 'Super Test',
     },
     invalid: {
       email: 'nonexistent@example.com',

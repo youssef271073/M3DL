@@ -88,6 +88,12 @@
     // SMART LOGIN — Auto-redirect if valid session
     // ============================================
     (function () {
+      // FIRST-TIME ONBOARDING — Intro shows only once (localStorage flag)
+      if (!localStorage.getItem('m3dl_onboarding_intro_done')) {
+        window.location.replace('onboarding.html');
+        return;
+      }
+
       const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
       const role = localStorage.getItem('m3dl_user_role');
 
@@ -100,6 +106,11 @@
         };
         const target = dashboards[role];
         if (target) {
+          // ROLE ONBOARDING — shown once per role (localStorage flag)
+          if (!localStorage.getItem('m3dl_onboarding_role_done_' + role)) {
+            window.location.replace('onboarding.html?mode=role&role=' + role);
+            return;
+          }
           window.location.replace(target);
           return;
         }

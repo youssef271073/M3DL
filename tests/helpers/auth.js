@@ -16,7 +16,7 @@ async function loginAs(request, role) {
     throw new Error(`Unknown role: ${role}. Valid roles: owner, coach, trainee, superOwner, invalid`);
   }
 
-  const response = await request.post(config.endpoints.login, {
+  const response = await request.post(`${config.baseURL}${config.endpoints.login}`, {
     data: {
       email: account.email,
       password: account.password,

@@ -18,6 +18,7 @@ const {
 const exerciseController = require('../controllers/exercise.controller');
 const coachController = require('../controllers/coach.controller');
 const planController = require('../controllers/plan.controller');
+const selfPlanController = require('../controllers/selfplan.controller');
 const workoutController = require('../controllers/workout.controller');
 const dietController = require('../controllers/diet.controller');
 const paymentController = require('../controllers/payment.controller');
@@ -195,6 +196,19 @@ router.get('/coach/trainees/:traineeId/plans', authMiddleware, requireApprovedOw
 router.get('/coach/trainees/:traineeId/stats', authMiddleware, requireApprovedOwner, allowRoles('coach', 'owner', 'super_owner'), coachController.getTraineeStats);
 router.get('/coach/trainees/:traineeId/activity', authMiddleware, requireApprovedOwner, allowRoles('coach', 'owner', 'super_owner'), coachController.getTraineeActivity);
 
+// ================= TRAINEE SELF-BUILT PLANS ("خطتك" / "خطتك الغذائية") ==========
+// Must be registered BEFORE the generic /plans/:id routes below.
+router.get('/plans/mine', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.getMyPlans);
+router.get('/plans/mine/:id', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.getMyPlan);
+router.post('/plans/mine', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.saveMyPlan);
+router.post('/plans/mine/:id/publish', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.publishMyPlan);
+router.delete('/plans/mine/:id', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.deleteMyPlan);
+router.get('/diet-plans/mine', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.getMyDietPlans);
+router.get('/diet-plans/mine/:id', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.getMyDietPlan);
+router.post('/diet-plans/mine', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.saveMyDietPlan);
+router.post('/diet-plans/mine/:id/activate', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.activateMyDietPlan);
+router.delete('/diet-plans/mine/:id', authMiddleware, allowRoles('trainee'), requireActiveSubscription, selfPlanController.deleteMyDietPlan);
+
 // ================= PLANS =================
 router.post('/plans', authMiddleware, requireApprovedOwner, allowRoles('coach', 'owner', 'super_owner'), planValidation, planController.createPlan);
 router.get('/plans', authMiddleware, planController.getPlans);
@@ -237,6 +251,20 @@ router.post('/diet/meals/:mealId/undo', authMiddleware, allowRoles('trainee'), r
 router.post('/diet/meals/:mealId/skip', authMiddleware, allowRoles('trainee'), requireActiveSubscription, dietController.skipMeal);
 router.get('/diet/skipped/:traineeId', authMiddleware, allowRoles('coach', 'owner', 'super_owner'), dietController.getSkippedMeals);
 router.post('/water-logs', authMiddleware, allowRoles('trainee'), requireActiveSubscription, dietController.logWater);
+
+// ================= FOOD CATALOG (self-built diets) =================
+const foodController = require('../controllers/food.controller');
+router.get('/foods/search', authMiddleware, foodController.searchFoods);
+router.get('/foods/favorites', authMiddleware, foodController.getFavorites);
+router.put('/foods/favorites', authMiddleware, foodController.toggleFavorite);
+router.get('/foods/recent', authMiddleware, foodController.getRecent);
+router.post('/foods/use', authMiddleware, foodController.useFood);
+router.post('/foods/batch', authMiddleware, foodController.getBatch);
+router.post('/foods/custom', authMiddleware, allowRoles('trainee'), foodController.submitCustomMeal);
+router.get('/custom-meals/mine', authMiddleware, foodController.getMyCustomMeals);
+router.get('/custom-meals', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), foodController.listCustomMeals);
+router.post('/custom-meals/:id/approve', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), foodController.approveCustomMeal);
+router.post('/custom-meals/:id/reject', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), foodController.rejectCustomMeal);
 
 // ================= DIET - COACH MANAGEMENT =================
 router.post('/diet-plans', authMiddleware, requireApprovedOwner, allowRoles('coach', 'owner', 'super_owner'), dietController.createDietPlan);
@@ -870,5 +898,10 @@ router.get('/super-owner/gym-revenue', authMiddleware, allowRoles('super_owner')
 router.get('/super-owner/trainee-payments', authMiddleware, allowRoles('super_owner'), sprint17.getSuperOwnerTraineePayments);
 router.get('/super-owner/coach-payments', authMiddleware, allowRoles('super_owner'), sprint17.getSuperOwnerCoachPayments);
 router.get('/super-owner/platform-financial', authMiddleware, allowRoles('super_owner'), sprint17.getSuperOwnerPlatformFinancial);
+
+// ================= M3DL STORE MODULE (Sprint 19) =================
+// Trainee Store + Super Owner Store Management. All rules enforced server-side.
+const storeRouter = require('./store');
+router.use('/store', storeRouter);
 
 module.exports = router;

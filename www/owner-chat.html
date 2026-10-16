@@ -79,6 +79,25 @@
     </div>
   </div>
 
+  <!-- Approve Custom Meal Modal (اعتماد وجبة المتدرب) -->
+  <div class="modal-overlay oc-modal-overlay" id="ocApproveMealModal" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card oc-modal-card" style="max-width:620px;">
+      <div class="oc-modal-header">
+        <h3>🍽️ اعتماد وجبة: <span id="ocApproveMealName">--</span></h3>
+        <button class="of-modal-close" onclick="document.getElementById('ocApproveMealModal').style.display='none'">&times;</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">اكتب المكروز لكل مكوّن بالجرامات المكتوبة — الوجبة هتتحوّل لـ 100 جم وتظهر لكل المستخدمين بعد الاعتماد.</p>
+      <div style="display:grid;grid-template-columns:1fr 62px 62px 62px 62px 62px;gap:6px;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;padding:0 2px;">
+        <span>المكوّن</span><span style="text-align:center;">جم</span><span style="text-align:center;">سعرات</span><span style="text-align:center;">بروتين</span><span style="text-align:center;">كربو</span><span style="text-align:center;">دهون</span>
+      </div>
+      <div id="ocApproveMealRows" style="max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="oc-food-actions" style="margin-top:14px;">
+        <button class="oc-food-approve" id="ocApproveMealConfirm" onclick="ocChat.confirmApproveMeal()">اعتماد ونشر الوجبة</button>
+        <button class="oc-food-reject" onclick="document.getElementById('ocApproveMealModal').style.display='none'">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/api-config.js"></script>
   <script src="https://cdn.socket.io/4.8.3/socket.io.min.js"></script>
   <script src="js/m3dl-chat-utils.js"></script>

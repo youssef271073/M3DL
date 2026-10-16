@@ -1,0 +1,27 @@
+Loaded Prisma config from prisma.config.ts.
+
+Prisma config detected, skipping environment variable loading.
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "m3dl", schema "public" at "localhost:5432"
+
+26 migrations found in prisma/migrations
+
+Applying migration `20261003000000_add_store_delivery_discount`
+Error: P3018
+
+A migration failed to apply. New migrations cannot be applied before the error is recovered from. Read more about how to resolve migration issues in a production database: https://pris.ly/d/migrate-resolve
+
+Migration name: 20261003000000_add_store_delivery_discount
+
+Database error code: 42601
+
+Database error:
+ERROR: syntax error at or near "﻿"
+
+Position:
+[1m  0[0m
+[1m  1[1;31m ﻿-- =====================================================================[0m
+
+DbError { severity: "ERROR", parsed_severity: Some(Error), code: SqlState(E42601), message: "syntax error at or near \"\u{feff}\"", detail: None, hint: None, position: Some(Original(1)), where_: None, schema: None, table: None, column: None, datatype: None, constraint: None, file: Some("scan.l"), line: Some(1240), routine: Some("scanner_yyerror") }
+
+

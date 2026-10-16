@@ -1537,6 +1537,32 @@
 .chat-bubble.received .chat-bubble-meta { color: var(--muted); }
 .chat-bubble-status { font-size: 10px; }
 
+/* Store Product Inquiry bubbles (Sprint 19) — visually distinguishable */
+.chat-bubble.store-inquiry {
+  max-width: 90%;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: #fffbeb;
+  color: #78350f;
+}
+.chat-bubble.store-inquiry.sent {
+  background: #fef3c7;
+  border-radius: 16px 16px 4px 16px;
+}
+.chat-bubble.store-inquiry .chat-bubble-store-badge {
+  display: inline-flex;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  background: #f59e0b;
+  color: #fff;
+  border-radius: 9999px;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+}
+.chat-bubble.store-inquiry .store-inquiry-line { font-size: 13px; line-height: 1.6; word-wrap: break-word; }
+.chat-bubble.store-inquiry .store-inquiry-line:first-of-type { font-weight: 800; }
+.chat-bubble.store-inquiry .chat-bubble-meta { color: var(--muted); }
+
 /* Date Separator */
 .chat-date-separator {
   text-align: center;

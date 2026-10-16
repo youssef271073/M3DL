@@ -216,8 +216,16 @@
               </div>
 
               <div class="input-box full">
+                <label for="hasInviteCode" style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                  <input type="checkbox" id="hasInviteCode" style="width:18px;height:18px;accent-color:var(--primary,#22c55e);" />
+                  <span>عندي كود دعوة من مالك الجيم</span>
+                </label>
+                <small class="input-hint">من غير كود: حسابك يروح لمالك الجيم يوافق عليه خلال كام ساعة. بالكود: يتفعّل فوراً وبأقل بيانات.</small>
+              </div>
+
+              <div class="input-box full" id="inviteCodeBox" hidden>
                 <label for="gymInvitationCode">كود الدعوة من المالك <span class="required">*</span></label>
-                <input type="text" id="gymInvitationCode" name="gymInvitationCode" placeholder="الكود اللي بعتهلك المالك" required />
+                <input type="text" id="gymInvitationCode" name="gymInvitationCode" placeholder="الكود اللي بعتهلك المالك" autocomplete="off" />
                 <span class="field-error" id="gymInvitationCodeError"></span>
                 <small class="input-hint">تواصل مع مالك الجيم عشان يبعتلك كود الدعوة</small>
               </div>
@@ -256,7 +264,7 @@
                 <input type="checkbox" id="volunteerTerms" name="volunteerTerms" required />
                 <span class="check-box"></span>
                 <span class="terms-text">
-                  أوافق على <strong>نظام العمل كمتطوع</strong> وأفهم إن حسابي هيحتاج <strong>موافقة Super Owner</strong> قبل ما أقدر أشتغل.
+                  أوافق على <strong>نظام العمل كمتطوع</strong> وأفهم إن حسابي هيحتاج <strong>موافقة معضل</strong> قبل ما أقدر أشتغل.
                 </span>
               </label>
               <span class="field-error" id="volunteerTermsError"></span>
@@ -316,7 +324,7 @@
           <p>بعد إنشاء الحساب:</p>
           <ul style="margin-top: 10px; padding-right: 20px; color: var(--muted); line-height: 2;">
             <li>حسابك هيتحول لـ <strong>Pending</strong></li>
-            <li>Super Owner هيراجع بياناتك</li>
+            <li>معضل هيراجع بياناتك</li>
             <li>هتجيلك إشعار بالموافقة أو الرفض</li>
             <li>لو تمت الموافقة، تقدر تبدأ شغلك فوراً</li>
           </ul>
@@ -356,6 +364,18 @@
     const submitBtn = document.getElementById('createCoachBtn');
     const formMessage = document.getElementById('coachFormMessage');
     const toast = document.getElementById('toast');
+
+    // "عندي كود دعوة" toggle — ON → claim instantly, OFF → pending gym approval
+    const hasInviteCode = document.getElementById('hasInviteCode');
+    const inviteCodeBox = document.getElementById('inviteCodeBox');
+    hasInviteCode.addEventListener('change', () => {
+      inviteCodeBox.hidden = !hasInviteCode.checked;
+      if (!hasInviteCode.checked) {
+        const codeInput = document.getElementById('gymInvitationCode');
+        codeInput.value = '';
+        document.getElementById('gymInvitationCodeError').textContent = '';
+      }
+    });
 
     // Offline
     const offlineIndicator = document.getElementById('offlineIndicator');
@@ -562,7 +582,7 @@
           showFieldError('coachGymIdError', 'اختر الجيم');
           errors++;
         }
-        if (!document.getElementById('gymInvitationCode').value.trim()) {
+        if (hasInviteCode.checked && !document.getElementById('gymInvitationCode').value.trim()) {
           showFieldError('gymInvitationCodeError', 'ادخل كود الدعوة');
           errors++;
         }
@@ -605,7 +625,9 @@
 
       if (flow === 'partner') {
         formData.append('gymId', gymSelect.value);
-        formData.append('gymInvitationCode', document.getElementById('gymInvitationCode').value.trim());
+        if (hasInviteCode.checked && document.getElementById('gymInvitationCode').value.trim()) {
+          formData.append('gymInvitationCode', document.getElementById('gymInvitationCode').value.trim());
+        }
       } else {
         formData.append('revenueShare', 70); // 70% for volunteer
       }
@@ -620,31 +642,72 @@
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.message || 'فشل إنشاء الحساب');
+        if (!res.ok) {
+          const e = new Error(data.message || 'فشل إنشاء الحساب');
+          e.code = data.code;
+          throw e;
+        }
 
-        // Success
-        if (flow === 'volunteer') {
-          formMessage.textContent = 'تم إرسال طلبك! حسابك في انتظار موافقة Super Owner. هنبعتلك إشعار لما يتم المراجعة.';
+        const d = data.data || data;
+
+        // Invite-code claim (email matched the invite) → active right now,
+        // straight into the app — no second login.
+        if (d.token) {
+          localStorage.setItem('token', d.token);
+          localStorage.setItem('m3dl_access_token', d.token);
+          localStorage.setItem('m3dl_user_role', 'coach');
+          if (d.user) {
+            localStorage.setItem('user', JSON.stringify(d.user));
+            localStorage.setItem('m3dl_user', JSON.stringify(d.user));
+          }
+          localStorage.removeItem('pendingCoach');
+          formMessage.textContent = 'تم تفعيل حسابك بالكود — بندخلك على الحساب...';
           formMessage.className = 'message-box success';
-          showToast('تم إرسال طلبك! ⏳ في انتظار الموافقة.', 'success');
+          showToast('حسابك اتفعّل بنجاح! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
+          setTimeout(() => {
+            window.location.href = localStorage.getItem('m3dl_onboarding_role_done_coach')
+              ? 'coach-home.html'
+              : 'onboarding.html?mode=role&role=coach';
+          }, 1500);
+          return;
+        }
+
+        // Pending approval path
+        const status = d.coachStatus || (flow === 'volunteer' ? 'pending_super' : 'pending_gym');
+        if (status === 'pending_super') {
+          formMessage.textContent = 'تم إرسال طلبك! حسابك في انتظار موافقة معضل — هيصلك إشعار فور المراجعة.';
+          formMessage.className = 'message-box success';
+          showToast('تم إرسال طلبك! ⏳ في انتظار معضل.', 'success');
         } else {
-          formMessage.textContent = 'تم إنشاء الحساب! بانتظار تأكيد المالك.';
+          const gymName = d.gymName ? ' ' + d.gymName : '';
+          formMessage.textContent = 'تم إنشاء الحساب! بانتظار موافقة مالك الجيم' + gymName + ' — هتقدر تسجل دخول لحظة الموافقة.';
           formMessage.className = 'message-box success';
           showToast('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
         }
 
-        // Store pending status
+        // Store pending status (login-coach.html shows it as a notice)
         localStorage.setItem('pendingCoach', JSON.stringify({
-          email: data.email,
-          status: data.status,
-          flow: flow
+          email: (d.user && d.user.email) || document.getElementById('coachEmail').value.trim(),
+          status: status,
+          flow: flow,
+          gymName: d.gymName || null
         }));
 
         setTimeout(() => {
           window.location.href = 'login-coach.html';
-        }, 2000);
+        }, 2200);
 
       } catch (err) {
+        // Code belongs to a different email → hand off to the login-page claim modal
+        if (err.code === 'INVITE_EMAIL_MISMATCH') {
+          const codeVal = document.getElementById('gymInvitationCode').value.trim();
+          formMessage.textContent = 'البريد مش مطابق للكود — بنشوفك على صفحة الدخول لتفعيل الحساب.';
+          formMessage.className = 'message-box';
+          setTimeout(() => {
+            window.location.href = 'login-coach.html?claim=' + encodeURIComponent(codeVal);
+          }, 1800);
+          return;
+        }
         formMessage.textContent = err.message;
         formMessage.className = 'message-box error';
         showToast(err.message, 'error');

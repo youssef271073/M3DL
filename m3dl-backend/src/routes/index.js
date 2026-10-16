@@ -51,7 +51,7 @@ const exerciseGuideController = require('../controllers/exercise-guide.controlle
 const notesController = require('../controllers/notes.controller');
 const announcementsController = require('../controllers/announcements.controller');
 const featureFlagsController = require('../controllers/feature-flags.controller');
-const { uploadPaymentProof, uploadAvatar, uploadCertificate } = require('../middlewares/upload');
+const { uploadPaymentProof, uploadAvatar, uploadCertificate, uploadRegister } = require('../middlewares/upload');
 const {
   requireConversationParticipant,
 } = require('../middlewares/chatGuard');
@@ -83,8 +83,12 @@ router.get('/health', healthController.healthCheck);
 const authControllerNew = require('../auth/auth.controller');
 
 router.post('/auth/complete-registration', authControllerNew.completeRegistration);
-router.post('/auth/register', authControllerNew.register);
+// uploadRegister parses multipart (create-account-coach.html sends FormData);
+// JSON requests pass straight through multer untouched.
+router.post('/auth/register', uploadRegister, authControllerNew.register);
 router.post('/auth/login', authControllerNew.login);
+// Coach invite-code claim (login-coach.html "فعّل حسابك بالكود")
+router.post('/auth/coach/claim', authControllerNew.claimInvite);
 router.post('/auth/verify-email', otpVerifyLimiter, authControllerNew.verifyEmail);
 router.post('/auth/send-verification', authControllerNew.sendVerification);
 router.post('/auth/forgot-password', authControllerNew.forgotPassword);
@@ -94,6 +98,27 @@ router.get('/auth/profile', authMiddleware, authControllerNew.getProfile);
 router.put('/auth/profile', authMiddleware, authControllerNew.updateProfile);
 router.post('/auth/logout-all', authMiddleware, authControllerNew.logoutAll);
 router.delete('/auth/profile', authMiddleware, authControllerNew.deleteAccount);
+
+// ================= COACH SIGNUP REQUESTS =================
+const coachSignupController = require('../controllers/coach-signup.controller');
+router.get(
+  '/coach-signup/requests',
+  authMiddleware,
+  allowRoles('owner', 'super_owner'),
+  coachSignupController.listRequests
+);
+router.post(
+  '/coach-signup/requests/:id/approve',
+  authMiddleware,
+  allowRoles('owner', 'super_owner'),
+  coachSignupController.approveRequest
+);
+router.post(
+  '/coach-signup/requests/:id/reject',
+  authMiddleware,
+  allowRoles('owner', 'super_owner'),
+  coachSignupController.rejectRequest
+);
 
 // ================= PRICING =================
 router.post('/pricing/calculate', validate(z.object({
@@ -133,6 +158,12 @@ router.get('/chat/conversations', authMiddleware, chatController.getMyConversati
 router.get('/chat/conversations/:userId', authMiddleware, chatController.getConversation);
 router.get('/chat/all', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), chatController.getAllChats);
 router.delete('/chat/messages/:messageId', authMiddleware, chatController.deleteMessage);
+
+// معضل support + contact profiles + coach ex-players (سابه)
+router.get('/chat/support-target', authMiddleware, chatController.getSupportTarget);
+router.get('/chat/ex-trainees', authMiddleware, chatController.getExTrainees);
+router.get('/chat/ex-trainees/:userId', authMiddleware, chatController.getExTraineeProfile);
+router.get('/chat/contact-profile/:userId', authMiddleware, chatController.getContactProfile);
 
 // Chat enhanced
 router.post('/chat/typing', authMiddleware, chatEnhancedController.sendTypingIndicator);
@@ -550,6 +581,8 @@ router.post('/discount/request-more', authMiddleware, requireApprovedOwner, allo
 router.post('/discount/increase', authMiddleware, allowRoles('super_owner'), discountController.increaseAvailableCodes);
 router.post('/discount/validate', authMiddleware, discountController.validateDiscountCode);
 router.post('/discount/apply', authMiddleware, allowRoles('trainee'), discountController.applyDiscountCode);
+// معضل: publish an offer (optional store coupon) to every trainee's معضل channel
+router.post('/discount/offer-broadcast', authMiddleware, allowRoles('super_owner'), discountController.offerBroadcast);
 
 // ================= SUBSCRIPTION PAYMENT WITH DISCOUNT + SYSTEM CHAT =================
 const subscriptionPaymentController = require('../controllers/subscription-payment.controller');

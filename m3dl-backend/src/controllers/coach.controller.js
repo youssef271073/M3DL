@@ -365,9 +365,18 @@ const updateTraineeTargets = asyncHandler(async (req, res) => {
   });
 
   if (status !== undefined && status !== null) {
+    const newStatus = String(status);
+    const exitData = {};
+    // Leaving the active state → freeze the trainee data for the سابه view.
+    if (newStatus !== 'active' && link.status === 'active') {
+      exitData.endedAt = new Date();
+      exitData.endedReason = 'unassigned_by_coach';
+      exitData.traineeSnapshot = await require('../utils/traineeSnapshot')
+        .buildTraineeSnapshot(traineeId);
+    }
     await prisma.coachTrainee.update({
       where: { id: link.id },
-      data: { status: String(status) }
+      data: { status: newStatus, ...exitData }
     });
     // Phase 2 — trainee (un)assigned -> refresh coach dashboard + leaderboard
     await cacheService.invalidateCoachDashboardByCoachId(link.coachId);

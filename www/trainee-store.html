@@ -283,6 +283,12 @@
       <p>اكتشف منتجاتنا الرسمية: ملابس جيم، ملابس رياضية، ومكملات غذائية</p>
     </section>
 
+    <!-- Active offers strip (كودات الخصم المنشورة من معضل) -->
+    <section id="storeOffersStrip" style="display:none; margin-top:12px; padding:12px; border:1px dashed var(--primary); border-radius:12px; background:rgba(59,130,246,0.06);">
+      <div style="font-size:0.85rem; font-weight:700; color:var(--primary); margin-bottom:8px;">🏷️ عروض متاحة — اضغط على الكود لنسخه واستخدامه عند الدفع</div>
+      <div id="storeOffersList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </section>
+
     <!-- Search & Filters -->
     <section class="store-search-bar" id="searchSection">
       <input type="text" id="searchInput" placeholder="ابحث عن منتج..." />
@@ -557,9 +563,52 @@
     // Init
     document.addEventListener('DOMContentLoaded', async () => {
       if (!API().requireAuth('trainee')) return;
+      loadStoreOffers(); // كروت العروض (كودات معضل) — بدون انتظار
       await loadCategories();
       loadProducts(1);
     });
+
+    // ---------------------------------------------------------------------------
+    // ACTIVE OFFERS (كودات الخصم المنشورة من معضل)
+    // ---------------------------------------------------------------------------
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+      ));
+    }
+    function offerToast(msg, ok) {
+      const t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;bottom:80px;right:50%;transform:translateX(50%);z-index:9999;background:' +
+        (ok ? '#16a34a' : '#dc2626') + ';color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);';
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2800);
+    }
+    async function loadStoreOffers() {
+      try {
+        const res = await API().fetch('/store/discount-codes/active');
+        const codes = (res && res.data) || [];
+        if (!codes.length) return;
+        const list = document.getElementById('storeOffersList');
+        const strip = document.getElementById('storeOffersStrip');
+        if (!list || !strip) return;
+        list.innerHTML = codes.map((c) => `
+          <button type="button" onclick="copyStoreOffer('${escHtml(c.code)}')" dir="ltr"
+            style="border:1px solid var(--primary); background:#fff; border-radius:8px; padding:6px 10px; font-size:0.78rem; font-weight:700; color:var(--primary); cursor:pointer; font-family:monospace;">
+            ${escHtml(c.code)} — خصم ${c.discountPercent}%
+          </button>`).join('');
+        strip.style.display = 'block';
+      } catch (e) { /* العروض اختيارية */ }
+    }
+
+    async function copyStoreOffer(code) {
+      try {
+        await navigator.clipboard.writeText(code);
+        offerToast('تم نسخ الكود ' + code + ' — استخدمه عند الدفع', true);
+      } catch (e) {
+        offerToast('الكود: ' + code, true);
+      }
+    }
   </script>
   <style>
     @keyframes spin { to { transform: rotate(360deg); } }

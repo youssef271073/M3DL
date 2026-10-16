@@ -252,11 +252,11 @@
   </div>
 </div>
 
-<!-- Custom Meal Modal (سيستم ماسيدج للمشرف) -->
+<!-- Custom Meal Modal (ضيف وجبتك فوراً — النشر لمعضل) -->
 <div class="confirm-overlay" id="customMealOverlay" role="dialog" aria-modal="true">
   <div class="confirm-box" style="max-width:480px;text-align:right;">
     <h3 style="text-align:right;">🍽️ أضف وجبة مش موجودة</h3>
-    <p style="text-align:right;font-size:12px;">اكتب اسم الوجبة ومكوناتها بالأسماء والوزن بالجرام — المكروز هتتحسب من المشرف (سيستم ماسيدج) وبتبقى وجبتك الخاصة بعد الاعتماد.</p>
+    <p style="text-align:right;font-size:12px;">اكتب اسم الوجبة ومكوناتها بالأسماء والوزن بالجرام — الوجبة بتتضاف ليك فوراً وتقدر تستخدمها على طول (بسعرات صفر لحد ما معضل ينشرها للمنصة بكل المكروز).</p>
     <div style="margin-bottom:10px;"><label style="font-size:11px;font-weight:700;color:var(--muted);">اسم الوجبة</label>
       <input type="text" id="cmName" placeholder="مثال: طاجن فراخ بالبشاميل" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:13px;"/></div>
     <div style="margin-bottom:10px;"><label style="font-size:11px;font-weight:700;color:var(--muted);">المكونات (بالجرام)</label>
@@ -266,7 +266,7 @@
       <input type="text" id="cmNote" placeholder="مثال: من غير سمنة" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:12px;"/></div>
     <div id="cmMyRequests" style="margin:10px 0;max-height:120px;overflow-y:auto;"></div>
     <div class="confirm-actions" style="margin-top:12px;">
-      <button class="confirm-yes" id="cmSubmitBtn">سيستم ماسيدج للمشرف</button>
+      <button class="confirm-yes" id="cmSubmitBtn">➕ أضف الوجبة</button>
       <button class="confirm-no" onclick="document.getElementById('customMealOverlay').style.display='none'">إلغاء</button>
     </div>
   </div>
@@ -433,7 +433,7 @@
         (recentFoods.length?'<div class="recent-foods"><div class="rf-title">آخر ما استخدمته</div>'+recentFoods.slice(0,8).map((r,ri)=>'<span class="rf-item" onclick="addRecentFood('+ri+','+mi+')">'+escH(r.nameAr||r.name)+'</span>').join('')+'</div>':'')+
         '<div class="food-search" style="margin-top:6px;"><input type="text" placeholder="ابحث عن أكلة بالجرام..." oninput="searchFood(this.value,'+mi+')"/><div class="food-results" id="foodResults_'+mi+'"></div></div>'+
         '<div class="food-categories" id="foodCats_'+mi+'">'+FOOD_CATS.map(cc=>'<span class="food-cat'+(cc==='All'?' active':'')+'" data-cat="'+cc.toLowerCase()+'" onclick="filterFoodCat(\''+cc.toLowerCase()+'\','+mi+')">'+cc+'</span>').join('')+'</div>'+
-        '<button class="custom-meal-btn" onclick="openCustomMealModal('+mi+')">🍽️ مش لاقي وجبتك؟ اطلبها من المشرف (سيستم ماسيدج)</button>'+
+        '<button class="custom-meal-btn" onclick="openCustomMealModal('+mi+')">🍽️ مش لاقي وجبتك؟ ضيفها برهنا — متاحة فوراً</button>'+
         '<div style="margin-top:6px;"><textarea placeholder="ملاحظات الوجبة..." rows="2" style="width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px;background:var(--bg);color:var(--text);resize:vertical;" onchange="setMealNotes('+mi+',this.value)">'+escH(m.notes||'')+'</textarea></div>'+
         '</div></div>';
     }).join('');
@@ -679,21 +679,21 @@
     })).filter(c=>c.name&&c.grams>0);
     if(!name){showDietToast('اكتب اسم الوجبة','error');return;}
     if(!comps.length){showDietToast('أضف مكوّن واحد على الأقل بالجرام','error');return;}
-    const btn=document.getElementById('cmSubmitBtn');btn.disabled=true;btn.textContent='جاري الإرسال...';
+    const btn=document.getElementById('cmSubmitBtn');btn.disabled=true;btn.textContent='جاري الإضافة...';
     try{
       const res=await API().fetch('/foods/custom',{method:'POST',body:JSON.stringify({name:name,components:comps,note:document.getElementById('cmNote').value.trim()})});
-      if(res&&res.success===false)throw new Error(res.error?.message||'فشل الإرسال');
-      showDietToast('اتبعت سيستم ماسيدج للمشرف — هتبقى وجبتك الخاصة بعد الاعتماد ✓','success');
+      if(res&&res.success===false)throw new Error(res.error?.message||'فشل الإضافة');
+      showDietToast('اتضافت وجبتك وهي متاحة ليك دلوقتي — تستخدمها على طول ✓ (المكروز هتتحسب لما تنشرها معضل)','success');
       document.getElementById('customMealOverlay').style.display='none';
-    }catch(err){showDietToast(err.message||'فشل الإرسال','error');}
-    btn.disabled=false;btn.textContent='سيستم ماسيدج للمشرف';
+    }catch(err){showDietToast(err.message||'فشل الإضافة','error');}
+    btn.disabled=false;btn.textContent='➕ أضف الوجبة';
   };
   async function loadMyRequests(){
     const box=document.getElementById('cmMyRequests');if(!box)return;
     try{
       const data=await API().fetch('/custom-meals/mine');const list=Array.isArray(data)?data:(data.requests||[]);
-      const stLabel={pending_approval:['قيد المراجعة','#92400e','#fef3c7'],active:['معتمدة ✓',' #166534','#dcfce7'],rejected:['مرفوضة','#991b1b','#fee2e2']};
-      box.innerHTML=list.length?'<div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;">طلباتك السابقة:</div>'+list.slice(0,6).map(r=>{
+      const stLabel={pending:['بانتظار النشر ⏳','#92400e','#fef3c7'],approved:['منشورة للمنصة ✓','#166534','#dcfce7'],rejected:['مش منشورة (خاصة بيك)','#991b1b','#fee2e2'],active:['متاحة لك ✓','#166534','#dcfce7'],pending_approval:['قيد المراجعة','#92400e','#fef3c7']};
+      box.innerHTML=list.length?'<div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;">وجباتك المخصصة:</div>'+list.slice(0,6).map(r=>{
         const st=stLabel[r.status]||stLabel.pending_approval;
         const comps=(r.components||[]).map(c=>escH(c.name)+' '+c.grams+'جم').join(' · ');
         return '<div class="my-req-item"><span><strong>'+escH(r.nameAr||r.name)+'</strong><br/><span style="opacity:.75;">'+comps+'</span></span><span style="background:'+st[2]+';color:'+st[1]+';border-radius:10px;padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap;">'+st[0]+'</span></div>';

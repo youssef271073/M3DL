@@ -148,6 +148,10 @@
           <button class="btn-store primary" id="btnApplyCoupon" onclick="applyCoupon()">تطبيق</button>
         </div>
         <span class="hint" style="display:block; margin-top:6px; font-size:0.75rem; color:var(--muted);">أدخل كود الخصم ثم اضغط "تطبيق" لحساب الخصم.</span>
+        <div id="couponOffers" style="display:none; margin-top:10px;">
+          <span style="font-size:0.75rem; color:var(--muted);">🏷️ عروض متاحة — اضغط على الكود لتعبئته:</span>
+          <div id="couponOffersList" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+        </div>
       </div>
       <div id="couponApplied" class="coupon-applied">
         <span id="couponAppliedText"></span>
@@ -214,6 +218,7 @@
     // ---------------------------------------------------------------------------
     document.addEventListener('DOMContentLoaded', async () => {
       if (!API().requireAuth('trainee')) return;
+      loadCouponOffers(); // فوري — العروض متاحة للكتابة حتى لو كانت خطوة الكوبون لاحقاً
       await Promise.all([loadCart(), loadDeliveryAreas()]);
     });
 
@@ -357,6 +362,31 @@
       document.getElementById('couponCodeInput').value = '';
       document.getElementById('couponError').style.display = 'none';
       renderSummary();
+    }
+
+    // ---------------------------------------------------------------------------
+    // ACTIVE OFFERS (كودات الخصم المنشورة من معضل — للظهور فقط)
+    // ---------------------------------------------------------------------------
+    async function loadCouponOffers() {
+      try {
+        const res = await API().fetch('/store/discount-codes/active');
+        const codes = (res && res.data) || [];
+        if (!codes.length) return;
+        const list = document.getElementById('couponOffersList');
+        const wrap = document.getElementById('couponOffers');
+        if (!list || !wrap) return;
+        list.innerHTML = codes.map((c) => `
+          <button type="button" onclick="fillCouponCode('${Store().escapeHtml(c.code)}')" dir="ltr"
+            style="border:1px dashed var(--primary); background:rgba(59,130,246,0.08); border-radius:8px; padding:6px 10px; font-size:0.78rem; font-weight:700; color:var(--primary); cursor:pointer; font-family:monospace;">
+            ${Store().escapeHtml(c.code)} — خصم ${c.discountPercent}%
+          </button>`).join('');
+        wrap.style.display = 'block';
+      } catch (e) { /* العروض اختيارية — لا نعطل الدفع */ }
+    }
+
+    function fillCouponCode(code) {
+      const input = document.getElementById('couponCodeInput');
+      if (input) { input.value = code; input.focus(); }
     }
 
     // ---------------------------------------------------------------------------

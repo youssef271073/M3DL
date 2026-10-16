@@ -427,7 +427,12 @@ const listConversations = asyncHandler(async (req, res) => {
 
   // Separate into categories
   const system = result.filter(c => c.type === 'SYSTEM_CHAT');
-  const direct = result.filter(c => c.type === 'OWNER_CHAT');
+  // OWNER_CHAT + WRITE DIRECT chats (support chats with معضل, coach↔owner
+  // threads) are real two-way conversations — they belong in `direct`.
+  const direct = result.filter(c =>
+    c.type === 'OWNER_CHAT' ||
+    (c.type === 'DIRECT_CHAT' && c.myPermission !== 'READ_ONLY')
+  );
   const observed = result.filter(c => c.type === 'DIRECT_CHAT' && c.myPermission === 'READ_ONLY');
 
   success(res, { system, direct, observed }, 'Conversations loaded');

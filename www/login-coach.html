@@ -103,13 +103,82 @@
         <div class="login-links">
           <a href="forgot-password.html?role=coach" class="login-link">نسيت كلمة السر؟</a>
           <a href="create-account-coach.html" class="login-link highlight">إنشاء حساب جديد</a>
+          <button type="button" class="login-link highlight" id="openClaimBtn">عندي كود دعوة — فعّل حسابك</button>
         </div>
       </section>
     </div>
   </div>
 
+  <!-- Invite-code claim modal -->
+  <div id="claimOverlay" class="claim-overlay" hidden>
+    <div class="claim-card">
+      <div class="section-head">
+        <h2>فعّل حسابك بالكود</h2>
+        <span class="badge">Invite</span>
+      </div>
+      <p class="claim-hint">مالك الجيم بعتلك كود دعوة — املأ بس الجيم والكود وكلمة السر اللي تختارها، وهيشتغل على طول.</p>
+
+      <form id="claimForm" novalidate>
+        <div class="form-grid">
+          <div class="input-box full">
+            <label for="claimGym">اختار الجيم <span class="required">*</span></label>
+            <select id="claimGym" required>
+              <option value="">جاري التحميل...</option>
+            </select>
+            <span class="field-error" id="claimGymError"></span>
+          </div>
+
+          <div class="input-box full">
+            <label for="claimCode">كود الدعوة <span class="required">*</span></label>
+            <input type="text" id="claimCode" placeholder="الكود اللي بعتهلك المالك" autocomplete="off" required />
+            <span class="field-error" id="claimCodeError"></span>
+          </div>
+
+          <div class="input-box full">
+            <label for="claimPassword">كلمة السر الجديدة <span class="required">*</span></label>
+            <input type="password" id="claimPassword" placeholder="6 أحرف على الأقل" autocomplete="new-password" required />
+            <span class="field-error" id="claimPasswordError"></span>
+          </div>
+        </div>
+
+        <div class="submit-wrap">
+          <button type="submit" class="btn btn-primary" id="claimBtn">
+            <span class="btn-text">فعّل الحساب</span>
+            <span class="btn-loader" hidden><span class="m3dl-spinner m3dl-spinner-sm"></span> جاري التفعيل...</span>
+          </button>
+        </div>
+
+        <div id="claimMessage" class="message-box" role="status" aria-live="polite"></div>
+      </form>
+
+      <button type="button" class="claim-close" id="closeClaimBtn">إغلاق</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div class="toast" id="toast" role="alert"></div>
+
+  <style>
+    .claim-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(2, 6, 23, .72); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .claim-overlay[hidden] { display: none; }
+    .claim-card {
+      width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface, #0f172a); border: 1px solid var(--border, rgba(148,163,184,.2));
+      border-radius: 18px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    }
+    .claim-hint { font-size: .86rem; opacity: .8; margin: 10px 0 16px; line-height: 1.6; }
+    .claim-close {
+      width: 100%; margin-top: 12px; padding: 10px; border-radius: 12px;
+      border: 1px solid var(--border, rgba(148,163,184,.25));
+      background: transparent; color: inherit; cursor: pointer;
+    }
+    .login-links .login-link { background: none; border: 0; font: inherit; cursor: pointer; padding: 0; }
+  </style>
 
   <script>
     // DOM
@@ -156,6 +225,44 @@
       requestAnimationFrame(() => toast.classList.add('show'));
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
+
+    // Persist a coach session exactly like a normal login does
+    function storeSession(token, userData) {
+      localStorage.setItem('token', token);
+      localStorage.setItem('m3dl_access_token', token);
+      localStorage.setItem('m3dl_user_role', 'coach');
+      if (userData) {
+        localStorage.setItem('user', JSON.stringify(userData));
+        localStorage.setItem('m3dl_user', JSON.stringify(userData));
+      }
+      localStorage.removeItem('pendingCoach');
+    }
+
+    function goHome() {
+      setTimeout(() => {
+        window.location.href = localStorage.getItem('m3dl_onboarding_role_done_coach')
+          ? 'coach-home.html'
+          : 'onboarding.html?mode=role&role=coach';
+      }, 800);
+    }
+
+    // ---- Pending-signup notice (set by create-account-coach.html) ----
+    (function showPendingNotice() {
+      let pending = null;
+      try { pending = JSON.parse(localStorage.getItem('pendingCoach') || 'null'); } catch (e) {}
+      if (!pending || !pending.email) return;
+      emailInput.value = pending.email;
+      const gym = pending.gymName ? ' ' + pending.gymName : '';
+      const msg =
+        pending.status === 'pending_invite'
+          ? 'حسابك (' + pending.email + ') لسه غير مفعل — فعّله بكود الدعوة اللي بعتهلك المالك من زرار "عندي كود دعوة" تحت.'
+          : pending.status === 'pending_super'
+          ? 'حسابك (' + pending.email + ') في انتظار موافقة معضل — هتقدر تسجل دخول لحظة الموافقة.'
+          : 'حسابك (' + pending.email + ') في انتظار موافقة مالك الجيم' + gym + ' — هتقدر تسجل دخول لحظة الموافقة.';
+      errorMessage.textContent = msg;
+      errorMessage.className = 'message-box';
+      errorMessage.style.borderColor = 'rgba(250, 204, 21, .5)';
+    })();
 
     // Check existing auth
     async function checkExistingAuth() {
@@ -221,27 +328,25 @@
         const data = await res.json();
 
         if (!res.ok) {
-          throw new Error(data.message || 'فشل تسجيل الدخول');
+          const err = new Error(data.message || 'فشل تسجيل الدخول');
+          err.code = data.code;
+          throw err;
         }
 
         // Success
         const token = data.data?.token || data.token;
         const userData = data.data?.user || data.user;
-        localStorage.setItem('token', token);
-        localStorage.setItem('m3dl_access_token', token);
-        localStorage.setItem('m3dl_user_role', 'coach');
-        if (userData) {
-          localStorage.setItem('user', JSON.stringify(userData));
-          localStorage.setItem('m3dl_user', JSON.stringify(userData));
-        }
+        storeSession(token, userData);
 
         showToast('تم تسجيل الدخول! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
-        setTimeout(() => { window.location.href = localStorage.getItem('m3dl_onboarding_role_done_coach') ? 'coach-home.html' : 'onboarding.html?mode=role&role=coach'; }, 800);
+        goHome();
 
       } catch (err) {
         showError(err.message || 'البريد أو كلمة السر غير صحيحة');
         showToast(err.message || 'فشل تسجيل الدخول', 'error');
         if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        // Unclaimed invite → jump straight to the claim modal
+        if (err.code === 'INVITE_REQUIRED') setTimeout(openClaim, 600);
       } finally {
         setLoading(false);
       }
@@ -258,6 +363,105 @@
         input.classList.remove('input-error');
       });
     });
+
+    // ================= Invite-code claim =================
+    const claimOverlay = document.getElementById('claimOverlay');
+    const claimForm = document.getElementById('claimForm');
+    const claimGym = document.getElementById('claimGym');
+    const claimCode = document.getElementById('claimCode');
+    const claimPassword = document.getElementById('claimPassword');
+    const claimBtn = document.getElementById('claimBtn');
+    const claimMessage = document.getElementById('claimMessage');
+    let claimGymsLoaded = false;
+
+    function setClaimLoading(loading) {
+      claimBtn.disabled = loading;
+      claimBtn.querySelector('.btn-text').hidden = loading;
+      claimBtn.querySelector('.btn-loader').hidden = !loading;
+    }
+
+    async function loadClaimGyms() {
+      if (claimGymsLoaded) return;
+      claimGym.innerHTML = '<option value="">جاري التحميل...</option>';
+      try {
+        const res = await fetch(`${API_BASE}/gyms?active=true`);
+        const gyms = await res.json();
+        claimGymsLoaded = true;
+        claimGym.innerHTML = '<option value="">اختر الجيم</option>' +
+          gyms.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+      } catch (e) {
+        claimGym.innerHTML = '<option value="">خطأ في التحميل</option>';
+      }
+    }
+
+    function openClaim(prefillCode) {
+      claimOverlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+      loadClaimGyms();
+      if (prefillCode) claimCode.value = prefillCode;
+      claimMessage.textContent = '';
+      claimMessage.className = 'message-box';
+    }
+
+    function closeClaim() {
+      claimOverlay.hidden = true;
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('openClaimBtn').addEventListener('click', () => openClaim());
+    document.getElementById('closeClaimBtn').addEventListener('click', closeClaim);
+    claimOverlay.addEventListener('click', (e) => { if (e.target === claimOverlay) closeClaim(); });
+
+    claimForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      ['claimGymError', 'claimCodeError', 'claimPasswordError'].forEach(id => {
+        document.getElementById(id).textContent = '';
+      });
+      claimMessage.textContent = '';
+      claimMessage.className = 'message-box';
+
+      const gymId = claimGym.value;
+      const code = claimCode.value.trim();
+      const pw = claimPassword.value;
+      let errs = 0;
+      if (!gymId) { document.getElementById('claimGymError').textContent = 'اختار الجيم'; errs++; }
+      if (!code) { document.getElementById('claimCodeError').textContent = 'ادخل كود الدعوة'; errs++; }
+      if (!pw || pw.length < 6) { document.getElementById('claimPasswordError').textContent = 'كلمة السر 6 أحرف على الأقل'; errs++; }
+      if (errs) { if (navigator.vibrate) navigator.vibrate([50, 100, 50]); return; }
+
+      if (navigator.vibrate) navigator.vibrate(40);
+      setClaimLoading(true);
+      try {
+        const res = await fetch(`${API_BASE}/auth/coach/claim`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gymId, gymInvitationCode: code, password: pw })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const err = new Error(data.message || 'فشل تفعيل الحساب');
+          err.code = data.code;
+          throw err;
+        }
+        storeSession(data.data?.token || data.token, data.data?.user || data.user);
+        showToast('تم تفعيل حسابك! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
+        claimMessage.textContent = 'حسابك اتفعّل بنجاح — بدخلوك على الحساب...';
+        claimMessage.className = 'message-box success';
+        setTimeout(() => { closeClaim(); goHome(); }, 700);
+      } catch (err) {
+        claimMessage.textContent = err.message || 'فشل تفعيل الحساب';
+        claimMessage.className = 'message-box error';
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      } finally {
+        setClaimLoading(false);
+      }
+    });
+
+    // ?claim=CODE deep link (create-account-coach redirects here for claims)
+    (function () {
+      const code = new URLSearchParams(location.search).get('claim');
+      if (code) openClaim(code);
+    })();
 
     // Check auth on load
     checkExistingAuth();

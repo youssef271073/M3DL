@@ -3,6 +3,7 @@ const asyncHandler = require('../middlewares/asyncHandler');
 const AppError = require('../utils/AppError');
 const { success } = require('../utils/response');
 const { parsePagination } = require('../utils/pagination');
+const { notifyUsers } = require('../utils/systemInbox');
 
 // ================= DISCOUNT CAMPAIGNS (Super Owner) =================
 
@@ -364,8 +365,70 @@ const applyDiscountCode = asyncHandler(async (req, res) => {
   }, 'تم تطبيق الخصم');
 });
 
+/**
+ * POST /discount/offer-broadcast (super_owner — معضل)
+ * Publish a platform offer to every trainee as a معضل card in their read-only
+ * system channel (conversation preview + realtime). Optionally attach an active
+ * store coupon so the card carries a redeemable code.
+ */
+const offerBroadcast = asyncHandler(async (req, res) => {
+  const { title, body, code } = req.body || {};
+  const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 120) : '';
+  const cleanBody = typeof body === 'string' ? body.trim().slice(0, 600) : '';
+  if (!cleanTitle || !cleanBody) {
+    throw new AppError('العنوان والمحتوى مطلوبان', 400, 'VALIDATION');
+  }
+
+  let offerCode = null;
+  if (code && String(code).trim()) {
+    offerCode = await prisma.storeDiscountCode.findUnique({
+      where: { code: String(code).trim().toUpperCase() },
+    });
+    const now = new Date();
+    if (
+      !offerCode ||
+      !offerCode.isActive ||
+      (offerCode.startsAt && offerCode.startsAt > now) ||
+      (offerCode.expiresAt && offerCode.expiresAt < now) ||
+      (offerCode.maxUses != null && offerCode.usageCount >= offerCode.maxUses)
+    ) {
+      throw new AppError('كود الخصم غير صالح أو منتهي', 400, 'INVALID_CODE');
+    }
+  }
+
+  const trainees = await prisma.traineeProfile.findMany({ select: { userId: true } });
+  const ids = [...new Set(trainees.map((t) => t.userId).filter(Boolean))].slice(0, 2000);
+  if (!ids.length) {
+    return success(res, { count: 0, code: offerCode ? offerCode.code : null }, 'تم نشر العرض', 201);
+  }
+
+  const codeLine = offerCode
+    ? '\n\n🎟️ كود الخصم: **' + offerCode.code + '** — خصم ' + offerCode.discountPercent + '%' +
+      (offerCode.minOrderAmount > 0 ? ' (الحد الأدنى للطلب ' + offerCode.minOrderAmount + ' ج.م)' : '')
+    : '';
+
+  const count = await notifyUsers(
+    req.io,
+    ids,
+    req.user.id,
+    '🏷️ **معضل — عرض خاص**\n**' + cleanTitle + '**\n' + cleanBody + codeLine,
+    'offer',
+    {
+      title: cleanTitle,
+      body: cleanBody,
+      code: offerCode ? offerCode.code : null,
+      discountPercent: offerCode ? offerCode.discountPercent : null,
+      minOrderAmount: offerCode ? offerCode.minOrderAmount : null,
+      actionUrl: '/trainee-store.html',
+    },
+    '🏷️',
+  );
+
+  success(res, { count, code: offerCode ? offerCode.code : null }, 'تم نشر العرض لجميع المتدربين', 201);
+});
+
 module.exports = {
   createCampaign, getCampaigns, updateCampaign, deleteCampaign,
   generateCode, getMyCodes, requestMoreCodes, increaseAvailableCodes,
-  validateDiscountCode, applyDiscountCode,
+  validateDiscountCode, applyDiscountCode, offerBroadcast,
 };

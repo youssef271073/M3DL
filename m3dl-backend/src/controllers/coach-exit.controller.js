@@ -3,6 +3,7 @@ const asyncHandler = require('../middlewares/asyncHandler');
 const AppError = require('../utils/AppError');
 const { success } = require('../utils/response');
 const { getTraineeProfileForUser } = require('../utils/access');
+const { buildTraineeSnapshot } = require('../utils/traineeSnapshot');
 const cacheService = require('../services/cache.service');
 
 const endCoachRelationship = asyncHandler(async (req, res) => {
@@ -17,6 +18,8 @@ const endCoachRelationship = asyncHandler(async (req, res) => {
 
   if (!activeRelation) throw new AppError('No active coach relationship', 404);
 
+  const relationSnapshot = await buildTraineeSnapshot(traineeProfile.id);
+
   await prisma.coachTrainee.update({
     where: { id: activeRelation.id },
     data: {
@@ -25,6 +28,7 @@ const endCoachRelationship = asyncHandler(async (req, res) => {
       endedAt: new Date(),
       exitFeedbackCategory: exitCategory || null,
       exitFeedbackText: exitText || null,
+      traineeSnapshot: relationSnapshot,
     }
   });
 

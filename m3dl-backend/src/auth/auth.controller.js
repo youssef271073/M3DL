@@ -6,6 +6,12 @@ const { safeUser } = require('../utils/safeUser');
 const { extractBearerToken } = require('./auth.helpers');
 const authService = require('./auth.service');
 const cacheService = require('../services/cache.service');
+const {
+  pushSystemMessage,
+  notifySuperOwners,
+  notifyUsers,
+  getGymOwnerIds,
+} = require('../utils/systemInbox');
 
 /**
  * Decode the exp claim from a JWT without verification.
@@ -131,6 +137,105 @@ const completeRegistration = asyncHandler(async (req, res) => {
 });
 
 /**
+ * Claim an owner-issued coach invite code: activates the pre-created coach
+ * account (signupStatus pending_invite → active), secures it with the coach's
+ * own password + confirms the email, and signs him in.
+ * Shared by POST /auth/register (code + matching email) and
+ * POST /auth/coach/claim (code + password, no email needed).
+ */
+async function claimCoachInvite({ code, password, gymId, io }) {
+  const cleanCode = String(code || '').trim().toUpperCase();
+  if (!cleanCode) throw new AppError('كود الدعوة مطلوب', 400, 'VALIDATION_ERROR');
+  if (!password || String(password).length < 6) {
+    throw new AppError('كلمة المرور لازم تكون 6 أحرف على الأقل', 400, 'VALIDATION_ERROR');
+  }
+
+  const invite = await prisma.coachProfile.findUnique({
+    where: { inviteCode: cleanCode },
+    include: {
+      user: true,
+      gymLinks: { include: { gym: { select: { id: true, name: true } } } },
+    },
+  });
+  if (!invite || invite.signupStatus !== 'pending_invite') {
+    throw new AppError('كود الدعوة غير صحيح أو تم استخدامه بالفعل', 400, 'INVALID_INVITE_CODE');
+  }
+
+  const inviteGymId = invite.pendingGymId || (invite.gymLinks[0] && invite.gymLinks[0].gymId) || null;
+  if (gymId && inviteGymId && String(gymId) !== String(inviteGymId)) {
+    throw new AppError('كود الدعوة لا ينطبق على هذا الجيم المختار', 400, 'INVALID_INVITE_GYM');
+  }
+  const gymName = (invite.gymLinks[0] && invite.gymLinks[0].gym && invite.gymLinks[0].gym.name) || '';
+
+  // The coach secures the account himself: his own password + confirmed email
+  await authService.adminUpdateUser(invite.user.supabaseId, {
+    password: String(password),
+    email_confirm: true,
+  });
+
+  const user = await prisma.user.update({
+    where: { id: invite.user.id },
+    data: { isEmailVerified: true },
+  });
+  const profile = await prisma.coachProfile.update({
+    where: { id: invite.id },
+    data: { signupStatus: 'active', inviteCode: null, invitedById: invite.invitedById || null },
+  });
+
+  await pushSystemMessage(
+    io,
+    user.id,
+    user.id,
+    '🎉 **معضل**\nأهلاً ' + (user.name || 'يا كابتن') + '! حسابك اتفعّل' +
+      (gymName ? ' في جيم ' + gymName : '') + ' — تقدر تبدأ على طول.',
+    'coach_welcome',
+    { gymId: inviteGymId, gymName },
+    '🎉',
+  );
+  await notifySuperOwners(
+    io,
+    user.id,
+    '🤝 الكابتن ' + (user.name || user.email) + ' فعّل حسابه بكود الدعوة' +
+      (gymName ? ' في جيم ' + gymName : '') + ' — بقى كوتش نشط.',
+    'coach_activated',
+    { coachUserId: user.id, email: user.email, gymId: inviteGymId, gymName },
+    undefined,
+    '🤝',
+  );
+
+  const { accessToken } = await authService.signInWithPassword(user.email, String(password));
+  return { accessToken, user, profile, gymName, gymId: inviteGymId };
+}
+
+/**
+ * Login gate for coach signup statuses (INVITE_REQUIRED / PENDING_*_APPROVAL /
+ * SIGNUP_REJECTED). Owner-created-but-unclaimed and self-signup coaches can't
+ * enter the app until approved.
+ */
+function assertCoachLoginAllowed(profile) {
+  const st = (profile && profile.signupStatus) || 'active';
+  if (st === 'active') return;
+  const reason = profile.rejectionReason ? ' — السبب: ' + profile.rejectionReason : '';
+  const map = {
+    pending_invite: [
+      'حسابك لسه غير مفعل — فعّله بكود الدعوة اللي بعتها ليك مالك الجيم',
+      'INVITE_REQUIRED',
+    ],
+    pending_gym: [
+      'حسابك في انتظار موافقة مالك الجيم — هيصلك إشعار فور الموافقة',
+      'PENDING_GYM_APPROVAL',
+    ],
+    pending_super: [
+      'حسابك في انتظار موافقة معضل — هيصلك إشعار فور الموافقة',
+      'PENDING_SUPER_APPROVAL',
+    ],
+    rejected: ['للأسف طلب انضمامك اترفض' + reason, 'SIGNUP_REJECTED'],
+  };
+  const hit = map[st];
+  if (hit) throw new AppError(hit[0], 403, hit[1]);
+}
+
+/**
  * POST /auth/register
  * Creates a new user in Supabase (source of truth) and the Prisma User.
  * Compatible with the frontend which sends { name, email, phone, password, role, ... }.
@@ -142,7 +247,27 @@ const completeRegistration = asyncHandler(async (req, res) => {
  *   → Backend signs the user in and returns { token, user }
  */
 const register = asyncHandler(async (req, res) => {
-  const { name, email, phone, password, role = 'trainee', acceptedTerms, gymType } = req.body;
+  const {
+    name,
+    email,
+    phone,
+    password,
+    role = 'trainee',
+    acceptedTerms,
+    gymType,
+    // ===== Coach signup (create-account-coach.html) =====
+    flow, // partner | volunteer  (trainees keep gymType)
+    gender,
+    dob,
+    experience,
+    specialization,
+    bio,
+    instagram,
+    tiktok,
+    gymId,
+    gymInvitationCode,
+    revenueShare,
+  } = req.body;
 
   if (!name || !email || !password) {
     throw new AppError('Name, email, and password are required', 400, 'VALIDATION_ERROR');
@@ -155,11 +280,65 @@ const register = asyncHandler(async (req, res) => {
   }
 
   const normalizedEmail = String(email).trim().toLowerCase();
+  const cleanCode = role === 'coach' ? String(gymInvitationCode || '').trim().toUpperCase() : '';
+
+  // ===== INVITE-CODE CLAIM =====
+  // The owner already created this coach's account (pending_invite). The
+  // coach just fills his data here with the SAME email the owner invited →
+  // activate directly, no second confirmation.
+  if (role === 'coach' && cleanCode) {
+    const invite = await prisma.coachProfile.findUnique({
+      where: { inviteCode: cleanCode },
+      include: { user: { select: { email: true } } },
+    });
+    if (!invite || invite.signupStatus !== 'pending_invite') {
+      throw new AppError('كود الدعوة غير صحيح أو تم استخدامه بالفعل', 400, 'INVALID_INVITE_CODE');
+    }
+    if (String(invite.user.email).toLowerCase() !== normalizedEmail) {
+      throw new AppError(
+        'البريد الإلكتروني لا يطابق الدعوة — استخدم البريد اللي بعته ليك مالك الجيم أو فعّل الحساب من صفحة تسجيل الدخول',
+        400,
+        'INVITE_EMAIL_MISMATCH'
+      );
+    }
+    const claimed = await claimCoachInvite({ code: cleanCode, password, gymId, io: req.io });
+    return success(
+      res,
+      {
+        token: claimed.accessToken,
+        user: safeUser(claimed.user),
+        coachStatus: 'active',
+        claimedInvite: true,
+        sessionExpiresAt: extractExpFromToken(claimed.accessToken)
+          ? new Date(extractExpFromToken(claimed.accessToken) * 1000).toISOString()
+          : null,
+      },
+      'Account activated — welcome aboard',
+      201
+    );
+  }
 
   // 1. Check if user already exists in Prisma
   const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
   if (existing) {
     throw new AppError('An account with this email already exists', 409, 'EMAIL_EXISTS');
+  }
+
+  // ===== Coach signup intent (self-signup, no invite code) =====
+  // partner + gymId → pending_gym (gym owner approves, 7d → معضل)
+  // volunteer        → pending_super (معضل approves)
+  let coachSignup = null;
+  if (role === 'coach') {
+    if (flow === 'partner') {
+      if (!gymId) throw new AppError('اختر الجيم اللي هتشتغل فيه', 400, 'VALIDATION_ERROR');
+      const gym = await prisma.gym.findUnique({ where: { id: String(gymId) }, select: { id: true, name: true } });
+      if (!gym) throw new AppError('الجيم غير موجود', 404, 'NOT_FOUND');
+      coachSignup = { status: 'pending_gym', pendingGymId: gym.id, gymName: gym.name };
+    } else if (flow === 'volunteer') {
+      coachSignup = { status: 'pending_super', gymName: '' };
+    } else {
+      throw new AppError('اختر نوع الحساب (كوتش جيم / متطوع)', 400, 'VALIDATION_ERROR');
+    }
   }
 
   // 2. Create the user in Supabase Auth (source of truth)
@@ -174,6 +353,7 @@ const register = asyncHandler(async (req, res) => {
   // 3. Create the Prisma User + role profiles
   // NOTE: password is required by the Prisma schema but Supabase is the
   // source of truth for authentication. We store a placeholder hash.
+  let coachProfileId = null;
   const newUser = await prisma.$transaction(async (tx) => {
     const created = await tx.user.create({
       data: {
@@ -183,6 +363,7 @@ const register = asyncHandler(async (req, res) => {
         phone: phone || null,
         password: 'supabase-managed',
         role,
+        gender: gender === 'female' ? 'female' : gender === 'male' ? 'male' : undefined,
         isEmailVerified: false, // Will be true after OTP verification
         acceptedTerms: acceptedTerms === true || acceptedTerms === 'true',
         acceptedTermsAt: acceptedTerms ? new Date() : undefined,
@@ -191,7 +372,28 @@ const register = asyncHandler(async (req, res) => {
     });
 
     if (role === 'coach') {
-      await tx.coachProfile.create({ data: { userId: created.id } });
+      const profileData = {
+        gender: gender === 'female' ? 'female' : 'male',
+        birthDate: dob ? new Date(dob) : undefined,
+        yearsOfExperience:
+          experience !== undefined && experience !== '' && experience !== null
+            ? Math.min(Math.max(Number(experience) || 0, 0), 60)
+            : undefined,
+        specialization: specialization ? String(specialization).slice(0, 120) : undefined,
+        biography: bio ? String(bio).slice(0, 1000) : undefined,
+        coachType: flow === 'volunteer' ? 'volunteer' : 'gym_coach',
+        signupStatus: coachSignup.status,
+        requestedAt: new Date(),
+      };
+      if (coachSignup.pendingGymId) profileData.pendingGymId = coachSignup.pendingGymId;
+      const links = {
+        instagram: instagram ? String(instagram).slice(0, 200) : null,
+        tiktok: tiktok ? String(tiktok).slice(0, 200) : null,
+        revenueShare: revenueShare !== undefined && revenueShare !== '' ? Number(revenueShare) || null : null,
+      };
+      if (links.instagram || links.tiktok || links.revenueShare !== null) profileData.socialLinks = links;
+      const profile = await tx.coachProfile.create({ data: { userId: created.id, ...profileData } });
+      coachProfileId = profile.id;
     } else if (role === 'trainee') {
       // "خطتك" self-builder choice from registration (partner | nonpartner | advanced)
       const validGymTypes = ['partner', 'nonpartner', 'advanced'];
@@ -207,7 +409,75 @@ const register = asyncHandler(async (req, res) => {
     return created;
   });
 
-  // 4. Sign in to get an access token
+  // 3b. Route the signup request to whoever must approve it
+  if (role === 'coach' && coachSignup) {
+    const requestedAt = new Date();
+    const cardPayload = {
+      coachProfileId,
+      coachUserId: newUser.id,
+      name,
+      email: normalizedEmail,
+      phone: phone || null,
+      flow,
+      experience: experience !== undefined && experience !== '' ? Number(experience) || null : null,
+      specialization: specialization || null,
+      gymId: coachSignup.pendingGymId || null,
+      gymName: coachSignup.gymName || null,
+      requestedAt: requestedAt.toISOString(),
+    };
+    if (coachSignup.status === 'pending_gym') {
+      const ownerIds = await getGymOwnerIds([coachSignup.pendingGymId]);
+      await notifyUsers(
+        req.io,
+        ownerIds,
+        newUser.id,
+        '📋 **معضل**\nكوتش جديد طلب الانضمام لجيم ' + coachSignup.gymName + ':\n' +
+          '• الاسم: ' + name + '\n• البريد: ' + normalizedEmail +
+          (phone ? '\n• الهاتف: ' + phone : '') +
+          '\n• الخبرة: ' + (cardPayload.experience !== null ? cardPayload.experience + ' سنة' : '—') +
+          '\n\nوافق أو ارفض من كارت الطلب — بعد 7 أيام يتحول تلقائياً لمعضل.',
+        'coach_signup_request',
+        cardPayload,
+        '📋'
+      );
+    } else if (coachSignup.status === 'pending_super') {
+      await notifySuperOwners(
+        req.io,
+        newUser.id,
+        '📋 **معضل**\nكوتش متطوع جديد طلب الانضمام للمنصة:\n' +
+          '• الاسم: ' + name + '\n• البريد: ' + normalizedEmail + (phone ? '\n• الهاتف: ' + phone : '') +
+          '\n• الخبرة: ' + (cardPayload.experience !== null ? cardPayload.experience + ' سنة' : '—') +
+          '\n• التخصص: ' + (specialization || '—') +
+          '\n\nراجع البيانات ووافق أو ارفض من كارت الطلب.',
+        'coach_signup_request',
+        cardPayload,
+        undefined,
+        '📋'
+      );
+    }
+  }
+
+  // 4. Pending coach signups don't get a session — they wait for approval
+  //    (login enforces the same gate). Everyone else signs in normally.
+  if (role === 'coach' && coachSignup) {
+    return success(
+      res,
+      {
+        user: safeUser(newUser),
+        coachStatus: coachSignup.status,
+        pendingApproval: true,
+        gymName: coachSignup.gymName || null,
+        message:
+          coachSignup.status === 'pending_gym'
+            ? 'حسابك اتعمل وراحل مالك الجيم ' + coachSignup.gymName + ' — لحظة موافقته تقدر تسجل دخول'
+            : 'حسابك اتعمل وراحل معضل — لحظة موافقته تقدر تسجل دخول',
+      },
+      'Registration successful — pending approval',
+      201
+    );
+  }
+
+  // 5. Sign in to get an access token
   const { accessToken } = await authService.signInWithPassword(normalizedEmail, password);
 
   const response = {
@@ -278,6 +548,15 @@ const login = asyncHandler(async (req, res) => {
       404,
       'USER_NOT_FOUND'
     );
+  }
+
+  // Coach signup gate: unclaimed / unapproved coaches can't enter
+  if (prismaUser.role === 'coach') {
+    const coachProfile = await prisma.coachProfile.findUnique({
+      where: { userId: prismaUser.id },
+      select: { signupStatus: true, rejectionReason: true },
+    });
+    assertCoachLoginAllowed(coachProfile);
   }
 
   // Update last login timestamp
@@ -863,10 +1142,40 @@ function computePermissions(role) {
   }
 }
 
+/**
+ * POST /auth/coach/claim
+ * Login-page claim: { gymInvitationCode, gymId?, password } → activate the
+ * owner-created coach account and sign in. No other data needed.
+ */
+const claimInvite = asyncHandler(async (req, res) => {
+  const { gymInvitationCode, gymId, password } = req.body || {};
+  const claimed = await claimCoachInvite({
+    code: gymInvitationCode,
+    password,
+    gymId,
+    io: req.io,
+  });
+
+  success(
+    res,
+    {
+      token: claimed.accessToken,
+      user: safeUser(claimed.user),
+      coachStatus: 'active',
+      gymName: claimed.gymName || null,
+      sessionExpiresAt: extractExpFromToken(claimed.accessToken)
+        ? new Date(extractExpFromToken(claimed.accessToken) * 1000).toISOString()
+        : null,
+    },
+    'Account activated — welcome aboard'
+  );
+});
+
 module.exports = {
   completeRegistration,
   register,
   login,
+  claimInvite,
   verifyEmail,
   sendVerification,
   forgotPassword,

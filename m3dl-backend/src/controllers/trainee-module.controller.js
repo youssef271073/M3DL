@@ -551,9 +551,16 @@ const assignCoach = asyncHandler(async (req, res) => {
   const coach = await prisma.coachProfile.findUnique({ where: { id: coachId } });
   if (!coach) throw new AppError('Coach not found', 404, 'COACH_NOT_FOUND');
 
+  const reassignedSnapshot = await require('../utils/traineeSnapshot')
+    .buildTraineeSnapshot(user.traineeProfile.id);
   await prisma.coachTrainee.updateMany({
     where: { traineeId: user.traineeProfile.id, status: 'active' },
-    data: { status: 'ended', endedAt: new Date(), endedReason: 'reassigned_by_owner' },
+    data: {
+      status: 'ended',
+      endedAt: new Date(),
+      endedReason: 'reassigned_by_owner',
+      traineeSnapshot: reassignedSnapshot,
+    },
   });
 
   await prisma.coachTrainee.create({
@@ -698,9 +705,16 @@ const softDeleteTrainee = asyncHandler(async (req, res) => {
     data: { deletedAt: deletedData.deletedAt },
   });
   await prisma.gymTrainee.deleteMany({ where: { traineeId: user.traineeProfile.id } });
+  const removedSnapshot = await require('../utils/traineeSnapshot')
+    .buildTraineeSnapshot(user.traineeProfile.id);
   await prisma.coachTrainee.updateMany({
     where: { traineeId: user.traineeProfile.id, status: 'active' },
-    data: { status: 'ended', endedAt: new Date(), endedReason: 'removed_by_owner' },
+    data: {
+      status: 'ended',
+      endedAt: new Date(),
+      endedReason: 'removed_by_owner',
+      traineeSnapshot: removedSnapshot,
+    },
   });
   await prisma.subscription.updateMany({
     where: { traineeId: user.traineeProfile.id, isActive: true },

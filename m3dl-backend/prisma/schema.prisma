@@ -117,8 +117,20 @@ model CoachProfile {
   gender               String?   @default("male")
   maxTrainees          Int       @default(50)
   acceptingNewTrainees Boolean   @default(true)
-  createdAt            DateTime  @default(now())
-  updatedAt            DateTime  @updatedAt
+  // ===== Coach signup / invite flow =====
+  // signupStatus: active | pending_invite (owner created, awaiting code claim)
+  //             | pending_gym (self-signup, gym owner approval, 7d → معضل)
+  //             | pending_super (volunteer, معضل approval) | rejected
+  inviteCode      String?   @unique
+  invitedById     String?
+  signupStatus    String    @default("active")
+  pendingGymId    String?
+  rejectionReason String?
+  requestedAt     DateTime?
+  escalatedAt     DateTime?
+  socialLinks     Json?     // { instagram, tiktok }
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   coachRelations   CoachTrainee[]
@@ -266,6 +278,9 @@ model CoachTrainee {
   endedAt              DateTime?
   exitFeedbackCategory String?
   exitFeedbackText     String?
+  // Frozen trainee data captured when the relation ends — ex-players stay
+  // viewable (gray, read-only) even if the trainee later changes/deletes data.
+  traineeSnapshot      Json?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
 

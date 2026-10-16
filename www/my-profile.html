@@ -696,7 +696,7 @@
       // Role badge
       const roleBadge = document.getElementById('profileRoleBadge');
       if (user.role === 'super_owner') {
-        roleBadge.innerHTML = '<span class="badge orange-badge"><img src="svg/super-owner.png" alt="super-owner" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Super Owner</span>';
+        roleBadge.innerHTML = '<span class="badge orange-badge"><img src="svg/super-owner.png" alt="super-owner" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> معضل</span>';
       } else {
         roleBadge.innerHTML = '<span class="badge orange-badge"><img src="svg/gym.png" alt="gym" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Owner</span>';
       }
@@ -705,7 +705,7 @@
       document.getElementById('profileNameInput').value = user.name || '';
       document.getElementById('profileEmailInput').value = user.email || '';
       document.getElementById('profilePhoneInput').value = user.phone || '';
-      document.getElementById('profileRoleInput').value = user.role === 'super_owner' ? 'Super Owner' : 'Owner';
+      document.getElementById('profileRoleInput').value = user.role === 'super_owner' ? 'معضل' : 'Owner';
       document.getElementById('profileCreatedAtInput').value = formatDate(user.createdAt);
       document.getElementById('profileLastLoginInput').value = formatDateTime(user.lastLoginAt);
       document.getElementById('profileVerificationInput').value = user.isEmailVerified ? '✓ تم التحقق' : 'لم يتم التحقق';
@@ -993,7 +993,7 @@
   // Download reports
   window.downloadReports = function() {
     const role = document.getElementById('profileRoleInput').value;
-    const reportsUrl = role === 'Super Owner' ? 'super-owner-analytics.html' : 'owner-charts.html';
+    const reportsUrl = role === 'معضل' ? 'super-owner-analytics.html' : 'owner-charts.html';
     window.location.href = reportsUrl;
   };
 

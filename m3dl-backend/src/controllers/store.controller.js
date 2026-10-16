@@ -378,6 +378,12 @@ module.exports = {
     }, 'Coupon applied');
   }),
 
+  // Trainee: active store offers (visibility — super-owner codes were invisible)
+  activeDiscountCodes: asyncHandler(async (req, res) => {
+    const codes = await storeService.listRedeemableDiscountCodes();
+    success(res, codes, 'Active offers loaded');
+  }),
+
   // Super Owner: list all discount codes
   listAdminDiscountCodes: asyncHandler(async (req, res) => {
     const data = await storeService.adminListDiscountCodes({

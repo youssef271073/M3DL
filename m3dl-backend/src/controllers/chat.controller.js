@@ -98,49 +98,77 @@ const sendMessage = asyncHandler(async (req, res) => {
 
   // Role-based chat rules
   if (req.user.role === 'trainee') {
-    if (receiver.role !== 'coach') {
-      throw new AppError('Trainees can only message coaches', 403, 'ACCESS_DENIED');
-    }
-    
-    const coachRelation = await prisma.coachTrainee.findFirst({
-      where: {
-        traineeId: senderProfile.id,
-        coachId: receiver.coachProfile?.id,
-        status: 'active',
-      },
-    });
-    
-    if (!coachRelation) {
-      throw new AppError('You can only message your assigned coach', 403, 'ACCESS_DENIED');
-    }
+    if (receiver.role === 'super_owner') {
+      // 💬 Support chat with معضل — allowed for every trainee (no extra checks).
+    } else if (receiver.role === 'owner') {
+      // Trainee ↔ his gym's owner.
+      const sharedGym = await prisma.gym.findFirst({
+        where: {
+          ownerId: receiverId,
+          trainees: { some: { traineeId: senderProfile?.id } },
+        },
+        select: { id: true },
+      });
+      if (!sharedGym || !senderProfile) {
+        throw new AppError('You can only message your gym owner', 403, 'ACCESS_DENIED');
+      }
+    } else if (receiver.role === 'coach') {
+      const coachRelation = await prisma.coachTrainee.findFirst({
+        where: {
+          traineeId: senderProfile.id,
+          coachId: receiver.coachProfile?.id,
+          status: 'active',
+        },
+      });
 
-    await assertCoachTraineeShareGym(
-      receiver.coachProfile.id,
-      senderProfile.id,
-    );
+      if (!coachRelation) {
+        throw new AppError('You can only message your assigned coach', 403, 'ACCESS_DENIED');
+      }
+
+      await assertCoachTraineeShareGym(
+        receiver.coachProfile.id,
+        senderProfile.id,
+      );
+    } else {
+      throw new AppError('Trainees can only message their coach, their gym owner or معضل', 403, 'ACCESS_DENIED');
+    }
   }
-  
-  if (req.user.role === 'coach') {
-    if (receiver.role !== 'trainee') {
-      throw new AppError('Coaches can only message assigned trainees', 403, 'ACCESS_DENIED');
-    }
-    
-    const coachRelation = await prisma.coachTrainee.findFirst({
-      where: {
-        coachId: senderProfile.id,
-        traineeId: receiver.traineeProfile?.id,
-        status: 'active',
-      },
-    });
-    
-    if (!coachRelation) {
-      throw new AppError('This trainee is not assigned to you', 403, 'ACCESS_DENIED');
-    }
 
-    await assertCoachTraineeShareGym(
-      senderProfile.id,
-      receiver.traineeProfile.id,
-    );
+  if (req.user.role === 'coach') {
+    if (receiver.role === 'super_owner') {
+      // 💬 Support chat with معضل — allowed for every coach (no extra checks).
+    } else if (receiver.role === 'owner') {
+      // Coach ↔ owner of a gym the coach belongs to.
+      const sharedGym = await prisma.gym.findFirst({
+        where: {
+          ownerId: receiverId,
+          coaches: { some: { coachId: senderProfile?.id } },
+        },
+        select: { id: true },
+      });
+      if (!sharedGym || !senderProfile) {
+        throw new AppError('You can only message the owner of your gym', 403, 'ACCESS_DENIED');
+      }
+    } else if (receiver.role === 'trainee') {
+      const coachRelation = await prisma.coachTrainee.findFirst({
+        where: {
+          coachId: senderProfile.id,
+          traineeId: receiver.traineeProfile?.id,
+          status: 'active',
+        },
+      });
+
+      if (!coachRelation) {
+        throw new AppError('This trainee is not assigned to you', 403, 'ACCESS_DENIED');
+      }
+
+      await assertCoachTraineeShareGym(
+        senderProfile.id,
+        receiver.traineeProfile.id,
+      );
+    } else {
+      throw new AppError('Coaches can only message assigned trainees, the gym owner or معضل', 403, 'ACCESS_DENIED');
+    }
   }
   
   // Sprint 17.11: migrate legacy coach/trainee chat to the Conversation architecture.
@@ -241,7 +269,45 @@ const getMyConversations = asyncHandler(async (req, res) => {
     });
   }
 
-  const uniqueConversationIds = [...new Set(conversationIds)];
+  // معضل support chat + gym-owner chats are available to trainees & coaches.
+  if (
+    (req.user.role === 'trainee' || req.user.role === 'coach') &&
+    senderProfile
+  ) {
+    const gymWhere = req.user.role === 'trainee'
+      ? { trainees: { some: { traineeId: senderProfile.id } } }
+      : { coaches: { some: { coachId: senderProfile.id } } };
+
+    const [gymOwners, superOwners, exchanged] = await Promise.all([
+      prisma.gym.findMany({ where: gymWhere, select: { ownerId: true } }),
+      prisma.user
+        .findMany({
+          where: { role: 'super_owner', deletedAt: null },
+          orderBy: { createdAt: 'asc' },
+          select: { id: true },
+        })
+        .then((list) => list.slice(0, 1)), // primary معضل inbox
+      prisma.user.findMany({
+        where: {
+          id: { not: userId },
+          role: { in: ['owner', 'super_owner'] },
+          OR: [
+            { sentMessages: { some: { receiverId: userId } } },
+            { receivedMessages: { some: { senderId: userId } } },
+          ],
+        },
+        select: { id: true },
+      }),
+    ]);
+
+    gymOwners.forEach((g) => conversationIds.push(g.ownerId));
+    superOwners.forEach((u) => conversationIds.push(u.id));
+    exchanged.forEach((u) => conversationIds.push(u.id));
+  }
+
+  const uniqueConversationIds = [...new Set(conversationIds)].filter(
+    (id) => id && id !== userId,
+  );
 
   // Batch fetch all users in one query
   const users = await prisma.user.findMany({
@@ -337,8 +403,8 @@ const getConversation = asyncHandler(async (req, res) => {
       where: {
         type: 'DIRECT_CHAT',
         AND: [
-          { participants: { some: { userId: req.user.id } } },
-          { participants: { some: { userId } } },
+          { participants: { some: { userId: req.user.id, permission: 'WRITE' } } },
+          { participants: { some: { userId, permission: 'WRITE' } } },
         ],
       },
       select: { id: true },
@@ -640,6 +706,235 @@ const deleteMessage = asyncHandler(async (req, res) => {
   success(res, null, 'Message deleted');
 });
 
+// ================= معضل SUPPORT TARGET =================
+
+const getSupportTarget = asyncHandler(async (req, res) => {
+  const superOwner = await prisma.user.findFirst({
+    where: { role: 'super_owner', deletedAt: null },
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true, role: true, avatarUrl: true },
+  });
+
+  if (!superOwner) {
+    throw new AppError('Support is not available yet', 404, 'NOT_FOUND');
+  }
+
+  success(res, superOwner, 'Support target loaded');
+});
+
+// ================= COACH: EX-PLAYERS (سابه) =================
+
+const getExTrainees = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'coach') {
+    throw new AppError('Coaches only', 403, 'ACCESS_DENIED');
+  }
+
+  const coachProfile = await prisma.coachProfile.findUnique({
+    where: { userId: req.user.id },
+  });
+  if (!coachProfile) {
+    throw new AppError('Coach profile not found', 404, 'NOT_FOUND');
+  }
+
+  const relations = await prisma.coachTrainee.findMany({
+    where: { coachId: coachProfile.id, status: { not: 'active' } },
+    orderBy: [{ endedAt: 'desc' }, { createdAt: 'desc' }],
+    include: {
+      trainee: {
+        include: { user: { select: { id: true, name: true, avatarUrl: true } } },
+      },
+    },
+  });
+
+  const items = relations
+    .filter((rel) => rel.trainee?.user)
+    .map((rel) => {
+      const snap = rel.traineeSnapshot || {};
+      return {
+        relationId: rel.id,
+        userId: rel.trainee.user.id,
+        name: snap.name || rel.trainee.user.name,
+        avatarUrl: snap.avatarUrl !== undefined && snap.avatarUrl !== null
+          ? snap.avatarUrl
+          : (rel.trainee.user.avatarUrl || null),
+        status: rel.status,
+        endedReason: rel.endedReason,
+        endedAt: rel.endedAt || rel.updatedAt,
+        weightKg: snap.weightKg ?? rel.trainee.weightKg ?? null,
+        heightCm: snap.heightCm ?? rel.trainee.heightCm ?? null,
+        goal: snap.goal ?? rel.trainee.goal ?? null,
+        age: snap.age ?? rel.trainee.age ?? null,
+        isFrozenSnapshot: Boolean(rel.traineeSnapshot),
+      };
+    });
+
+  success(res, items, 'Ex-players loaded');
+});
+
+const getExTraineeProfile = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'coach') {
+    throw new AppError('Coaches only', 403, 'ACCESS_DENIED');
+  }
+
+  const coachProfile = await prisma.coachProfile.findUnique({
+    where: { userId: req.user.id },
+  });
+  if (!coachProfile) {
+    throw new AppError('Coach profile not found', 404, 'NOT_FOUND');
+  }
+
+  const relation = await prisma.coachTrainee.findFirst({
+    where: {
+      coachId: coachProfile.id,
+      status: { not: 'active' },
+      trainee: { userId: req.params.userId },
+    },
+    include: {
+      trainee: {
+        include: { user: { select: { id: true, name: true, avatarUrl: true, role: true } } },
+      },
+    },
+  });
+
+  if (!relation) {
+    throw new AppError('No former player found with this profile', 404, 'NOT_FOUND');
+  }
+
+  const snap = relation.traineeSnapshot || {};
+  const t = relation.trainee;
+
+  success(res, {
+    userId: t.user.id,
+    name: snap.name || t.user.name,
+    avatarUrl: snap.avatarUrl ?? t.user.avatarUrl ?? null,
+    role: 'trainee',
+    age: snap.age ?? t.age ?? null,
+    heightCm: snap.heightCm ?? t.heightCm ?? null,
+    weightKg: snap.weightKg ?? t.weightKg ?? null,
+    goal: snap.goal ?? t.goal ?? null,
+    experience: snap.experience ?? t.experience ?? null,
+    isFrozenSnapshot: Boolean(relation.traineeSnapshot),
+    endedAt: relation.endedAt || relation.updatedAt,
+    endedReason: relation.endedReason,
+    chatAllowed: false, // former players are read-only — no chat
+  }, 'Former player profile loaded');
+});
+
+// ================= CONTACT PROFILE (avatar tap) =================
+
+const getContactProfile = asyncHandler(async (req, res) => {
+  const { userId } = req.params;
+
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { coachProfile: true, traineeProfile: true },
+  });
+
+  if (!target || target.deletedAt) {
+    throw new AppError('User not found', 404, 'NOT_FOUND');
+  }
+
+  let allowed = false;
+
+  if (userId === req.user.id) {
+    allowed = true;
+  } else {
+    // Reuse the chat access rules (coach↔trainee, gym owner, معضل support).
+    try {
+      await assertCanAccessDirectChat(req.user.id, req.user.role, userId);
+      allowed = true;
+    } catch (accessErr) {
+      allowed = false;
+    }
+
+    // Coach viewing a FORMER player's frozen profile (read-only, no chat).
+    if (!allowed && req.user.role === 'coach' && target.traineeProfile) {
+      const coachProfile = await prisma.coachProfile.findUnique({
+        where: { userId: req.user.id },
+        select: { id: true },
+      });
+      if (coachProfile) {
+        const endedRelation = await prisma.coachTrainee.findFirst({
+          where: {
+            coachId: coachProfile.id,
+            traineeId: target.traineeProfile.id,
+            status: { not: 'active' },
+          },
+          select: { id: true, traineeSnapshot: true, endedAt: true, endedReason: true },
+        });
+        if (endedRelation) {
+          allowed = true;
+          const snap = endedRelation.traineeSnapshot || {};
+          return success(res, {
+            user: {
+              id: target.id,
+              name: snap.name || target.name,
+              role: target.role,
+              avatarUrl: snap.avatarUrl ?? target.avatarUrl ?? null,
+            },
+            trainee: {
+              age: snap.age ?? target.traineeProfile.age ?? null,
+              heightCm: snap.heightCm ?? target.traineeProfile.heightCm ?? null,
+              weightKg: snap.weightKg ?? target.traineeProfile.weightKg ?? null,
+              goal: snap.goal ?? target.traineeProfile.goal ?? null,
+              experience: snap.experience ?? target.traineeProfile.experience ?? null,
+            },
+            isFrozenSnapshot: Boolean(endedRelation.traineeSnapshot),
+            endedAt: endedRelation.endedAt,
+            endedReason: endedRelation.endedReason,
+            chatAllowed: false,
+          }, 'Contact profile loaded');
+        }
+      }
+    }
+  }
+
+  if (!allowed) {
+    throw new AppError('Access denied', 403, 'ACCESS_DENIED');
+  }
+
+  const payload = {
+    user: {
+      id: target.id,
+      name: target.name,
+      role: target.role,
+      avatarUrl: target.avatarUrl,
+    },
+    coach: null,
+    trainee: null,
+    chatAllowed: true,
+  };
+
+  if (target.role === 'coach' && target.coachProfile) {
+    const certs = await prisma.coachCertificate.findMany({
+      where: { coachId: target.coachProfile.id },
+      select: { id: true, name: true, issuer: true },
+      orderBy: { createdAt: 'desc' },
+      take: 6,
+    }).catch(() => []);
+    payload.coach = {
+      specialization: target.coachProfile.specialization,
+      yearsOfExperience: target.coachProfile.yearsOfExperience,
+      biography: target.coachProfile.biography,
+      languages: target.coachProfile.languages,
+      coachType: target.coachProfile.coachType,
+      verifiedCoach: target.coachProfile.verifiedCoach,
+      acceptingNewTrainees: target.coachProfile.acceptingNewTrainees,
+      certificates: certs,
+    };
+  } else if (target.role === 'trainee' && target.traineeProfile) {
+    payload.trainee = {
+      age: target.traineeProfile.age,
+      heightCm: target.traineeProfile.heightCm,
+      weightKg: target.traineeProfile.weightKg,
+      goal: target.traineeProfile.goal,
+      experience: target.traineeProfile.experience,
+    };
+  }
+
+  success(res, payload, 'Contact profile loaded');
+});
+
 module.exports = {
   sendMessage,
   getMyConversations,
@@ -648,4 +943,8 @@ module.exports = {
   getOwnerConversation,
   getAllChats,
   deleteMessage,
+  getSupportTarget,
+  getExTrainees,
+  getExTraineeProfile,
+  getContactProfile,
 };

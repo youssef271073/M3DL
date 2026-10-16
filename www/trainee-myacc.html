@@ -194,6 +194,18 @@
       </div>
     </section>
 
+    <!-- 💬 تواصل مع معضل (support chat) -->
+    <section class="settings-section">
+      <h2><img src="svg/support.png" onerror="this.src='svg/info.png'" alt="support" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تواصل مع معضل</h2>
+      <div class="settings-row" style="cursor:pointer;" onclick="contactMadl('trainee-chat.html')">
+        <div>
+          <div class="label">💬 دعم معضل</div>
+          <div class="description">عندك مشكلة أو سؤال؟ ابعتلنا رسالة وهنرد عليك مباشرة في المحادثات.</div>
+        </div>
+        <span style="color:var(--muted);">‹</span>
+      </div>
+    </section>
+
     <!-- My Store entry -->
     <section class="settings-section">
       <h2><img src="svg/package.png" alt="store" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> متجري</h2>
@@ -320,6 +332,26 @@
   </main>
 
   <script src="js/api-config.js"></script>
+  <script>
+    // 💬 open the معضل support chat (deep-link into the trainee chat page)
+    window.contactMadl = async function(chatPage) {
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('m3dl_token');
+        const r = await fetch((window.API_BASE || (location.protocol + '//' + location.hostname + ':5000/api')) + '/chat/support-target', {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        const b = await r.json();
+        const target = b.data || b;
+        if (!r.ok || !target || !target.id) {
+          alert('قناة الدعم غير متاحة حالياً، حاول لاحقاً.');
+          return;
+        }
+        window.location.href = chatPage + '?focus=' + target.id;
+      } catch (e) {
+        alert('تعذر فتح قناة الدعم — حاول مرة أخرى.');
+      }
+    };
+  </script>
   <script src="js/m3dl-api.js"></script>
   <script src="js/m3dl-tips.js"></script>
   <script src="js/api-cache.js"></script>

@@ -164,10 +164,10 @@
       let html = '';
 
       // === System Chat (always pinned) ===
-      html += this.renderSectionHeader('📢', 'سيستم ماسيدج', system.length, 'system');
+      html += this.renderSectionHeader('📢', 'معضل', system.length, 'system');
       html += `<div class="oc-section-body${this.isCollapsed('system') ? ' collapsed' : ''}" data-section-body="system">`;
       if (system.length === 0) {
-        html += '<div class="oc-conv-item" onclick="ocChat.selectSystemChat()"><div class="oc-conv-info"><div class="oc-conv-name oc-conv-name-system">💪 سيستم ماسيدج</div><div class="oc-conv-preview">نظام التطبيق — الإشعارات والأحداث</div></div></div>';
+        html += '<div class="oc-conv-item" onclick="ocChat.selectSystemChat()"><div class="oc-conv-info"><div class="oc-conv-name oc-conv-name-system">📢 معضل</div><div class="oc-conv-preview">إعلانات وتنبيهات النظام — للعرض فقط</div></div></div>';
       } else {
         system.forEach(c => { html += this.renderConvItem(c, 'system', this.selectedConv?.id === c.id); });
       }
@@ -188,11 +188,11 @@
       html += '<div class="oc-conv-info"><div class="oc-conv-name oc-conv-name-accent">محادثة جديدة</div><div class="oc-conv-preview">ابحث عن كوتش أو متدرب</div></div></div>';
       html += '</div>';
 
-      // === Observed Conversations ===
-      html += this.renderSectionHeader('👁', 'المشاهدات', observed.length, 'observed');
+      // === Observed Conversations (👁 read-only monitoring) ===
+      html += this.renderSectionHeader('👁', 'المراقبة', observed.length, 'observed');
       html += `<div class="oc-section-body${this.isCollapsed('observed') ? ' collapsed' : ''}" data-section-body="observed">`;
       if (observed.length === 0) {
-        html += '<div class="oc-conv-item oc-conv-item-dim"><div class="oc-conv-info"><div class="oc-conv-preview">لا توجد مشاهدات. افتح محادثة كوتش ↔ متدرب للمشاهدة.</div></div></div>';
+        html += '<div class="oc-conv-item oc-conv-item-dim"><div class="oc-conv-info"><div class="oc-conv-preview">لا توجد محادثات قيد المراقبة. افتح محادثة كوتش ↔ متدرب للمشاهدة (عرض فقط).</div></div></div>';
       } else {
         observed.forEach(c => { html += this.renderConvItem(c, 'observed', this.selectedConv?.id === c.id); });
       }
@@ -227,7 +227,7 @@
     }
 
     renderConvItem(conv, avatarType, isActive) {
-      const name = conv.participants?.map(p => p.name).join(' ↔ ') || 'محادثة';
+      const name = conv.participants?.map(p => p.role === 'super_owner' ? 'معضل' : p.name).join(' ↔ ') || 'محادثة';
       const preview = conv.lastMessage?.message ? Utils.formatPreview(conv.lastMessage.message) : 'لا توجد رسائل بعد';
       const time = conv.lastMessage?.createdAt ? Utils.getTimeAgo(conv.lastMessage.createdAt) : '';
       const badge = conv.unreadCount > 0 ? `<span class="oc-conv-badge">${conv.unreadCount}</span>` : '';
@@ -235,7 +235,7 @@
       const activeClass = isActive ? ' active' : '';
 
       return `<div class="oc-conv-item${activeClass}" data-conv-id="${conv.id}" data-conv-type="${conv.type}" data-conv-perm="${conv.myPermission}">
-        <div class="oc-conv-avatar ${avatarType}">${avatarType === 'system' ? '💪' : name.charAt(0)}</div>
+        <div class="oc-conv-avatar ${avatarType}">${avatarType === 'system' ? '📢' : name.charAt(0)}</div>
         <div class="oc-conv-info">
           <div class="oc-conv-name">${name} ${readonlyBadge}</div>
           <div class="oc-conv-preview">${preview}</div>
@@ -321,17 +321,18 @@
       if (!nameEl) return;
 
       if (type === 'SYSTEM_CHAT') {
-        nameEl.textContent = '💪 سيستم ماسيدج';
-        if (statusEl) statusEl.textContent = 'نشط';
-        if (badgeEl) { badgeEl.textContent = '📢 نظام'; badgeEl.className = 'oc-room-badge system-badge'; }
+        nameEl.textContent = '📢 معضل';
+        if (statusEl) statusEl.textContent = 'قناة النظام — للعرض فقط';
+        if (badgeEl) { badgeEl.textContent = '📢 معضل'; badgeEl.className = 'oc-room-badge system-badge'; }
       } else if (permission === 'READ_ONLY') {
         nameEl.textContent = 'محادثة مشاهدة';
         if (statusEl) statusEl.textContent = 'عرض فقط';
         if (badgeEl) { badgeEl.textContent = '👁 عرض فقط'; badgeEl.className = 'oc-room-badge readonly-badge'; }
       } else {
+        const amSuper = this.user?.role === 'super_owner';
         nameEl.textContent = 'محادثة مباشرة';
         if (statusEl) statusEl.textContent = 'متصل';
-        if (badgeEl) { badgeEl.textContent = '🛡 مالك'; badgeEl.className = 'oc-room-badge owner-badge'; }
+        if (badgeEl) { badgeEl.textContent = amSuper ? '💬 معضل' : '🛡 مالك'; badgeEl.className = 'oc-room-badge owner-badge'; }
       }
 
       // Show/hide input based on permission
@@ -481,8 +482,8 @@
           ${p.note ? `<div class="oc-food-note">ملاحظة المتدرب: ${String(p.note).replace(/</g, '&lt;')}</div>` : ''}
           <div class="oc-food-rows">${rows}</div>
           <div class="oc-food-actions">
-            <button class="oc-food-approve" data-cmr="${p.customMealId}">اعتماد + إضافة المكروز</button>
-            <button class="oc-food-reject" data-cmr="${p.customMealId}">رفض</button>
+            <button class="oc-food-approve" data-cmr="${p.customMealId}">🌐 نشر للمنصة + المكروز</button>
+            <button class="oc-food-reject" data-cmr="${p.customMealId}">تجاهل</button>
           </div>`;
         div.appendChild(card);
         const approveBtn = card.querySelector('.oc-food-approve');
@@ -509,8 +510,78 @@
         const p = msg.payload;
         const note = document.createElement('div');
         note.className = 'oc-food-note';
-        note.textContent = 'بانتظار اعتماد السوبر أونر';
+        note.textContent = 'بانتظار معضل ينشرها للمنصة';
         div.appendChild(note);
+      } else if (msg.type === 'coach_signup_request' && msg.payload) {
+        const p = msg.payload;
+        if (!this._handledSignups) this._handledSignups = new Set();
+        const esc = (v) => String(v == null ? '' : v).replace(/</g, '&lt;');
+        const rows = [
+          ['الاسم', p.name],
+          ['البريد', p.email],
+          p.phone ? ['الهاتف', p.phone] : null,
+          ['نوع الحساب', p.flow === 'volunteer' ? 'متطوع' : 'كوتش جيم'],
+          p.experience != null && p.experience !== '' ? ['الخبرة', p.experience + ' سنة'] : null,
+          p.specialization ? ['التخصص', p.specialization] : null,
+          p.gymName ? ['الجيم', p.gymName] : null,
+        ]
+          .filter(Boolean)
+          .map(([k, v]) => `<div class="oc-food-row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`)
+          .join('');
+        const card = document.createElement('div');
+        card.className = 'oc-food-card';
+        card.innerHTML = `
+          <div class="oc-food-head">📋 طلب انضمام كوتش: ${esc(p.name)}</div>
+          ${p.escalated ? '<div class="oc-food-note">⏰ مرّ عليه أسبوع واتحوّل تلقائياً لمعضل</div>' : ''}
+          <div class="oc-food-rows">${rows}</div>
+          <div class="oc-food-actions">
+            <button class="oc-food-approve" data-su="${esc(p.coachProfileId)}">✔ موافقة وتفعيل</button>
+            <button class="oc-food-reject" data-su="${esc(p.coachProfileId)}">✖ رفض</button>
+          </div>`;
+        div.appendChild(card);
+
+        const suId = p.coachProfileId;
+        if (this._handledSignups.has(suId)) {
+          const doneEl = document.createElement('div');
+          doneEl.className = 'oc-food-done';
+          doneEl.textContent = '✓ تمت مراجعة هذا الطلب';
+          card.querySelector('.oc-food-actions').replaceWith(doneEl);
+        } else {
+          card.querySelector('.oc-food-approve').addEventListener('click', async (e) => {
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            btn.textContent = 'جاري التفعيل...';
+            try {
+              await Utils.apiFetch('/coach-signup/requests/' + suId + '/approve', { method: 'POST', body: JSON.stringify({}) });
+              this._handledSignups.add(suId);
+              btn.closest('.oc-food-actions').outerHTML = '<div class="oc-food-done">✓ تم الموافقة — الكوتش أصبح نشطاً</div>';
+              showToast('تمت الموافقة وتفعيل الكوتش ✓', 'success');
+            } catch (err) {
+              btn.disabled = false;
+              btn.textContent = '✔ موافقة وتفعيل';
+              showToast(err.message || 'فشل التفعيل', 'error');
+            }
+          });
+          card.querySelector('.oc-food-reject').addEventListener('click', async (e) => {
+            const reason = prompt('سبب الرفض (اختياري):') || '';
+            const btn = e.currentTarget;
+            btn.disabled = true;
+            btn.textContent = 'جاري الرفض...';
+            try {
+              await Utils.apiFetch('/coach-signup/requests/' + suId + '/reject', {
+                method: 'POST',
+                body: JSON.stringify({ reason: reason.trim() }),
+              });
+              this._handledSignups.add(suId);
+              btn.closest('.oc-food-actions').outerHTML = '<div class="oc-food-done">✓ تم رفض الطلب</div>';
+              showToast('تم رفض طلب الانضمام', 'info');
+            } catch (err) {
+              btn.disabled = false;
+              btn.textContent = '✖ رفض';
+              showToast(err.message || 'فشل الرفض', 'error');
+            }
+          });
+        }
       }
 
       if (isMine) {
@@ -557,16 +628,16 @@
       const missing = comps.some((c) => !c.grams);
       if (missing) { showToast('لازم تحدد جرام كل مكوّن', 'error'); return; }
       const btn = document.getElementById('ocApproveMealConfirm');
-      btn.disabled = true; btn.textContent = 'جاري الاعتماد...';
+      btn.disabled = true; btn.textContent = 'جاري النشر...';
       try {
         await Utils.apiFetch('/custom-meals/' + id + '/approve', { method: 'POST', body: JSON.stringify({ components: comps }) });
         if (!this._handledRequests) this._handledRequests = new Set();
         this._handledRequests.add(id);
         overlay.style.display = 'none';
-        showToast('تم اعتماد الوجبة ونشرها للجميع ✓', 'success');
+        showToast('تم نشر الوجبة للمنصة ✓', 'success');
         this.loadMessages();
-      } catch (err) { showToast(err.message || 'فشل الاعتماد', 'error'); }
-      btn.disabled = false; btn.textContent = 'اعتماد ونشر الوجبة';
+      } catch (err) { showToast(err.message || 'فشل النشر', 'error'); }
+      btn.disabled = false; btn.textContent = 'نشر الوجبة للمنصة';
     }
 
     onNewMessage(data) {

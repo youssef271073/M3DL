@@ -202,13 +202,16 @@ const approveRequest = asyncHandler(async (req, res) => {
 
     if (oldRelation) {
       oldCoachUserId = oldRelation.coach.userId;
-      // Close old relation with reason
+      // Close old relation with reason (+ frozen snapshot for سابه view)
+      const changedSnapshot = await require('../utils/traineeSnapshot')
+        .buildTraineeSnapshot(coachReq.traineeId);
       await prisma.coachTrainee.update({
         where: { id: oldRelation.id },
         data: { 
           status: 'inactive',
           endedReason: 'trainee_changed_coach',
           endedAt: new Date(),
+          traineeSnapshot: changedSnapshot,
           exitFeedbackCategory: coachReq.notes?.includes('exit_feedback:') 
             ? coachReq.notes.split('exit_feedback:')[1]?.split('|')[0]?.trim() 
             : null,

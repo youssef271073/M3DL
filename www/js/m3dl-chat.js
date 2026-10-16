@@ -11,8 +11,11 @@
     coach: 'كوتش',
     trainee: 'متدرب',
     owner: 'مالك',
-    super_owner: 'سوبر أونر',
+    super_owner: 'معضل',
   };
+
+  const SYSTEM_ID = '__system__';
+  const EX_PREFIX = 'ex:';
 
   function roleLabel(role) {
     return ROLE_LABELS[role] || role || '';
@@ -28,6 +31,12 @@
       this.selectedUserId = null;
       this.connected = false;
       this.typingTimeout = null;
+      // معضل channel + ex-players state
+      this.selectedMode = 'chat'; // 'chat' | 'system' | 'ex'
+      this.systemUnread = 0;
+      this.systemMessages = [];
+      this.exPlayers = [];
+      this.supportTarget = null;
     }
 
     async init() {
@@ -42,10 +51,11 @@
       if (!this.user) {
         try {
           const me = await Utils.apiFetch('/auth/me');
-          if (me && me.user) {
-            this.user = me.user;
-            localStorage.setItem('user', JSON.stringify(me.user));
-            localStorage.setItem('m3dl_user', JSON.stringify(me.user));
+          const u = me && (me.user || (me.data && me.data.user));
+          if (u) {
+            this.user = u;
+            localStorage.setItem('user', JSON.stringify(u));
+            localStorage.setItem('m3dl_user', JSON.stringify(u));
           }
         } catch (err) {
           console.error('Failed to fetch user profile:', err);
@@ -64,9 +74,19 @@
       try {
         await this.loadConversations();
         await this.loadExtraContacts();
+        await this.loadSystemState();
+        if (this.opts.expectedRole === 'coach') {
+          await this.loadExPlayers();
+        }
         this.renderConversationList();
 
-        if (this.opts.autoSelectFirst && this.conversations.length) {
+        const focusId = new URLSearchParams(window.location.search).get('focus');
+        if (focusId) {
+          // 💌 deep-link: "تواصل مع معضل" button opens the support thread
+          const conv = this.conversations.find((c) => c.user.id === focusId);
+          if (!conv) this.mergeContact({ id: focusId, name: 'معضل', role: 'super_owner' });
+          await this.selectConversation(focusId);
+        } else if (this.opts.autoSelectFirst && this.conversations.length) {
           await this.selectConversation(this.conversations[0].user.id);
         }
       } catch (err) {
@@ -74,6 +94,18 @@
       }
 
       this.bindInput();
+
+      // header avatar → profile popup
+      if (this.opts.avatarEl) {
+        const headerAvatar = document.getElementById(this.opts.avatarEl);
+        if (headerAvatar) {
+          headerAvatar.style.cursor = 'pointer';
+          headerAvatar.addEventListener('click', () => {
+            const target = this.selectedMode === 'ex' ? this.selectedExUserId : this.selectedUserId;
+            if (target) this.openProfile(target);
+          });
+        }
+      }
     }
 
     redirectToLogin() {
@@ -103,6 +135,19 @@
         },
         'new_message': (msg) => {
           this.onNewMessage(msg);
+        },
+        'system_message': (msg) => {
+          // 💬 live update for the read-only معضل channel
+          if (this.selectedMode === 'system') {
+            this.systemMessages.push({ ...msg, id: msg.id || `live-${Date.now()}` });
+            this.renderSystemMessages();
+            Utils.apiFetch('/system-chat/read-all', { method: 'PUT' }).catch(() => {});
+            this.systemUnread = 0;
+            this.renderConversationList();
+          } else {
+            this.systemUnread += 1;
+            this.renderConversationList();
+          }
         },
         'typing': (data) => {
           if (data.userId === this.selectedUserId) {
@@ -174,23 +219,30 @@
       const list = document.getElementById(this.opts.listEl);
       if (!list) return;
 
-      if (!this.conversations.length) {
-        list.innerHTML = `
-          <div class="empty-state" style="padding:24px 16px;text-align:center;">
-            <span class="empty-state-icon">💬</span>
-            <h3>لا توجد محادثات</h3>
-            <p>ابدأ محادثة جديدة عند توفر جهات اتصال</p>
-          </div>`;
-        return;
-      }
+      // 📢 pinned read-only معضل channel (all roles)
+      const sysBadge = this.systemUnread > 0
+        ? `<span class="chat-list-item-badge">${this.systemUnread}</span>`
+        : '';
+      const systemItem = `
+        <div class="chat-list-item chat-list-item-system${this.selectedMode === 'system' ? ' active' : ''}" data-user-id="${SYSTEM_ID}">
+          <div class="chat-list-item-avatar chat-avatar-system"><span>📢</span></div>
+          <div class="chat-list-item-content">
+            <div class="chat-list-item-name"><span>📢 معضل</span></div>
+            <div class="chat-list-item-preview">إعلانات وتنبيهات النظام — للعرض فقط</div>
+          </div>
+          ${sysBadge}
+        </div>`;
 
-      list.innerHTML = this.conversations.map((conv) => {
+      const peopleHtml = this.conversations.map((conv) => {
         const u = conv.user;
-        const active = u.id === this.selectedUserId ? ' active' : '';
-        const initial = (u.name || '?').charAt(0);
+        const isSupport = u.role === 'super_owner';
+        const displayName = isSupport ? 'معضل' : u.name;
+        const active = (!isSupport && u.id === this.selectedUserId && this.selectedMode === 'chat') ? ' active' : '';
+        const supportActive = (isSupport && u.id === this.selectedUserId && this.selectedMode === 'chat') ? ' active' : '';
+        const initial = (displayName || '?').charAt(0);
         const preview = conv.lastMessage
           ? Utils.formatPreview(conv.lastMessage.message)
-          : 'ابدأ المحادثة';
+          : (isSupport ? '💬 الدعم والمساعدة — ابعتلنا أي مشكلة' : 'ابدأ المحادثة');
         const time = conv.lastMessage ? Utils.getTimeAgo(conv.lastMessage.createdAt) : '';
         const badge = conv.unreadCount > 0
           ? `<span class="chat-list-item-badge">${conv.unreadCount}</span>`
@@ -198,14 +250,14 @@
         const isUnread = conv.unreadCount > 0 ? ' unread-conv' : '';
 
         return `
-          <div class="chat-list-item${active}${isUnread}" data-user-id="${u.id}">
-            <div class="chat-list-item-avatar">
+          <div class="chat-list-item${active}${supportActive}${isUnread}" data-user-id="${u.id}">
+            <div class="chat-list-item-avatar chat-list-item-avatar-btn" data-profile-id="${u.id}" title="عرض الملف">
               <span>${initial}</span>
               <span class="chat-status-dot ${this.connected ? 'online' : 'offline'}"></span>
             </div>
             <div class="chat-list-item-content">
               <div class="chat-list-item-name">
-                <span>${u.name}</span>
+                <span>${displayName}</span>
                 <span class="chat-list-item-time">${time}</span>
               </div>
               <div class="chat-list-item-preview">${preview}</div>
@@ -214,24 +266,73 @@
           </div>`;
       }).join('');
 
+      // 👻 ex-players (coach only) — gray, read-only snapshots, no chat
+      const exHeader = this.exPlayers.length
+        ? `<div class="chat-section-title">👥 لاعبين سابقين (سابه)</div>`
+        : '';
+      const exHtml = this.exPlayers.map((p) => {
+        const active = (this.selectedMode === 'ex' && p.userId === this.selectedExUserId) ? ' active' : '';
+        const initial = (p.name || '?').charAt(0);
+        return `
+          <div class="chat-list-item chat-list-item-ex${active}" data-user-id="${EX_PREFIX}${p.userId}">
+            <div class="chat-list-item-avatar chat-avatar-ex" data-profile-id="${p.userId}" title="عرض الملف (عرض فقط)">
+              <span>${initial}</span>
+            </div>
+            <div class="chat-list-item-content">
+              <div class="chat-list-item-name"><span>${p.name}</span></div>
+              <div class="chat-list-item-preview">لاعب سابق 👻 — عرض فقط</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const emptyHint = (!this.conversations.length && !this.exPlayers.length)
+        ? `
+          <div class="empty-state" style="padding:24px 16px;text-align:center;">
+            <span class="empty-state-icon">💬</span>
+            <h3>لا توجد محادثات</h3>
+            <p>ابدأ محادثة جديدة عند توفر جهات اتصال</p>
+          </div>`
+        : '';
+
+      list.innerHTML = systemItem + peopleHtml + exHeader + exHtml + emptyHint;
+
       list.querySelectorAll('[data-user-id]').forEach((item) => {
         item.addEventListener('click', () => {
           const userId = item.getAttribute('data-user-id');
-          const name = item.querySelector('.chat-list-item-name span')?.textContent;
-          this.selectConversation(userId, name);
+          if (userId === SYSTEM_ID) {
+            this.selectSystemChannel();
+          } else if (userId.startsWith(EX_PREFIX)) {
+            this.openExPlayer(userId.slice(EX_PREFIX.length));
+          } else {
+            const name = item.querySelector('.chat-list-item-name span')?.textContent;
+            this.selectConversation(userId, name);
+          }
           if (typeof this.opts.onMobileSelect === 'function') {
             this.opts.onMobileSelect();
           }
         });
       });
+
+      // 🧑 avatar tap → full profile popup (never opens a chat by itself)
+      list.querySelectorAll('[data-profile-id]').forEach((avatar) => {
+        avatar.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.openProfile(avatar.getAttribute('data-profile-id'));
+        });
+      });
+
+      this.updateConversationsCount();
     }
 
     async selectConversation(userId, displayName) {
+      this.selectedMode = 'chat';
       this.selectedUserId = userId;
+      this.selectedExUserId = null;
       const conv = this.conversations.find((c) => c.user.id === userId);
       const user = conv?.user;
+      const isSupport = user?.role === 'super_owner';
 
-      const name = displayName || user?.name || 'محادثة';
+      const name = displayName || (isSupport ? 'معضل' : null) || user?.name || 'محادثة';
       const role = user?.role;
 
       if (this.opts.nameEl) {
@@ -240,7 +341,7 @@
       }
       if (this.opts.roleEl) {
         const roleEl = document.getElementById(this.opts.roleEl);
-        if (roleEl) roleEl.textContent = roleLabel(role);
+        if (roleEl) roleEl.textContent = isSupport ? '💬 دعم' : roleLabel(role);
       }
       if (this.opts.statusEl) {
         const statusEl = document.getElementById(this.opts.statusEl);
@@ -252,13 +353,17 @@
 
       if (this.opts.avatarEl) {
         const avatarEl = document.getElementById(this.opts.avatarEl);
-        if (avatarEl) avatarEl.innerHTML = `<span>${name.charAt(0)}</span>`;
+        if (avatarEl) {
+          avatarEl.innerHTML = `<span>${name.charAt(0)}</span>`;
+          avatarEl.setAttribute('data-profile-id', userId);
+        }
       }
 
       if (this.opts.roomEl) {
         document.getElementById(this.opts.roomEl)?.classList.add('active');
       }
 
+      this.showComposer();
       this.enableInput(true);
       this.renderConversationList();
 
@@ -320,7 +425,7 @@
         const badge = document.createElement('div');
         badge.className = 'chat-bubble-store-badge';
         badge.textContent = isFoodSystem
-          ? (msg.messageType === 'food_meal_update' ? '[سيستم ماسيدج] تحديث وجبة من المشرف' : '[سيستم ماسيدج] حالة وجبتك المخصصة')
+          ? (msg.messageType === 'food_meal_update' ? '[معضل] تحديث وجبة من المشرف' : '[معضل] حالة وجبتك المخصصة')
           : '[Store Product Inquiry] استفسار منتج من المتجر';
         div.appendChild(badge);
 
@@ -432,6 +537,323 @@
       this.upsertMessage(msg);
     }
 
+    // ================= معضل CHANNEL + EX-PLAYERS + PROFILE =================
+
+    ensureStyles() {
+      if (document.getElementById('m3dl-chat-extras-style')) return;
+      const css = `
+        .chat-list-item-system .chat-list-item-avatar { background: linear-gradient(135deg, var(--warning, #f59e0b), var(--danger, #dc2626)); }
+        .chat-list-item-ex { opacity: .75; }
+        .chat-list-item-ex .chat-list-item-avatar { background: #6b7280; filter: grayscale(1); }
+        .chat-list-item-ex .chat-list-item-name span { color: var(--text-muted, #9ca3af); }
+        .chat-list-item-avatar-btn { cursor: pointer; }
+        .chat-section-title { font-size: 12px; font-weight: 700; color: var(--text-muted, #9ca3af); padding: 12px 16px 4px; }
+        .chat-bubble-system { background: rgba(245, 158, 11, .10); border: 1px solid rgba(245, 158, 11, .35); }
+        .chat-bubble-system .chat-bubble-store-badge { color: var(--warning, #b45309); }
+        .m3dl-profile-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+        .m3dl-profile-modal { background: var(--surface, #fff); color: var(--text, #1f2937); border-radius: 16px; max-width: 420px; width: 100%; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,.35); max-height: 86vh; overflow: auto; position: relative; }
+        .m3dl-profile-modal .mpm-close { position: absolute; top: 10px; left: 12px; border: 0; background: transparent; font-size: 20px; cursor: pointer; color: var(--text-muted, #9ca3af); }
+        .m3dl-profile-modal .mpm-avatar { width: 76px; height: 76px; border-radius: 50%; background: linear-gradient(135deg, var(--primary, #2563eb), var(--accent, #3b82f6)); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; margin: 0 auto 10px; }
+        .m3dl-profile-modal .mpm-avatar.ex { background: #6b7280; filter: grayscale(1); }
+        .m3dl-profile-modal h3 { margin: 0 0 2px; text-align: center; font-size: 18px; }
+        .m3dl-profile-modal .mpm-role { text-align: center; font-size: 13px; color: var(--text-muted, #9ca3af); margin-bottom: 14px; }
+        .m3dl-profile-modal .mpm-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 2px; border-bottom: 1px solid var(--border-light, #f3f4f6); font-size: 14px; }
+        .m3dl-profile-modal .mpm-row .k { color: var(--text-muted, #9ca3af); }
+        .m3dl-profile-modal .mpm-row .v { font-weight: 600; text-align: left; }
+        .m3dl-profile-modal .mpm-note { margin-top: 12px; font-size: 12.5px; color: var(--text-muted, #9ca3af); background: var(--panel-soft, #f8fafc); border-radius: 10px; padding: 10px; }
+        .m3dl-profile-modal .mpm-actions { margin-top: 14px; display: flex; gap: 8px; justify-content: center; }
+        .m3dl-profile-modal .mpm-btn { border: 0; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--primary, #2563eb); color: #fff; }
+        .m3dl-profile-modal .mpm-btn.ghost { background: var(--panel-soft, #f1f5f9); color: var(--text, #1f2937); }
+        .m3dl-excard { padding: 26px 20px; text-align: center; }
+        .m3dl-excard .ex-avatar { width: 92px; height: 92px; border-radius: 50%; background: #6b7280; filter: grayscale(1); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; margin: 0 auto 12px; }
+        .m3dl-excard .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+        .m3dl-excard .ex-cell { background: var(--panel-soft, #f8fafc); border: 1px solid var(--border, #e5e7eb); border-radius: 12px; padding: 12px; }
+        .m3dl-excard .ex-cell .k { font-size: 12px; color: var(--text-muted, #9ca3af); }
+        .m3dl-excard .ex-cell .v { font-size: 16px; font-weight: 800; margin-top: 4px; }
+        .m3dl-excard .ex-note { font-size: 12.5px; color: var(--text-muted, #9ca3af); margin-top: 12px; }
+        .m3dl-system-empty { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 40px; }
+      `;
+      const style = document.createElement('style');
+      style.id = 'm3dl-chat-extras-style';
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+
+    showComposer() {
+      this.ensureStyles();
+      const box = document.querySelector('.chat-input-box');
+      if (box) box.style.display = '';
+    }
+
+    hideComposer() {
+      this.ensureStyles();
+      const box = document.querySelector('.chat-input-box');
+      if (box) box.style.display = 'none';
+    }
+
+    async loadSystemState() {
+      this.ensureStyles();
+      try {
+        const res = await Utils.apiFetch('/system-chat/unread-count');
+        this.systemUnread = res.data?.count || 0;
+      } catch (err) {
+        this.systemUnread = 0;
+      }
+    }
+
+    async loadExPlayers() {
+      try {
+        const res = await Utils.apiFetch('/chat/ex-trainees');
+        this.exPlayers = res.data || [];
+      } catch (err) {
+        this.exPlayers = [];
+      }
+    }
+
+    // 📢 read-only معضل channel — no composer, no replies
+    async selectSystemChannel() {
+      this.selectedMode = 'system';
+      this.selectedUserId = null;
+      this.selectedExUserId = null;
+
+      const nameEl = this.opts.nameEl && document.getElementById(this.opts.nameEl);
+      if (nameEl) nameEl.textContent = '📢 معضل';
+      const roleEl = this.opts.roleEl && document.getElementById(this.opts.roleEl);
+      if (roleEl) roleEl.textContent = 'قناة النظام — للعرض فقط';
+      const statusEl = this.opts.statusEl && document.getElementById(this.opts.statusEl);
+      if (statusEl) { statusEl.textContent = ''; }
+      const avatarEl = this.opts.avatarEl && document.getElementById(this.opts.avatarEl);
+      if (avatarEl) { avatarEl.innerHTML = '<span>📢</span>'; avatarEl.removeAttribute('data-profile-id'); }
+
+      this.hideComposer();
+      this.enableInput(false);
+      this.renderConversationList();
+
+      try {
+        const res = await Utils.apiFetch('/system-chat/messages?limit=100');
+        this.systemMessages = res.data?.messages || [];
+        this.renderSystemMessages();
+      } catch (err) {
+        this.showError(err.message || 'تعذر تحميل رسائل معضل');
+      }
+
+      if (this.systemUnread > 0) {
+        this.systemUnread = 0;
+        this.renderConversationList();
+        try { await Utils.apiFetch('/system-chat/read-all', { method: 'PUT' }); } catch (e) { /* ignore */ }
+      }
+    }
+
+    renderSystemMessages() {
+      const area = document.getElementById(this.opts.messagesEl);
+      if (!area) return;
+
+      if (!this.systemMessages.length) {
+        area.innerHTML = `
+          <div class="m3dl-system-empty">
+            <div style="font-size:48px;margin-bottom:12px;">📢</div>
+            <p style="color:var(--muted);">لا توجد إشعارات في قناة معضل بعد</p>
+          </div>`;
+        return;
+      }
+
+      area.innerHTML = '';
+      let lastDate = null;
+
+      this.systemMessages.forEach((m) => {
+        const msgDate = Utils.formatDate(m.createdAt);
+        if (msgDate !== lastDate) {
+          lastDate = msgDate;
+          const sep = document.createElement('div');
+          sep.className = 'chat-date-separator';
+          sep.textContent = msgDate;
+          area.appendChild(sep);
+        }
+
+        const div = document.createElement('div');
+        div.className = 'chat-bubble received chat-bubble-system';
+        if (m.id) div.dataset.id = m.id;
+
+        const badge = document.createElement('div');
+        badge.className = 'chat-bubble-store-badge';
+        badge.textContent = `${m.icon || '📢'} معضل`;
+        div.appendChild(badge);
+
+        const body = document.createElement('div');
+        body.className = 'chat-bubble-text';
+        body.innerHTML = String(m.message || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+        div.appendChild(body);
+
+        let actionUrl = m.payload && m.payload.actionUrl;
+        if (!actionUrl && m.payload && typeof m.payload === 'object') {
+          actionUrl = m.payload.url || m.payload.link || null;
+        }
+        if (actionUrl) {
+          const a = document.createElement('a');
+          a.href = actionUrl;
+          a.className = 'mpm-btn';
+          a.style.cssText = 'display:inline-block;margin-top:8px;font-size:12.5px;padding:7px 14px;text-decoration:none;';
+          a.textContent = m.payload?.actionLabel || 'فتح';
+          div.appendChild(a);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'chat-bubble-meta';
+        meta.textContent = Utils.formatTime(m.createdAt);
+        div.appendChild(meta);
+
+        area.appendChild(div);
+      });
+
+      requestAnimationFrame(() => {
+        area.scrollTop = area.scrollHeight;
+      });
+    }
+
+    // 👻 ex-player — frozen read-only profile, never a chat
+    async openExPlayer(userId) {
+      this.selectedMode = 'ex';
+      this.selectedUserId = null;
+      this.selectedExUserId = userId;
+
+      const p = this.exPlayers.find((x) => x.userId === userId);
+      const name = p?.name || 'لاعب سابق';
+
+      const nameEl = this.opts.nameEl && document.getElementById(this.opts.nameEl);
+      if (nameEl) nameEl.textContent = name;
+      const roleEl = this.opts.roleEl && document.getElementById(this.opts.roleEl);
+      if (roleEl) roleEl.textContent = 'لاعب سابق 👻 — للعرض فقط';
+      const avatarEl = this.opts.avatarEl && document.getElementById(this.opts.avatarEl);
+      if (avatarEl) { avatarEl.innerHTML = `<span>${name.charAt(0)}</span>`; avatarEl.setAttribute('data-profile-id', userId); }
+
+      this.hideComposer();
+      this.enableInput(false);
+      this.renderConversationList();
+
+      const area = document.getElementById(this.opts.messagesEl);
+      if (!area) return;
+      area.innerHTML = '<div class="m3dl-system-empty"><p style="color:var(--muted);">جارٍ تحميل الملف…</p></div>';
+
+      const REASONS = {
+        subscription_expired: 'انتهاء الاشتراك',
+        trainee_changed_coach: 'تغيير الكوتش',
+        reassigned_by_owner: 'إعادة إسناد من المالك',
+        removed_by_owner: 'إزالة من قبل المالك',
+        unassigned_by_coach: 'إلغاء الإسناد من الكوتش',
+      };
+
+      try {
+        const res = await Utils.apiFetch(`/chat/ex-trainees/${userId}`);
+        const d = res.data || {};
+        const cell = (k, v) => `
+          <div class="ex-cell">
+            <div class="k">${k}</div>
+            <div class="v">${v !== null && v !== undefined && v !== '' ? v : '—'}</div>
+          </div>`;
+        const endedDate = d.endedAt ? Utils.formatDate(d.endedAt) : '—';
+        area.innerHTML = `
+          <div class="m3dl-excard">
+            <div class="ex-avatar">${(d.name || '?').charAt(0)}</div>
+            <h3 style="margin:0;">${d.name}</h3>
+            <div style="font-size:13px;color:var(--muted);">لاعب سابق 👻</div>
+            <div class="ex-grid">
+              ${cell('العمر', d.age)}
+              ${cell('الطول (سم)', d.heightCm)}
+              ${cell('الوزن (كجم)', d.weightKg)}
+              ${cell('الهدف', d.goal)}
+            </div>
+            <div style="font-size:13px;color:var(--muted);text-align:right;line-height:1.9;">
+              <div><strong>تاريخ الانتهاء:</strong> ${endedDate}</div>
+              <div><strong>السبب:</strong> ${REASONS[d.endedReason] || d.endedReason || '—'}</div>
+            </div>
+            <div class="ex-note">${d.isFrozenSnapshot
+              ? 'البيانات متجمدة (Snapshot) وقت انتهاء العلاقة.'
+              : 'بيانات أرشيفية للعرض فقط.'}<br/>لا يمكن فتح محادثة مع لاعب سابق.</div>
+          </div>`;
+      } catch (err) {
+        area.innerHTML = `<div class="m3dl-system-empty"><p style="color:var(--muted);">${err.message || 'تعذر تحميل الملف'}</p></div>`;
+      }
+    }
+
+    // 🧑 profile popup — avatar tap anywhere in the list/header
+    async openProfile(userId) {
+      if (!userId || userId === SYSTEM_ID || userId.startsWith(EX_PREFIX)) return;
+      this.ensureStyles();
+
+      document.querySelectorAll('.m3dl-profile-overlay').forEach((el) => el.remove());
+      const overlay = document.createElement('div');
+      overlay.className = 'm3dl-profile-overlay';
+      overlay.innerHTML = `
+        <div class="m3dl-profile-modal">
+          <button class="mpm-close" aria-label="إغلاق">✕</button>
+          <div style="text-align:center;color:var(--text-muted);padding:20px;">جارٍ تحميل الملف…</div>
+        </div>`;
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      overlay.querySelector('.mpm-close').addEventListener('click', () => overlay.remove());
+
+      const modal = overlay.querySelector('.m3dl-profile-modal');
+
+      try {
+        const res = await Utils.apiFetch(`/chat/contact-profile/${userId}`);
+        const d = res.data || {};
+        const isEx = d.chatAllowed === false;
+        const row = (k, v) => `
+          <div class="mpm-row"><span class="k">${k}</span><span class="v">${v !== null && v !== undefined && v !== '' ? v : '—'}</span></div>`;
+
+        let infoRows = '';
+        if (d.coach) {
+          infoRows += row('التصنيف', d.coach.specialization);
+          infoRows += row('سنوات الخبرة', d.coach.yearsOfExperience);
+          infoRows += row('اللغات', d.coach.languages);
+          infoRows += row('النوع', d.coach.coachType === 'volunteer' ? 'متطوع' : 'كوتش جيم');
+          infoRows += row('موثق', d.coach.verifiedCoach ? 'نعم ✅' : 'لا');
+          if (d.coach.biography) infoRows += row('نبذة', d.coach.biography);
+          if ((d.coach.certificates || []).length) {
+            infoRows += row('الشهادات', d.coach.certificates.map((c) => c.name).join('، '));
+          }
+        } else if (d.trainee) {
+          infoRows += row('العمر', d.trainee.age);
+          infoRows += row('الطول (سم)', d.trainee.heightCm);
+          infoRows += row('الوزن (كجم)', d.trainee.weightKg);
+          infoRows += row('الهدف', d.trainee.goal);
+          infoRows += row('الخبرة', d.trainee.experience);
+        }
+
+        const roleText = d.user?.role === 'super_owner' ? '💬 معضل — الدعم' : roleLabel(d.user?.role);
+
+        modal.innerHTML = `
+          <button class="mpm-close" aria-label="إغلاق">✕</button>
+          <div class="mpm-avatar${isEx ? ' ex' : ''}">${(d.user?.name || '?').charAt(0)}</div>
+          <h3>${d.user?.name || 'ملف'}</h3>
+          <div class="mpm-role">${roleText}${isEx ? ' · لاعب سابق 👻' : ''}</div>
+          ${infoRows || '<div class="mpm-note">لا توجد بيانات إضافية.</div>'}
+          ${isEx ? `<div class="mpm-note">هذا اللاعب سابق — الملف للعرض فقط ولا يمكن فتح محادثة معه.${d.isFrozenSnapshot ? ' البيانات متجمدة وقت انتهاء العلاقة.' : ''}</div>` : ''}
+          <div class="mpm-actions">
+            ${d.chatAllowed !== false ? `<button class="mpm-btn" data-open-chat="${userId}">💬 فتح المحادثة</button>` : ''}
+            <button class="mpm-btn ghost" data-close>إغلاق</button>
+          </div>`;
+
+        modal.querySelector('.mpm-close').addEventListener('click', () => overlay.remove());
+        modal.querySelector('[data-close]')?.addEventListener('click', () => overlay.remove());
+        const openChatBtn = modal.querySelector('[data-open-chat]');
+        if (openChatBtn) {
+          openChatBtn.addEventListener('click', () => {
+            overlay.remove();
+            this.selectConversation(userId);
+          });
+        }
+      } catch (err) {
+        modal.innerHTML = `
+          <button class="mpm-close" aria-label="إغلاق">✕</button>
+          <div style="text-align:center;color:var(--text-muted);padding:20px;">${err.message || 'تعذر تحميل الملف'}</div>`;
+        modal.querySelector('.mpm-close').addEventListener('click', () => overlay.remove());
+      }
+    }
+
     bindInput() {
       const input = document.getElementById(this.opts.inputEl);
       const btn = document.getElementById(this.opts.sendBtnEl);
@@ -475,7 +897,8 @@
 
     async sendMessage() {
       const input = document.getElementById(this.opts.inputEl);
-      if (!input || !this.selectedUserId) {
+      if (!input || !this.selectedUserId || this.selectedMode !== 'chat') {
+        if (this.selectedMode !== 'chat') return; // معضل/ex-players are read-only
         this.showError('اختر محادثة أولاً');
         return;
       }

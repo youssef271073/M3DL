@@ -2,15 +2,21 @@ const prisma = require('../config/prisma');
 const asyncHandler = require('../middlewares/asyncHandler');
 const AppError = require('../utils/AppError');
 const { success } = require('../utils/response');
+const {
+  pushSystemMessage,
+  notifySuperOwners,
+} = require('../utils/systemInbox');
 
 /**
  * Food catalog for the self-built diet plan ("خطتك الغذائية").
  * - Macros are stored per `basisG` grams (usually 100) so quantities in grams
  *   scale linearly: macros(grams) = macros * grams / basisG.
- * - Trainees can submit custom meals (name + components with grams, no macros).
- *   They stay private until a super owner reviews them, fills in the macros
- *   per component, and publishes them to the global catalog for everyone.
- * - Approval/rejection flows through the SYSTEM_CHAT ("سيستم ماسيدج").
+ * - Trainees add custom meals freely (name + components with grams, no macros).
+ *   The meal is instantly available to ITS OWNER (zero macros → counts nothing
+ *   toward kcal/kj until published). معضل (super owner) receives a card with a
+ *   "نشر للمنصة" action: he fills the macros per component and the meal becomes
+ *   a global catalog entry for everyone.
+ * - Cards flow through the معضل system-inbox (SystemMessage + SYSTEM_CHAT).
  */
 
 const foodPicker = {
@@ -122,78 +128,7 @@ const useFood = asyncHandler(async (req, res) => {
   success(res, { foodId }, 'Usage recorded');
 });
 
-// ---------- custom meals (trainee submits → super-owner approval) ----------
-
-async function getOrCreateSystemConversation(userId) {
-  let conversation = await prisma.conversation.findFirst({
-    where: { type: 'SYSTEM_CHAT', participants: { some: { userId } } },
-  });
-  if (!conversation) {
-    conversation = await prisma.conversation.create({
-      data: { type: 'SYSTEM_CHAT', participants: { create: [{ userId, permission: 'READ' }] } },
-    });
-  }
-  return conversation;
-}
-
-async function pushSystemMessage(req, inboxUserId, senderId, message, messageType, payload) {
-  const conv = await getOrCreateSystemConversation(inboxUserId);
-  // SYSTEM_CHAT conversations render from the legacy SystemMessage table
-  // (owner-chat controller bridges it), while ChatMessage carries the
-  // conversation-list preview + unread badge. Write both.
-  await prisma.systemMessage.create({
-    data: {
-      userId: inboxUserId,
-      message,
-      type: messageType,
-      payload: payload || undefined,
-      isRead: false,
-    },
-  });
-  const msg = await prisma.chatMessage.create({
-    data: {
-      conversationId: conv.id,
-      senderId,
-      receiverId: inboxUserId,
-      message,
-      messageType,
-      payload: payload || undefined,
-      isRead: false,
-      isDelivered: true,
-      deliveredAt: new Date(),
-    },
-  });
-  await prisma.conversation.update({ where: { id: conv.id }, data: { lastMessageAt: msg.createdAt } });
-  try {
-    if (req.io && typeof req.io.to === 'function') {
-      req.io.to(inboxUserId).emit('message:new', {
-        id: msg.id,
-        conversationId: conv.id,
-        senderId,
-        receiverId: inboxUserId,
-        message,
-        messageType,
-        payload,
-        createdAt: msg.createdAt,
-      });
-    }
-  } catch (err) {
-    // real-time is best-effort; refresh covers it
-  }
-  return msg;
-}
-
-async function notifySuperOwners(req, senderId, message, messageType, payload, excludeUserId) {
-  const supers = await prisma.user.findMany({
-    where: { role: 'super_owner', deletedAt: null },
-    select: { id: true },
-  });
-  for (const s of supers) {
-    if (excludeUserId && s.id === excludeUserId) continue;
-    await pushSystemMessage(req, s.id, senderId, message, messageType, payload);
-  }
-  return supers.length;
-}
+// ---------- custom meals (trainee adds freely → معضل publishes to the platform) ----------
 
 const submitCustomMeal = asyncHandler(async (req, res) => {
   const { name, components, note } = req.body || {};
@@ -222,6 +157,9 @@ const submitCustomMeal = asyncHandler(async (req, res) => {
     finalName = cleanName + ' #' + i;
   }
 
+  // ACTIVE but private → the trainee can use it immediately in his builder.
+  // Macros stay zero until معضل publishes it to the platform, so it never
+  // inflates kcal/kj in "معلومات اليوم".
   const food = await prisma.food.create({
     data: {
       name: finalName,
@@ -235,7 +173,7 @@ const submitCustomMeal = asyncHandler(async (req, res) => {
       basisG: totalGrams,
       components: clean,
       submittedById: req.user.id,
-      status: 'pending_approval',
+      status: 'active',
     },
   });
   const request = await prisma.customMealRequest.create({
@@ -251,10 +189,11 @@ const submitCustomMeal = asyncHandler(async (req, res) => {
   const traineeName = req.user.name || 'متدرب';
   const compLines = clean.map((c) => '• ' + c.name + ' — ' + c.grams + ' جم').join('\n');
   await notifySuperOwners(
-    req,
+    req.io,
     req.user.id,
-    '🍽️ **سيستم ماسيدج**\nالمتدرب ' + traineeName + ' أضاف وجبة "' + cleanName + '" بـ ' + clean.length +
-      ' مكونات (المجموع ' + totalGrams + ' جم):\n' + compLines + '\nبانتظار اعتمادك وإضافة المكروز.',
+    '🍽️ **معضل**\nاللاعب ' + traineeName + ' ضاف وجبة "' + cleanName + '" بـ ' + clean.length +
+      ' مكونات (المجموع ' + totalGrams + ' جم):\n' + compLines +
+      '\nاضغط "نشر للمنصة" عشان تضيف المكروز وتنشرها لكل المستخدمين.',
     'food_meal_request',
     {
       customMealId: request.id,
@@ -264,18 +203,21 @@ const submitCustomMeal = asyncHandler(async (req, res) => {
       note: request.note,
       traineeName,
     },
+    undefined,
+    '🍽️',
   );
   await pushSystemMessage(
-    req,
+    req.io,
     req.user.id,
     req.user.id,
-    '📨 **سيستم ماسيدج**\nاستلمنا وجبتك "' + cleanName + '" (' + totalGrams +
-      ' جم) وهي الآن بانتظار اعتماد الماكروز من المشرف — هتلاقيها بمكروز كاملة فور الاعتماد.',
+    '✅ **معضل**\nاتضافت وجبتك "' + cleanName + '" (' + totalGrams +
+      ' جم) وهي متاحة ليك دلوقتي في الكتالوج — تستخدمها على طول. سعراتها هتتحسب لما تنشرها معضل للمنصة.',
     'food_meal_status',
-    { customMealId: request.id, foodId: food.id, name: cleanName, status: 'pending' },
+    { customMealId: request.id, foodId: food.id, name: cleanName, status: 'added' },
+    '✅',
   );
 
-  success(res, { foodId: food.id, requestId: request.id, status: 'pending' }, 'Custom meal submitted for approval', 201);
+  success(res, { foodId: food.id, requestId: request.id, status: 'added', availableNow: true }, 'Custom meal added — available to you now', 201);
 });
 
 const getMyCustomMeals = asyncHandler(async (req, res) => {
@@ -366,24 +308,25 @@ const approveCustomMeal = asyncHandler(async (req, res) => {
   });
 
   await pushSystemMessage(
-    req,
+    req.io,
     request.userId,
     req.user.id,
-    '✅ **سيستم ماسيدج**\nاعتمدنا وجبتك "' + request.name + '" وأصبحت متاحة لكل المستخدمين — المكروز جاهزة لكل 100 جم: ' +
+    '✅ **معضل**\nنشورنا وجبتك "' + request.name + '" للمنصة — أصبحت متاحة لكل المستخدمين والمكروز جاهزة لكل 100 جم: ' +
       per100.calories + ' سعرة · بروتين ' + per100.protein + ' · كربس ' + per100.carbs + ' · دهون ' + per100.fat + '.',
     'food_meal_status',
     { customMealId: request.id, foodId: request.foodId, name: request.name, status: 'approved' },
+    '✅',
   );
   await notifySuperOwners(
-    req,
+    req.io,
     req.user.id,
-    '✅ اعتمد ' + (req.user.name || 'المشرف') + ' وجبة "' + request.name + '" وأضافها للكتالوج العام.',
+    '✅ نشر ' + (req.user.name || 'معضل') + ' وجبة "' + request.name + '" في الكتالوج العام.',
     'food_meal_update',
     { customMealId: request.id, foodId: request.foodId, name: request.name, status: 'approved' },
     req.user.id,
   );
 
-  success(res, { id: request.id, status: 'approved', food }, 'Meal approved and published to everyone');
+  success(res, { id: request.id, status: 'approved', food }, 'Meal published to the platform');
 });
 
 const rejectCustomMeal = asyncHandler(async (req, res) => {
@@ -403,24 +346,25 @@ const rejectCustomMeal = asyncHandler(async (req, res) => {
   });
 
   await pushSystemMessage(
-    req,
+    req.io,
     request.userId,
     req.user.id,
-    '❌ **سيستم ماسيدج**\nللأسف مانقدرش نعتمد وجبة "' + request.name + '"' + (reviewNote ? ' — السبب: ' + reviewNote : '') +
-      '. هتفضل وجبة خاصة بيك بدون مكروز، وتقدر تعدّلها وترسلها تاني.',
+    '❌ **معضل**\nمش هننشر وجبة "' + request.name + '" للمنصة' + (reviewNote ? ' — السبب: ' + reviewNote : '') +
+      '. الوجبة هفضل خاصة بيك وتقدر تستخدمها عادي، ولو عدّلتها تقدر تبعتها تاني للنشر.',
     'food_meal_status',
     { customMealId: request.id, foodId: request.foodId, name: request.name, status: 'rejected' },
+    '❌',
   );
   await notifySuperOwners(
-    req,
+    req.io,
     req.user.id,
-    '❌ رفض ' + (req.user.name || 'المشرف') + ' وجبة "' + request.name + '".',
+    '❌ رفض ' + (req.user.name || 'معضل') + ' نشر وجبة "' + request.name + '".',
     'food_meal_update',
     { customMealId: request.id, foodId: request.foodId, name: request.name, status: 'rejected' },
     req.user.id,
   );
 
-  success(res, { id: request.id, status: 'rejected' }, 'Meal rejected — stays private for the trainee');
+  success(res, { id: request.id, status: 'rejected' }, 'Not published — stays private for the trainee');
 });
 
 module.exports = {

@@ -2163,6 +2163,35 @@ async function getSuperOwnerDashboard() {
   };
 }
 
+/**
+ * Trainee-facing list of coupons currently redeemable at checkout — closes the
+ * offers/discount visibility gap (super owner creates codes, nobody could see
+ * them). Windowed + under-cap only; lean shape safe to render in the store.
+ */
+async function listRedeemableDiscountCodes() {
+  const now = new Date();
+  const rows = await prisma.storeDiscountCode.findMany({
+    where: {
+      isActive: true,
+      AND: [
+        { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+      ],
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 20,
+  });
+  return rows
+    .filter((c) => c.maxUses == null || c.usageCount < c.maxUses)
+    .map((c) => ({
+      code: c.code,
+      discountPercent: c.discountPercent,
+      minOrderAmount: c.minOrderAmount,
+      expiresAt: c.expiresAt,
+      maxUsesLeft: c.maxUses == null ? null : Math.max(0, c.maxUses - c.usageCount),
+    }));
+}
+
 module.exports = {
   // public catalog
   listStoreCategories,
@@ -2223,6 +2252,7 @@ module.exports = {
   adminSetDiscountCodeActive,
   adminDeleteDiscountCode,
   previewCouponValidation,
+  listRedeemableDiscountCodes,
   // internal
   getFinalPrice,
   round2,

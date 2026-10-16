@@ -150,18 +150,22 @@ function conversationRoom(conversationId) {
 }
 
 /**
- * Get or create a DIRECT_CHAT conversation for a coach<->trainee pair.
+ * Get or create a DIRECT_CHAT conversation for a two-party pair.
  * Shared by the coach/trainee chat (chat.controller) and the Store module
  * (Ask My Coach) — a Store inquiry is always appended to the SAME existing
  * coach<->trainee conversation. Never a second chat system.
+ *
+ * Both users must be WRITE participants of the match: owner/super-owner
+ * observers sit in coach<->trainee threads as READ_ONLY, and a support chat
+ * (لاعب/كوتش ↔ معضل) must never land inside an observed thread.
  */
-async function getOrCreateDirectChatForPair(coachUserId, traineeUserId) {
+async function getOrCreateDirectChatForPair(userAId, userBId) {
   const existing = await prisma.conversation.findFirst({
     where: {
       type: 'DIRECT_CHAT',
       AND: [
-        { participants: { some: { userId: coachUserId } } },
-        { participants: { some: { userId: traineeUserId } } },
+        { participants: { some: { userId: userAId, permission: 'WRITE' } } },
+        { participants: { some: { userId: userBId, permission: 'WRITE' } } },
       ],
     },
     include: {
@@ -176,8 +180,8 @@ async function getOrCreateDirectChatForPair(coachUserId, traineeUserId) {
       type: 'DIRECT_CHAT',
       participants: {
         create: [
-          { userId: coachUserId, permission: 'WRITE' },
-          { userId: traineeUserId, permission: 'WRITE' },
+          { userId: userAId, permission: 'WRITE' },
+          { userId: userBId, permission: 'WRITE' },
         ],
       },
     },
@@ -212,7 +216,34 @@ async function assertCanAccessDirectChat(viewerId, viewerRole, otherUserId) {
     throw new AppError('Owners have read-only chat access', 403, 'READ_ONLY');
   }
 
+  // 💬 Support chat: any trainee/coach can read their معضل (super owner) thread.
+  if (otherUser.role === 'super_owner') {
+    return;
+  }
+
   if (viewerRole === 'trainee') {
+    // Trainee ↔ gym owner chat (the owner initiates from the owner chat UI).
+    if (otherUser.role === 'owner') {
+      const traineeProfileForGym = await prisma.traineeProfile.findUnique({
+        where: { userId: viewerId },
+        select: { id: true },
+      });
+      if (!traineeProfileForGym) {
+        throw new AppError('Trainee profile not found', 404, 'NOT_FOUND');
+      }
+      const sharedGym = await prisma.gym.findFirst({
+        where: {
+          ownerId: otherUserId,
+          trainees: { some: { traineeId: traineeProfileForGym.id } },
+        },
+        select: { id: true },
+      });
+      if (!sharedGym) {
+        throw new AppError('You can only message your gym owner', 403, 'ACCESS_DENIED');
+      }
+      return;
+    }
+
     if (otherUser.role !== 'coach') {
       throw new AppError('Trainees can only message coaches', 403, 'ACCESS_DENIED');
     }
@@ -242,6 +273,21 @@ async function assertCanAccessDirectChat(viewerId, viewerRole, otherUserId) {
     });
     if (!coachProfile) {
       throw new AppError('Coach profile not found', 404, 'NOT_FOUND');
+    }
+
+    // Coach ↔ gym owner chat (coach can reach the owner of his gym).
+    if (otherUser.role === 'owner') {
+      const sharedGym = await prisma.gym.findFirst({
+        where: {
+          ownerId: otherUserId,
+          coaches: { some: { coachId: coachProfile.id } },
+        },
+        select: { id: true },
+      });
+      if (!sharedGym) {
+        throw new AppError('You can only message the owner of your gym', 403, 'ACCESS_DENIED');
+      }
+      return;
     }
 
     if (otherUser.role === 'trainee') {

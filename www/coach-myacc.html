@@ -43,6 +43,9 @@
       <button class="coach-btn coach-btn-primary coach-btn-sm" onclick="openModal('editProfileModal')">
         <img src="svg/notes.png" alt="notes" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تعديل
       </button>
+      <button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="contactMadl('coach-messages.html')" title="محادثة دعم معضل">
+        💬 تواصل مع معضل
+      </button>
     </div>
 
     <!-- Profile Stats -->
@@ -246,7 +249,7 @@
         </div>
         <div class="coach-list-row">
           <span>الترخيص</span>
-          <strong>Super Owner License</strong>
+          <strong>معضل License</strong>
         </div>
       </div>
     </section>
@@ -427,6 +430,27 @@
   });
 </script>
 
+  <script src="js/api-config.js"></script>
+  <script>
+    // 💬 open the معضل support chat (deep-link into the coach chat page)
+    window.contactMadl = async function(chatPage) {
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('m3dl_token');
+        const r = await fetch((window.API_BASE || (location.protocol + '//' + location.hostname + ':5000/api')) + '/chat/support-target', {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        const b = await r.json();
+        const target = b.data || b;
+        if (!r.ok || !target || !target.id) {
+          alert('قناة الدعم غير متاحة حالياً، حاول لاحقاً.');
+          return;
+        }
+        window.location.href = chatPage + '?focus=' + target.id;
+      } catch (e) {
+        alert('تعذر فتح قناة الدعم — حاول مرة أخرى.');
+      }
+    };
+  </script>
   <script src="js/navigation.js"></script>
 </body>
 </html>

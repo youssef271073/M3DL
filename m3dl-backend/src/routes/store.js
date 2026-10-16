@@ -34,6 +34,8 @@ router.delete('/cart', authMiddleware, allowRoles('trainee'), storeController.cl
 // Purchase flow
 router.post('/checkout', authMiddleware, allowRoles('trainee'), storeController.checkout);
 router.post('/checkout/apply-coupon', authMiddleware, allowRoles('trainee'), storeController.applyCoupon);
+// Trainee: visible active offers (codes the super owner published)
+router.get('/discount-codes/active', authMiddleware, allowRoles('trainee'), storeController.activeDiscountCodes);
 router.post('/orders/:id/payment', authMiddleware, allowRoles('trainee'), storeController.submitPayment);
 router.post('/orders/:id/proof', authMiddleware, allowRoles('trainee'), uploadStorePaymentProof, storeController.uploadProof);
 router.post('/orders/:id/cancel', authMiddleware, allowRoles('trainee'), storeController.cancelOrder);

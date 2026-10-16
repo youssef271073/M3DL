@@ -5,6 +5,8 @@ const { success } = require('../utils/response');
 const { parsePagination } = require('../utils/pagination');
 const authService = require('../auth/auth.service');
 const cacheService = require('../services/cache.service');
+const crypto = require('crypto');
+const { notifySuperOwners, notifyUsers } = require('../utils/systemInbox');
 
 /**
  * Owner creates a coach account and links to their gym
@@ -78,6 +80,18 @@ const createCoach = asyncHandler(async (req, res) => {
     coachProfileData.verifiedCoach = true;
   }
 
+  // Invite code: the account is created but NOT usable yet (pending_invite).
+  // The owner shares this code with the coach, who claims it from the login
+  // page (gym + code + his own password) — no extra data, no approval wait.
+  const inviteCode =
+    'M3DL' +
+    crypto.randomBytes(3).toString('hex').toUpperCase() +
+    String(Date.now()).slice(-3);
+  coachProfileData.inviteCode = inviteCode;
+  coachProfileData.invitedById = req.user.id;
+  coachProfileData.signupStatus = 'pending_invite';
+  coachProfileData.requestedAt = new Date();
+
   // Step 2: Create Prisma User + relations in atomic transaction
   let result;
   try {
@@ -88,6 +102,8 @@ const createCoach = asyncHandler(async (req, res) => {
           name: String(name).trim(),
           email: normalizedEmail,
           phone: phone || undefined,
+          // Prisma requires the column; Supabase Auth owns the real secret.
+          password: 'supabase-managed',
           role: 'coach',
           coachProfile: { create: coachProfileData },
         },
@@ -160,6 +176,28 @@ const createCoach = asyncHandler(async (req, res) => {
     console.error('[Phase 5] coach-creation cache invalidation failed:', cacheErr.message);
   }
 
+  // معضل (super owner) gets the full coach data card — including the invite
+  // code the owner will share with the coach.
+  const coachCard =
+    '👤 **معضل**\nكوتش جديد من جيم ' + myGym.name + ':\n' +
+    '• الاسم: ' + result.name + '\n• البريد: ' + result.email +
+    (result.phone ? '\n• الهاتف: ' + result.phone : '') +
+    (coachProfileData.specialization ? '\n• التخصص: ' + coachProfileData.specialization : '') +
+    (coachProfileData.yearsOfExperience !== undefined ? '\n• الخبرة: ' + coachProfileData.yearsOfExperience + ' سنة' : '') +
+    '\n• كود الدعوة: ' + inviteCode + '\n• الحالة: بانتظار الكوتش يفعّل حسابه بالكود';
+  notifySuperOwners(req.io, req.user.id, coachCard, 'coach_created', {
+    coachUserId: result.id,
+    coachProfileId: result.coachProfile.id,
+    name: result.name,
+    email: result.email,
+    phone: result.phone || null,
+    gymId: myGym.id,
+    gymName: myGym.name,
+    inviteCode,
+    specialization: coachProfileData.specialization || null,
+    yearsOfExperience: coachProfileData.yearsOfExperience ?? null,
+  }, undefined, '👤').catch(() => {});
+
   success(res, {
     id: result.id,
     supabaseId: result.supabaseId,
@@ -167,9 +205,11 @@ const createCoach = asyncHandler(async (req, res) => {
     email: result.email,
     role: result.role,
     coachProfile: result.coachProfile,
+    inviteCode,
+    signupStatus: 'pending_invite',
     verifiedCoach: hasCertificates || false,
     certificatesCount: certificates?.length || 0,
-  }, 'تم إضافة الكوتش بنجاح', 201);
+  }, 'تم إنشاء حساب الكوتش — ابعت كود الدعوة للكوتش يفعّل حسابه', 201);
 });
 
 /**
@@ -229,6 +269,8 @@ const createTrainee = asyncHandler(async (req, res) => {
           name: String(name).trim(),
           email: normalizedEmail,
           phone: phone || undefined,
+          // Prisma requires the column; Supabase Auth owns the real secret.
+          password: 'supabase-managed',
           role: 'trainee',
         },
       });

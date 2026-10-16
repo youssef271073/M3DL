@@ -143,11 +143,11 @@
 
           <!-- Approval Info -->
           <div class="info-card" style="margin-top: 20px;">
-            <h3>⏳ موافقة Super Owner</h3>
+            <h3>⏳ موافقة معضل</h3>
             <p>بعد إنشاء الحساب:</p>
             <ul style="margin-top: 10px; padding-right: 20px; color: var(--muted); line-height: 2;">
               <li>طلبك هيتحول لـ <strong>Pending</strong></li>
-              <li>Super Owner هيراجع بياناتك والجيم</li>
+              <li>معضل هيراجع بياناتك والجيم</li>
               <li>هتجيلك إشعار بالموافقة أو الرفض</li>
               <li>لو تمت الموافقة، تقدر تبدأ إدارة الجيم</li>
             </ul>
@@ -376,7 +376,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'فشل إنشاء الحساب');
 
-        formMessage.textContent = 'تم إرسال طلبك! حسابك والجيم في انتظار موافقة Super Owner. هنبعتلك إشعار لما يتم المراجعة.';
+        formMessage.textContent = 'تم إرسال طلبك! حسابك والجيم في انتظار موافقة معضل. هنبعتلك إشعار لما يتم المراجعة.';
         formMessage.className = 'message-box success';
         showToast('تم إرسال طلبك! ⏳ في انتظار الموافقة.', 'success');
 

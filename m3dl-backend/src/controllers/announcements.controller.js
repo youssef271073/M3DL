@@ -20,6 +20,7 @@ const { success } = require('../utils/response');
 const { parsePagination } = require('../utils/pagination');
 const cacheService = require('../services/cache.service');
 const notificationService = require('../services/notification.service');
+const { notifyUsers } = require('../utils/systemInbox');
 
 const VALID_TARGET_ROLES = ['all', 'trainee', 'coach', 'owner'];
 const VALID_TYPES = ['announcement', 'maintenance', 'policy', 'feature', 'alert'];
@@ -92,6 +93,39 @@ async function resolveRecipients({ gymId, targetRole = 'all' }) {
 /** Emit realtime and create per-user Notifications (bounded) after create. */
 async function deliverAnnouncement(announcement, io) {
   const payload = { id: announcement.id, title: announcement.title, body: announcement.body, type: announcement.type };
+
+  // معضل card first: announcements now show up in every targeted user's
+  // read-only معضل channel (SystemMessage + conversation preview + realtime).
+  // Bounded fan-out so a platform broadcast can't write unbounded rows.
+  try {
+    const recipients = await resolveRecipients({ gymId: announcement.gymId, targetRole: announcement.targetRole });
+    const unique = [...new Set(recipients.filter(Boolean))];
+    const capped = unique.slice(0, 1000);
+    if (unique.length > capped.length) {
+      console.warn('[Announcements] معضل card fan-out capped at 1000 (got ' + unique.length + ')');
+    }
+    // ChatMessage.senderId is a required User FK — no creator, no fan-out.
+    if (announcement.createdById && capped.length) {
+      await notifyUsers(
+        io,
+        capped,
+        announcement.createdById,
+        '📢 **معضل**\n**' + announcement.title + '**\n' + String(announcement.body).slice(0, 600),
+        'announcement',
+        {
+          announcementId: announcement.id,
+          title: announcement.title,
+          body: announcement.body,
+          type: announcement.type,
+          icon: announcement.icon || null,
+          actionUrl: announcement.link || '/announcement-inbox.html',
+        },
+        '📢',
+      );
+    }
+  } catch (err) {
+    console.error('[Announcements] معضل card delivery failed:', err.message);
+  }
 
   if (!announcement.gymId) {
     // Platform-wide → broadcast to every socket; clients filter the payload.

@@ -70,7 +70,7 @@
       const messageBox = document.getElementById('formMessage');
 
       function showMessage(text, type) {
-        messageBox.textContent = text;
+        messageBox.innerHTML = text;
         messageBox.className = 'message-box ' + type;
       }
 
@@ -121,16 +121,39 @@
             throw new Error(data.message || 'حدث خطأ');
           }
 
-          showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم إضافة الكوتش ' + name + ' بنجاح', 'success');
+          const d = data.data || data;
+          const inviteCode = d.inviteCode || '';
+          const safeName = String(name).replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+          showMessage(
+            '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم إنشاء حساب الكوتش ' +
+            safeName + '<br/>' +
+            '<span style="display:inline-block;margin-top:8px;font-size:.9em;opacity:.85;">كود الدعوة — ابعته للكوتش يفعّل حسابه من صفحة تسجيل دخول الكوتش:</span><br/>' +
+            '<code id="inviteCodeVal" style="display:inline-block;margin-top:6px;padding:6px 14px;border-radius:10px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.4);direction:ltr;letter-spacing:2px;font-weight:700;">' +
+            inviteCode + '</code> ' +
+            '<button type="button" id="copyInviteBtn" style="margin-top:6px;padding:6px 12px;border-radius:10px;border:1px solid var(--border,rgba(148,163,184,.35));background:transparent;color:inherit;cursor:pointer;">📋 نسخ</button>' +
+            '<br/><small style="opacity:.75;">الحساب لسه غير شغال — يتفعّل أول ما الكوتش يدخّل الكود.</small>',
+            'success'
+          );
+          const copyBtn = document.getElementById('copyInviteBtn');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+              if (navigator.clipboard && inviteCode) {
+                navigator.clipboard.writeText(inviteCode).then(function () {
+                  copyBtn.textContent = '✅ اتنسخ';
+                  setTimeout(function () { copyBtn.textContent = '📋 نسخ'; }, 1500);
+                });
+              }
+            });
+          }
           nameInput.value = '';
           emailInput.value = '';
           phoneInput.value = '';
           passwordInput.value = '';
 
-          // Redirect to coaches page after 2 seconds
+          // Redirect to coaches page after 3 seconds (time to copy the code)
           setTimeout(function() {
             window.location.href = 'owner-coaches.html';
-          }, 2000);
+          }, 3500);
         } catch (err) {
           showMessage(err.message || 'فشل إضافة الكوتش', 'error');
         } finally {

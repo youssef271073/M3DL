@@ -8,6 +8,7 @@ const { assertOwnerCanAccessTrainee } = require('../middlewares/scopeGuard');
 const { normalizeString, normalizeNumber } = require('../utils/helpers');
 const { parsePagination } = require('../utils/pagination');
 const cacheService = require('../services/cache.service');
+const { getOrCreateDirectChatForPair } = require('../utils/ownerChatAccess');
 
 /**
  * Phase 2 — leaderboard invalidation after a diet-log write (best_diet_compliance
@@ -343,6 +344,96 @@ const skipMeal = asyncHandler(async (req, res) => {
   success(res, skip, 'Meal skipped - coach notified', 201);
 });
 
+/**
+ * POST /diet/plans/meal-check/:mealId  (trainee)
+ * Daily meal-check popup answer "عكيت" (cheated):
+ *  - logs the meal as done (same DietMealLog path as markMealDone),
+ *  - sends the ACTIVE coach a chat message from this trainee:
+ *    "🚨 عكفت في وجبة X وكلت: Y".
+ * Part of the optional meal-check feature — gated per trainee by
+ * TraineeProfile.mealCheckEnabled (package/subscription driven, default ON).
+ */
+const mealCheck = asyncHandler(async (req, res) => {
+  const traineeProfile = req.traineeProfile || await getTraineeProfileForUser(req.user.id);
+  if (!traineeProfile) throw new AppError('Trainee profile not found', 404, 'PROFILE_NOT_FOUND');
+
+  if (traineeProfile.mealCheckEnabled === false) {
+    throw new AppError('Meal check is disabled for this package', 403, 'MEAL_CHECK_DISABLED');
+  }
+
+  const { mealId } = req.params;
+  const cheatedWith = String(req.body?.cheatedWith || '').trim();
+  if (!cheatedWith || cheatedWith.length < 2 || cheatedWith.length > 500) {
+    throw new AppError('Tell us what you ate (2-500 characters)', 400, 'VALIDATION_ERROR');
+  }
+
+  // The meal must belong to THIS trainee's active plan.
+  const meal = await prisma.dietMeal.findFirst({
+    where: { id: mealId, dietDay: { dietPlan: { traineeId: traineeProfile.id, isActive: true } } },
+  });
+  if (!meal) throw new AppError('Meal not found', 404, 'NOT_FOUND');
+
+  // Same completion path as "إكمال الوجبة" so stats/achievements stay consistent.
+  const log = await prisma.dietMealLog.upsert({
+    where: { traineeId_mealId: { traineeId: traineeProfile.id, mealId } },
+    update: { isDone: true, eatenAt: new Date() },
+    create: { traineeId: traineeProfile.id, mealId, isDone: true },
+  });
+
+  try {
+    const achievementService = require('../services/achievement.service');
+    await achievementService.onMealCompleted(req.user.id, traineeProfile.id);
+  } catch (err) {
+    console.error('Meal achievement hook error:', err.message);
+  }
+  await invalidateTraineeLeaderboards(traineeProfile.id);
+  await invalidateTraineeProgressCaches(traineeProfile);
+  try {
+    await cacheService.invalidateCoachDashboardsForTrainee(traineeProfile.id);
+  } catch (cacheErr) {
+    console.error('[Phase 5] coach dashboard invalidation failed:', cacheErr.message);
+  }
+
+  // Notify the active coach in the trainee <-> coach DIRECT chat.
+  let coachNotified = false;
+  const relation = await prisma.coachTrainee.findFirst({
+    where: { traineeId: traineeProfile.id, status: 'active' },
+    include: { coach: { include: { user: true } } },
+  });
+
+  if (relation) {
+    try {
+      const coachUserId = relation.coach.user.id;
+      const traineeUserId = req.user.id;
+      const conversation = await getOrCreateDirectChatForPair(coachUserId, traineeUserId);
+      const messageText = `🚨 عكفت في وجبة "${meal.title || 'وجبة'}" وكلت: ${cheatedWith}`;
+
+      await prisma.$transaction(async (tx) => {
+        const msg = await tx.chatMessage.create({
+          data: {
+            conversationId: conversation.id,
+            senderId: traineeUserId,
+            receiverId: coachUserId,
+            message: messageText,
+            messageType: 'text',
+            isRead: false,
+          },
+        });
+        await tx.conversation.update({
+          where: { id: conversation.id },
+          data: { lastMessageAt: msg.createdAt },
+        });
+      });
+      coachNotified = true;
+    } catch (chatErr) {
+      console.error('[meal-check] coach chat message failed:', chatErr.message);
+    }
+  }
+
+  success(res, { logged: true, coachNotified },
+    coachNotified ? 'Cheat logged - coach notified' : 'Cheat logged (no active coach)', 201);
+});
+
 const getSkippedMeals = asyncHandler(async (req, res) => {
   const { traineeId } = req.params;
 
@@ -455,6 +546,7 @@ module.exports = {
   markMealDone,
   markMealUndo,
   skipMeal,
+  mealCheck,
   getSkippedMeals,
   logWater,
   getTraineeDiet,

@@ -280,6 +280,7 @@ router.get('/trainee/diet', authMiddleware, allowRoles('trainee'), requireActive
 router.post('/diet/meals/:mealId/done', authMiddleware, allowRoles('trainee'), requireActiveSubscription, dietController.markMealDone);
 router.post('/diet/meals/:mealId/undo', authMiddleware, allowRoles('trainee'), requireActiveSubscription, dietController.markMealUndo);
 router.post('/diet/meals/:mealId/skip', authMiddleware, allowRoles('trainee'), requireActiveSubscription, dietController.skipMeal);
+router.post('/diet/plans/meal-check/:mealId', authMiddleware, allowRoles('trainee'), requireActiveSubscription, dietController.mealCheck);
 router.get('/diet/skipped/:traineeId', authMiddleware, allowRoles('coach', 'owner', 'super_owner'), dietController.getSkippedMeals);
 router.post('/water-logs', authMiddleware, allowRoles('trainee'), requireActiveSubscription, dietController.logWater);
 

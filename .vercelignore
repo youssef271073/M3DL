@@ -1,0 +1,10 @@
+# Not needed in the deployment bundle (backend installs its own deps locally;
+# Vercel installs from the ROOT package.json instead).
+m3dl-backend/node_modules
+node_modules
+.vercel
+
+# Local test/doc litter — not part of the app
+*.docx
+*.pptx
+*.ppt

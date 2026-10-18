@@ -154,6 +154,9 @@ model TraineeProfile {
   customGymName String?
   gymType       String?
   isSuspended   Boolean  @default(false)
+  // Package/subscription hook: daily meal-check popup ("أكلت وجبتك؟") on app open.
+  // Default ON; future package tiers will drive this flag per subscription.
+  mealCheckEnabled Boolean @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

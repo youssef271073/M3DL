@@ -198,7 +198,7 @@
       opts.headers['Accept'] = 'application/json';
       if (token) opts.headers['Authorization'] = 'Bearer ' + token;
       try {
-        var res = await fetch('http://localhost:5000/api' + path, opts);
+        var res = await fetch((window.API_BASE || 'http://localhost:5000/api') + path, opts);
         var body = await res.json().catch(function() { return {}; });
         return body.data !== undefined ? body.data : body;
       } catch (e) {

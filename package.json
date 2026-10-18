@@ -1,15 +1,38 @@
 {
   "name": "m3dl",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
+  "description": "معضل (M3DL) — full project on Vercel: static frontend (www/) + Express API (m3dl-backend/) as a serverless function",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test:security": "node scripts/run-security-tests.js",
-    "backup:db": "node scripts/backup-db.js"
+    "postinstall": "prisma generate --schema=m3dl-backend/prisma/schema.prisma",
+    "dev:api": "npm --prefix m3dl-backend run dev",
+    "dev:web": "npx http-server www -p 3000 -c-1"
   },
   "dependencies": {
-    "@playwright/test": "^1.62.1",
-    "@supabase/ssr": "^0.12.3",
-    "@supabase/supabase-js": "^2.111.0",
-    "pptxgenjs": "^4.0.1"
+    "@prisma/client": "^6.19.3",
+    "@sentry/node": "^10.72.0",
+    "@sentry/profiling-node": "^10.72.0",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "@supabase/supabase-js": "^2.0.0",
+    "@upstash/redis": "^1.38.3",
+    "axios": "^1.17.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.1",
+    "helmet": "^8.2.0",
+    "ioredis": "^6.0.0",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.8.3",
+    "winston": "^3.19.0",
+    "winston-daily-rotate-file": "^5.0.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
   }
 }

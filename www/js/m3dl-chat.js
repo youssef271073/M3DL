@@ -157,6 +157,26 @@
       });
     }
 
+    /**
+     * Polling fallback for serverless hosts (Vercel): a persistent websocket
+     * can't survive there, so while the socket is down we silently refresh
+     * every 20s — new messages appear without a manual page refresh.
+     */
+    startPollingFallback() {
+      if (this._pollTimer) return;
+      this._pollTimer = setInterval(async () => {
+        if (this.connected) return; // socket live — no polling needed
+        try {
+          await this.loadConversations();
+          if (this.selectedMode === 'system') {
+            await this.selectSystemChannel();
+          } else if (this.selectedUserId) {
+            await this.resyncAfterReconnect();
+          }
+        } catch (e) { /* best-effort */ }
+      }, 20000);
+    }
+
     setConnectionStatus(online) {
       const el = document.getElementById(this.opts.statusEl);
       if (!el) return;

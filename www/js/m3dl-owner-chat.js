@@ -64,6 +64,7 @@
       if (!this.user || !['owner', 'super_owner'].includes(this.user.role)) return;
 
       this.connectSocket(token);
+      this.startPollingFallback();
       await this.loadConversations();
 
       // Sprint 17.10.2: open a conversation deep-link from the Notification Center
@@ -93,8 +94,8 @@
       }
     }
 
-    async loadConversations() {
-      this.showSidebarSkeleton();
+    async loadConversations(silent) {
+      if (!silent) this.showSidebarSkeleton();
       try {
         const res = await Utils.apiFetch('/conversations');
         const data = res.data || res;
@@ -106,8 +107,24 @@
         this.renderSidebar();
       } catch (err) {
         console.error('Failed to load conversations:', err);
-        this.showSidebarError();
+        if (!silent) this.showSidebarError();
       }
+    }
+
+    /**
+     * Polling fallback for serverless hosts (Vercel): without a persistent
+     * websocket, refresh conversations + the open room every 20s while the
+     * socket is down so new messages still appear without a manual refresh.
+     */
+    startPollingFallback() {
+      if (this._pollTimer) return;
+      this._pollTimer = setInterval(async () => {
+        if (this.socket && this.socket.connected) return; // live — no polling
+        try {
+          await this.loadConversations(true); // silent: no sidebar skeleton flicker
+          if (this.selectedConv) await this.loadMessages();
+        } catch (e) { /* best-effort */ }
+      }, 20000);
     }
 
     // ============ SIDEBAR RENDERING ============

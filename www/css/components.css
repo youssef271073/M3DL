@@ -1697,3 +1697,45 @@
   .muscles-grid { grid-template-columns: 1fr; }
   .coach-stats-grid { grid-template-columns: 1fr; }
 }
+/* ===================================================================
+   Main action button (main-btn) + size/tone modifiers.
+   These classes were used across pages (diet meals, coach dashboard,
+   settings...) but never defined anywhere — buttons rendered as raw
+   browser defaults. Defined here once, theme-driven via --primary.
+   =================================================================== */
+.main-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--primary, #1d4ed8);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 20px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+}
+.main-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.main-btn:active { transform: translateY(0); }
+.main-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+.btn-small {
+  padding: 8px 14px;
+  min-height: 38px;
+  font-size: 0.8rem;
+  border-radius: 9px;
+}
+
+.btn-soft {
+  background: transparent;
+  color: var(--primary, #1d4ed8);
+  border: 1.5px solid currentColor;
+  box-shadow: none;
+}
+.btn-soft:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

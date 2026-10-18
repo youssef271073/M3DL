@@ -147,8 +147,17 @@
     .macro-calories { background: #fee2e2; color: #991b1b; }
     .meal-card-actions {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .meal-card-actions .main-btn { flex: 1 1 150px; }
+    .meal-card-actions .meal-complete-btn { background: #16a34a; }
+    .meal-card-actions .meal-complete-btn:hover { filter: brightness(1.07); }
+    .meal-card-actions .skip-meal-btn,
+    .meal-card-actions .meal-undo-btn { color: #475569; border-color: #cbd5e1; }
+    @media (max-width: 520px) {
+      .meal-card-actions .main-btn { flex-basis: 100%; width: 100%; }
     }
 
     /* Skip Meal Modal */
@@ -495,6 +504,7 @@
   <script src="js/api-cache.js"></script>
   <script src="js/dashboard-bindings.js"></script>
   <script src="js/trainee-diet.js"></script>
+  <script src="js/meal-check.js"></script>
   <script src="js/navigation.js"></script>
 </body>
 </html>

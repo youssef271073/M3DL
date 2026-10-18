@@ -248,7 +248,7 @@
     async function apiFetch(path, options) {
       var token = getToken(); var opts = options || {}; opts.headers = opts.headers || {}; opts.headers['Content-Type'] = 'application/json'; opts.headers['Accept'] = 'application/json';
       if (token) opts.headers['Authorization'] = 'Bearer ' + token;
-      try { var r = await fetch('http://localhost:5000/api' + path, opts); var b = await r.json().catch(function() { return {}; }); return b.data !== undefined ? b.data : b; } catch(e) { return null; }
+      try { var r = await fetch((window.API_BASE || 'http://localhost:5000/api') + path, opts); var b = await r.json().catch(function() { return {}; }); return b.data !== undefined ? b.data : b; } catch(e) { return null; }
     }
 
     var coachId = null, isOwnerOrSuper = false, isSuperOwner = false, profileData = null;

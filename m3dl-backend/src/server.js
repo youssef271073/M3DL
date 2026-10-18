@@ -252,12 +252,21 @@ const startNotificationScheduler = async () => {
 
 initSocket(httpServer, app);
 
-httpServer.listen(PORT, () => {
-  logger.info(`🚀 Server running on http://localhost:${PORT}`);
-  logger.info(`📍 API: http://localhost:${PORT}/api`);
-  logger.info(`🔌 Socket.IO: ws://localhost:${PORT}/socket.io`);
-  logger.info(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
-  startNotificationScheduler();
-});
+// Vercel serverless mode (process.env.VERCEL is set by the platform): export
+// the Express app only — no listen(), no socket server, no background
+// schedulers (they must not run inside request-scoped invocations).
+const IS_SERVERLESS = !!process.env.VERCEL;
+
+if (IS_SERVERLESS) {
+  logger.info('⚡ Vercel serverless mode — app exported without listen/socket/schedulers');
+} else {
+  httpServer.listen(PORT, () => {
+    logger.info(`🚀 Server running on http://localhost:${PORT}`);
+    logger.info(`📍 API: http://localhost:${PORT}/api`);
+    logger.info(`🔌 Socket.IO: ws://localhost:${PORT}/socket.io`);
+    logger.info(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
+    startNotificationScheduler();
+  });
+}
 
 module.exports = app;

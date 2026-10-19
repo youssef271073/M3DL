@@ -26,13 +26,19 @@ const prodFormat = combine(
   json()
 );
 
+// Serverless runtimes (Vercel) have a read-only / near-read-only bundle dir —
+// skip the file transports entirely there and rely on the console transport.
+const IS_SERVERLESS = !!process.env.VERCEL;
+
 // Ensure the logs directory exists before winston starts writing.
 const LOGS_DIR = path.join(__dirname, '..', '..', 'logs');
-fs.mkdirSync(LOGS_DIR, { recursive: true });
+if (!IS_SERVERLESS) {
+  fs.mkdirSync(LOGS_DIR, { recursive: true });
+}
 
 // File transports only when a write target is available; both are no-ops in
 // test mode so the security/regression suites don't accumulate log files.
-const fileTransports = process.env.NODE_ENV === 'test'
+const fileTransports = (process.env.NODE_ENV === 'test' || IS_SERVERLESS)
   ? []
   : [
       // Application log — daily rotation, 20MB per file, keep 14 days.

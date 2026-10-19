@@ -17,7 +17,10 @@
       --border: rgba(59, 130, 246, 0.28);
       --radius: 22px;
       --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+      --fig-max-h: min(56vh, 540px);
     }
+
+    @supports (height: 1dvh) { :root { --fig-max-h: min(56dvh, 540px); } }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -63,8 +66,8 @@
       background: linear-gradient(135deg, var(--primary-light), var(--primary));
       display: grid;
       place-items: center;
-      font-size: 15px;
-      font-weight: 900;
+      object-fit: contain;
+      padding: 4px;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
     }
 
@@ -121,8 +124,8 @@
       justify-content: center;
       gap: clamp(12px, 2.4vh, 26px);
       opacity: 0;
-      transform: translateX(-46px) scale(0.97);
-      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+      transform: translateX(-46px);
+      transition: opacity 0.38s var(--ease), transform 0.38s var(--ease);
       pointer-events: none;
       text-align: center;
       padding-bottom: clamp(6px, 2vh, 18px);
@@ -130,35 +133,44 @@
 
     .ob-slide.active {
       opacity: 1;
-      transform: translateX(0) scale(1);
+      transform: translateX(0);
       pointer-events: auto;
       z-index: 2;
     }
 
-    .ob-slide.leaving-right { transform: translateX(46px) scale(0.97); }
+    .ob-slide.leaving-right { transform: translateX(46px); }
 
+    /* The image itself defines the figure box, so the ratio is always exact
+       on every screen — no crop, no letterbox, no reflow between devices. */
     .ob-figure {
       position: relative;
-      width: min(720px, 92%);
-      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: min(720px, 92%);
+      max-height: var(--fig-max-h);
       border-radius: var(--radius);
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--bg-2);
-      box-shadow: 0 26px 70px rgba(2, 8, 23, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.03), 0 18px 60px rgba(37, 99, 235, 0.22);
-      flex: 0 1 auto;
+      box-shadow: 0 22px 48px rgba(2, 8, 23, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03), 0 14px 40px rgba(37, 99, 235, 0.2);
+      flex: 0 0 auto;
       min-height: 0;
     }
 
+    .ob-figure picture { display: flex; max-width: 100%; }
+
     .ob-figure img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
       display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(var(--fig-max-h) - 2px);
+      object-fit: contain;
+      background: var(--bg-2);
       opacity: 0;
-      transform: scale(1.05);
-      transition: opacity 0.7s var(--ease), transform 0.9s var(--ease);
+      transform: scale(1.03);
+      transition: opacity 0.4s var(--ease), transform 0.5s var(--ease);
     }
 
     .ob-figure img.loaded { opacity: 1; transform: scale(1); }
@@ -263,7 +275,7 @@
 
     /* ============ Responsive ============ */
     @media (max-width: 640px) {
-      .ob-figure { width: 100%; aspect-ratio: 4 / 3; border-radius: 16px; }
+      .ob-figure { max-width: 100%; border-radius: 16px; }
       .ob-btn { min-width: 130px; padding: 13px 26px; }
       .ob-actions { gap: 10px; }
       .ob-slide { gap: 12px; }
@@ -271,7 +283,8 @@
     }
 
     @media (max-height: 700px) {
-      .ob-figure { max-height: 44vh; }
+      :root { --fig-max-h: min(46vh, 420px); }
+      @supports (height: 1dvh) { :root { --fig-max-h: min(46dvh, 420px); } }
       .ob-slide h1 { font-size: clamp(19px, 3.4vh, 30px); }
       .ob-slide p { font-size: clamp(13px, 2.4vh, 16px); }
     }
@@ -281,11 +294,14 @@
       .ob-slide { transform: none !important; }
     }
   </style>
+
+  <!-- Preload the first slide so it paints instantly on slow phones -->
+  <link rel="preload" as="image" href="assets/onboarding/slide-1.webp" fetchpriority="high">
 </head>
 <body>
   <header class="ob-header">
     <div class="ob-brand">
-      <span class="logo">M</span>
+      <img class="logo" src="m3dl-logo.png" alt="شعار معضل">
       <span>معضل <span style="color: var(--primary-light);">M3DL</span></span>
       <span class="ob-role-badge" id="roleBadge"></span>
     </div>
@@ -311,35 +327,35 @@
 
       /* ================= Content ================= */
       var INTRO = [
-        { img: 'assets/onboarding/slide-1.png', title: 'مرحباً بك في M3DL', desc: 'نظام متكامل يجمع احتياجات اللياقة في مكان واحد' },
-        { img: 'assets/onboarding/slide-2.png', title: 'تتبع تقدمك', desc: 'سجل تمارينك وتابع تطورك يوم بيوم' },
-        { img: 'assets/onboarding/slide-3.png', title: 'تغذية صحية', desc: 'خطط غذائية مخصصة حسب أهدافك' },
-        { img: 'assets/onboarding/slide-4.png', title: 'تواصل مع مدربك', desc: 'استشارات مباشرة وإدارة كاملة لتجربتك' }
+        { img: 'assets/onboarding/slide-1.webp', mob: 'assets/onboarding/slide-1-login-mobile.webp', title: 'مرحباً بك في M3DL', desc: 'نظام متكامل يجمع احتياجات اللياقة في مكان واحد' },
+        { img: 'assets/onboarding/slide-2.webp', mob: 'assets/onboarding/slide-2-dashboard-mobile.webp', title: 'تتبع تقدمك', desc: 'سجل تمارينك وتابع تطورك يوم بيوم' },
+        { img: 'assets/onboarding/slide-3.webp', title: 'تغذية صحية', desc: 'خطط غذائية مخصصة حسب أهدافك' },
+        { img: 'assets/onboarding/slide-4.webp', title: 'تواصل مع مدربك', desc: 'استشارات مباشرة وإدارة كاملة لتجربتك' }
       ];
 
       var ROLES = {
         trainee: {
           home: 'trainee-home.html', label: 'المتدرب',
           slides: [
-            { img: 'assets/onboarding/slide-2-dashboard.png', title: 'لوحة التحكم الخاصة بك', desc: 'اشتراكك وتمارينك وتغذيتك — كل تفاصيل رحلتك في مكان واحد' },
-            { img: 'assets/onboarding/slide-3-workouts.png', title: 'تتبع التمارين والتقدم', desc: 'سجل حصصك وتابع تطورك أسبوعاً بعد أسبوع' },
-            { img: 'assets/onboarding/slide-5-store.png', title: 'المتجر والمكملات', desc: 'اطلب احتياجاتك من متجر معضل مع توصيل لباب البيت' }
+            { img: 'assets/onboarding/slide-2-dashboard.webp', mob: 'assets/onboarding/slide-2-dashboard-mobile.webp', title: 'لوحة التحكم الخاصة بك', desc: 'اشتراكك وتمارينك وتغذيتك — كل تفاصيل رحلتك في مكان واحد' },
+            { img: 'assets/onboarding/slide-3-workouts.webp', mob: 'assets/onboarding/slide-3-workouts-mobile.webp', title: 'تتبع التمارين والتقدم', desc: 'سجل حصصك وتابع تطورك أسبوعاً بعد أسبوع' },
+            { img: 'assets/onboarding/slide-5-store.webp', mob: 'assets/onboarding/slide-5-store-mobile.webp', title: 'المتجر والمكملات', desc: 'اطلب احتياجاتك من متجر معضل مع توصيل لباب البيت' }
           ]
         },
         coach: {
           home: 'coach-home.html', label: 'الكوتش',
           slides: [
-            { img: 'assets/onboarding/role-coach-manage.png', title: 'إدارة المتدربين', desc: 'أضف متدربيك ونظّم خططهم التدريبية بسهولة' },
-            { img: 'assets/onboarding/role-coach-progress.png', title: 'متابعة التقدم', desc: 'راقب نتائج متدربيك وتحليلاتهم يوماً بيوم' },
-            { img: 'assets/onboarding/role-coach-messages.png', title: 'التواصل المباشر', desc: 'محادثات فورية مع متدربيك والإشعارات في مكان واحد' }
+            { img: 'assets/onboarding/role-coach-manage.webp', title: 'إدارة المتدربين', desc: 'أضف متدربيك ونظّم خططهم التدريبية بسهولة' },
+            { img: 'assets/onboarding/role-coach-progress.webp', title: 'متابعة التقدم', desc: 'راقب نتائج متدربيك وتحليلاتهم يوماً بيوم' },
+            { img: 'assets/onboarding/role-coach-messages.webp', title: 'التواصل المباشر', desc: 'محادثات فورية مع متدربيك والإشعارات في مكان واحد' }
           ]
         },
         owner: {
           home: 'owner-home.html', label: 'المالك',
           slides: [
-            { img: 'assets/onboarding/slide-10-owner.png', title: 'إدارة الجيم', desc: 'تحكم كامل في الجيم والاشتراكات والمدربين' },
-            { img: 'assets/onboarding/role-owner-charts.png', title: 'التقارير والإحصائيات', desc: 'تحليلات مالية ورسوم بيانية تساعدك على قرارات أذكى' },
-            { img: 'assets/onboarding/role-owner-team.png', title: 'إدارة الفريق', desc: 'أضف الكوتشز وحدّد الأدوار وصلاحيات فريقك' }
+            { img: 'assets/onboarding/slide-10-owner.webp', mob: 'assets/onboarding/slide-10-owner-mobile.webp', title: 'إدارة الجيم', desc: 'تحكم كامل في الجيم والاشتراكات والمدربين' },
+            { img: 'assets/onboarding/role-owner-charts.webp', title: 'التقارير والإحصائيات', desc: 'تحليلات مالية ورسوم بيانية تساعدك على قرارات أذكى' },
+            { img: 'assets/onboarding/role-owner-team.webp', title: 'إدارة الفريق', desc: 'أضف الكوتشز وحدّد الأدوار وصلاحيات فريقك' }
           ]
         }
       };
@@ -415,26 +431,58 @@
 
       var index = 0;
 
-      slides.forEach(function (s, i) {
+      /* ============ Slide builder (shared with rebuild) ============
+         <picture> picks the tall mobile WebP on phones; the <img> gets its
+         real src lazily via ensureLoaded() so the first paint never downloads
+         every slide image at once (that eager load was the startup lag). */
+      function buildSlide(s, i) {
         var sec = document.createElement('section');
         sec.className = 'ob-slide' + (i === 0 ? ' active' : '');
-        sec.innerHTML =
-          '<figure class="ob-figure"><img alt="' + s.title.replace(/"/g, '') + '"></figure>' +
-          '<h1></h1><p></p>';
-        sec.querySelector('h1').textContent = s.title;
-        sec.querySelector('p').textContent = s.desc;
-        var img = sec.querySelector('img');
+        var fig = document.createElement('figure');
+        fig.className = 'ob-figure';
+        var pic = document.createElement('picture');
+        if (s.mob) {
+          var srcEl = document.createElement('source');
+          srcEl.media = '(max-width: 640px)';
+          srcEl.srcset = s.mob;
+          pic.appendChild(srcEl);
+        }
+        var img = document.createElement('img');
+        img.alt = s.title.replace(/"/g, '');
+        img.decoding = 'async';
+        img.dataset.src = s.img;
         img.addEventListener('load', function () { img.classList.add('loaded'); });
         img.addEventListener('error', function () { img.classList.add('loaded'); img.style.opacity = 0; });
-        img.src = s.img;
-        track.appendChild(sec);
-
+        pic.appendChild(img);
+        fig.appendChild(pic);
+        sec.appendChild(fig);
+        var h1 = document.createElement('h1');
+        h1.textContent = s.title;
+        var p = document.createElement('p');
+        p.textContent = s.desc;
+        sec.appendChild(h1);
+        sec.appendChild(p);
         var dot = document.createElement('button');
         dot.className = 'ob-dot' + (i === 0 ? ' active' : '');
         dot.type = 'button';
         dot.setAttribute('aria-label', 'الشريحة ' + (i + 1));
         dot.addEventListener('click', function () { go(i); });
-        dotsBox.appendChild(dot);
+        return { sec: sec, dot: dot };
+      }
+
+      /* Only the current + next slide get a real src. */
+      function ensureLoaded(i) {
+        var sEl = slideEls[i];
+        if (!sEl) return;
+        var im = sEl.querySelector('img');
+        if (!im || im.src) return;
+        im.src = im.dataset.src;
+      }
+
+      slides.forEach(function (s, i) {
+        var b = buildSlide(s, i);
+        track.appendChild(b.sec);
+        dotsBox.appendChild(b.dot);
       });
 
       var slideEls = track.querySelectorAll('.ob-slide');
@@ -450,6 +498,8 @@
         btnNext.hidden = last;
         btnStart.hidden = !last;
         counter.textContent = (index + 1) + ' / ' + slides.length;
+        ensureLoaded(index);
+        if (index + 1 < slides.length) ensureLoaded(index + 1);
       }
 
       function go(i) {
@@ -487,21 +537,9 @@
         roleBadge.style.display = mode === 'role' ? 'inline-block' : 'none';
         if (mode === 'role') roleBadge.textContent = 'تعريف حسب دورك: ' + ROLES[currentRole].label;
         slides.forEach(function (s, i) {
-          var sec = document.createElement('section');
-          sec.className = 'ob-slide' + (i === 0 ? ' active' : '');
-          sec.innerHTML = '<figure class="ob-figure"><img alt=""></figure><h1></h1><p></p>';
-          sec.querySelector('h1').textContent = s.title;
-          sec.querySelector('p').textContent = s.desc;
-          var img = sec.querySelector('img');
-          img.addEventListener('load', function () { img.classList.add('loaded'); });
-          img.src = s.img;
-          track.appendChild(sec);
-          var dot = document.createElement('button');
-          dot.className = 'ob-dot' + (i === 0 ? ' active' : '');
-          dot.type = 'button';
-          dot.setAttribute('aria-label', 'الشريحة ' + (i + 1));
-          dot.addEventListener('click', (function (n) { return function () { go(n); }; })(i));
-          dotsBox.appendChild(dot);
+          var b = buildSlide(s, i);
+          track.appendChild(b.sec);
+          dotsBox.appendChild(b.dot);
         });
         slideEls = track.querySelectorAll('.ob-slide');
         dotEls = dotsBox.querySelectorAll('.ob-dot');

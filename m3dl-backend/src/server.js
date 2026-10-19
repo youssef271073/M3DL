@@ -23,6 +23,11 @@ const app = express();
 const httpServer = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 
+// Behind Vercel's edge proxy (serverless) Express must trust the first hop so
+// express-rate-limit can read the real client IP from X-Forwarded-For instead
+// of erroring with ERR_ERL_UNEXPECTED_X_FORWARDED_FOR on every request.
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
 // Sentry error tracking + performance tracing.
 // Initialized only when SENTRY_DSN is configured (optional; safe no-op otherwise).
 // NOTE: @sentry/node ≥8 uses `*Integration()` factory functions instead of the

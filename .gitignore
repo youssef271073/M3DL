@@ -21,3 +21,8 @@ node_modules/
 test-results/
 playwright-report/
 
+# Office documents (working files, not part of any deploy)
+*.docx
+*.pptx
+*.ppt
+

@@ -126,7 +126,6 @@ h1, h2, h3, h4, .font-display {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text);
   border: 1px solid var(--border-2);
-  backdrop-filter: blur(8px);
 }
 .btn-ghost:hover {
   transform: translateY(-3px);
@@ -137,12 +136,14 @@ h1, h2, h3, h4, .font-display {
 .btn-sm { padding: 10px 22px; font-size: 0.9rem; }
 
 /* ---------- Glass card ---------- */
+/* ملاحظة: backdrop-filter اتشال هنا عن الأجهزة اللي فيها ماوس (لابتوب/ديسكتوب) —
+   كان بيسبب شريط ظل غامق مائل عند الـ hover (باج GPU في كروم مع transform).
+   على الموبايل (pointer: coarse) الضباب موجود زي ما هو — ومفيش hover هناك أصلاً. */
 .card {
   position: relative;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  backdrop-filter: blur(14px);
   box-shadow: var(--shadow-card);
   transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
   overflow: hidden;
@@ -152,6 +153,11 @@ h1, h2, h3, h4, .font-display {
   transform: translateY(-6px);
   border-color: rgba(139, 92, 246, 0.45);
   box-shadow: 0 30px 80px -28px rgba(88, 80, 236, 0.5);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .card { backdrop-filter: blur(14px); }
+  .btn-ghost { backdrop-filter: blur(8px); }
 }
 
 /* sheen sweep on hover */

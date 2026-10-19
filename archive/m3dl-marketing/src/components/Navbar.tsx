@@ -42,7 +42,7 @@ export function Navbar() {
           >
             تسجيل الدخول
           </Link>
-          <Link href="/pricing" className="btn btn-lime btn-sm">
+          <Link href="https://m3dl.vercel.app/portal.html" className="btn btn-lime btn-sm">
             ابدأ مجاناً
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -87,7 +87,7 @@ export function Navbar() {
                   تسجيل الدخول
                 </Link>
                 <Link
-                  href="/pricing"
+                  href="https://m3dl.vercel.app/portal.html"
                   className="btn btn-lime w-full"
                   onClick={() => setOpen(false)}
                 >

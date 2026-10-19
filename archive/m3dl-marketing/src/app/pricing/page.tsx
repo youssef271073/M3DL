@@ -17,7 +17,7 @@ const plans = [
     period: " للأبد",
     desc: "كل أدوات المتابعة الشخصية — من غير ما تدفع جنيه.",
     cta: "ابدأ كمتربّع",
-    href: "https://m3dl.vercel.app",
+    href: "https://m3dl.vercel.app/create-account-trainee.html",
     featured: false,
     features: [
       "خطة وجبات من كابتنك",
@@ -33,7 +33,7 @@ const plans = [
     period: "للانطلاق",
     desc: "أدر متدربيك وخططك من مكان واحد — وكبر قاعدة متدربيك براحتك.",
     cta: "ابدأ ككابتن",
-    href: "https://m3dl.vercel.app",
+    href: "https://m3dl.vercel.app/create-account-coach.html",
     featured: true,
     badge: "الأكثر طلباً",
     features: [

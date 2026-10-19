@@ -69,8 +69,8 @@ export function Hero() {
             transition={{ duration: 0.7, delay: 0.24, ease }}
             className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start"
           >
-            <a href="https://m3dl.vercel.app" className="btn btn-lime w-full sm:w-auto">
-              افتح التطبيق الآن
+            <a href="https://m3dl.vercel.app/portal.html" className="btn btn-lime w-full sm:w-auto">
+              ابدأ مجاناً
               <ArrowLeft className="h-5 w-5" />
             </a>
             <Link href="/pricing" className="btn btn-ghost w-full sm:w-auto">

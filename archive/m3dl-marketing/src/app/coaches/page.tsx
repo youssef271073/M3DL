@@ -81,7 +81,7 @@ export default function CoachesPage() {
                 <span className="text-gradient-strong">كابتن منظم ومتواصل.</span>
               </h2>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href="https://m3dl.vercel.app" className="btn btn-lime">
+                <a href="https://m3dl.vercel.app/create-account-coach.html" className="btn btn-lime">
                   ابدأ مجاناً ككابتن
                   <ArrowLeft className="h-5 w-5" />
                 </a>

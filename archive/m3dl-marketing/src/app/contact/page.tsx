@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Mail, MessageCircle, MapPin, Clock, Send } from "lucide-react";
+import { Mail, MessageCircle, MapPin, Clock, Send, Phone } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
@@ -10,18 +10,25 @@ export const metadata: Metadata = {
 
 const channels = [
   {
+    icon: Phone,
+    title: "الهاتف / واتساب",
+    value: "01279303708",
+    href: "tel:01279303708",
+    note: "من9 ص حتى10 م — كل أيام الأسبوع",
+  },
+  {
     icon: Mail,
     title: "البريد الإلكتروني",
-    value: "info@m3dl.app",
-    href: "mailto:info@m3dl.app",
+    value: "m3dlapp1@gmail.com",
+    href: "mailto:m3dlapp1@gmail.com",
     note: "الرد خلال24 ساعة عمل",
   },
   {
     icon: MessageCircle,
-    title: "واتساب",
-    value: "تواصل سريع",
-    href: "https://wa.me/",
-    note: "من9 ص حتى10 م — كل أيام الأسبوع",
+    title: "واتساب مباشر",
+    value: "01279303708",
+    href: "https://wa.me/201279303708",
+    note: "أسرع طريقة توصلنا بيها",
   },
   {
     icon: MapPin,
@@ -57,7 +64,7 @@ export default function ContactPage() {
 
       <section className="section pt-0">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <RevealGroup className="grid gap-6 md:grid-cols-3">
+          <RevealGroup className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {channels.map((c) => (
               <RevealItem key={c.title}>
                 {c.href ? (
@@ -109,7 +116,7 @@ export default function ContactPage() {
                 ))}
               </RevealGroup>
               <div className="mt-8 text-center">
-                <a href="mailto:info@m3dl.app" className="btn btn-lime">
+                <a href="mailto:m3dlapp1@gmail.com" className="btn btn-lime">
                   <Mail className="h-5 w-5" />
                   ابعتلنا رسالة دلوقتي
                 </a>

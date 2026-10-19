@@ -37,7 +37,7 @@ const audiences = [
   {
     icon: Dumbbell,
     title: "للمتدرب",
-    gradient: "from-lime-300/20 to-emerald-500/10",
+    gradient: "linear-gradient(180deg, rgba(190, 242, 100, 0.16), rgba(16, 185, 129, 0.05))",
     iconColor: "text-lime-300",
     href: "/members",
     points: [
@@ -50,7 +50,7 @@ const audiences = [
   {
     icon: Users,
     title: "للكابتن",
-    gradient: "from-violet-400/20 to-blue-500/10",
+    gradient: "linear-gradient(180deg, rgba(167, 139, 250, 0.18), rgba(59, 130, 246, 0.05))",
     iconColor: "text-violet-300",
     href: "/coaches",
     points: [
@@ -63,7 +63,7 @@ const audiences = [
   {
     icon: Building2,
     title: "لمالك الجيم",
-    gradient: "from-cyan-400/20 to-blue-500/10",
+    gradient: "linear-gradient(180deg, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.05))",
     iconColor: "text-cyan-300",
     href: "/owners",
     points: [
@@ -203,10 +203,10 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <RevealGroup className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
             {[
-              { end: 500, suffix: "+", label: "جيم وكابتن" },
-              { end: 12000, suffix: "+", label: "متربّع نشط" },
-              { end: 98, suffix: "%", label: "رضا المستخدمين" },
-              { end: 24, suffix: "/7", label: "متابعة مستمرة" },
+              { end: 0, suffix: "", label: "جيم شريك" },
+              { end: 0, suffix: "", label: "متربّع نشط" },
+              { end: 0, suffix: "", label: "كابتن" },
+              { end: 0, suffix: "", label: "رضا المستخدمين" },
             ].map((s) => (
               <RevealItem key={s.label}>
                 <AnimatedCounter end={s.end} suffix={s.suffix} />
@@ -234,7 +234,8 @@ export default function Home() {
               <RevealItem key={a.title}>
                 <Link
                   href={a.href}
-                  className={`card card-hover card-sheen group flex h-full flex-col bg-gradient-to-b ${a.gradient} p-8`}
+                  className="card card-hover card-sheen group flex h-full flex-col p-8"
+                  style={{ background: a.gradient }}
                 >
                   <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
                     <a.icon className={`h-7 w-7 ${a.iconColor}`} />
@@ -420,7 +421,7 @@ export default function Home() {
                   افتح معضل دلوقتي وجرّبه بنفسك — من غير أي التزام. الجيم هيشكرك.
                 </p>
                 <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                  <a href="https://m3dl.vercel.app" className="btn btn-lime">
+                  <a href="https://m3dl.vercel.app/portal.html" className="btn btn-lime">
                     ابدأ مجاناً الآن
                     <ArrowLeft className="h-5 w-5" />
                   </a>

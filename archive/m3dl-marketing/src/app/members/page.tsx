@@ -85,7 +85,7 @@ export default function MembersPage() {
                 <span className="text-gradient-strong">محتاج نظام — لا أكثر.</span>
               </h2>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href="https://m3dl.vercel.app" className="btn btn-lime">
+                <a href="https://m3dl.vercel.app/create-account-trainee.html" className="btn btn-lime">
                   سجّل الآن مجاناً
                   <ArrowLeft className="h-5 w-5" />
                 </a>

@@ -26,6 +26,8 @@ const cols = [
       { name: "تواصل معنا", href: "/contact" },
       { name: "الأسئلة الشائعة", href: "/#faq" },
       { name: "سياسة الخصوصية", href: "/privacy" },
+      { name: "الشروط والأحكام", href: "/terms" },
+      { name: "الشروط والأحكام", href: "/terms" },
     ],
   },
 ];
@@ -43,7 +45,7 @@ export function Footer() {
               اشتراكات، وجبات، متجر، دردشة، وتقارير. بتجربة ذكية وشكل يليق بيك.
             </p>
             <a
-              href="https://m3dl.vercel.app"
+              href="https://m3dl.vercel.app/portal.html"
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-white/80 transition-colors hover:border-lime-300/40 hover:text-lime-300"
             >
               <span className="h-2 w-2 animate-pulse rounded-full bg-lime-400" />
@@ -72,6 +74,16 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 text-sm text-white/40 sm:flex-row">
           <p>© {new Date().getFullYear()} معضل (M3DL) — كل الحقوق محفوظة.</p>
+          <p>
+            <a href="tel:01279303708" className="transition-colors hover:text-white/70">01279303708</a>
+            {" · "}
+            <a href="mailto:m3dlapp1@gmail.com" className="transition-colors hover:text-white/70">m3dlapp1@gmail.com</a>
+          </p>
+          <p>
+            <a href="tel:01279303708" className="transition-colors hover:text-white/70">01279303708</a>
+            {" · "}
+            <a href="mailto:m3dlapp1@gmail.com" className="transition-colors hover:text-white/70">m3dlapp1@gmail.com</a>
+          </p>
           <p className="flex items-center gap-1.5">
             صُنع بـ <Heart className="h-4 w-4 fill-rose-400 text-rose-400" /> لمجتمع اللياقة في مصر
           </p>

@@ -1,129 +1,123 @@
-"use client";
+import type { Metadata } from "next";
+import { Mail, MessageCircle, MapPin, Clock, Send } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { useState } from "react";
-import { Send, CheckCircle } from "lucide-react";
+export const metadata: Metadata = {
+  title: "تواصل معنا",
+  description: "تواصل مع فريق معضل — دعم، شراكات، أو طلب عرض سعر لجيمك.",
+};
+
+const channels = [
+  {
+    icon: Mail,
+    title: "البريد الإلكتروني",
+    value: "info@m3dl.app",
+    href: "mailto:info@m3dl.app",
+    note: "الرد خلال24 ساعة عمل",
+  },
+  {
+    icon: MessageCircle,
+    title: "واتساب",
+    value: "تواصل سريع",
+    href: "https://wa.me/",
+    note: "من9 ص حتى10 م — كل أيام الأسبوع",
+  },
+  {
+    icon: MapPin,
+    title: "المقر",
+    value: "مصر 🇪🇬",
+    href: null,
+    note: "بنشتغل أونلاين مع جيمات كل المحافظات",
+  },
+];
+
+const faqs = [
+  {
+    icon: Clock,
+    title: " قد إيه يستغرق التفعيل؟",
+    desc: "دقائق. تسجّل بيانات جيمك، تضيف باقاتك وكباتنك — وتبدأ استقبال متدربيك في نفس اليوم.",
+  },
+  {
+    icon: Send,
+    title: "فيه تدريب على النظام؟",
+    desc: "النظام مصمّم إنه يشرح نفسه، ومع ذلك بنوفّر جلسة تمهيدية مجانية لفريق الجيم عند الطلب.",
+  },
+];
 
 export default function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    gymName: "",
-    message: "",
-  });
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    // Placeholder POST request (No backend changes)
-    try {
-      await fetch("https://jsonplaceholder.typicode.com/posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-      setSubmitted(true);
-    } catch {
-      setSubmitted(true);
-    }
-  };
-
   return (
-    <div className="flex flex-col min-h-screen bg-[#08101f]">
-      <Navbar />
-      <main className="flex-1 py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center space-y-4 mb-12">
-            <h1 className="text-5xl font-extrabold text-white">Contact Sales & Support</h1>
-            <p className="text-lg text-white/70">
-              Have questions about M3DL? Fill out the form below and our team will respond within 24 hours.
-            </p>
-          </div>
+    <>
+      <PageHeader
+        eyebrow="تواصل معنا"
+        title="عندك سؤال أو طلب؟"
+        highlight="إحنا هنا"
+        subtitle="دعم فني، عرض سعر لجيمك، أو حتى فكرة تحسين — كل الرسائل بتوصل لبني آدم مش روبوت."
+      />
 
-          <div className="p-8 sm:p-12 rounded-3xl bg-white/[0.03] border border-white/10">
-            {submitted ? (
-              <div className="text-center py-12 space-y-4">
-                <CheckCircle className="w-16 h-16 text-green-400 mx-auto" />
-                <h2 className="text-3xl font-extrabold text-white">Thank You!</h2>
-                <p className="text-white/70">Your message has been submitted successfully. We will get back to you shortly.</p>
+      <section className="section pt-0">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <RevealGroup className="grid gap-6 md:grid-cols-3">
+            {channels.map((c) => (
+              <RevealItem key={c.title}>
+                {c.href ? (
+                  <a
+                    href={c.href}
+                    target={c.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    className="card card-hover card-sheen block h-full p-7 text-center"
+                  >
+                    <span className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-blue-500/15 text-violet-300">
+                      <c.icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="font-display text-base font-extrabold text-white">{c.title}</h3>
+                    <p className="mt-1.5 font-display text-lg font-black text-gradient">{c.value}</p>
+                    <p className="mt-1 text-xs text-white/40">{c.note}</p>
+                  </a>
+                ) : (
+                  <div className="card h-full p-7 text-center">
+                    <span className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-blue-500/15 text-violet-300">
+                      <c.icon className="h-5 w-5" />
+                    </span>
+                    <h3 className="font-display text-base font-extrabold text-white">{c.title}</h3>
+                    <p className="mt-1.5 font-display text-lg font-black text-gradient">{c.value}</p>
+                    <p className="mt-1 text-xs text-white/40">{c.note}</p>
+                  </div>
+                )}
+              </RevealItem>
+            ))}
+          </RevealGroup>
+
+          <Reveal className="mt-10">
+            <div className="card p-8 sm:p-10">
+              <h2 className="mb-6 text-center font-display text-2xl font-black text-white sm:text-3xl">
+                الأسئلة اللي بتوصّلنا كتير
+              </h2>
+              <RevealGroup className="grid gap-5 sm:grid-cols-2">
+                {faqs.map((f) => (
+                  <RevealItem key={f.title}>
+                    <div className="flex items-start gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-lime-300">
+                        <f.icon className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h3 className="font-display text-base font-extrabold text-white">{f.title}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-white/60">{f.desc}</p>
+                      </div>
+                    </div>
+                  </RevealItem>
+                ))}
+              </RevealGroup>
+              <div className="mt-8 text-center">
+                <a href="mailto:info@m3dl.app" className="btn btn-lime">
+                  <Mail className="h-5 w-5" />
+                  ابعتلنا رسالة دلوقتي
+                </a>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="block text-sm font-bold text-white">
-                      Full Name *
-                    </label>
-                    <input
-                      id="name"
-                      required
-                      type="text"
-                      placeholder="John Doe"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-blue-500 transition-colors"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="block text-sm font-bold text-white">
-                      Work Email *
-                    </label>
-                    <input
-                      id="email"
-                      required
-                      type="email"
-                      placeholder="john@gymname.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-blue-500 transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="gymName" className="block text-sm font-bold text-white">
-                    Gym / Organization Name *
-                  </label>
-                  <input
-                    id="gymName"
-                    required
-                    type="text"
-                    placeholder="Gold Gym & Fitness"
-                    value={formData.gymName}
-                    onChange={(e) => setFormData({ ...formData, gymName: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-blue-500 transition-colors"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="message" className="block text-sm font-bold text-white">
-                    Message *
-                  </label>
-                  <textarea
-                    id="message"
-                    required
-                    rows={4}
-                    placeholder="Tell us about your gym, branches, or any specific questions..."
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-blue-500 transition-colors"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-base shadow-xl shadow-blue-600/30 flex items-center justify-center gap-2 transition-all"
-                >
-                  <Send className="w-5 h-5" /> Send Message
-                </button>
-              </form>
-            )}
-          </div>
+            </div>
+          </Reveal>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+    </>
   );
 }

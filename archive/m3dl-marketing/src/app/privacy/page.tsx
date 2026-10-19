@@ -1,35 +1,89 @@
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { Metadata } from "next";
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/PageHeader";
+import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "M3DL platform privacy policy regarding data collection and user protection.",
+  title: "سياسة الخصوصية",
+  description: "كيف يجمع معضل بياناتك ويستخدمها ويحميها.",
 };
+
+const sections = [
+  {
+    title: "1. البيانات اللي بنجمعها",
+    body: [
+      "البيانات الأساسية: الاسم، البريد الإلكتروني، رقم الهاتف، وبيانات الحساب (الدور: متدرب/كابتن/مالك).",
+      "بيانات المتابعة: الوزن والقياسات والصور اللي تسجّلها طوعاً لبرنامجك.",
+      "بيانات الاشتراك: الباقات والعمليات الدفع (بما فيها معرّف العملية من مزوّد الدفع — بدون تخزين بيانات البطاقة).",
+      "بيانات الاستخدام: سجل تفاعل مع الميزات (تسجيل وجبات، تمارين، دردشة) لغرض تحسين التجربة.",
+    ],
+  },
+  {
+    title: "2. إزاي بنستخدم البيانات",
+    body: [
+      "تشغيل الخدمة: عرض خطتك، إرسال تنبيهات كابتنك، تجديد اشتراكك.",
+      "التواصل: إشعارات ورسائل من فريق الجيم أو كابتنك فقط — بدون رسائل تسويقية غير مرغوبة.",
+      "التحسين: إحصائيات مجمّعة (غير معرّفة) لفهم الميزات الأكثر استخداماً.",
+    ],
+  },
+  {
+    title: "3. مين بيشف البيانات",
+    body: [
+      "كابتنك: يشوف التزامك بالوجبات وقياساتك — بالقدر اللي يخدم برنامجك.",
+      "مالك الجيم: يشوف بيانات اشتراكك وحضورك — بدون محتوى محادثاتك الخاصة.",
+      "بنية الاستضافة: بياناتك مخزّنة على خوادم مؤمّنة (Supabase) مع تشفير أثناء النقل.",
+      "مش بنشتر بيانات مع أي طرف تالت لأي غرض تسويقي — أبداً.",
+    ],
+  },
+  {
+    title: "4. حقوقك",
+    body: [
+      "تعدّل بياناتك من إعدادات حسابك في أي وقت.",
+      "تطلب حذف حسابك وبياناتك — وننفّذها خلال30 يوم عمل.",
+      "تصدّر نسخة من بياناتك عند الطلب.",
+    ],
+  },
+  {
+    title: "5. التواصل",
+    body: [
+      "لأي سؤال عن الخصوصية: info@m3dl.app — وهرد عليك خلال24 ساعة عمل.",
+    ],
+  },
+];
 
 export default function PrivacyPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-[#08101f]">
-      <Navbar />
-      <main className="flex-1 py-20 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-white/80">
-        <h1 className="text-4xl font-extrabold text-white">Privacy Policy</h1>
-        <p className="text-sm text-white/60">Last Updated: July 30, 2026</p>
-        <div className="space-y-6 text-sm leading-relaxed border-t border-white/10 pt-6">
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-white">1. Information We Collect</h2>
-            <p>We collect information provided directly by users during registration, gym management setup, workout logging, and payment submission.</p>
-          </section>
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-white">2. Use of Information</h2>
-            <p>Your data is strictly utilized to provide workout tracking, nutrition monitoring, gym branch management, and automated subscription processing.</p>
-          </section>
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold text-white">3. Data Protection & Security</h2>
-            <p>All stored personal information and activity logs are protected with industrial-grade encryption standards and access controls.</p>
-          </section>
+    <>
+      <PageHeader
+        eyebrow="الخصوصية"
+        title="بياناتك —"
+        highlight="أمانة مش منتج"
+        subtitle="بنكتب الكلام ده ببساطة عشان تعرف بالظبط بيحصل لإييك."
+      />
+
+      <section className="section pt-0">
+        <div className="mx-auto max-w-3xl space-y-6 px-4 sm:px-6">
+          {sections.map((s) => (
+            <Reveal key={s.title}>
+              <div className="card p-7 sm:p-8">
+                <h2 className="mb-4 font-display text-xl font-black text-white">{s.title}</h2>
+                <ul className="space-y-3">
+                  {s.body.map((p) => (
+                    <li key={p} className="flex items-start gap-2.5 text-[0.95rem] leading-relaxed text-white/65">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+          <Reveal>
+            <p className="pb-4 text-center text-xs text-white/35">
+              آخر تحديث: {new Date().getFullYear()} — معضل (M3DL)
+            </p>
+          </Reveal>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+    </>
   );
 }

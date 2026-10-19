@@ -1,42 +1,97 @@
 import type { Metadata } from "next";
+import { Cairo, Tajawal } from "next/font/google";
 import "./globals.css";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+
+const cairo = Cairo({
+  subsets: ["arabic"],
+  weight: ["700", "800", "900"],
+  variable: "--font-cairo",
+  display: "swap",
+});
+
+const tajawal = Tajawal({
+  subsets: ["arabic"],
+  weight: ["400", "500", "700"],
+  variable: "--font-tajawal",
+  display: "swap",
+});
+
+const SITE_URL = "https://m3dl-marketing.vercel.app";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "M3DL — All-in-One Gym & Fitness Platform",
-    template: "%s | M3DL",
+    default: "معضل — منصة إدارة الجيم الذكية للمتدرب والكابتن ومالك الجيم",
+    template: "%s | معضل",
   },
   description:
-    "The unified platform connecting Gym Owners, Coaches, and Members. Automate revenue, track workouts, nutrition, and engagement with ease.",
-  keywords: ["Gym Management", "Workout Tracker", "Fitness Platform", "M3DL", "Coach Management", "Gym Software"],
+    "معضل (M3DL): منصة واحدة تجمع المتدرب والكابتن ومالك الجيم — إدارة اشتراكات، خطط وجبات ومتابعة يومية، متجر وتوصيل، دردشة فورية، وتقارير ذكية. ابدأ مجاناً.",
+  keywords: [
+    "معضل",
+    "M3DL",
+    "إدارة جيم",
+    "تطبيق جيم",
+    "متابعة مدربين",
+    "خطة وجبات",
+    "كابتن لياقة",
+    "نظام اشتراكات جيم",
+  ],
   authors: [{ name: "M3DL Team" }],
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: "https://m3dl.com",
-    siteName: "M3DL",
-    title: "M3DL — All-in-One Gym & Fitness Platform",
-    description: "Connect Gym Owners, Coaches, and Members in a high-tech ecosystem.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "M3DL Platform" }],
+    locale: "ar_EG",
+    url: SITE_URL,
+    siteName: "معضل",
+    title: "معضل — منصة إدارة الجيم الذكية",
+    description:
+      "منصة واحدة تجمع المتدرب والكابتن ومالك الجيم في نظام موحد — تجربة ذكية وشكل احترافي.",
+    images: [{ url: "/brand/full-logo-800.png", width: 800, height: 800, alt: "معضل M3DL" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "M3DL — All-in-One Gym & Fitness Platform",
-    description: "Connect Gym Owners, Coaches, and Members in a high-tech ecosystem.",
-    images: ["/og-image.png"],
+    title: "معضل — منصة إدارة الجيم الذكية",
+    description: "منصة واحدة تجمع المتدرب والكابتن ومالك الجيم في نظام موحد.",
+    images: ["/brand/full-logo-800.png"],
   },
-  metadataBase: new URL("https://m3dl.com"),
+  icons: { icon: "/brand/mark-512.png" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "معضل",
+  alternateName: "M3DL",
+  applicationCategory: "HealthApplication",
+  operatingSystem: "Web",
+  description:
+    "منصة إدارة جيم متكاملة تربط المتدربين والكباتن وملاك الجيمات بأدوات اشتراكات وخطط وجبات ومتجر ودردشة وتقارير.",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "EGP",
+  },
+  url: SITE_URL,
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" class="dark scroll-smooth">
-      <body class="antialiased bg-[#08101f] text-white min-h-screen flex flex-col">
-        {children}
+    <html lang="ar" dir="rtl" className={`${cairo.variable} ${tajawal.variable}`}>
+      <body className="min-h-screen flex flex-col antialiased">
+        <noscript>
+          {/* فتح كامل للمحتوى لو الـ JS مقفول */}
+          <style>{`[style*="opacity: 0"]{opacity:1!important;filter:none!important;transform:none!important}`}</style>
+        </noscript>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <Navbar />
+        <main className="flex-1 relative z-10">{children}</main>
+        <Footer />
       </body>
     </html>
   );

@@ -1,131 +1,163 @@
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ArrowLeft, Sparkles } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { FAQ } from "@/components/FAQ";
+import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
-  title: "Pricing — Transparent & Scalable Plans",
-  description: "Explore M3DL pricing plans: Starter (100% Free), Professional, and Enterprise multi-branch solution.",
+  title: "الأسعار",
+  description: "خطط معضل — ابدأ مجاناً كمتربّع أو كابتن، وخطة الجيم حسب حجمك وفروعك.",
 };
 
+const plans = [
+  {
+    name: "المتربّع",
+    price: "مجاناً",
+    period: " للأبد",
+    desc: "كل أدوات المتابعة الشخصية — من غير ما تدفع جنيه.",
+    cta: "ابدأ كمتربّع",
+    href: "https://m3dl.vercel.app",
+    featured: false,
+    features: [
+      "خطة وجبات من كابتنك",
+      "فحص يومي للالتزام",
+      "متابعة وزن وقياسات",
+      "محادثة مع كابتنك",
+      "الوصول لمتجر الجيم",
+    ],
+  },
+  {
+    name: "الكابتن",
+    price: "مجاني",
+    period: "للانطلاق",
+    desc: "أدر متدربيك وخططك من مكان واحد — وكبر قاعدة متدربيك براحتك.",
+    cta: "ابدأ ككابتن",
+    href: "https://m3dl.vercel.app",
+    featured: true,
+    badge: "الأكثر طلباً",
+    features: [
+      "لوحة كاملة لكل المتربّعين",
+      "خطط وجبات وجداول تمارين",
+      "تنبيهات فوري عند الغش",
+      "تقارير التزام أسبوعية",
+      "تقييمات موثوقة من متربّعيك",
+      "محادثات مباشرة مع الجميع",
+    ],
+  },
+  {
+    name: "الجيم",
+    price: "حسب الطلب",
+    period: "",
+    desc: "للجيمات الجادة — فروع متعددة وكباتن وأرقام واضحة.",
+    cta: "اطلب عرض سعر",
+    href: "/contact",
+    featured: false,
+    features: [
+      "كل مميزات خطة الكابتن",
+      "اشتراكات وتجديدات أوتوماتيك",
+      "دفع إلكتروني (فودافون كاش/انستاباي)",
+      "متجر وتوصيل بمناطق مخصصة",
+      "فروع متعددة بلوحة مركزية",
+      "دعم ومتابعة مخصصة",
+    ],
+  },
+];
+
+const pricingFaq = [
+  {
+    question: "فيه رسوم تفعيل أو عقود طويلة؟",
+    answer: "لا. تقدر تبدأ مجاناً وتكبر على راحتك — مفيش عقود سنوية ولا رسوم تفعيل مخفية.",
+  },
+  {
+    question: "الدفع بيتمدد إزاي؟",
+    answer: "الاشتراكات تتجدد إلكترونياً، وفي إشعارات قبل الانتهاء بأيام — وتقدر تجمّد أو تلغّى في أي وقت.",
+  },
+  {
+    question: "هل في خصم لفروع كتير؟",
+    answer: "أكيد — كل ما عدد الفروع والكباتن كبر، العرض بيتحسّن. كلّمنا ونجهزلك عرضاً يناسب حجمك.",
+  },
+];
+
 export default function PricingPage() {
-  const plans = [
-    {
-      name: "Starter (Single Gym)",
-      desc: "For single-branch local gyms & independent coaches.",
-      price: "$0",
-      period: "Free Forever",
-      highlight: true,
-      badge: "Popular Free Plan",
-      features: [
-        "Unlimited Gym Members & Trainees",
-        "Coach & Staff Assignments",
-        "Equipment & Maintenance Tracking",
-        "Vodafone Cash & InstaPay Support",
-        "Member Mobile App Access",
-        "Basic Financial Reporting",
-      ],
-      buttonText: "Start Free",
-      href: "/contact",
-    },
-    {
-      name: "Professional",
-      desc: "For growing gyms & professional online coaches.",
-      price: "$99",
-      period: "per month",
-      highlight: false,
-      features: [
-        "Up to 500 Active Trainees",
-        "Up to 10 Personal Coaches",
-        "Progressive Overload AI Suggestions",
-        "Advanced Hypertrophy Analytics",
-        "Automated Payment AI Verification",
-        "Priority Customer Support",
-      ],
-      buttonText: "Start Free Trial",
-      href: "/contact",
-    },
-    {
-      name: "Enterprise (Multi-Branch)",
-      desc: "For multi-branch gym chains & enterprise operations.",
-      price: "$149",
-      period: "per branch / month",
-      highlight: false,
-      features: [
-        "Multi-Branch Centralized Oversight",
-        "Anti-Fraud & Cash Leakage Prevention",
-        "Custom Branded Mobile App",
-        "Dedicated Account Manager",
-        "24/7 Priority Support",
-        "Custom Data Integrations",
-      ],
-      buttonText: "Contact Sales",
-      href: "/contact",
-    },
-  ];
-
   return (
-    <div className="flex flex-col min-h-screen bg-[#08101f]">
-      <Navbar />
-      <main className="flex-1 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h1 className="text-5xl font-extrabold text-white">Transparent, Scalable Pricing</h1>
-            <p className="text-lg text-white/70">
-              Start 100% free with a single-branch gym account, and scale as your fitness business grows.
-            </p>
-          </div>
+    <>
+      <PageHeader
+        eyebrow="الأسعار"
+        title="خطط بسيطة"
+        highlight="من غير تعقيد"
+        subtitle="ابدأ مجاناً، وكبر مع معضل لما جيمك ياخد أكبر. أرقام واضحة وحقوق واضحة."
+      />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {plans.map((plan, i) => (
-              <div
-                key={i}
-                className={`rounded-3xl p-8 flex flex-col relative transition-all ${
-                  plan.highlight
-                    ? "bg-gradient-to-b from-blue-950/60 to-[#0c1830] border-2 border-blue-500 shadow-2xl shadow-blue-500/20"
-                    : "bg-white/[0.03] border border-white/10 hover:border-white/20"
-                }`}
-              >
-                {plan.badge && (
-                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-4 py-1 rounded-full uppercase tracking-wider">
-                    {plan.badge}
-                  </span>
-                )}
-
-                <h3 className="text-2xl font-bold text-white">{plan.name}</h3>
-                <p className="text-sm text-white/60 mt-2 min-h-[40px]">{plan.desc}</p>
-
-                <div className="my-6">
-                  <span className="text-5xl font-extrabold text-white">{plan.price}</span>
-                  <span className="text-sm text-white/60 ml-2">{plan.period}</span>
-                </div>
-
-                <ul className="space-y-3.5 mb-8 flex-1 border-t border-white/10 pt-6">
-                  {plan.features.map((f, idx) => (
-                    <li key={idx} className="flex items-center gap-3 text-sm text-white/80">
-                      <Check className="w-4 h-4 text-blue-400 flex-shrink-0" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={plan.href}
-                  className={`w-full py-3.5 rounded-full font-bold text-center text-sm transition-all ${
-                    plan.highlight
-                      ? "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/30"
-                      : "bg-white/10 hover:bg-white/20 text-white border border-white/10"
+      <section className="section pt-0">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid items-stretch gap-6 lg:grid-cols-3">
+              {plans.map((p) => (
+                <div
+                  key={p.name}
+                  className={`card relative flex flex-col p-8 ${
+                    p.featured
+                      ? "card-topline border-violet-400/40 lg:-translate-y-4 lg:shadow-[0_40px_100px_-30px_rgba(124,58,237,0.55)]"
+                      : "card-hover"
                   }`}
                 >
-                  {plan.buttonText}
-                </Link>
-              </div>
-            ))}
-          </div>
+                  {p.badge && (
+                    <span className="absolute -top-3.5 right-1/2 translate-x-1/2 rounded-full bg-gradient-to-r from-violet-500 to-blue-500 px-4 py-1 text-xs font-black text-white shadow-lg">
+                      {p.badge}
+                    </span>
+                  )}
+                  <h3 className="font-display text-xl font-black text-white">{p.name}</h3>
+                  <div className="mt-3 flex items-baseline gap-1.5">
+                    <span className="font-display text-4xl font-black text-white">{p.price}</span>
+                    <span className="text-sm font-bold text-white/40">{p.period}</span>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-white/55">{p.desc}</p>
+
+                  <ul className="my-7 space-y-3 border-t border-white/[0.06] pt-7">
+                    {p.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5 text-sm text-white/70">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime-400/15 text-lime-300">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <Link
+                    href={p.href}
+                    className={`btn mt-auto w-full ${p.featured ? "btn-lime" : "btn-ghost"}`}
+                  >
+                    {p.cta}
+                    <ArrowLeft className="h-4 w-4" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+
+          <Reveal className="mt-8 text-center">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-sm text-white/55">
+              <Sparkles className="h-4 w-4 text-lime-300" />
+              كل الخطط تبدأ فوراً — من غير بطاقة ائتمان
+            </p>
+          </Reveal>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+
+      <section className="section pt-0">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-12 text-center">
+            <h2 className="font-display text-3xl font-black text-white sm:text-4xl">
+              أسئلة <span className="text-gradient">الأسعار</span>
+            </h2>
+          </Reveal>
+          <Reveal>
+            <FAQ items={pricingFaq} />
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 }

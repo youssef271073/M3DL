@@ -2,104 +2,102 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, Dumbbell } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X, ArrowLeft } from "lucide-react";
+import { Logo } from "./Logo";
+
+const navLinks = [
+  { name: "المميزات", href: "/features" },
+  { name: "للمتدربين", href: "/members" },
+  { name: "للكباتن", href: "/coaches" },
+  { name: "للملاك", href: "/owners" },
+  { name: "الأسعار", href: "/pricing" },
+  { name: "من نحن", href: "/about" },
+];
 
 export function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const navLinks = [
-    { name: "Features", href: "/features" },
-    { name: "Owners", href: "/owners" },
-    { name: "Coaches", href: "/coaches" },
-    { name: "Members", href: "/members" },
-    { name: "Pricing", href: "/pricing" },
-    { name: "Screenshots", href: "/screenshots" },
-    { name: "About", href: "/about" },
-  ];
+  const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-[#08101f]/90 backdrop-blur-md border-b border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Brand */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black shadow-lg shadow-blue-500/20 group-hover:scale-105 transition-transform">
-            <Dumbbell className="w-6 h-6" />
-          </div>
-          <span className="text-2xl font-extrabold tracking-tight text-white">
-            M3DL <span className="text-blue-500 text-sm font-semibold ml-1">Gym Bro</span>
-          </span>
-        </Link>
+    <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#05070d]/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Logo />
 
-        {/* Desktop Links */}
-        <nav className="hidden md:flex items-center gap-8" aria-label="Main Navigation">
-          {navLinks.map((link) => (
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="التنقل الرئيسي">
+          {navLinks.map((l) => (
             <Link
-              key={link.name}
-              href={link.href}
-              className="text-sm font-semibold text-white/70 hover:text-white transition-colors"
+              key={l.href}
+              href={l.href}
+              className="relative text-sm font-bold text-white/65 transition-colors hover:text-white after:absolute after:-bottom-1.5 after:right-0 after:h-[2px] after:w-0 after:rounded-full after:bg-gradient-to-l after:from-violet-400 after:to-cyan-400 after:transition-all after:duration-300 hover:after:w-full"
             >
-              {link.name}
+              {l.name}
             </Link>
           ))}
         </nav>
 
-        {/* CTA Buttons */}
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden items-center gap-3 lg:flex">
           <Link
-            href="/contact"
-            className="text-sm font-semibold text-white/80 hover:text-white px-4 py-2"
+            href="https://m3dl.vercel.app"
+            className="text-sm font-bold text-white/70 transition-colors hover:text-white"
           >
-            Contact Sales
+            تسجيل الدخول
           </Link>
-          <Link
-            href="/pricing"
-            className="text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-full shadow-lg shadow-blue-600/30 hover:scale-105 transition-all"
-          >
-            Start Free
+          <Link href="/pricing" className="btn btn-lime btn-sm">
+            ابدأ مجاناً
+            <ArrowLeft className="h-4 w-4" />
           </Link>
         </div>
 
-        {/* Mobile menu button */}
         <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/5"
-          aria-label="Toggle menu"
+          onClick={() => setOpen(!open)}
+          className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-white lg:hidden"
+          aria-label="فتح القائمة"
+          aria-expanded={open}
         >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-[#0c1830] border-b border-white/10 px-4 pt-2 pb-6 space-y-3">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              onClick={() => setIsOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-semibold text-white/80 hover:text-white hover:bg-white/5"
-            >
-              {link.name}
-            </Link>
-          ))}
-          <div className="pt-4 flex flex-col gap-3">
-            <Link
-              href="/contact"
-              onClick={() => setIsOpen(false)}
-              className="w-full text-center py-2.5 rounded-lg border border-white/10 text-white font-semibold"
-            >
-              Contact Sales
-            </Link>
-            <Link
-              href="/pricing"
-              onClick={() => setIsOpen(false)}
-              className="w-full text-center py-2.5 rounded-lg bg-blue-600 text-white font-bold"
-            >
-              Start Free
-            </Link>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden border-t border-white/[0.06] bg-[#070b13]/95 lg:hidden"
+          >
+            <nav className="space-y-1 px-4 py-4">
+              {navLinks.map((l) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-xl px-4 py-3 text-base font-bold text-white/80 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  {l.name}
+                </Link>
+              ))}
+              <div className="flex flex-col gap-3 pt-3">
+                <Link
+                  href="https://m3dl.vercel.app"
+                  className="btn btn-ghost w-full"
+                  onClick={() => setOpen(false)}
+                >
+                  تسجيل الدخول
+                </Link>
+                <Link
+                  href="/pricing"
+                  className="btn btn-lime w-full"
+                  onClick={() => setOpen(false)}
+                >
+                  ابدأ مجاناً
+                </Link>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -1,76 +1,146 @@
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { Metadata } from "next";
-import { Target, Compass, MapPin } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, Target, Heart, Zap, ShieldCheck } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
 export const metadata: Metadata = {
-  title: "About Us — Mission, Vision & Roadmap",
-  description: "Learn about M3DL mission to revolutionize gym management and personal fitness tracking.",
+  title: "من نحن",
+  description: "معضل — منصة مصرية صُممت من واقع الجيمات الحقيقية: مشاكل حقيقية وحلول رقمية بسيطة.",
 };
 
+const values = [
+  {
+    icon: Zap,
+    title: "بساطة فوق كل حاجة",
+    desc: "أي شاشة في معضل المفروض تتفهم في أول ثانية — من غير دورة تدريب ولا كورس يوتيوب.",
+  },
+  {
+    icon: Heart,
+    title: "من واقع الجيم",
+    desc: "كل ميزة اتولدت من مشكلة حقيقية شفناها في الجيمات: دفاتر، واتساب، وتجديدات منسيّة.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "أمان وثقة",
+    desc: "بيانات المتربّعين والجيم أمانة — مخزّنة بأمان بصلاحيات دقيقة لكل دور.",
+  },
+  {
+    icon: Target,
+    title: "نتائج قبل مظاهر",
+    desc: "مش مهم الشاشة تبهرك — المهم التزام المتربّع يفضل90% بعد شهر.",
+  },
+];
+
 export default function AboutPage() {
-  const roadmap = [
-    { phase: "Phase 1", title: "Core Platform Launch", status: "Completed", desc: "Multi-branch gym management, workout logging, and local payment integration." },
-    { phase: "Phase 2", title: "AI Progressive Overload & OCR", status: "In Progress", desc: "Smart weight progression suggestions and receipt OCR validation." },
-    { phase: "Phase 3", title: "Global Marketplace", status: "Upcoming", desc: "Equipment & supplement marketplace connecting brands with verified gyms." },
-  ];
-
   return (
-    <div className="flex flex-col min-h-screen bg-[#08101f]">
-      <Navbar />
-      <main className="flex-1 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h1 className="text-5xl font-extrabold text-white">About M3DL</h1>
-            <p className="text-lg text-white/70">
-              Empowering the athletic community with unified software, data transparency, and cutting-edge technology.
-            </p>
-          </div>
+    <>
+      <PageHeader
+        eyebrow="من نحن"
+        title="معضل —"
+        highlight="نظام من صنع الواقع"
+        subtitle="بدأنا من سؤال بسيط: ليه الجيم بأتمتة كل حاجة في الدنيا — ومفيش نظام واحد يديره صح؟"
+      />
 
-          {/* Mission & Vision */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
-            <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/10 space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                <Target className="w-6 h-6" />
+      <section className="section pt-0">
+        <div className="mx-auto max-w-4xl space-y-6 px-4 sm:px-6">
+          <Reveal>
+            <div className="card p-8 sm:p-10">
+              <h2 className="mb-4 font-display text-2xl font-black text-white sm:text-3xl">
+                الحكاية باختصار
+              </h2>
+              <div className="space-y-4 text-[1.02rem] leading-relaxed text-white/65">
+                <p>
+                  معضل (M3DL) اتولد من جيم حقيقي: كابتن بيقفل جدول تمرين في نووت، ومالك بيدوّر على
+                  اشتراك انتهى في دفتر، ومتربّع بيبعت صورة أكل «إن شاء الله» في الواتساب. الفوضى دي
+                  بتكلّف فلوس، التزام، وثقة.
+                </p>
+                <p>
+                  قعدنا مع الكباتن وملاك الجيمات وسألناهم: إيه اللي بيقفلوا عليه كل يوم؟ وبنيّنا
+                  معضل بالترتيب — اشتراكات، وجبات، فحص، متجر، دردشة، تقارير — بمنطق واحد:
+                  <span className="font-bold text-white"> كل دور في الجيم ليه بوابته، والنظام يربطهم ببعض.</span>
+                </p>
+                <p>
+                  النتيجة منصة واحدة بتشتغل على الموبايل والكمبيوتر، بلغة عربية، ومصمّمة للجيم
+                  المصري — من فودافون كاش لحد التوصيل بالدراجة.
+                </p>
               </div>
-              <h2 className="text-3xl font-extrabold text-white">Our Mission</h2>
-              <p className="text-white/70 leading-relaxed text-sm">
-                To eliminate administrative friction for gym owners and personal coaches while providing trainees with a seamless, highly engaging workout and diet tracking experience.
-              </p>
             </div>
+          </Reveal>
 
-            <div className="p-8 rounded-3xl bg-white/[0.03] border border-white/10 space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                <Compass className="w-6 h-6" />
-              </div>
-              <h2 className="text-3xl font-extrabold text-white">Our Vision</h2>
-              <p className="text-white/70 leading-relaxed text-sm">
-                To become the premier global standard for digital fitness infrastructure, connecting millions of athletes with their local gyms and coaches.
-              </p>
-            </div>
-          </div>
-
-          {/* Roadmap */}
-          <div className="space-y-8">
-            <h2 className="text-3xl font-extrabold text-white text-center">Product Roadmap</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {roadmap.map((item, i) => (
-                <div key={i} className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">{item.phase}</span>
-                    <span className="text-xs px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 font-semibold">
-                      {item.status}
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white">{item.title}</h3>
-                  <p className="text-xs text-white/60 leading-relaxed">{item.desc}</p>
+          <RevealGroup className="grid gap-5 sm:grid-cols-2">
+            {values.map((v) => (
+              <RevealItem key={v.title}>
+                <div className="card card-hover h-full p-7">
+                  <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500/25 to-blue-500/15 text-violet-300">
+                    <v.icon className="h-5 w-5" />
+                  </span>
+                  <h3 className="mb-2 font-display text-lg font-extrabold text-white">{v.title}</h3>
+                  <p className="text-sm leading-relaxed text-white/60">{v.desc}</p>
                 </div>
-              ))}
+              </RevealItem>
+            ))}
+          </RevealGroup>
+
+          {/* الهوية البصرية */}
+          <Reveal>
+            <div className="card p-8 sm:p-10">
+              <div className="mb-8 text-center">
+                <h2 className="font-display text-2xl font-black text-white sm:text-3xl">
+                  الهوية البصرية <span className="text-gradient">لمعضل</span>
+                </h2>
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-white/55">
+                  حرف M بداخله رياضي بيبوّز عضلاته — أربع نسخ معتمدة للاستخدامات المختلفة:
+                  من أيقونة التطبيق لحد البانرات الكاملة.
+                </p>
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { src: "/brand/mark-512.png", label: "العلامة", desc: "حرف M — أيقونة وفافيكون" },
+                  { src: "/brand/full-logo-800.png", label: "الشعار الكامل", desc: "العلامة + M3DL + معضل" },
+                  { src: "/brand/landscape-800.png", label: "النسخة الأفقية", desc: "للهيدرات والبانرات" },
+                  { src: "/brand/wordmark-800.png", label: "الخط الكتابي", desc: "M3DL معضل — للمساحات الضيقة" },
+                ].map((b) => (
+                  <div
+                    key={b.label}
+                    className="rounded-2xl border border-white/[0.07] bg-black/40 p-5 text-center transition-colors hover:border-blue-400/40"
+                  >
+                    <div className="mb-4 flex h-32 items-center justify-center rounded-xl bg-black p-4">
+                      <Image
+                        src={b.src}
+                        alt={`شعار معضل — ${b.label}`}
+                        width={280}
+                        height={160}
+                        className="max-h-28 w-auto object-contain"
+                      />
+                    </div>
+                    <p className="font-display text-sm font-extrabold text-white">{b.label}</p>
+                    <p className="mt-0.5 text-xs text-white/40">{b.desc}</p>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          </Reveal>
+
+          <Reveal className="text-center">
+            <div className="card p-10">
+              <h2 className="font-display text-2xl font-black text-white sm:text-3xl">
+                عايز تكون جزء من الحكاية؟
+              </h2>
+              <div className="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                <a href="https://m3dl.vercel.app" className="btn btn-lime">
+                  جرّب معضل الآن
+                  <ArrowLeft className="h-5 w-5" />
+                </a>
+                <Link href="/contact" className="btn btn-ghost">
+                  تحدّث مع الفريق
+                </Link>
+              </div>
+            </div>
+          </Reveal>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+    </>
   );
 }

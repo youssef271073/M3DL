@@ -1,88 +1,88 @@
-"use client";
+import type { Metadata } from "next";
+import { Monitor, Smartphone, Radio } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { Reveal } from "@/components/Reveal";
 
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { useState } from "react";
-import { Monitor, Tablet, Smartphone } from "lucide-react";
+export const metadata: Metadata = {
+  title: "لقطات من التطبيق",
+  description: "شاهد معضل بعينك — لقطة مباشرة من الموقع الحي للتطبيق.",
+};
 
 export default function ScreenshotsPage() {
-  const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
-
   return (
-    <div className="flex flex-col min-h-screen bg-[#08101f]">
-      <Navbar />
-      <main className="flex-1 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-12 space-y-4">
-            <h1 className="text-5xl font-extrabold text-white">Interactive Platform Gallery</h1>
-            <p className="text-lg text-white/70">
-              Preview M3DL interface across Desktop, Tablet, and Mobile viewport configurations.
-            </p>
-          </div>
+    <>
+      <PageHeader
+        eyebrow="لقطات حية"
+        title="شوف معضل"
+        highlight="بعينك"
+        subtitle="مش صور معدّلة — دي لقطة مباشرة من الموقع الحي للتطبيق. زوّم أو صغّر المتصفح وشوف بنفسك."
+      />
 
-          {/* Viewport Switcher */}
-          <div className="flex justify-center gap-4 mb-12">
-            <button
-              onClick={() => setDevice("desktop")}
-              className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm transition-all ${
-                device === "desktop"
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
-                  : "bg-white/5 text-white/70 border border-white/10 hover:text-white"
-              }`}
-            >
-              <Monitor className="w-4 h-4" /> Desktop
-            </button>
-            <button
-              onClick={() => setDevice("tablet")}
-              className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm transition-all ${
-                device === "tablet"
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
-                  : "bg-white/5 text-white/70 border border-white/10 hover:text-white"
-              }`}
-            >
-              <Tablet className="w-4 h-4" /> Tablet
-            </button>
-            <button
-              onClick={() => setDevice("mobile")}
-              className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold text-sm transition-all ${
-                device === "mobile"
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
-                  : "bg-white/5 text-white/70 border border-white/10 hover:text-white"
-              }`}
-            >
-              <Smartphone className="w-4 h-4" /> Mobile
-            </button>
-          </div>
-
-          {/* Interactive Frame Showcase */}
-          <div className="flex justify-center">
-            <div
-              className={`transition-all duration-500 rounded-3xl border border-white/15 bg-[#0c1830] p-6 shadow-2xl ${
-                device === "desktop"
-                  ? "w-full max-w-5xl aspect-[16/10]"
-                  : device === "tablet"
-                  ? "w-full max-w-2xl aspect-[4/3]"
-                  : "w-full max-w-sm aspect-[9/18]"
-              }`}
-            >
-              <div className="w-full h-full rounded-2xl bg-[#08101f] border border-white/10 p-6 flex flex-col justify-center items-center text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                  {device === "desktop" && <Monitor className="w-8 h-8" />}
-                  {device === "tablet" && <Tablet className="w-8 h-8" />}
-                  {device === "mobile" && <Smartphone className="w-8 h-8" />}
+      <section className="section pt-0">
+        <div className="mx-auto max-w-6xl space-y-14 px-4 sm:px-6 lg:px-8">
+          {/* Live desktop view */}
+          <Reveal>
+            <div className="text-center">
+              <span className="eyebrow mb-4">
+                <Monitor className="h-4 w-4" /> واجهة ترحيب التطبيق — مباشرة
+              </span>
+            </div>
+            <div className="window mx-auto mt-6 max-w-4xl">
+              <div className="window-bar">
+                <span className="dot bg-[#ff5f57]" />
+                <span className="dot bg-[#febc2e]" />
+                <span className="dot bg-[#28c840]" />
+                <div className="mx-auto flex items-center gap-2 rounded-full border border-white/8 bg-black/30 px-4 py-1 text-[11px] text-white/45">
+                  <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
+                  m3dl.vercel.app
                 </div>
-                <h3 className="text-xl font-bold text-white uppercase tracking-wider">
-                  M3DL {device.toUpperCase()} Viewport Preview
-                </h3>
-                <p className="text-white/60 text-xs max-w-md">
-                  Demonstration of responsive UI, smooth glassmorphism cards, and optimized layout.
-                </p>
+              </div>
+              <iframe
+                src="https://m3dl.vercel.app"
+                title="معضل — لقطة مباشرة"
+                className="h-[440px] w-full border-0 bg-[#0a0f1c] sm:h-[520px]"
+                loading="lazy"
+/>
+            </div>
+          </Reveal>
+
+          {/* Live mobile view */}
+          <Reveal>
+            <div className="text-center">
+              <span className="eyebrow mb-4">
+                <Smartphone className="h-4 w-4" /> نسخة الموبايل — لحظة بلحظة
+              </span>
+            </div>
+            <div className="mt-6 flex justify-center">
+              <div className="phone h-[600px]">
+                <div className="phone-screen">
+                  <div className="phone-notch" />
+                  <iframe
+                    src="https://m3dl.vercel.app"
+                    title="معضل — لقطة موبايل مباشرة"
+                    className="h-full w-full border-0"
+                    loading="lazy"
+                  />
+                </div>
               </div>
             </div>
-          </div>
+          </Reveal>
+
+          {/* Status note */}
+          <Reveal>
+            <div className="mx-auto flex max-w-2xl items-start gap-4 rounded-2xl border border-lime-400/20 bg-lime-400/[0.06] p-6">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-lime-400/15 text-lime-300">
+                <Radio className="h-4 w-4" />
+              </span>
+              <p className="text-sm leading-relaxed text-white/65">
+                <span className="font-display font-extrabold text-white">دي شاشة حقيقية شغّالة. </span>
+                لو الصفحة اللي فوق بتتحمّل — يبقى التطبيق شغّال على السيرفر فعلاً. افتحه
+                في تاب تاني وسجّل دخول بحسابك وجرّب بنفسك.
+              </p>
+            </div>
+          </Reveal>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+    </>
   );
 }

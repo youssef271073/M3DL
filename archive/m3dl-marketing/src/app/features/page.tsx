@@ -1,110 +1,156 @@
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { Metadata } from "next";
-import { 
-  Building2, 
-  Users, 
-  UserCheck, 
-  Dumbbell, 
-  Apple, 
-  CalendarCheck, 
-  CreditCard, 
-  Trophy, 
-  BarChart3, 
-  Sparkles 
+import type { Metadata } from "next";
+import {
+  CalendarCheck2,
+  UtensilsCrossed,
+  Ruler,
+  ShoppingBag,
+  MessageCircleHeart,
+  BarChart3,
+  BellRing,
+  CreditCard,
+  Layers,
+  ShieldCheck,
+  Snowflake,
+  Star,
 } from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
 export const metadata: Metadata = {
-  title: "Features — Complete Platform Capabilities",
-  description: "Discover all 10 core features of M3DL: Gym Management, Coach Portal, Workout Builder, AI Recommendations, and Financial Analytics.",
+  title: "المميزات",
+  description:
+    "كل مميزات معضل: اشتراكات ذكية، خطط وجبات وفحص يومي، متجر وتوصيل، دردشة فورية، تقارير، دفع إلكتروني وأكثر.",
 };
 
+const modules = [
+  {
+    icon: CalendarCheck2,
+    title: "إدارة الاشتراكات",
+    points: [
+      "باقات مرنة قابلة للتخصيص",
+      "تجديد تلقائي وتذكيرات قبل الانتهاء",
+      "تجميد الباقة واستئنافها بضغطة",
+      "سجل كامل لكل عملية دفع",
+    ],
+  },
+  {
+    icon: UtensilsCrossed,
+    title: "خطط الوجبات والفحص",
+    points: [
+      "خطة وجبات أسبوعية من الكابتن",
+      "فحص يومي: أكلتها / عكيت / سكيب",
+      "تنبيه فوري للكابتن عند الغش",
+      "مكتبة أكل ومفضلة ووجبات مخصصة",
+    ],
+  },
+  {
+    icon: Ruler,
+    title: "متابعة التقدّم",
+    points: [
+      "تسجيل الوزن والقياسات أسبوعياً",
+      "صور تقدّم للمقارنة البصرية",
+      "أهداف قابلة للقياس",
+      "شارات وسلاسل التزام تحفيزية",
+    ],
+  },
+  {
+    icon: ShoppingBag,
+    title: "المتجر والتوصيل",
+    points: [
+      "منتجات ومكملات بأسعار الجيم",
+      "كوبونات وخصومات موسمية",
+      "مناطق توصيل محددة لكل منطقة",
+      "تتبّع حالة الطلب حتى باب البيت",
+    ],
+  },
+  {
+    icon: MessageCircleHeart,
+    title: "الدردشة",
+    points: [
+      "محادثة مباشرة متدرب ↔ كابتن",
+      "إرسال صور وملفات التمارين",
+      "ردود جاهزة سريعة",
+      "إشعارات فورية للرسائل",
+    ],
+  },
+  {
+    icon: BarChart3,
+    title: "التقارير",
+    points: [
+      "إيرادات شهرية وسنوية",
+      "نسب تجديد وانضمام",
+      "التزام المتدربين بالوجبات",
+      "أداء كل كابتن على حدة",
+    ],
+  },
+];
+
+const extras = [
+  { icon: CreditCard, title: "دفع إلكتروني", desc: "فودافون كاش، انستاباي، وبطاقات — مع تأكيد تلقائي." },
+  { icon: BellRing, title: "إشعارات ذكية", desc: "تذكير وجبة، اشتراك قارب الانتهاء، ورسائل جديدة." },
+  { icon: Layers, title: "فروع متعددة", desc: "راقب كل فروعك بلوحة واحدة وتقارير منفصلة." },
+  { icon: Snowflake, title: "تجميد مرن", desc: "المتربّع يجمّد باقته أثناء السفر — والأنظمة بتعرف تحسبه." },
+  { icon: ShieldCheck, title: "صلاحيات دقيقة", desc: "متدرب، كابتن، مالك، أو مدير عام — كل دور ليه حدوده." },
+  { icon: Star, title: "تقييمات موثوقة", desc: "المتربّع يقيّم كابنته — والجودة تفضل في أعلى الجيم." },
+];
+
 export default function FeaturesPage() {
-  const featureCards = [
-    {
-      title: "Gym Management",
-      desc: "Full multi-branch oversight, staff role assignments, equipment maintenance logs, and capacity tracking.",
-      icon: Building2,
-    },
-    {
-      title: "Coach Management",
-      desc: "Assign trainees, set coaching caps, monitor coach performance metrics, and handle volunteer coach applications.",
-      icon: Users,
-    },
-    {
-      title: "Member Management",
-      desc: "Comprehensive trainee profiles, attendance records, subscription statuses, and medical/experience histories.",
-      icon: UserCheck,
-    },
-    {
-      title: "Workout Tracking",
-      desc: "Real-time logging of sets, reps, weight, RPE, and Progressive Overload calculations with warm-up guidance.",
-      icon: Dumbbell,
-    },
-    {
-      title: "Nutrition Tracking",
-      desc: "Calorie & macro goal tracking (Protein, Carbs, Fats), daily water intake logging, and meal skip reasoning.",
-      icon: Apple,
-    },
-    {
-      title: "Attendance",
-      desc: "Automated check-ins, workout session timers, scheduled reminders, and compliance logging.",
-      icon: CalendarCheck,
-    },
-    {
-      title: "Payments",
-      desc: "Vodafone Cash & InstaPay integration with automated AI receipt status verification and refund request tracking.",
-      icon: CreditCard,
-    },
-    {
-      title: "Leaderboards",
-      desc: "Gamified workout streaks, achievements, consistency scores, and competitive community rankings.",
-      icon: Trophy,
-    },
-    {
-      title: "Analytics",
-      desc: "In-depth revenue summaries, churn analytics, muscle hypertrophy progress charts, and weekly reports.",
-      icon: BarChart3,
-    },
-    {
-      title: "AI Features",
-      desc: "Smart weight progression suggestions, receipt OCR verification, and customized training recommendations.",
-      icon: Sparkles,
-    },
-  ];
-
   return (
-    <div className="flex flex-col min-h-screen bg-[#08101f]">
-      <Navbar />
-      <main className="flex-1 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <h1 className="text-5xl font-extrabold text-white">Comprehensive Platform Features</h1>
-            <p className="text-lg text-white/70">
-              Everything you need to run a modern gym, train clients effectively, and track personal fitness goals.
-            </p>
-          </div>
+    <>
+      <PageHeader
+        eyebrow="المميزات"
+        title="كل حاجة الجيم محتاجها"
+        highlight="في مكان واحد"
+        subtitle="من أول اشتراك لحد آخر تقرير إيراد — معضل بيكمل الدورة كلها رقمي."
+      />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featureCards.map((feature, i) => {
-              const Icon = feature.icon;
-              return (
-                <div
-                  key={i}
-                  className="p-8 rounded-3xl bg-white/[0.03] border border-white/10 hover:border-blue-500/50 transition-all space-y-4 group"
-                >
-                  <div className="w-14 h-14 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 group-hover:scale-110 transition-transform">
-                    <Icon className="w-7 h-7" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-white">{feature.title}</h3>
-                  <p className="text-white/70 text-sm leading-relaxed">{feature.desc}</p>
+      <section className="section pt-0">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <RevealGroup className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {modules.map((m) => (
+              <RevealItem key={m.title}>
+                <div className="card card-hover card-sheen h-full p-7">
+                  <span className="mb-5 inline-flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-blue-500/15 p-3.5 text-violet-300">
+                    <m.icon className="h-6 w-6" />
+                  </span>
+                  <h3 className="mb-4 font-display text-xl font-extrabold text-white">{m.title}</h3>
+                  <ul className="space-y-2.5">
+                    {m.points.map((p) => (
+                      <li key={p} className="flex items-start gap-2.5 text-sm leading-relaxed text-white/60">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400" />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              );
-            })}
-          </div>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+
+          <Reveal className="mt-16">
+            <div className="card p-8 sm:p-10">
+              <h2 className="mb-8 text-center font-display text-2xl font-black text-white sm:text-3xl">
+                وكمان تفاصيل بتحسّس الفرق
+              </h2>
+              <RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {extras.map((e) => (
+                  <RevealItem key={e.title}>
+                    <div className="flex items-start gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] p-5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/[0.05] text-lime-300">
+                        <e.icon className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <h3 className="font-display text-base font-extrabold text-white">{e.title}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-white/55">{e.desc}</p>
+                      </div>
+                    </div>
+                  </RevealItem>
+                ))}
+              </RevealGroup>
+            </div>
+          </Reveal>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+    </>
   );
 }

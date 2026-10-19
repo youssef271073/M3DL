@@ -1,79 +1,120 @@
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, TrendingUp, Cpu, Lock, CheckCircle2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Wallet,
+  RefreshCcw,
+  Building2,
+  ShoppingBag,
+  BarChart3,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import { PageHeader } from "@/components/PageHeader";
+import { DashboardMock } from "@/components/DashboardMock";
+import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
 export const metadata: Metadata = {
-  title: "Gym Owners — Maximize Revenue & Control",
-  description: "Learn how M3DL empowers gym owners to eliminate cash leakage, control multiple branches, and boost member retention.",
+  title: "للملاك",
+  description: "معضل لملاك الجيم — اشتراكات وتجديدات أوتوماتيك، إيرادات واضحة، فروع متعددة، متجر وتوصيل.",
 };
 
+const benefits = [
+  {
+    icon: Wallet,
+    title: "إيرادك قدامك كل يوم",
+    desc: "مين دفع، مين اتأخر، وكم دخل الجيم هذا الأسبوع — أرقام محدثة لحظة بلحظة.",
+  },
+  {
+    icon: RefreshCcw,
+    title: "تجديدات ما تنساش",
+    desc: "التذكيرات توصل للمتربّع قبل ما الباقة تخلص — والتجديد يتم إلكترونياً.",
+  },
+  {
+    icon: Users,
+    title: "كباتنك تحت ضبطك",
+    desc: "راقب أداء كل كابتن والتزام متدربيه — واتّخذ قرارات بناءً على أرقام.",
+  },
+  {
+    icon: ShoppingBag,
+    title: "متجر يزوّد دخلك",
+    desc: "بِع مكملات ومنتجات من التطبيق نفسه — كوبونات، مناطق توصيل، وتتبّع طلبات.",
+  },
+  {
+    icon: BarChart3,
+    title: "تقارير تفهمها من غير محاسب",
+    desc: "إيرادات، تكاليف، ونسبة تجديد — رسوم واضحة بتاخد قرارات منها.",
+  },
+  {
+    icon: Building2,
+    title: "فروع كتير؟ نظام واحد",
+    desc: "أضف فرعك التاني بضغطة — تقارير كل فرع لوحده وملخّص عام للكل.",
+  },
+];
+
 export default function OwnersPage() {
-  const benefits = [
-    {
-      title: "Eliminate Cash Leakage & Fraud",
-      desc: "Centralized payment processing with automated receipt validation prevents unauthorized check-ins and counter theft.",
-    },
-    {
-      title: "Multi-Branch Management",
-      desc: "Monitor attendance, branch revenue, coach performance, and equipment status across all locations from one dashboard.",
-    },
-    {
-      title: "Automated Financial Analytics",
-      desc: "Real-time reports on monthly recurring revenue (MRR), subscription renewals, pending approvals, and refund requests.",
-    },
-    {
-      title: "Custom Branded Experience",
-      desc: "Offer your members a modern mobile application experience tailored with your gym's brand identity.",
-    },
-  ];
-
   return (
-    <div className="flex flex-col min-h-screen bg-[#08101f]">
-      <Navbar />
-      <main className="flex-1 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-            <span className="px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-sm font-bold">
-              For Gym Owners & Enterprise Chains
-            </span>
-            <h1 className="text-5xl font-extrabold text-white">Streamline Operations & Multiply Gym Revenue</h1>
-            <p className="text-lg text-white/70">
-              Replace outdated paper logs and disjointed software with a unified, high-security management system.
-            </p>
-          </div>
+    <>
+      <PageHeader
+        eyebrow="للملاك"
+        title="جيمك مشروع —"
+        highlight="ومن غير نظام = تسريب"
+        subtitle="الدفتر والواتساب بيخسّروك مشتركين وإيراد. معضل يقفل كل ثغرة في إدارة الجيم."
+      />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
-            {benefits.map((b, i) => (
-              <div key={i} className="p-8 rounded-3xl bg-white/[0.03] border border-white/10 space-y-4">
-                <div className="flex items-center gap-3">
-                  <CheckCircle2 className="w-6 h-6 text-blue-400 flex-shrink-0" />
-                  <h3 className="text-2xl font-bold text-white">{b.title}</h3>
+      <section className="section pt-0">
+        <div className="mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:px-8">
+          <Reveal className="order-2 flex justify-center lg:order-1">
+            <DashboardMock />
+          </Reveal>
+
+          <RevealGroup className="order-1 space-y-5 lg:order-2">
+            {benefits.map((b) => (
+              <RevealItem key={b.title}>
+                <div className="card card-hover flex items-start gap-4 p-6">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/25 to-blue-500/15 text-cyan-300">
+                    <b.icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="mb-1.5 font-display text-lg font-extrabold text-white">{b.title}</h3>
+                    <p className="text-sm leading-relaxed text-white/60">{b.desc}</p>
+                  </div>
                 </div>
-                <p className="text-white/70 text-sm leading-relaxed pl-9">{b.desc}</p>
-              </div>
+              </RevealItem>
             ))}
-          </div>
-
-          {/* CTA Box */}
-          <div className="p-12 rounded-3xl bg-gradient-to-r from-blue-900/40 via-blue-600/20 to-purple-900/40 border border-blue-500/30 text-center space-y-6">
-            <h2 className="text-3xl font-extrabold text-white">Single Branch Gyms Get M3DL 100% Free Forever</h2>
-            <p className="text-white/70 max-w-2xl mx-auto">
-              No hidden fees, no credit card required. Upgrade to multi-branch Enterprise only when you scale.
-            </p>
-            <div className="pt-4">
-              <Link
-                href="/pricing"
-                className="px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-base shadow-xl shadow-blue-600/30"
-              >
-                Claim Free Gym Account
-              </Link>
-            </div>
-          </div>
+          </RevealGroup>
         </div>
-      </main>
-      <Footer />
-    </div>
+      </section>
+
+      <section className="section pt-0">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
+          <Reveal>
+            <div className="card card-topline p-10 sm:p-14">
+              <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-lg shadow-blue-900/40">
+                <ShieldCheck className="h-7 w-7" />
+              </span>
+              <h2 className="font-display text-3xl font-black text-white sm:text-4xl">
+                احسب كم بتفقد
+                <br />
+                <span className="text-gradient-strong">من غير معضل — كل شهر.</span>
+              </h2>
+              <p className="mx-auto mt-5 max-w-lg text-white/60">
+                مشترك انسى يجدّد، كابتن سجّل بالإيد، وفاتورة اتكتبت في دفتر ضاع.
+                كل واحدة منهم فلوس. معضل يقفلهم كلهم.
+              </p>
+              <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+                <Link href="/contact" className="btn btn-lime">
+                  اطلب عرض سعر للجيم
+                  <ArrowLeft className="h-5 w-5" />
+                </Link>
+                <Link href="/pricing" className="btn btn-ghost">
+                  شوف الخطط
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </>
   );
 }

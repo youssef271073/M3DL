@@ -1,41 +1,44 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useInView } from "framer-motion";
 
-interface CounterProps {
+/**
+ * عدّاد أرقام متحرك يبدأ عند ظهوره في الشاشة.
+ */
+export function AnimatedCounter({
+  end,
+  suffix = "",
+  duration = 1600,
+}: {
   end: number;
   suffix?: string;
   duration?: number;
-}
-
-export function AnimatedCounter({ end, suffix = "", duration = 2 }: CounterProps) {
-  const [count, setCount] = useState(0);
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const [value, setValue] = useState(0);
 
   useEffect(() => {
-    let start = 0;
-    const stepTime = Math.abs(Math.floor((duration * 1000) / end));
-    const timer = setInterval(() => {
-      start += Math.ceil(end / 40);
-      if (start >= end) {
-        setCount(end);
-        clearInterval(timer);
-      } else {
-        setCount(start);
-      }
-    }, stepTime);
-
-    return () => clearInterval(timer);
-  }, [end, duration]);
+    if (!inView) return;
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setValue(Math.round(end * eased));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, end, duration]);
 
   return (
-    <motion.span
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className="text-4xl sm:text-5xl font-black text-blue-400"
-    >
-      {count.toLocaleString()}{suffix}
-    </motion.span>
+    <span ref={ref} className="font-display text-4xl font-black tracking-tight sm:text-5xl">
+      <span className="text-gradient-strong">
+        {value.toLocaleString("en-US")}
+      </span>
+      <span className="text-lime-300">{suffix}</span>
+    </span>
   );
 }

@@ -89,14 +89,15 @@
     // SMART LOGIN — Auto-redirect if valid session
     // ============================================
     (function () {
-      // FIRST-TIME ONBOARDING — Intro shows only once (localStorage flag)
-      if (!localStorage.getItem('m3dl_onboarding_intro_done')) {
+      const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+      const role = localStorage.getItem('m3dl_user_role');
+
+      // GUEST MODE — no account yet: the intro slideshow shows on every app
+      // launch (once per browser session, so the landing page stays reachable).
+      if (!token && !sessionStorage.getItem('m3dl_ob_session_done')) {
         window.location.replace('onboarding.html');
         return;
       }
-
-      const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
-      const role = localStorage.getItem('m3dl_user_role');
 
       if (token && role) {
         const dashboards = {

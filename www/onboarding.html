@@ -405,8 +405,12 @@
       } else if (force === 'intro') {
         mode = 'intro'; slides = INTRO;
       } else {
-        // Auto: first time → intro; then pending role onboarding → role slides; else nothing to show
-        if (!getLS(INTRO_KEY)) {
+        // Auto: a guest (no account) gets the intro on EVERY app launch until they
+        // register; returning users see pending role onboarding, else nothing.
+        var seenThisSession = false;
+        try { seenThisSession = !!sessionStorage.getItem('m3dl_ob_session_done'); } catch (e) {}
+        var hasAcct = !!(getLS('token') || getLS('m3dl_access_token'));
+        if (!getLS(INTRO_KEY) || (!hasAcct && !seenThisSession)) {
           mode = 'intro'; slides = INTRO;
         } else {
           var r = detectRole();
@@ -511,6 +515,7 @@
       /* ================= Completion ================= */
       function finishIntro() {
         setLS(INTRO_KEY, '1');
+        try { sessionStorage.setItem('m3dl_ob_session_done', '1'); } catch (e) {}
         var r = detectRole();
         if (r && !getLS(roleKey(r))) {
           // intro done → continue straight to role-based onboarding for this role

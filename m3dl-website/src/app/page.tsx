@@ -37,7 +37,10 @@ const audiences = [
   {
     icon: Dumbbell,
     title: "للمتدرب",
-    gradient: "linear-gradient(180deg, rgba(190, 242, 100, 0.16), rgba(16, 185, 129, 0.05))",
+    accent: "190, 242, 100",
+    accentClass: "accent-lime",
+    gradient:
+      "linear-gradient(165deg, rgba(190, 242, 100, 0.13) 0%, rgba(16, 185, 129, 0.07) 42%, rgba(6, 10, 18, 0.12) 100%)",
     iconColor: "text-lime-300",
     href: "/members",
     points: [
@@ -50,7 +53,10 @@ const audiences = [
   {
     icon: Users,
     title: "للكابتن",
-    gradient: "linear-gradient(180deg, rgba(167, 139, 250, 0.18), rgba(59, 130, 246, 0.05))",
+    accent: "167, 139, 250",
+    accentClass: "accent-violet",
+    gradient:
+      "linear-gradient(165deg, rgba(167, 139, 250, 0.15) 0%, rgba(59, 130, 246, 0.07) 42%, rgba(6, 10, 18, 0.12) 100%)",
     iconColor: "text-violet-300",
     href: "/coaches",
     points: [
@@ -63,14 +69,17 @@ const audiences = [
   {
     icon: Building2,
     title: "لمالك الجيم",
-    gradient: "linear-gradient(180deg, rgba(34, 211, 238, 0.16), rgba(59, 130, 246, 0.05))",
+    accent: "34, 211, 238",
+    accentClass: "accent-cyan",
+    gradient:
+      "linear-gradient(165deg, rgba(34, 211, 238, 0.13) 0%, rgba(59, 130, 246, 0.07) 42%, rgba(6, 10, 18, 0.12) 100%)",
     iconColor: "text-cyan-300",
     href: "/owners",
     points: [
       "اشتراكات وتجديدات أوتوماتيك",
       "إيرادات وتكلفة بأرقام واضحة",
       "إدارة الكباتن والفروع من مكان واحد",
-      "متجر الجيم بمناطق توصيل وخصومات",
+      "المتجر مع مناطق توصيل وخصومات",
     ],
   },
 ];
@@ -91,7 +100,7 @@ const features = [
   },
   {
     icon: ShoppingBag,
-    title: "متجر الجيم",
+    title: "المتجر",
     desc: "مكملات ومنتجات بخصومات وكوبونات — مع مناطق توصيل وتتبّع للطلبات.",
     span: "lg:col-span-1",
   },
@@ -113,7 +122,7 @@ const steps = [
   {
     icon: Rocket,
     title: "سجّل جيمك في دقائق",
-    desc: "بيانات الجيم، الباقات، والكباتن — الإعداد بسيط ومرشد خطوة بخطوة.",
+    desc: "بيانات الجيم، الباقات، والكباتن — الإعداد بسيط وبنمشي معك خطوة بخطوة.",
   },
   {
     icon: CreditCard,
@@ -131,19 +140,19 @@ const testimonials = [
   {
     name: "كابتن مصطفى ر.",
     role: "كابتن لياقة — القاهرة",
-    text: "قبل معضل كنت بلقط التزام متدربي من الاستوري. دلوقتي عندي كل وجبة متسجّلة واللي غش بيتصادر بنفسه 🔥",
+    text: "قبل معضل كنت بلقط التزام متدربي من الاستوري. دلوقتي كل وجبة متسجّلة — واللي غش بيتكشف بنفسه 🔥",
     avatar: "م",
   },
   {
     name: "أ. خالد س.",
     role: "مالك جيم — الإسكندرية",
-    text: "التجديدات بقت أوتوماتيك والإيراد واضح قدام كل يوم. أول مرة أحس إني بشوف جيمي بعين رياضية.",
+    text: "التجديدات بقت أوتوماتيك والإيراد واضح قدام كل يوم. أول مرة أحس إني فاهم جيمي وإرقامه بجد.",
     avatar: "خ",
   },
   {
     name: "محمود ع.",
-    role: "متربّع —2 سنة خبرة",
-    text: "فحص الوجبات غيّر حياتي. الواعي من الكابتن لحظة ما أقول «عكيت» — والنتيجة10 كيلو نزول.",
+    role: "متدرب — 2 سنة خبرة",
+    text: "فحص الوجبات غيّر حياتي. الكابتن واخد باله لحظة ما أقول «عكيت» — والنتيجة 10 كيلو نزول.",
     avatar: "م",
   },
 ];
@@ -155,9 +164,9 @@ const homeFaq = [
       "معضل (M3DL) منصة إدارة جيم متكاملة بتربط المتدرب والكابتن ومالك الجيم في نظام واحد: اشتراكات، خطط وجبات ومتابعة يومية، متجر وتوصيل، دردشة، وتقارير — كل ده في تطبيق واحد.",
   },
   {
-    question: "هل فيش خطة مجانية؟",
+    question: "فيه خطة مجانية؟",
     answer:
-      "أكيد. المتدربين يبدأوا مجاناً، والكباتن يقدروا ينطلقوا بمتابعة متدربيهم، وجيمات الفرع الواحد تقدر تبدأ من غير أي تكلفة.",
+      "أكيد. المتدربين يبدأوا مجاناً، والكباتن يقدروا ينطلقوا بمتابعة متدربيهم، وجيمات الفروع الواحدة تبدأ من غير أي تكلفة.",
   },
   {
     question: "إزاي الدفع بيشتغل؟",
@@ -165,7 +174,7 @@ const homeFaq = [
       "الاشتراكات تتجدد إلكترونياً، والدفع بيدعم المحافظ الرقمية زي فودافون كاش وانستاباي — مع تأكيد تلقائي للعمليات.",
   },
   {
-    question: "هل يستخدم أكتر من فرع؟",
+    question: "هل معضل بيدعم أكتر من فرع؟",
     answer:
       "نعم، معضل بيدعم الفروع المتعددة مع تقارير مركزية لكل فرع، وصلاحيات مخصصة للكباتن والمديرين.",
   },
@@ -204,7 +213,7 @@ export default function Home() {
           <RevealGroup className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
             {[
               { end: 0, suffix: "", label: "جيم شريك" },
-              { end: 0, suffix: "", label: "متربّع نشط" },
+              { end: 0, suffix: "", label: "متدرب نشط" },
               { end: 0, suffix: "", label: "كابتن" },
               { end: 0, suffix: "", label: "رضا المستخدمين" },
             ].map((s) => (
@@ -234,17 +243,27 @@ export default function Home() {
               <RevealItem key={a.title}>
                 <Link
                   href={a.href}
-                  className="card card-hover card-sheen group flex h-full flex-col p-8"
+                  className={`card card-hover card-sheen group flex h-full flex-col p-8 ${a.accentClass}`}
                   style={{ background: a.gradient }}
                 >
-                  <span className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5">
+                  <span
+                    className="pointer-events-none absolute inset-x-7 top-0 h-px"
+                    style={{ background: `linear-gradient(90deg, transparent, rgba(${a.accent}, 0.55), transparent)` }}
+                  />
+                  <span
+                    className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl border"
+                    style={{ background: `rgba(${a.accent}, 0.10)`, borderColor: `rgba(${a.accent}, 0.28)` }}
+                  >
                     <a.icon className={`h-7 w-7 ${a.iconColor}`} />
                   </span>
                   <h3 className="mb-4 font-display text-2xl font-black text-white">{a.title}</h3>
                   <ul className="mb-6 space-y-2.5">
                     {a.points.map((p) => (
                       <li key={p} className="flex items-start gap-2.5 text-sm leading-relaxed text-white/65">
-                        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-white/40" />
+                        <ShieldCheck
+                          className="mt-0.5 h-4 w-4 shrink-0"
+                          style={{ color: `rgba(${a.accent}, 0.65)` }}
+                        />
                         {p}
                       </li>
                     ))}
@@ -269,10 +288,10 @@ export default function Home() {
               <Sparkles className="h-4 w-4 text-cyan-300" /> المميزات
             </span>
             <h2 className="font-display text-3xl font-black text-white sm:text-5xl">
-              أدوات تحسّك إنك <span className="text-gradient">بتملك الجيم</span>
+              أدوات تحسّسك إنك <span className="text-gradient">بتملك الجيم</span>
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-white/60">
-              كل ميزة اتصممت عشان تحل مشكلة حقيقية — من فحص الوجبة لحد تقرير الإيرادات.
+              كل ميزة اتصمّمت عشان تحل مشكلة حقيقية — من فحص الوجبة لحد تقرير الإيرادات.
             </p>
           </Reveal>
 
@@ -413,9 +432,9 @@ export default function Home() {
               <div className="orb orb-cyan" style={{ width: 320, height: 320, bottom: -160, left: -60 }} />
               <div className="relative">
                 <h2 className="font-display text-3xl font-black leading-snug text-white sm:text-5xl">
-                  جاهز تحسّس جيمك
+                  جاهز تطوّر جيمك
                   <br />
-                  <span className="text-gradient-strong">بمستوى تاني؟</span>
+                  <span className="text-gradient-strong">لمستوى تاني؟</span>
                 </h2>
                 <p className="mx-auto mt-5 max-w-xl text-lg text-white/60">
                   افتح معضل دلوقتي وجرّبه بنفسك — من غير أي التزام. الجيم هيشكرك.

@@ -65,7 +65,7 @@ export function DashboardMock() {
           {/* Chart */}
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
             <div className="mb-3 flex items-center justify-between">
-              <p className="font-display text-[13px] font-extrabold text-white">الإيرادات (12 شهر)</p>
+              <p className="font-display text-[13px] font-extrabold text-white">الإيرادات — آخر 12 شهرًا</p>
               <div className="flex items-center gap-1.5 text-[10px] text-white/40">
                 <span className="h-2 w-2 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400" />
                2026

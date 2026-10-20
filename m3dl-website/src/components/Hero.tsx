@@ -60,7 +60,7 @@ export function Hero() {
             className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/65 lg:mx-0"
           >
             معضل يجمع كل حاجة: الاشتراكات والتجديدات، خطط الوجبات ومتابعة يومية بفحص ذكي،
-            متجر الجيم والتوصيل، دردشة فورية، وتقارير بتفهمها من أول نظرة.
+            المتجر والتوصيل، دردشة فورية، وتقارير بتفهمها من أول نظرة.
           </motion.p>
 
           <motion.div
@@ -132,7 +132,7 @@ export function Hero() {
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-400/20 text-rose-300">
               <Flame className="h-4 w-4" />
             </span>
-            كابتنك: «عكيت5 أيام متتالية! 🔥»
+            كابتنك: «عكيت 5 أيام متتالية! 🔥»
           </motion.div>
 
           <motion.div

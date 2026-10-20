@@ -38,9 +38,9 @@ export function PhoneMock() {
             <div className="space-y-1">
               <p className="font-display text-sm font-extrabold text-white">التزام اليوم</p>
               <p className="text-[11px] leading-snug text-white/50">
-               5 من7 وجبات متسجّلة
+               5 من 7 وجبات متسجّلة
                 <br />
-                فاضلت وجبتين واكتتاب 💪
+                فاضلت وجبتين وأدوّنهم 💪
               </p>
             </div>
           </div>
@@ -55,11 +55,11 @@ export function PhoneMock() {
               </span>
               <div>
                 <p className="font-display text-[13px] font-extrabold text-white">فحص الغداء</p>
-                <p className="text-[10px] text-white/45">الموعد:1:30 ظهراً</p>
+                <p className="text-[10px] text-white/45">الموعد: 1:30 ظهراً</p>
               </div>
             </div>
             <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold text-amber-300">
-              اتأخّر15 د
+              اتأخّر 15 د
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -96,7 +96,7 @@ export function PhoneMock() {
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-bold text-white/85">كابتن أحمد</p>
-            <p className="truncate text-[10px] text-white/45">ممتاز!82 كيلو — النزول ماشي كويس 🔥</p>
+            <p className="truncate text-[10px] text-white/45">ممتاز! 82 كيلو — النزول ماشي كويس 🔥</p>
           </div>
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lime-400 text-[10px] font-black text-[#0b1405]">
             2

@@ -5,7 +5,7 @@ import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "لقطات من التطبيق",
-  description: "شاهد معضل بعينك — لقطة مباشرة من الموقع الحي للتطبيق.",
+  description: "شاهد معضل بعينك — لقطة مباشرة من النسخة الحيّة للتطبيق.",
 };
 
 export default function ScreenshotsPage() {
@@ -15,7 +15,7 @@ export default function ScreenshotsPage() {
         eyebrow="لقطات حية"
         title="شوف معضل"
         highlight="بعينك"
-        subtitle="مش صور معدّلة — دي لقطة مباشرة من الموقع الحي للتطبيق. زوّم أو صغّر المتصفح وشوف بنفسك."
+        subtitle="مش صور معدّلة — دي لقطة مباشرة من النسخة الحيّة للتطبيق. زوّم أو صغّر المتصفح وشوف بنفسك."
       />
 
       <section className="section pt-0">
@@ -24,7 +24,7 @@ export default function ScreenshotsPage() {
           <Reveal>
             <div className="text-center">
               <span className="eyebrow mb-4">
-                <Monitor className="h-4 w-4" /> واجهة ترحيب التطبيق — مباشرة
+                <Monitor className="h-4 w-4" /> شاشة ترحيب التطبيق — مباشرة
               </span>
             </div>
             <div className="window mx-auto mt-6 max-w-4xl">

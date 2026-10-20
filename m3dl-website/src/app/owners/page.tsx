@@ -28,7 +28,7 @@ const benefits = [
   {
     icon: RefreshCcw,
     title: "تجديدات ما تنساش",
-    desc: "التذكيرات توصل للمتربّع قبل ما الباقة تخلص — والتجديد يتم إلكترونياً.",
+    desc: "التذكيرات توصل للمتدرب قبل ما الباقة تخلص — والتجديد يتم إلكترونياً.",
   },
   {
     icon: Users,
@@ -38,7 +38,7 @@ const benefits = [
   {
     icon: ShoppingBag,
     title: "متجر يزوّد دخلك",
-    desc: "بِع مكملات ومنتجات من التطبيق نفسه — كوبونات، مناطق توصيل، وتتبّع طلبات.",
+    desc: "مكملات ومنتجات لعملائك — كوبونات، مناطق توصيل، وتتبّع للطلبات.",
   },
   {
     icon: BarChart3,
@@ -58,8 +58,8 @@ export default function OwnersPage() {
       <PageHeader
         eyebrow="للملاك"
         title="جيمك مشروع —"
-        highlight="ومن غير نظام = تسريب"
-        subtitle="الدفتر والواتساب بيخسّروك مشتركين وإيراد. معضل يقفل كل ثغرة في إدارة الجيم."
+        highlight="ومن غير نظام... تسريب"
+        subtitle="الدفتر والواتساب بيضيّعوا عليك مشتركين وإيراد. معضل يقفل كل ثغرة في إدارة الجيم."
       />
 
       <section className="section pt-0">
@@ -99,8 +99,8 @@ export default function OwnersPage() {
                 <span className="text-gradient-strong">من غير معضل — كل شهر.</span>
               </h2>
               <p className="mx-auto mt-5 max-w-lg text-white/60">
-                مشترك انسى يجدّد، كابتن سجّل بالإيد، وفاتورة اتكتبت في دفتر ضاع.
-                كل واحدة منهم فلوس. معضل يقفلهم كلهم.
+                مشترك نسيت تجدّده، كابتن سجّل بالإيد، وفاتورة اتكتبت في دفتر ضاع.
+                كل واحدة منهم فلوس ضايعة — معضل يقفلهم كلهم.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Link href="/contact" className="btn btn-lime">

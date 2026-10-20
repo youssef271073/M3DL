@@ -57,7 +57,7 @@ const modules = [
     icon: ShoppingBag,
     title: "المتجر والتوصيل",
     points: [
-      "منتجات ومكملات بأسعار الجيم",
+      "منتجات ومكملات بأسعار تنافسية",
       "كوبونات وخصومات موسمية",
       "مناطق توصيل محددة لكل منطقة",
       "تتبّع حالة الطلب حتى باب البيت",
@@ -86,12 +86,12 @@ const modules = [
 ];
 
 const extras = [
-  { icon: CreditCard, title: "دفع إلكتروني", desc: "فودافون كاش، انستاباي، وبطاقات — مع تأكيد تلقائي." },
+  { icon: CreditCard, title: "دفع إلكتروني", desc: "فودافون كاش، انستاباي، أو تحويل بنكي — مع تأكيد تلقائي." },
   { icon: BellRing, title: "إشعارات ذكية", desc: "تذكير وجبة، اشتراك قارب الانتهاء، ورسائل جديدة." },
   { icon: Layers, title: "فروع متعددة", desc: "راقب كل فروعك بلوحة واحدة وتقارير منفصلة." },
-  { icon: Snowflake, title: "تجميد مرن", desc: "المتربّع يجمّد باقته أثناء السفر — والأنظمة بتعرف تحسبه." },
+  { icon: Snowflake, title: "تجميد مرن", desc: "المتدرب يجمّد باقته أثناء السفر — والنظام بيظبط مدة الاشتراك تلقائياً." },
   { icon: ShieldCheck, title: "صلاحيات دقيقة", desc: "متدرب، كابتن، مالك، أو مدير عام — كل دور ليه حدوده." },
-  { icon: Star, title: "تقييمات موثوقة", desc: "المتربّع يقيّم كابنته — والجودة تفضل في أعلى الجيم." },
+  { icon: Star, title: "تقييمات موثوقة", desc: "المتدرب يقيّم كابنته — عشان الخدمة تفضل ممتازة." },
 ];
 
 export default function FeaturesPage() {
@@ -101,7 +101,7 @@ export default function FeaturesPage() {
         eyebrow="المميزات"
         title="كل حاجة الجيم محتاجها"
         highlight="في مكان واحد"
-        subtitle="من أول اشتراك لحد آخر تقرير إيراد — معضل بيكمل الدورة كلها رقمي."
+        subtitle="من أول اشتراك لحد آخر تقرير إيرادات — معضل بيكمل الدورة كلها رقمي."
       />
 
       <section className="section pt-0">
@@ -130,7 +130,7 @@ export default function FeaturesPage() {
           <Reveal className="mt-16">
             <div className="card p-8 sm:p-10">
               <h2 className="mb-8 text-center font-display text-2xl font-black text-white sm:text-3xl">
-                وكمان تفاصيل بتحسّس الفرق
+                ودول تفاصيل هتحسّ بيها الفرق
               </h2>
               <RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {extras.map((e) => (

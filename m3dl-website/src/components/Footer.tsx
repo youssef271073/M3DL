@@ -27,7 +27,6 @@ const cols = [
       { name: "الأسئلة الشائعة", href: "/#faq" },
       { name: "سياسة الخصوصية", href: "/privacy" },
       { name: "الشروط والأحكام", href: "/terms" },
-      { name: "الشروط والأحكام", href: "/terms" },
     ],
   },
 ];
@@ -74,11 +73,6 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 text-sm text-white/40 sm:flex-row">
           <p>© {new Date().getFullYear()} معضل (M3DL) — كل الحقوق محفوظة.</p>
-          <p>
-            <a href="tel:01279303708" className="transition-colors hover:text-white/70">01279303708</a>
-            {" · "}
-            <a href="mailto:m3dlapp1@gmail.com" className="transition-colors hover:text-white/70">m3dlapp1@gmail.com</a>
-          </p>
           <p>
             <a href="tel:01279303708" className="transition-colors hover:text-white/70">01279303708</a>
             {" · "}

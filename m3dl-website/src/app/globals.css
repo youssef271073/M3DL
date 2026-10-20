@@ -155,6 +155,20 @@ h1, h2, h3, h4, .font-display {
   box-shadow: 0 30px 80px -28px rgba(88, 80, 236, 0.5);
 }
 
+/* كروت الجمهور الثلاثة — نيون خفيف بلون كل كارت (أبسط وأهدى للعين من البنفسجي العام) */
+.accent-lime:hover {
+  border-color: rgba(190, 242, 100, 0.45);
+  box-shadow: 0 30px 80px -30px rgba(190, 242, 100, 0.4);
+}
+.accent-violet:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow: 0 30px 80px -30px rgba(167, 139, 250, 0.4);
+}
+.accent-cyan:hover {
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow: 0 30px 80px -30px rgba(34, 211, 238, 0.38);
+}
+
 @media (hover: none) and (pointer: coarse) {
   .card { backdrop-filter: blur(14px); }
   .btn-ghost { backdrop-filter: blur(8px); }

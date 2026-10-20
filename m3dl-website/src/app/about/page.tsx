@@ -4,7 +4,7 @@ import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "من نحن",
-  description: "معضل — منصة مصرية صُممت من واقع الجيمات الحقيقية: مشاكل حقيقية وحلول رقمية بسيطة.",
+  description: "معضل (M3DL) — منصة إدارة جيم متكاملة للمتدرب والكابتن ومالك الجيم: اشتراكات، خطط وجبات، متجر، وتقارير.",
 };
 
 export default function AboutPage() {
@@ -14,7 +14,7 @@ export default function AboutPage() {
         eyebrow="من نحن"
         title="معضل —"
         highlight="نظام من صنع الواقع"
-        subtitle="بدأنا من سؤال بسيط: ليه الجيم بأتمتة كل حاجة في الدنيا — ومفيش نظام واحد يديره صح؟"
+        subtitle="بدأنا من سؤال بسيط: ليه كل حاجة في الجيم بتتحوّل رقمية — ومفيش نظام واحد يديره صح؟"
       />
 
       <section className="section pt-0">

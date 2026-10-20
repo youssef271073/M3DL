@@ -8,6 +8,3 @@ node_modules
 *.docx
 *.pptx
 *.ppt
-
-# Marketing site is its own Vercel project (root dir: archive/m3dl-marketing)
-archive

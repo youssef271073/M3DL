@@ -16,8 +16,14 @@ const { apiLimiter, authLimiter, registerLimiter, telegramWebhookLimiter } = req
 const { initSocket } = require('./socket');
 const logger = require('./utils/logger');
 
-// Sentry is optional — loaded/initialized only when SENTRY_DSN is configured.
-const Sentry = process.env.SENTRY_DSN ? require('@sentry/node') : null;
+// Sentry is optional — loaded/initialized only when a DSN is configured.
+// The DSN comes from the deployment env (SENTRY_DSN) or from the default
+// below, which points at our GlitchTip project (a Sentry-compatible service).
+// A DSN is a public project identifier — not a secret.
+const SENTRY_DSN =
+  process.env.SENTRY_DSN ||
+  'https://0fb7948f29b1466289edfc15745eadfe@app.glitchtip.com/29035';
+const Sentry = SENTRY_DSN ? require('@sentry/node') : null;
 
 const app = express();
 const httpServer = http.createServer(app);
@@ -59,7 +65,7 @@ if (Sentry) {
     }
 
     Sentry.init({
-      dsn: process.env.SENTRY_DSN,
+      dsn: SENTRY_DSN,
       environment: process.env.NODE_ENV || 'development',
       release: process.env.SENTRY_RELEASE || `m3dl-backend@${require('../package.json').version}`,
       tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.2 : 1.0,
@@ -200,7 +206,7 @@ app.use((req, res) => {
 
 // Sentry error capture (when enabled) — placed before our own handler so
 // Sentry can forward the error, then our handler still formats the response.
-if (Sentry && process.env.SENTRY_DSN) {
+if (Sentry && SENTRY_DSN) {
   Sentry.setupExpressErrorHandler(app);
 }
 

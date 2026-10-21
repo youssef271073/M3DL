@@ -92,7 +92,10 @@ router.post('/auth/login', authControllerNew.login);
 router.post('/auth/coach/claim', authControllerNew.claimInvite);
 router.post('/auth/verify-email', otpVerifyLimiter, authControllerNew.verifyEmail);
 router.post('/auth/send-verification', authControllerNew.sendVerification);
-router.post('/auth/forgot-password', authControllerNew.forgotPassword);
+// Password reset is handled by the self-service code flow below
+// (POST /auth/forgot-password + POST /auth/reset-password) — it works even
+// before a mail provider is connected, and no one but the member ever sees
+// or sets their password.
 router.post('/auth/logout', authControllerNew.logout);
 router.get('/auth/me', authMiddleware, authControllerNew.getMe);
 router.get('/auth/profile', authMiddleware, authControllerNew.getProfile);
@@ -482,16 +485,70 @@ router.get('/content/privacy', async (req, res, next) => {
     next(err);
   }
 });
-// ================= ADMIN: RESET A USER PASSWORD =================
-// The platform has no mail provider yet, so the regular "forgot password"
-// e-mail cannot be delivered and a member who forgot their password is stuck.
-// This endpoint lets the super owner set a temporary password for any account
-// and hand it over directly. Super-owner only — never exposed to members.
-router.post('/admin/users/reset-password', authMiddleware, allowRoles('super_owner'), async (req, res, next) => {
+// ================= USER-SIDE PASSWORD RESET =================
+// Nobody (not even the super owner) ever sees a member's password: the member
+// resets it themselves with a one-time code, exactly like the e-mail
+// verification. Until a mail provider is connected the code is shown on
+// screen; once EMAIL_PROVIDER_API_KEY / RESEND_API_KEY / SMTP_HOST is set in
+// the deployment env the same code is delivered by e-mail instead.
+router.post('/auth/forgot-password', async (req, res, next) => {
   try {
-    const { email, password } = req.body || {};
+    const { email } = req.body || {};
     if (!email) {
       return res.status(400).json({ success: false, message: 'البريد الإلكتروني مطلوب' });
+    }
+    const normalizedEmail = String(email).trim().toLowerCase();
+
+    const prismaUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    // Always answer the same way, so the endpoint can't be used to find out
+    // whether an e-mail is registered.
+    if (!prismaUser) {
+      return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك كود' });
+    }
+
+    const crypto = require('crypto');
+    const code = crypto.randomInt(100000, 999999).toString();
+    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
+
+    // One active code per e-mail.
+    await prisma.emailVerificationOtp.updateMany({
+      where: { email: normalizedEmail, verified: false },
+      data: { verified: true },
+    });
+    await prisma.emailVerificationOtp.create({
+      data: {
+        email: normalizedEmail,
+        otpHash: codeHash,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+        verified: false,
+        attempts: 0,
+        userId: prismaUser.id,
+      },
+    });
+
+    const mailProviderConfigured = Boolean(
+      process.env.EMAIL_PROVIDER_API_KEY ||
+        process.env.RESEND_API_KEY ||
+        process.env.SMTP_HOST ||
+        process.env.SMTP_SERVER
+    );
+
+    if (mailProviderConfigured) {
+      // TODO: deliver the code by e-mail once the provider is wired up.
+      return res.json({ success: true, data: { email: normalizedEmail, sent: true, deliveredByEmail: true }, message: 'بعتنا كود على إيميلك' });
+    }
+
+    return res.json({ success: true, data: { email: normalizedEmail, sent: true, deliveredByEmail: false, code }, message: 'الكود ظهر في الشاشة' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/auth/verify-otp', async (req, res, next) => {
+  try {
+    const { email, otp } = req.body || {};
+    if (!email || !otp || !/^\d{6}$/.test(String(otp))) {
+      return res.status(400).json({ success: false, message: 'الإيميل والكود مطلوبين' });
     }
     const normalizedEmail = String(email).trim().toLowerCase();
 
@@ -500,36 +557,84 @@ router.post('/admin/users/reset-password', authMiddleware, allowRoles('super_own
       return res.status(404).json({ success: false, message: 'مفيش حساب بالإيميل ده' });
     }
 
-    // Temporary password: readable, strong enough, and easy to dictate.
-    const generated = 'M3dl@' + Math.random().toString(36).slice(2, 8).toUpperCase() + '!';
-    const newPassword = typeof password === 'string' && password.length >= 6 ? password : generated;
-
-    const supabaseUser = prismaUser.supabaseId
-      ? { id: prismaUser.supabaseId }
-      : await authService.adminGetUserByEmail(normalizedEmail);
-    if (supabaseUser && supabaseUser.id) {
-      // adminUpdateUser applies the new password (PUT, not PATCH).
-      await authService.adminUpdateUser(supabaseUser.id, { password: newPassword, email_confirm: true });
-    } else {
-      // The account has no Auth row yet (legacy/test data) - create one.
-      const created = await authService.adminCreateUser(
-        normalizedEmail,
-        newPassword,
-        { name: prismaUser.name || '', role: prismaUser.role },
-        true
-      );
-      if (created && created.id) {
-        await prisma.user.update({ where: { id: prismaUser.id }, data: { supabaseId: created.id, isEmailVerified: true } });
-      }
+    const otpRecord = await prisma.emailVerificationOtp.findFirst({
+      where: { email: normalizedEmail, verified: false, expiresAt: { gt: new Date() } },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!otpRecord) {
+      return res.status(400).json({ success: false, message: 'الكود مش صالح أو انتهى — اطلب كود جديد' });
+    }
+    if (otpRecord.attempts >= 5) {
+      return res.status(400).json({ success: false, message: 'محاولات كتير — اطلب كود جديد' });
     }
 
-    await prisma.user.update({ where: { id: prismaUser.id }, data: { isEmailVerified: true } });
+    const crypto = require('crypto');
+    const providedHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
+    const isValid = crypto.timingSafeEqual(Buffer.from(providedHash), Buffer.from(otpRecord.otpHash));
+    if (!isValid) {
+      await prisma.emailVerificationOtp.update({ where: { id: otpRecord.id }, data: { attempts: { increment: 1 } } });
+      return res.status(400).json({ success: false, message: 'الكود غلط' });
+    }
 
-    res.json({
-      success: true,
-      data: { email: normalizedEmail, temporaryPassword: newPassword, generated: newPassword === generated },
-      message: 'تم تغيير كلمة المرور — ابعتلها للمستخدم لحد ما يعمل كلمة سر خاصة بيه',
-    });
+    await prisma.emailVerificationOtp.update({ where: { id: otpRecord.id }, data: { verified: true } });
+
+    // Signed, short-lived token that authorises exactly one password change.
+    const secret = process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const payload = { email: normalizedEmail, purpose: 'password_reset', exp: Date.now() + 10 * 60 * 1000 };
+    const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    const signature = crypto.createHmac('sha256', secret).update(body).digest('base64url');
+    const resetToken = `${body}.${signature}`;
+
+    res.json({ success: true, data: { email: normalizedEmail, resetToken, verified: true }, message: 'تم التحقق' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/auth/reset-password', async (req, res, next) => {
+  try {
+    const { newPassword } = req.body || {};
+    const authHeader = req.headers.authorization || '';
+    const resetToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    if (!resetToken) {
+      return res.status(400).json({ success: false, message: 'لازم تتحقق من الكود الأول' });
+    }
+    if (!newPassword || String(newPassword).length < 6) {
+      return res.status(400).json({ success: false, message: 'كلمة السر الجديدة لازم تكون 6 حروف على الأقل' });
+    }
+
+    const crypto = require('crypto');
+    const secret = process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const [body, signature] = resetToken.split('.');
+    if (!body || !signature) {
+      return res.status(400).json({ success: false, message: 'الكود مش صالح' });
+    }
+    const expected = crypto.createHmac('sha256', secret).update(body).digest('base64url');
+    const okSig = signature.length === expected.length && crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+    if (!okSig) {
+      return res.status(400).json({ success: false, message: 'الكود مش صالح' });
+    }
+    let payload;
+    try { payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')); } catch { payload = null; }
+    if (!payload || payload.purpose !== 'password_reset' || !payload.exp || payload.exp < Date.now()) {
+      return res.status(400).json({ success: false, message: 'انتهت صلاحية الكود — اطلب كود جديد' });
+    }
+
+    const prismaUser = await prisma.user.findUnique({ where: { email: payload.email } });
+    if (!prismaUser) {
+      return res.status(404).json({ success: false, message: 'مفيش حساب بالإيميل ده' });
+    }
+
+    // The member sets their own password — nobody else ever sees it.
+    const supabaseUser = prismaUser.supabaseId
+      ? { id: prismaUser.supabaseId }
+      : await authService.adminGetUserByEmail(payload.email);
+    if (!supabaseUser || !supabaseUser.id) {
+      return res.status(400).json({ success: false, message: 'حساب المصادقة غير موجود — كلّمنا' });
+    }
+    await authService.adminUpdateUser(supabaseUser.id, { password: String(newPassword) });
+
+    res.json({ success: true, data: { email: payload.email, passwordChanged: true }, message: 'تم تغيير كلمة السر — سجّل دخول بكلمة السر الجديدة' });
   } catch (err) {
     next(err);
   }

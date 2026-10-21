@@ -342,12 +342,15 @@ const register = asyncHandler(async (req, res) => {
   }
 
   // 2. Create the user in Supabase Auth (source of truth)
-  // Email is NOT pre-confirmed — user must verify via OTP
+  //    The account is created ACTIVE on purpose: the platform has no mail
+  //    provider yet, so asking for an e-mail confirmation would leave every
+  //    new user stuck on a code that can never arrive. The session is opened
+  //    right away and the app walks the user straight in.
   const supabaseUser = await authService.adminCreateUser(
     normalizedEmail,
     password,
     { name, role, acceptedTerms: acceptedTerms === true || acceptedTerms === 'true' },
-    false // emailConfirm: false — require email verification
+    true // emailConfirm: true
   );
 
   // 3. Create the Prisma User + role profiles
@@ -364,7 +367,7 @@ const register = asyncHandler(async (req, res) => {
         password: 'supabase-managed',
         role,
         gender: gender === 'female' ? 'female' : gender === 'male' ? 'male' : undefined,
-        isEmailVerified: false, // Will be true after OTP verification
+        isEmailVerified: true, // The account is active from the start (no mail provider yet)
         acceptedTerms: acceptedTerms === true || acceptedTerms === 'true',
         acceptedTermsAt: acceptedTerms ? new Date() : undefined,
         acceptedTermsVersion: '1.0',

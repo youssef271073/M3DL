@@ -955,17 +955,29 @@
         if (!res.ok) throw new Error(data.message || 'فشل إنشاء الحساب');
 
         // Save token and gym type for later use
-        // Save token (an unconfirmed account has no session yet)
         const newToken = data.data?.token || data.token;
         if (newToken) localStorage.setItem('token', newToken);
         else localStorage.removeItem('token');
         localStorage.setItem('m3dl_gym_type', selectedGymType);
-        // Kept only until the email is confirmed — the server signs us in with it.
-        localStorage.setItem('m3dl_pending_password', payload.password || '');
 
-        // Show verify modal instead of redirect
+        // The account is ready and the session is open — walk the user straight
+        // into the app. No "done" screen, no login page.
+        if (newToken) {
+          localStorage.removeItem('m3dl_pending_password');
+          showMessage('أهلاً بيك في معضل! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> بنوديك على التطبيق.', 'success');
+          showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> بنوديك على معضل', 'success');
+          setTimeout(() => {
+            window.location.href = localStorage.getItem('m3dl_onboarding_role_done_trainee')
+              ? 'trainee-home.html'
+              : 'onboarding.html?mode=role&role=trainee';
+          }, 700);
+          return;
+        }
+
+        // Fallback (no session returned): confirm the code first.
         showMessage('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> آخر خطوة: أكّد الكود.', 'success');
         showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أكّد الكود وكمّل', 'success');
+        localStorage.setItem('m3dl_pending_password', payload.password || '');
 
         // Send verification OTP and show modal with it
         try {

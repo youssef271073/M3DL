@@ -477,18 +477,36 @@ const register = asyncHandler(async (req, res) => {
     );
   }
 
-  // 5. Sign in to get an access token
-  const { accessToken } = await authService.signInWithPassword(normalizedEmail, password);
+  // 5. Sign in to get an access token.
+  //    A brand-new account has an unconfirmed email, and Supabase refuses to
+  //    sign in unconfirmed users ("Email not confirmed"). That used to fail the
+  //    whole registration with 401, so nobody could get past the first step.
+  //    Now we return "verification required" and the session is issued right
+  //    after the email is confirmed (POST /auth/verify-email).
+  let accessToken = null;
+  let requiresEmailVerification = false;
+  try {
+    ({ accessToken } = await authService.signInWithPassword(normalizedEmail, password));
+  } catch (signInErr) {
+    if (!/not\s*confirmed/i.test(String(signInErr && signInErr.message))) throw signInErr;
+    requiresEmailVerification = true;
+  }
 
   const response = {
     token: accessToken,
+    requiresEmailVerification,
     user: safeUser(newUser),
     sessionExpiresAt: extractExpFromToken(accessToken)
       ? new Date(extractExpFromToken(accessToken) * 1000).toISOString()
       : null,
   };
 
-  success(res, response, 'Registration successful', 201);
+  success(
+    res,
+    response,
+    requiresEmailVerification ? 'Account created — confirm your email to continue' : 'Registration successful',
+    201
+  );
 });
 
 /**
@@ -582,7 +600,7 @@ const login = asyncHandler(async (req, res) => {
  * On success, marks the Supabase user's email as confirmed.
  */
 const verifyEmail = asyncHandler(async (req, res) => {
-  const { email, otp } = req.body || {};
+  const { email, otp, password } = req.body || {};
   if (!email) {
     throw new AppError('Email is required', 400, 'VALIDATION_ERROR');
   }
@@ -659,7 +677,24 @@ const verifyEmail = asyncHandler(async (req, res) => {
     data: { isEmailVerified: true },
   });
 
-  success(res, { email: normalizedEmail, verified: true }, 'Email verified successfully');
+  // Issue the session now that the email is confirmed. The client sends the
+  // password it already has (it just created the account with it), so we can
+  // sign in on its behalf and hand the token straight back.
+  let token = null;
+  let sessionExpiresAt = null;
+  if (password) {
+    try {
+      const signedIn = await authService.signInWithPassword(normalizedEmail, password);
+      token = signedIn.accessToken || null;
+      sessionExpiresAt = extractExpFromToken(token)
+        ? new Date(extractExpFromToken(token) * 1000).toISOString()
+        : null;
+    } catch (signInErr) {
+      console.error('Sign-in after verification failed:', signInErr.message);
+    }
+  }
+
+  success(res, { email: normalizedEmail, verified: true, token, sessionExpiresAt }, 'Email verified successfully');
 });
 
 /**

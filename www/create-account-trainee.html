@@ -779,7 +779,9 @@
         const res = await fetch(`${API_BASE}/auth/verify-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: pendingEmail, otp })
+          // The password is sent along so the server can open the session right
+          // after the email is confirmed.
+          body: JSON.stringify({ email: pendingEmail, otp, password: (document.getElementById('regPassword') || {}).value })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'كود غير صحيح');
@@ -789,8 +791,28 @@
         verifySuccess.classList.add('show');
 
         // Save token
-        const token = data.data?.token || localStorage.getItem('token');
+        let token = data.data?.token || data.token || localStorage.getItem('token');
+        if (!token) {
+          // Fallback: log in with the same credentials to get a session.
+          try {
+            const li = await fetch(`${API_BASE}/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: pendingEmail, password: (document.getElementById('regPassword') || {}).value })
+            });
+            const liData = await li.json();
+            if (li.ok) token = liData.data?.token || liData.token || null;
+          } catch (liErr) {
+            console.error('login after verification failed', liErr);
+          }
+        }
         if (token) localStorage.setItem('token', token);
+        else {
+          verifyError.textContent = 'تم التأكيد — سجّل دخولك من صفحة الدخول';
+          verifyError.classList.add('show');
+          verifyOtpSection.style.display = 'block';
+          return;
+        }
 
         setTimeout(() => {
           window.location.href = localStorage.getItem('m3dl_onboarding_role_done_trainee') ? 'trainee-home.html' : 'onboarding.html?mode=role&role=trainee';
@@ -932,6 +954,8 @@
         // Save token and gym type for later use
         localStorage.setItem('token', data.data?.token || data.token);
         localStorage.setItem('m3dl_gym_type', selectedGymType);
+        // Kept only until the email is confirmed — the server signs us in with it.
+        localStorage.setItem('m3dl_pending_password', payload.password || '');
 
         // Show verify modal instead of redirect
         showMessage('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> آخر خطوة: أكّد الكود.', 'success');

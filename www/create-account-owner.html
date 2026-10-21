@@ -378,7 +378,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'فشل إنشاء الحساب');
 
-        formMessage.textContent = 'تم إرسال طلبك! حسابك والجيم في انتظار موافقة معضل. هنبعتلك إشعار لما يتم المراجعة.';
+        formMessage.textContent = 'تم إرسال طلبك! حسابك والجيم في انتظار موافقة معضل. هنبعتلك إشعار لما يتم المراجعة. — وفعّل بريدك الإلكتروني دلوقتي من صفحة تفعيل الحساب عشان تقدر تسجل دخول بعد الموافقة.';
         formMessage.className = 'message-box success';
         showToast('تم إرسال طلبك! ⏳ في انتظار الموافقة.', 'success');
 
@@ -386,6 +386,8 @@
           email: data.email,
           status: 'pending'
         }));
+        localStorage.setItem('pendingEmail', payload.email || '');
+        localStorage.setItem('m3dl_pending_password', payload.password || '');
 
         setTimeout(() => {
           window.location.href = 'owner-pending.html';

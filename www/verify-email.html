@@ -168,12 +168,34 @@
         const res = await fetch(`${API_BASE}/auth/verify-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, otp })
+          body: JSON.stringify({ email, otp, password: localStorage.getItem('m3dl_pending_password') || undefined })
         });
 
         const data = await res.json();
 
         if (!res.ok) throw new Error(data.message || 'فشل التحقق');
+
+        // The server opens the session when the password is supplied; otherwise
+        // we log in with the stored credentials as a fallback.
+        let token = data.data?.token || data.token || null;
+        if (!token) {
+          const stored = localStorage.getItem('m3dl_pending_password');
+          if (stored) {
+            try {
+              const li = await fetch(`${API_BASE}/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password: stored })
+              });
+              const liData = await li.json();
+              if (li.ok) token = liData.data?.token || liData.token || null;
+            } catch (liErr) { console.error('login after verification failed', liErr); }
+          }
+        }
+        if (token) {
+          localStorage.setItem('token', token);
+          localStorage.removeItem('m3dl_pending_password');
+        }
 
         showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تأكيد الحساب بنجاح!', 'success');
         showToast('<img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أهلاً بك في معضل!', 'success');
@@ -181,7 +203,7 @@
         localStorage.removeItem('pendingEmail');
 
         setTimeout(() => {
-          window.location.href = 'trainee-home.html';
+          window.location.href = token ? 'trainee-home.html' : 'login-trainee.html';
         }, 1500);
 
       } catch (err) {

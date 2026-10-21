@@ -504,7 +504,9 @@ router.post('/admin/users/reset-password', authMiddleware, allowRoles('super_own
     const generated = 'M3dl@' + Math.random().toString(36).slice(2, 8).toUpperCase() + '!';
     const newPassword = typeof password === 'string' && password.length >= 6 ? password : generated;
 
-    const supabaseUser = await authService.adminGetUserByEmail(normalizedEmail);
+    const supabaseUser = prismaUser.supabaseId
+      ? { id: prismaUser.supabaseId }
+      : await authService.adminGetUserByEmail(normalizedEmail);
     if (supabaseUser && supabaseUser.id) {
       // adminUpdateUser applies the new password (PUT, not PATCH).
       await authService.adminUpdateUser(supabaseUser.id, { password: newPassword, email_confirm: true });

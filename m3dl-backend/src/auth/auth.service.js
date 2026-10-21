@@ -227,19 +227,30 @@ class AuthService {
    * @returns {Promise<object|null>} Supabase user or null if not found
    */
   async adminGetUserByEmail(email) {
-    const { data, error } = await supabaseAdmin.auth.admin.getUserByEmail(email);
+    // NOTE: supabase-js v2 removed admin.getUserByEmail() - the GoTrue admin
+    // API only offers listUsers(), so we page through and match the e-mail.
+    const target = String(email || '').trim().toLowerCase();
+    if (!target) return null;
 
-    if (error) {
-      // User not found is not an error — return null
-      if (error.status === 404) return null;
-      throw new AppError(
-        `Failed to lookup auth user: ${error.message}`,
-        400,
-        'AUTH_LOOKUP_FAILED'
-      );
+    for (let page = 1; page <= 10; page += 1) {
+      const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+
+      if (error) {
+        throw new AppError(
+          `Failed to lookup auth user: ${error.message}`,
+          400,
+          'AUTH_LOOKUP_FAILED'
+        );
+      }
+
+      const users = (data && data.users) || [];
+      const found = users.find((u) => String(u.email || '').toLowerCase() === target);
+      if (found) return found;
+      if (users.length < 200) break;
     }
 
-    return data?.user || null;
+    // User not found is not an error — return null
+    return null;
   }
 
   /**

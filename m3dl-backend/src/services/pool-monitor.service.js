@@ -20,7 +20,13 @@
  * `instrument()`) — no circular dependency risk.
  */
 
-const DEFAULT_POOL_LIMIT = 50;
+// Serverless runs scale horizontally, so every instance opens its own pool.
+// A big pool per instance easily exceeds the managed Postgres connection
+// limit (Supabase: 15 on the direct connection), which makes new connections
+// fail and takes the whole API down. Keep the serverless pool small and let
+// Vercel add instances instead - DATABASE_CONNECTION_LIMIT still overrides it.
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DEFAULT_POOL_LIMIT = isServerless ? 8 : 50;
 const DEFAULT_POOL_TIMEOUT = 10;
 
 const POOL_LIMIT = Number(process.env.DATABASE_CONNECTION_LIMIT) || DEFAULT_POOL_LIMIT;

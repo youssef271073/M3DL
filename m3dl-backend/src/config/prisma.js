@@ -52,9 +52,25 @@ const trackedPrisma = poolMonitor.instrument(prisma);
 
 trackedPrisma.$connect()
   .then(() => console.log('[prisma] Database connected'))
-  .catch((err) => {
-    console.error('[prisma] Database connection failed:', err.message);
-    process.exit(1);
+  .catch(async (err) => {
+    // A failed connect at boot must NEVER kill the process. In a serverless
+    // runtime that turns one transient hiccup (or a momentarily exhausted
+    // connection pool) into a full outage: the function restarts, fails again
+    // and every request 500s. Instead we retry with a backoff and, if the
+    // database is still unreachable, keep running - Prisma reconnects lazily
+    // on the next query.
+    console.error('[prisma] Initial database connection failed:', err.message);
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
+      try {
+        await trackedPrisma.$connect();
+        console.log(`[prisma] Database connected after retry ${attempt}`);
+        return;
+      } catch (retryErr) {
+        console.error(`[prisma] Database reconnect attempt ${attempt} failed:`, retryErr.message);
+      }
+    }
+    console.error('[prisma] Database still unreachable - keeping the process alive; Prisma will retry on the next request.');
   });
 
 process.on('SIGINT', async () => {

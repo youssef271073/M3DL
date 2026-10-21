@@ -10,7 +10,6 @@ import {
   CreditCard,
   Layers,
   ShieldCheck,
-  Snowflake,
   Star,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
@@ -59,7 +58,6 @@ const modules = [
     points: [
       "منتجات ومكملات بأسعار تنافسية",
       "كوبونات وخصومات موسمية",
-      "مناطق توصيل محددة لكل منطقة",
       "تتبّع حالة الطلب حتى باب البيت",
     ],
   },
@@ -89,7 +87,6 @@ const extras = [
   { icon: CreditCard, title: "دفع إلكتروني", desc: "فودافون كاش، انستاباي، أو تحويل بنكي — مع تأكيد تلقائي." },
   { icon: BellRing, title: "إشعارات ذكية", desc: "تذكير وجبة، اشتراك قارب الانتهاء، ورسائل جديدة." },
   { icon: Layers, title: "فروع متعددة", desc: "راقب كل فروعك بلوحة واحدة وتقارير منفصلة." },
-  { icon: Snowflake, title: "تجميد مرن", desc: "المتدرب يجمّد باقته أثناء السفر — والنظام بيظبط مدة الاشتراك تلقائياً." },
   { icon: ShieldCheck, title: "صلاحيات دقيقة", desc: "متدرب، كابتن، مالك، أو مدير عام — كل دور ليه حدوده." },
   { icon: Star, title: "تقييمات موثوقة", desc: "المتدرب يقيّم كابنته — عشان الخدمة تفضل ممتازة." },
 ];

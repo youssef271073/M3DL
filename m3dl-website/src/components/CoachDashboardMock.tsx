@@ -112,7 +112,7 @@ export function CoachDashboardMock() {
           <div className="mt-3 flex items-center gap-2 rounded-2xl border border-white/8 bg-white/[0.03] px-4 py-3">
             <MessageCircle className="h-4 w-4 shrink-0 text-violet-300" />
             <span className="truncate text-[12px] text-white/60">
-              أحمد م: وصلني تمرين أمس، حسّيت بحلوة — أنا جاهز ل-session يوم Thursday.
+              أحمد م: بعتلي تمرين امبارح — خلاص أنا جاهز لموعد يوم الخميس.
             </span>
           </div>
         </div>

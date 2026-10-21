@@ -60,7 +60,7 @@ export default function AboutPage() {
               <p className="mt-6 text-base leading-loose text-white/70">
                 المشكلة ماكانتش الجيم. المشكلة كانت إن{" "}
                 <span className="font-bold text-white">مفيش حد فاهم أصلاً المفروض يحصل إيه معايا</span>. الكوتش بياخد فلوسه، وأنا بدوّر على حد يساعدني...
-                ومحدش. سنتين وأنا بشوف ناس بتتعب زيي، وبتطلع بنفس النتيجة، وبتطلّع "الكابتن مش مسؤول".
+                سنتين وأنا بشوف ناس بتتعب زيي، وبتطلع بنفس النتيجة، وبتطلّع "الكابتن مش مسؤول".
               </p>
 
               <p className="mt-6 text-base leading-loose text-white/70">

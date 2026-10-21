@@ -29,6 +29,7 @@ exports.healthCheck = async (req, res) => {
     database: 'pending',
     redis: process.env.CACHE_DRIVER === 'redis' ? 'pending' : 'n/a',
     cache: 'pending',
+    sentry: 'pending',
     pool: 'pending',
     timestamp: new Date().toISOString(),
   };
@@ -67,6 +68,14 @@ exports.healthCheck = async (req, res) => {
   // Redis status mirrors the effective driver picked up by the cache service.
   const redisHealthy = cacheService.driverName === 'redis' && checks.cache === 'ok';
   if (checks.redis === 'pending') checks.redis = redisHealthy ? 'ok' : 'error';
+
+  // Error reporting status — 'ok' means the SDK is initialised with a DSN.
+  try {
+    const { SENTRY_ENABLED } = require('../config/sentry');
+    checks.sentry = SENTRY_ENABLED ? 'ok' : 'off';
+  } catch (e) {
+    checks.sentry = 'off';
+  }
 
   const allOk = checks.database === 'ok' && checks.cache === 'ok';
   const status = allOk ? 200 : 503;

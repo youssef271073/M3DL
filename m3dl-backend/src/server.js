@@ -20,9 +20,7 @@ const logger = require('./utils/logger');
 // The DSN comes from the deployment env (SENTRY_DSN) or from the default
 // below, which points at our GlitchTip project (a Sentry-compatible service).
 // A DSN is a public project identifier — not a secret.
-const SENTRY_DSN =
-  process.env.SENTRY_DSN ||
-  'https://0fb7948f29b1466289edfc15745eadfe@app.glitchtip.com/29035';
+const { SENTRY_DSN } = require('./config/sentry');
 const Sentry = SENTRY_DSN ? require('@sentry/node') : null;
 
 const app = express();

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, LayoutDashboard, ClipboardList, BellRing, MessageCircle, Star, Users2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
-import { DashboardMock } from "@/components/DashboardMock";
+import { CoachDashboardMock } from "@/components/CoachDashboardMock";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -70,7 +70,7 @@ export default function CoachesPage() {
           </RevealGroup>
 
           <Reveal className="mt-16">
-            <DashboardMock />
+            <CoachDashboardMock />
           </Reveal>
 
           <Reveal className="mt-16">

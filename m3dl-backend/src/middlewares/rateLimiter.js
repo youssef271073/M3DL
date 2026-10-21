@@ -3,14 +3,18 @@ const rateLimit = require('express-rate-limit');
 // General API rate limiter.
 // RATE_LIMIT_API_MAX overrides the per-IP cap — used ONLY for single-IP load
 // testing (k6) where the generator would otherwise look like a DDoS source.
-// Default 100 req / 15 min is unchanged.
+//
+// The default is deliberately generous: in Egypt most mobile users sit behind
+// a carrier-grade NAT and share ONE public IP, so a tight per-IP cap throttles
+// innocent users (a whole gym on one Wi-Fi) long before it throttles an
+// attacker. 1000 req / 15 min ≈ 66 req / min per IP.
 const apiMax = process.env.RATE_LIMIT_API_MAX
   ? parseInt(process.env.RATE_LIMIT_API_MAX, 10)
-  : 100;
+  : 1000;
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: Number.isFinite(apiMax) && apiMax > 0 ? apiMax : 100, // limit each IP to N requests per windowMs
+  max: Number.isFinite(apiMax) && apiMax > 0 ? apiMax : 1000, // limit each IP to N requests per windowMs
   message: {
     success: false,
     message: 'Too many requests from this IP, please try again later.'
@@ -19,10 +23,17 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Stricter rate limiter for auth endpoints (login)
+// Limiter for auth endpoints (login).
+// 5 per 15 min was far too tight for mobile networks (shared IP): one user
+// typing a wrong password could lock out an entire carrier NAT block.
+// 30 per 15 min still stops credential stuffing while letting real people in.
+const authMax = process.env.RATE_LIMIT_AUTH_MAX
+  ? parseInt(process.env.RATE_LIMIT_AUTH_MAX, 10)
+  : 30;
+
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // limit each IP to 5 auth requests per windowMs
+  max: Number.isFinite(authMax) && authMax > 0 ? authMax : 30,
   message: {
     success: false,
     message: 'Too many authentication attempts, please try again later.'
@@ -31,10 +42,14 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Register-specific rate limiter: 5 requests per minute per IP
+// Register-specific rate limiter: 10 requests per minute per IP
+const registerMax = process.env.RATE_LIMIT_REGISTER_MAX
+  ? parseInt(process.env.RATE_LIMIT_REGISTER_MAX, 10)
+  : 10;
+
 const registerLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
-  max: 5,
+  max: Number.isFinite(registerMax) && registerMax > 0 ? registerMax : 10,
   message: {
     success: false,
     message: 'Too many registration attempts, please try again later.'

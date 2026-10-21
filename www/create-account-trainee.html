@@ -806,7 +806,10 @@
             console.error('login after verification failed', liErr);
           }
         }
-        if (token) localStorage.setItem('token', token);
+        if (token) {
+          localStorage.setItem('token', token);
+          localStorage.removeItem('m3dl_pending_password');
+        }
         else {
           verifyError.textContent = 'تم التأكيد — سجّل دخولك من صفحة الدخول';
           verifyError.classList.add('show');
@@ -952,7 +955,10 @@
         if (!res.ok) throw new Error(data.message || 'فشل إنشاء الحساب');
 
         // Save token and gym type for later use
-        localStorage.setItem('token', data.data?.token || data.token);
+        // Save token (an unconfirmed account has no session yet)
+        const newToken = data.data?.token || data.token;
+        if (newToken) localStorage.setItem('token', newToken);
+        else localStorage.removeItem('token');
         localStorage.setItem('m3dl_gym_type', selectedGymType);
         // Kept only until the email is confirmed — the server signs us in with it.
         localStorage.setItem('m3dl_pending_password', payload.password || '');

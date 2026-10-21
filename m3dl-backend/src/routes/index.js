@@ -1,6 +1,7 @@
 const express = require('express');
 const prisma = require('../config/prisma');
 const cacheService = require('../services/cache.service');
+const authService = require('../auth/auth.service');
 const { authMiddleware, allowRoles, requireApprovedOwner } = require('../middlewares/auth');
 const { requireActiveSubscription } = require('../middlewares/subscription');
 
@@ -477,6 +478,56 @@ router.get('/content/privacy', async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Privacy policy not found' });
     }
     res.json(payload);
+  } catch (err) {
+    next(err);
+  }
+});
+// ================= ADMIN: RESET A USER PASSWORD =================
+// The platform has no mail provider yet, so the regular "forgot password"
+// e-mail cannot be delivered and a member who forgot their password is stuck.
+// This endpoint lets the super owner set a temporary password for any account
+// and hand it over directly. Super-owner only — never exposed to members.
+router.post('/admin/users/reset-password', authMiddleware, allowRoles('super_owner'), async (req, res, next) => {
+  try {
+    const { email, password } = req.body || {};
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'البريد الإلكتروني مطلوب' });
+    }
+    const normalizedEmail = String(email).trim().toLowerCase();
+
+    const prismaUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (!prismaUser) {
+      return res.status(404).json({ success: false, message: 'مفيش حساب بالإيميل ده' });
+    }
+
+    // Temporary password: readable, strong enough, and easy to dictate.
+    const generated = 'M3dl@' + Math.random().toString(36).slice(2, 8).toUpperCase() + '!';
+    const newPassword = typeof password === 'string' && password.length >= 6 ? password : generated;
+
+    const supabaseUser = await authService.adminGetUserByEmail(normalizedEmail);
+    if (supabaseUser && supabaseUser.id) {
+      // adminUpdateUser applies the new password (PUT, not PATCH).
+      await authService.adminUpdateUser(supabaseUser.id, { password: newPassword, email_confirm: true });
+    } else {
+      // The account has no Auth row yet (legacy/test data) - create one.
+      const created = await authService.adminCreateUser(
+        normalizedEmail,
+        newPassword,
+        { name: prismaUser.name || '', role: prismaUser.role },
+        true
+      );
+      if (created && created.id) {
+        await prisma.user.update({ where: { id: prismaUser.id }, data: { supabaseId: created.id, isEmailVerified: true } });
+      }
+    }
+
+    await prisma.user.update({ where: { id: prismaUser.id }, data: { isEmailVerified: true } });
+
+    res.json({
+      success: true,
+      data: { email: normalizedEmail, temporaryPassword: newPassword, generated: newPassword === generated },
+      message: 'تم تغيير كلمة المرور — ابعتلها للمستخدم لحد ما يعمل كلمة سر خاصة بيه',
+    });
   } catch (err) {
     next(err);
   }

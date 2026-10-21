@@ -194,6 +194,7 @@
           + (isSuspended ? '<button class="btn btn-restore" onclick="restoreTrainee(\'' + t.userId + '\')">استعادة</button>' : '<button class="btn btn-suspend" onclick="suspendTrainee(\'' + t.userId + '\')">إيقاف</button>')
           + '<button class="btn btn-delete" onclick="softDeleteTrainee(\'' + t.userId + '\')">حذف</button>'
           + '<button class="btn btn-chat" onclick="openChat(\'' + t.userId + '\')">محادثة</button>'
+          + '<button class="btn btn-edit" onclick="resetTraineePassword(\'' + (t.email || '') + '\')">كلمة سر</button>'
           + '</div></div>';
       }).join('');
     } catch (err) {
@@ -234,6 +235,23 @@
       showToast('تم إلغاء التجميد', 'success');
       loadList();
     } catch (err) { showToast(err.message || 'فشل', 'error'); }
+  };
+
+  window.resetTraineePassword = async function (email) {
+    if (!email) { showToast('مفيش بريد إلكتروني للمستخدم ده', 'error'); return; }
+    const custom = prompt('كلمة السر الجديدة (اتركها فاضية عشان نولّد واحدة):');
+    if (custom === null) return;
+    try {
+      const res = await safeFetch('/admin/users/reset-password', {
+        method: 'POST',
+        body: JSON.stringify(custom.trim() ? { email: email, password: custom.trim() } : { email: email }),
+      });
+      const pw = (res && res.data && res.data.temporaryPassword) || '';
+      alert('كلمة السر الجديدة لـ ' + email + ':\n\n' + pw + '\n\nابعتلها للمستخدم — ويفضّل يغيّرها أول ما يدخل.');
+      showToast('تم تغيير كلمة المرور', 'success');
+    } catch (err) {
+      showToast((err && err.message) || 'فشل تغيير كلمة المرور', 'error');
+    }
   };
 
   window.assignCoach = async function (userId) {

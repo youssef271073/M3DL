@@ -241,7 +241,8 @@
       try {
         const res = await fetch(`${API_BASE}/content/terms`);
         const data = await res.json();
-        openModal('شروط الاستخدام', data.content);
+        const html = data?.data?.content || data?.content || '';
+        openModal('شروط الاستخدام', html || '<p>تعذر التحميل.</p>');
       } catch (e) {
         openModal('شروط الاستخدام', '<p>تعذر التحميل.</p>');
       }
@@ -250,7 +251,8 @@
       try {
         const res = await fetch(`${API_BASE}/content/privacy`);
         const data = await res.json();
-        openModal('سياسة الخصوصية', data.content);
+        const html = data?.data?.content || data?.content || '';
+        openModal('سياسة الخصوصية', html || '<p>تعذر التحميل.</p>');
       } catch (e) {
         openModal('سياسة الخصوصية', '<p>تعذر التحميل.</p>');
       }

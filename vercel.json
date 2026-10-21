@@ -10,6 +10,8 @@
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/index.js" },
     { "handle": "filesystem" },
+    { "src": "/terms", "dest": "/www/terms.html" },
+    { "src": "/privacy", "dest": "/www/privacy.html" },
     { "src": "/", "dest": "/www/index.html" },
     { "src": "/(.*)", "dest": "/www/$1" }
   ]

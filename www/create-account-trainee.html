@@ -640,7 +640,8 @@
       try {
         const res = await fetch(`${API_BASE}/content/terms`);
         const data = await res.json();
-        document.getElementById('termsModalBody').innerHTML = data.content || data.data?.body || '<p>الشروط العامة لاستخدام المنصة...</p>';
+        const html = data?.data?.content || data?.content || '';
+        document.getElementById('termsModalBody').innerHTML = html || '<p>تعذر تحميل الشروط.</p>';
       } catch (e) {
         document.getElementById('termsModalBody').innerHTML = '<p>تعذر تحميل الشروط.</p>';
       }

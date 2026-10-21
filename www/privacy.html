@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سياسة الخصوصية - معضل M3DL</title>
+  <meta name="description" content="سياسة خصوصية منصة معضل (M3DL) — البيانات التي نجمعها، سبب استخدامها، من يطّلع عليها، وحقوقك وفق القانون رقم 151 لسنة 2020.">
+  <link rel="icon" href="m3dl-logo.png">
+  <style>
+    :root {
+      --bg: #08101f;
+      --surface: rgba(255, 255, 255, 0.045);
+      --primary: #2563eb;
+      --primary-light: #3b82f6;
+      --muted: #94a3b8;
+      --text: #e8eefc;
+      --border: rgba(59, 130, 246, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
+      background:
+        radial-gradient(1000px 560px at 88% -10%, rgba(37, 99, 235, 0.26), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.9;
+      padding: 0 0 60px;
+    }
+    .wrap { width: min(900px, 100%); margin: 0 auto; padding: 0 16px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 5;
+      backdrop-filter: blur(10px);
+      background: rgba(8, 16, 31, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      margin-bottom: 28px;
+    }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; color: #fff; text-decoration: none; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      display: grid; place-items: center; font-size: 17px; font-weight: 900;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+    }
+    .topbar a.link { color: #bfdbfe; font-weight: 700; font-size: 14px; text-decoration: none; }
+    .topbar a.link:hover { text-decoration: underline; }
+    h1 { font-size: clamp(22px, 4.6vw, 32px); margin-bottom: 8px; color: #fff; }
+    .lead { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
+    .meta {
+      display: inline-block; font-size: 13px; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; margin-bottom: 26px;
+    }
+    .doc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(20px, 4vw, 40px);
+      box-shadow: 0 24px 70px rgba(2, 8, 23, 0.7);
+    }
+    .doc h2 { font-size: 22px; color: #fff; margin: 6px 0 18px; }
+    .doc h3 { font-size: 17.5px; color: #dbeafe; margin: 28px 0 10px; }
+    .doc p { margin-bottom: 12px; font-size: 15.5px; }
+    .doc ul { margin: 0 0 14px; padding-inline-start: 22px; }
+    .doc li { margin-bottom: 7px; font-size: 15px; }
+    .doc strong { color: #fff; }
+    .loading { color: var(--muted); font-size: 15px; padding: 20px 0; }
+    .error { color: #fca5a5; font-size: 15px; padding: 20px 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+    .btn {
+      font-family: inherit; font-size: 15px; font-weight: 800; border-radius: 999px;
+      padding: 12px 24px; text-decoration: none; display: inline-block;
+      border: 1px solid var(--border); background: transparent; color: #bfdbfe; cursor: pointer;
+    }
+    .btn.primary { background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: #fff; border: none; box-shadow: 0 10px 28px rgba(37, 99, 235, 0.4); }
+    .btn:hover { filter: brightness(1.08); }
+    footer { margin-top: 30px; text-align: center; color: var(--muted); font-size: 13px; }
+    footer a { color: #bfdbfe; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <a class="brand" href="index.html"><span class="brand-mark">M</span> معضل M3DL</a>
+      <a class="link" href="terms.html">شروط الاستخدام</a>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <h1>سياسة الخصوصية</h1>
+    <p class="lead">البيانات اللي بنجمعها، سبب استخدامها، مين بيطّلع عليها، وحقوقك كمالك بيانات.</p>
+    <span class="meta" id="meta">جارٍ التحميل…</span>
+
+    <article class="doc" id="doc">
+      <p class="loading">جارٍ تحميل السياسة…</p>
+    </article>
+
+    <div class="actions">
+      <a class="btn primary" href="index.html">العودة للصفحة الرئيسية</a>
+      <a class="btn" href="terms.html">شروط الاستخدام</a>
+      <a class="btn" href="https://m3dl-website.vercel.app/privacy">نسخة كاملة على الموقع</a>
+    </div>
+
+    <footer>
+      منصة معضل (M3DL) — <a href="mailto:m3dlapp1@gmail.com">m3dlapp1@gmail.com</a> — <a href="tel:01279303708">01279303708</a>
+    </footer>
+  </main>
+
+  <script>
+    (async function () {
+      const doc = document.getElementById('doc');
+      const meta = document.getElementById('meta');
+      try {
+        const res = await fetch('/api/content/privacy');
+        const data = await res.json();
+        const html = data?.data?.content || data?.content || '';
+        if (!html) throw new Error('empty');
+        doc.innerHTML = html;
+        meta.textContent = 'الإصدار: ' + (data?.data?.version || '1.0');
+      } catch (e) {
+        doc.innerHTML = '<p class="error">تعذر تحميل السياسة دلوقتي. جرّب تحديث الصفحة، ولو المشكلة فشلت — كلّمنا على m3dlapp1@gmail.com.</p>';
+        meta.textContent = '';
+      }
+    })();
+  </script>
+</body>
+</html>

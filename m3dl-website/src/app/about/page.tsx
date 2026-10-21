@@ -30,9 +30,9 @@ const who = [
 
 const inside = [
   "خطط تمارين وتغذية جاهزة ومخصّصة لكل متدرب.",
-  "متابعة يومية للتمارين والأكل والوزن والماء والستريك.",
+  "متابعة يومية للتمارين والأكل والوزن والماء.",
   "اشتراكات وتجديدات وتجميد — كلها أوتوماتيك.",
-  "متجر فيه ملابس جيم ومكملات، بأسعار منافسة وتوصيل.",
+  "متجر فيه ملابس جيم ومكملات، بأسعار منافسة وتوصيل سريع.",
   "شات مباشر مع الكابتن، وإشعارات ما بتضيعش.",
   "تقارير وأرقام واضحة للمالك والمتدرب.",
 ];
@@ -59,7 +59,7 @@ export default function AboutPage() {
 
               <p className="mt-6 text-base leading-loose text-white/70">
                 المشكلة ماكانتش الجيم. المشكلة كانت إن{" "}
-                <span className="font-bold text-white">مفيش حد فاهم أصلاً المفروض يحصل معايا</span>. الكوتش بياخد فلوسه ويمشي، وأنا بدوّر على حد يجيوريني...
+                <span className="font-bold text-white">مفيش حد فاهم أصلاً المفروض يحصل إيه معايا</span>. الكوتش بياخد فلوسه، وأنا بدوّر على حد يساعدني...
                 ومحدش. سنتين وأنا بشوف ناس بتتعب زيي، وبتطلع بنفس النتيجة، وبتطلّع "الكابتن مش مسؤول".
               </p>
 
@@ -72,7 +72,7 @@ export default function AboutPage() {
               <p className="mt-6 text-base leading-loose text-white/70">
                 وقتها فهمت المشكلة الحقيقية: المشكلة مش إن الجيم غالي. المشكلة إن{" "}
                 <span className="font-bold text-white">مفيش حد بياخد مسؤولية عن النتيجة</span>. مفيش نظام بيتابع، مفيش خطة واضحة، مفيش متابعة، ولا حد بيقولك "ده اللي المفروض
-                يحصل". الجيم بقى خدمة... والخدمة بتتباع من غير مضمون.
+                يحصل". الجيم بقى خدمة... والخدمة بتتباع من غير ضمان إن في نتيجة.
               </p>
 
               <p className="mt-8 border-t border-white/[0.07] pt-8 font-display text-lg font-extrabold leading-relaxed text-white sm:text-xl">
@@ -102,7 +102,7 @@ export default function AboutPage() {
                 في نظام موحّد.
               </h2>
               <p className="mx-auto mt-5 max-w-2xl text-base leading-loose text-white/60">
-                نظام متكامل لإدارة صالات اللياقة والتدريب: خطط التمارين، التغذية، الاشتراكات، المتجر، والتقارير — بتجربة ذكية وشكل احترافي متناسق.
+                نظام متكامل لإدارة الجيمات: خطط التمارين، التغذية، الاشتراكات، المتجر، والتقارير — بتجربة ذكية وشكل احترافي متناسق.
               </p>
             </div>
           </Reveal>
@@ -194,7 +194,7 @@ export default function AboutPage() {
               <h2 className="font-display text-3xl font-black text-white sm:text-4xl">
                 لو انت في الجيم دلوقتي
                 <br />
-                <span className="text-gradient-strong">وتدوّر على حد مظبوط...</span>
+                <span className="text-gradient-strong">وتدوّر على حد يساعدك...</span>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-base leading-loose text-white/60">
                 جرّب معضل على الموبايل. الخطط والمتابعة والاشتراكات — كلهم في تطبيق واحد. ولو عندك ملاحظة أو طلب، ابعتلنا.

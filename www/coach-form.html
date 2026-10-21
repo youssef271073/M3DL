@@ -16,7 +16,7 @@
     .message-box.info { display: block; }
   </style>
 </head>
-<body class="owner-page" data-m3dl-page="owner-coaches">
+<body class="owner-page" data-m3dl-page="coach-form">
 
   <div class="page-container">
     <div class="form-page">
@@ -43,9 +43,9 @@
         </div>
 
         <div class="input-group">
-          <label>كلمة السر <span class="required">*</span></label>
-          <input type="password" id="passwordInput" placeholder="كلمة سر قوية" required minlength="6">
-          <div class="hint">يجب أن تكون 6 أحرف على الأقل</div>
+          <label>كلمة السر <span style="opacity:.6">(اختياري)</span></label>
+          <input type="password" id="passwordInput" placeholder="اتركها فاضية — الكوتش يحدّد كلمة سره بنفسه">
+          <div class="hint">الأفضل تسيبها فاضية: هيجيله كود دعوة يفعّل بيه حسابه ويختار كلمة سره بنفسه — فمحدش يعرفها غيره.</div>
         </div>
 
         <div id="formMessage" class="message-box"></div>
@@ -85,12 +85,12 @@
         const phone = phoneInput.value.trim();
         const password = passwordInput.value;
 
-        if (!name || !email || !password) {
-          showMessage('الاسم والبريد الإلكتروني وكلمة السر مطلوبة', 'error');
+        if (!name || !email) {
+          showMessage('الاسم والبريد الإلكتروني مطلوبان', 'error');
           return;
         }
 
-        if (password.length < 6) {
+        if (password && password.length < 6) {
           showMessage('كلمة السر يجب أن تكون 6 أحرف أو أكثر', 'error');
           return;
         }

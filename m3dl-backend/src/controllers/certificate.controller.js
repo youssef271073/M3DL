@@ -139,10 +139,6 @@ const getPendingCertificates = asyncHandler(async (req, res) => {
 });
 
 const approveCertificate = asyncHandler(async (req, res) => {
-  if (req.user.role !== 'super_owner') {
-    throw new AppError('Only super owners can approve certificates', 403, 'ACCESS_DENIED');
-  }
-
   const certificate = await prisma.coachCertificate.findUnique({
     where: { id: req.params.id },
     include: { coach: { include: { user: { select: { id: true, name: true } } } } },
@@ -151,6 +147,21 @@ const approveCertificate = asyncHandler(async (req, res) => {
   if (!certificate) throw new AppError('Certificate not found', 404, 'NOT_FOUND');
   if (certificate.status !== 'pending') {
     throw new AppError('Certificate already processed', 400, 'ALREADY_PROCESSED');
+  }
+
+  // The super owner reviews every certificate; a gym owner may only review
+  // the certificates of the coaches in HIS OWN gym.
+  if (req.user.role !== 'super_owner') {
+    if (req.user.role !== 'owner') {
+      throw new AppError('Only super owners can approve certificates', 403, 'ACCESS_DENIED');
+    }
+    const coachLink = await prisma.gymCoach.findFirst({
+      where: { coachId: certificate.coachId, gym: { ownerId: req.user.id } },
+      select: { gymId: true },
+    });
+    if (!coachLink) {
+      throw new AppError('تقدر تعتمد شهادات الكوتشز في جيمك بس', 403, 'ACCESS_DENIED');
+    }
   }
 
   // Single transaction: certificate status + verifiedCoach + activity log
@@ -180,10 +191,6 @@ const approveCertificate = asyncHandler(async (req, res) => {
 });
 
 const rejectCertificate = asyncHandler(async (req, res) => {
-  if (req.user.role !== 'super_owner') {
-    throw new AppError('Only super owners can reject certificates', 403, 'ACCESS_DENIED');
-  }
-
   const { rejectReason } = req.body;
   if (!rejectReason) {
     throw new AppError('Rejection reason is required', 400, 'VALIDATION_ERROR');
@@ -197,6 +204,21 @@ const rejectCertificate = asyncHandler(async (req, res) => {
   if (!certificate) throw new AppError('Certificate not found', 404, 'NOT_FOUND');
   if (certificate.status !== 'pending') {
     throw new AppError('Certificate already processed', 400, 'ALREADY_PROCESSED');
+  }
+
+  // Same rule as approving: a gym owner may only reject certificates of the
+  // coaches in his own gym.
+  if (req.user.role !== 'super_owner') {
+    if (req.user.role !== 'owner') {
+      throw new AppError('Only super owners can reject certificates', 403, 'ACCESS_DENIED');
+    }
+    const coachLink = await prisma.gymCoach.findFirst({
+      where: { coachId: certificate.coachId, gym: { ownerId: req.user.id } },
+      select: { gymId: true },
+    });
+    if (!coachLink) {
+      throw new AppError('تقدر ترفض شهادات الكوتشز في جيمك بس', 403, 'ACCESS_DENIED');
+    }
   }
 
   // Single transaction: certificate status + verifiedCoach + activity log

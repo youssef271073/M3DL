@@ -107,34 +107,48 @@
   // ============================================
   // DETECT ROLE FROM PAGE
   // ============================================
+  // The navigation must follow WHO IS LOGGED IN - not which page happens to be
+  // open. Shared pages (profile, notifications, announcements) are used by every
+  // role, and a page that is not named after a role (coach-form, trainee-form)
+  // would otherwise fall back to the wrong menu.
+  function roleFromToken() {
+    try {
+      const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+      if (!token) return null;
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const role = payload.role || (payload.user_metadata && payload.user_metadata.role);
+      if (role && NAV_CONFIG[role]) return role;
+      return null;
+    } catch (e) { return null; }
+  }
+
   function detectRole() {
     const body = document.body;
     const pageAttr = body.getAttribute('data-m3dl-page') || '';
-    
+
+    // 1) Logged-in member -> always follow the account role.
+    const tokenRole = roleFromToken();
+    if (tokenRole) return tokenRole;
+
+    // 2) Cached role from the last /auth/me call.
+    try {
+      const cached = localStorage.getItem('m3dl_user_role');
+      if (cached && NAV_CONFIG[cached]) return cached;
+    } catch (e) { /* ignore */ }
+
+    // 3) No session (login / onboarding / public pages) -> follow the page.
     if (pageAttr.startsWith('super_owner') || pageAttr.startsWith('super-owner')) return 'super_owner';
     if (pageAttr.startsWith('trainee')) return 'trainee';
     if (pageAttr.startsWith('coach')) return 'coach';
     if (pageAttr.startsWith('owner')) return 'owner';
-    
-    // Shared pages (announcements inbox/management) — role comes from the JWT.
-    if (pageAttr === 'announcements-inbox' || pageAttr === 'announcements-management') {
-      try {
-        const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
-        if (token) {
-          const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-          const role = payload.role || (payload.user_metadata && payload.user_metadata.role);
-          if (role) return role;
-        }
-      } catch (e) { /* fall through to URL detection */ }
-    }
-    
-    // Fallback: detect from URL
+
+    // 4) Last resort: detect from the URL.
     const path = window.location.pathname;
     if (path.includes('super-owner') || path.includes('super_owner')) return 'super_owner';
     if (path.includes('trainee')) return 'trainee';
     if (path.includes('coach')) return 'coach';
     if (path.includes('owner')) return 'owner';
-    
+
     return 'trainee';
   }
 
@@ -450,25 +464,55 @@
     return date.toLocaleDateString('ar-EG');
   }
 
+  /**
+   * Resolve the role of the signed-in account.
+   * Order: /auth/me (the real source of truth) -> JWT -> page attribute.
+   * The nav is rendered after this resolves, so a member never sees another
+   * role's menu.
+   */
+  async function resolveRole() {
+    try {
+      const M3DLAPI = window.M3DLAPI;
+      if (M3DLAPI && typeof M3DLAPI.fetch === 'function' && M3DLAPI.getToken && M3DLAPI.getToken()) {
+        const me = await M3DLAPI.fetch('/auth/me');
+        const role = me && me.user && me.user.role;
+        if (role && NAV_CONFIG[role]) {
+          // Cache it so the next page load is instant.
+          try { localStorage.setItem('m3dl_user_role', role); } catch (e) { /* ignore */ }
+          return role;
+        }
+      }
+    } catch (e) { /* fall through to the cached/JWT role */ }
+
+    const cachedRole = (() => {
+      try { return localStorage.getItem('m3dl_user_role'); } catch (e) { return null; }
+    })();
+    if (cachedRole && NAV_CONFIG[cachedRole]) return cachedRole;
+
+    return detectRole();
+  }
+
   // ============================================
   // INIT
   // ============================================
-  function init() {
-    const role = detectRole();
+  async function init() {
+    // The role comes from the account (API), so the menu always matches the
+    // person who is signed in - not the page that happens to be open.
+    const role = await resolveRole();
     checkSubscriptionLimit(role);
     const { topNavHtml, bottomNavHtml } = buildNavbar(role);
-    
+
     // Insert top navbar at the beginning of body
     const firstChild = document.body.firstChild;
     const topNavWrapper = document.createElement('div');
     topNavWrapper.innerHTML = topNavHtml;
     document.body.insertBefore(topNavWrapper.firstElementChild, firstChild);
-    
+
     // Insert bottom nav at the end of body
     const bottomNavWrapper = document.createElement('div');
     bottomNavWrapper.innerHTML = bottomNavHtml;
     document.body.appendChild(bottomNavWrapper.firstElementChild);
-    
+
     // Restore theme (check both keys for cross-compatibility)
     const savedTheme = localStorage.getItem('m3dl_theme');
     const savedDarkMode = localStorage.getItem('darkMode');

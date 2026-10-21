@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>معضل Trainee - التطور</title>
+  <title>Ù…Ø¹Ø¶Ù„ Trainee - Ø§Ù„ØªØ·ÙˆØ±</title>
   <link rel="stylesheet" href="trainee-progress-unified.css" />
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/navigation.css" />
@@ -35,8 +35,8 @@
   <main class="page-container">
     <section class="hero-section">
       <div>
-        <h1><img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التطور</h1>
-        <p id="progressHeroText">تابع تطورك الكامل</p>
+        <h1><img src="svg/bar-chart.png" alt="bar-chart" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø§Ù„ØªØ·ÙˆØ±</h1>
+        <p id="progressHeroText">ØªØ§Ø¨Ø¹ ØªØ·ÙˆØ±Ùƒ Ø§Ù„ÙƒØ§Ù…Ù„</p>
       </div>
     </section>
 
@@ -47,9 +47,9 @@
       <!-- Error State -->
       <div id="progressError" class="empty-state" style="display:none;">
         <div class="empty-state-icon"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
-        <h3>حدث خطأ</h3>
-        <p id="progressErrorMessage">تعذر تحميل بيانات التطور</p>
-        <button class="main-btn" onclick="location.reload()">إعادة المحاولة</button>
+        <h3>Ø­Ø¯Ø« Ø®Ø·Ø£</h3>
+        <p id="progressErrorMessage">ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„ØªØ·ÙˆØ±</p>
+        <button class="main-btn" onclick="location.reload()">Ø¥Ø¹Ø§Ø¯Ø© Ø§Ù„Ù…Ø­Ø§ÙˆÙ„Ø©</button>
       </div>
 
       <!-- Main Content -->
@@ -57,80 +57,80 @@
         <!-- Summary Cards -->
         <div class="progress-grid">
           <div class="progress-card">
-            <h3>الوزن الحالي</h3>
+            <h3>Ø§Ù„ÙˆØ²Ù† Ø§Ù„Ø­Ø§Ù„ÙŠ</h3>
             <div class="value" id="currentWeight">--</div>
             <div class="sub" id="weightChange">--</div>
           </div>
           <div class="progress-card">
-            <h3>الالتزام بالتمارين</h3>
+            <h3>Ø§Ù„Ø§Ù„ØªØ²Ø§Ù… Ø¨Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†</h3>
             <div class="value" id="workoutAdherence">--%</div>
             <div class="adherence-bar"><div class="adherence-fill" id="workoutAdherenceBar" style="width:0%;background:linear-gradient(90deg,var(--primary),#38bdf8);"></div></div>
           </div>
           <div class="progress-card">
-            <h3>الالتزام الغذائي</h3>
+            <h3>Ø§Ù„Ø§Ù„ØªØ²Ø§Ù… Ø§Ù„ØºØ°Ø§Ø¦ÙŠ</h3>
             <div class="value" id="dietAdherence">--%</div>
             <div class="adherence-bar"><div class="adherence-fill" id="dietAdherenceBar" style="width:0%;background:linear-gradient(90deg,#059669,#34d399);"></div></div>
           </div>
           <div class="progress-card">
-            <h3>الدرجة الكلية</h3>
+            <h3>Ø§Ù„Ø¯Ø±Ø¬Ø© Ø§Ù„ÙƒÙ„ÙŠØ©</h3>
             <div class="value" id="overallScore">--</div>
-            <div class="sub">من 100</div>
+            <div class="sub">Ù…Ù† 100</div>
           </div>
           <div class="progress-card">
-            <h3>أيام الالتزام</h3>
+            <h3>Ø£ÙŠØ§Ù… Ø§Ù„Ø§Ù„ØªØ²Ø§Ù…</h3>
             <div class="value" id="consistencyDays">--</div>
-            <div class="sub">آخر 30 يوم</div>
+            <div class="sub">Ø¢Ø®Ø± 30 ÙŠÙˆÙ…</div>
           </div>
           <div class="progress-card">
-            <h3>ترتيب الليدر بورد</h3>
+            <h3>ØªØ±ØªÙŠØ¨ Ø§Ù„Ù„ÙŠØ¯Ø± Ø¨ÙˆØ±Ø¯</h3>
             <div class="value" id="leaderboardRank">--</div>
-            <div class="sub">في جيمك</div>
+            <div class="sub">ÙÙŠ Ø¬ÙŠÙ…Ùƒ</div>
           </div>
         </div>
 
         <!-- Weight Chart -->
         <div class="chart-container">
-          <h3><img src="svg/progress.png" alt="progress" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تطور الوزن</h3>
-          <div class="chart-placeholder" id="weightChart">بيانات الوزن ستظهر هنا</div>
+          <h3><img src="svg/progress.png" alt="progress" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ØªØ·ÙˆØ± Ø§Ù„ÙˆØ²Ù†</h3>
+          <div class="chart-placeholder" id="weightChart">Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„ÙˆØ²Ù† Ø³ØªØ¸Ù‡Ø± Ù‡Ù†Ø§</div>
         </div>
 
         <!-- Strength Chart -->
         <div class="chart-container">
-          <h3><img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تطور القوة</h3>
-          <div class="chart-placeholder" id="strengthChart">بيانات القوة ستظهر هنا</div>
+          <h3><img src="svg/exercise.png" alt="exercise" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ØªØ·ÙˆØ± Ø§Ù„Ù‚ÙˆØ©</h3>
+          <div class="chart-placeholder" id="strengthChart">Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ù‚ÙˆØ© Ø³ØªØ¸Ù‡Ø± Ù‡Ù†Ø§</div>
         </div>
 
         <!-- Macros Detail -->
         <div class="chart-container">
-          <h3><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> المغذيات الدقيقة</h3>
+          <h3><img src="svg/diet.png" alt="diet" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø§Ù„Ù…ØºØ°ÙŠØ§Øª Ø§Ù„Ø¯Ù‚ÙŠÙ‚Ø©</h3>
           <div class="macros-detail">
-            <div class="macro-item"><div class="label">سعرات حرارية</div><div class="val" id="avgCalories" style="color:#ef4444;">--</div></div>
-            <div class="macro-item"><div class="label">بروتين</div><div class="val" id="avgProtein" style="color:var(--primary);">--</div></div>
-            <div class="macro-item"><div class="label">كارب</div><div class="val" id="avgCarbs" style="color:#059669;">--</div></div>
-            <div class="macro-item"><div class="label">دهون</div><div class="val" id="avgFats" style="color:#d97706;">--</div></div>
-            <div class="macro-item" id="waterMacroItem"><div class="label">مياه</div><div class="val" id="avgWater" style="color:#0284c7;">--</div></div>
+            <div class="macro-item"><div class="label">Ø³Ø¹Ø±Ø§Øª Ø­Ø±Ø§Ø±ÙŠØ©</div><div class="val" id="avgCalories" style="color:#ef4444;">--</div></div>
+            <div class="macro-item"><div class="label">Ø¨Ø±ÙˆØªÙŠÙ†</div><div class="val" id="avgProtein" style="color:var(--primary);">--</div></div>
+            <div class="macro-item"><div class="label">ÙƒØ§Ø±Ø¨</div><div class="val" id="avgCarbs" style="color:#059669;">--</div></div>
+            <div class="macro-item"><div class="label">Ø¯Ù‡ÙˆÙ†</div><div class="val" id="avgFats" style="color:#d97706;">--</div></div>
+            <div class="macro-item" id="waterMacroItem"><div class="label">Ù…ÙŠØ§Ù‡</div><div class="val" id="avgWater" style="color:#0284c7;">--</div></div>
           </div>
         </div>
 
         <!-- Weekly/Monthly Trends -->
         <div class="trend-section">
           <div class="chart-container">
-            <h3><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الاتجاه الأسبوعي</h3>
-            <div class="chart-placeholder" id="weeklyTrend">بيانات الاتجاه الأسبوعي</div>
+            <h3><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø§Ù„Ø§ØªØ¬Ø§Ù‡ Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹ÙŠ</h3>
+            <div class="chart-placeholder" id="weeklyTrend">Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø§ØªØ¬Ø§Ù‡ Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹ÙŠ</div>
           </div>
           <div class="chart-container">
-            <h3><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الاتجاه الشهري</h3>
-            <div class="chart-placeholder" id="monthlyTrend">بيانات الاتجاه الشهري</div>
+            <h3><img src="svg/save.png" alt="save" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø§Ù„Ø§ØªØ¬Ø§Ù‡ Ø§Ù„Ø´Ù‡Ø±ÙŠ</h3>
+            <div class="chart-placeholder" id="monthlyTrend">Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø§ØªØ¬Ø§Ù‡ Ø§Ù„Ø´Ù‡Ø±ÙŠ</div>
           </div>
         </div>
 
         <!-- Body Measurements -->
         <div class="chart-container">
-          <h3><img src="svg/filter.png" alt="filter" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> قياسات الجسم</h3>
+          <h3><img src="svg/filter.png" alt="filter" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ù‚ÙŠØ§Ø³Ø§Øª Ø§Ù„Ø¬Ø³Ù…</h3>
           <div class="progress-grid" style="grid-template-columns:repeat(3,1fr);">
-            <div class="progress-card"><h3>الوزن</h3><div class="value" id="bodyWeight">--</div></div>
-            <div class="progress-card"><h3>الطول</h3><div class="value" id="bodyHeight">--</div></div>
-            <div class="progress-card"><h3>مؤشر الكتلة</h3><div class="value" id="bodyBMI">--</div></div>
+            <div class="progress-card"><h3>Ø§Ù„ÙˆØ²Ù†</h3><div class="value" id="bodyWeight">--</div></div>
+            <div class="progress-card"><h3>Ø§Ù„Ø·ÙˆÙ„</h3><div class="value" id="bodyHeight">--</div></div>
+            <div class="progress-card"><h3>Ù…Ø¤Ø´Ø± Ø§Ù„ÙƒØªÙ„Ø©</h3><div class="value" id="bodyBMI">--</div></div>
           </div>
         </div>
       </div>
@@ -162,9 +162,9 @@
 
         // Current weight
         const cw = document.getElementById('currentWeight');
-        if (cw) cw.textContent = profile.weightKg ? `${profile.weightKg} كجم` : '--';
-        document.getElementById('bodyWeight').textContent = profile.weightKg ? `${profile.weightKg} كجم` : '--';
-        document.getElementById('bodyHeight').textContent = profile.heightCm ? `${profile.heightCm} سم` : '--';
+        if (cw) cw.textContent = profile.weightKg ? `${profile.weightKg} ÙƒØ¬Ù…` : '--';
+        document.getElementById('bodyWeight').textContent = profile.weightKg ? `${profile.weightKg} ÙƒØ¬Ù…` : '--';
+        document.getElementById('bodyHeight').textContent = profile.heightCm ? `${profile.heightCm} Ø³Ù…` : '--';
         
         // BMI
         const bmiEl = document.getElementById('bodyBMI');
@@ -182,7 +182,7 @@
 
         // Consistency
         const consistencyDays = streak.currentStreak || 0;
-        document.getElementById('consistencyDays').textContent = `${consistencyDays} يوم`;
+        document.getElementById('consistencyDays').textContent = `${consistencyDays} ÙŠÙˆÙ…`;
 
         // Weight change
         const wc = document.getElementById('weightChange');
@@ -247,7 +247,7 @@
       } catch (err) {
         loading.style.display = 'none';
         error.style.display = 'flex';
-        document.getElementById('progressErrorMessage').textContent = err.message || 'تعذر تحميل البيانات';
+        document.getElementById('progressErrorMessage').textContent = err.message || 'ØªØ¹Ø°Ø± ØªØ­Ù…ÙŠÙ„ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª';
         console.error('Progress load error:', err);
       }
     });

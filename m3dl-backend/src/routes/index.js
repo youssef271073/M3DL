@@ -971,8 +971,8 @@ router.get('/certificates/mine', authMiddleware, allowRoles('coach'), certificat
 router.get('/certificates/:id', authMiddleware, certificateController.getCertificateById);
 router.delete('/certificates/:id', authMiddleware, allowRoles('coach'), certificateController.deleteCertificate);
 router.get('/admin/certificates', authMiddleware, allowRoles('super_owner'), certificateController.getPendingCertificates);
-router.post('/admin/certificates/:id/approve', authMiddleware, allowRoles('super_owner'), certificateController.approveCertificate);
-router.post('/admin/certificates/:id/reject', authMiddleware, allowRoles('super_owner'), certificateController.rejectCertificate);
+router.post('/admin/certificates/:id/approve', authMiddleware, allowRoles('super_owner', 'owner'), certificateController.approveCertificate);
+router.post('/admin/certificates/:id/reject', authMiddleware, allowRoles('super_owner', 'owner'), certificateController.rejectCertificate);
 
 // ================= REPORTS & STATISTICS =================
 router.get('/super-owner/reports', authMiddleware, allowRoles('super_owner'), ownerController.getDashboard);

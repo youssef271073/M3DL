@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-  <title>معضل - Exercise Library</title>
+  <title>Ù…Ø¹Ø¶Ù„ - Exercise Library</title>
   <link rel="stylesheet" href="coach.css"/>
 <base target="_blank">
 </head>
@@ -18,12 +18,12 @@
   <!-- Hero -->
   <section class="coach-hero">
     <div class="coach-hero-content">
-      <h1><img src="svg/exercise.png" alt="Exercises" style="width:24px;height:24px;vertical-align:middle;margin-left:6px;" /> مكتبة التمارين</h1>
-      <p>استعراض التمارين المتاحة وإضافة تمارين جديدة للمكتبة.</p>
+      <h1><img src="svg/exercise.png" alt="Exercises" style="width:24px;height:24px;vertical-align:middle;margin-left:6px;" /> Ù…ÙƒØªØ¨Ø© Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†</h1>
+      <p>Ø§Ø³ØªØ¹Ø±Ø§Ø¶ Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ† Ø§Ù„Ù…ØªØ§Ø­Ø© ÙˆØ¥Ø¶Ø§ÙØ© ØªÙ…Ø§Ø±ÙŠÙ† Ø¬Ø¯ÙŠØ¯Ø© Ù„Ù„Ù…ÙƒØªØ¨Ø©.</p>
     </div>
     <div class="coach-hero-side">
       <button class="coach-btn coach-btn-primary" onclick="openModal('addExerciseModal')">
-        <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> تمرين جديد
+        <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> ØªÙ…Ø±ÙŠÙ† Ø¬Ø¯ÙŠØ¯
       </button>
     </div>
   </section>
@@ -32,53 +32,53 @@
   <section class="panel">
     <div class="section-head">
       <div>
-        <h2>البحث والتصفية</h2>
-        <p>دور على تمرين معين أو صفّي حسب العضلة</p>
+        <h2>Ø§Ù„Ø¨Ø­Ø« ÙˆØ§Ù„ØªØµÙÙŠØ©</h2>
+        <p>Ø¯ÙˆØ± Ø¹Ù„Ù‰ ØªÙ…Ø±ÙŠÙ† Ù…Ø¹ÙŠÙ† Ø£Ùˆ ØµÙÙ‘ÙŠ Ø­Ø³Ø¨ Ø§Ù„Ø¹Ø¶Ù„Ø©</p>
       </div>
       <span class="badge badge-primary">Filters</span>
     </div>
 
     <div class="coach-filters">
       <div class="coach-filter-search">
-        <input type="text" id="exerciseSearch" placeholder="بحث باسم التمرين..." />
+        <input type="text" id="exerciseSearch" placeholder="Ø¨Ø­Ø« Ø¨Ø§Ø³Ù… Ø§Ù„ØªÙ…Ø±ÙŠÙ†..." />
       </div>
       <div class="coach-filter-select">
         <select id="muscleFilter">
-          <option value="">كل العضلات</option>
-          <option value="chest">صدر</option>
-          <option value="back">ظهر</option>
-          <option value="shoulders">أكتاف</option>
-          <option value="biceps">بايسبس</option>
-          <option value="triceps">ترايسبس</option>
-          <option value="legs">رجلين</option>
-          <option value="core">بطن</option>
+          <option value="">ÙƒÙ„ Ø§Ù„Ø¹Ø¶Ù„Ø§Øª</option>
+          <option value="chest">ØµØ¯Ø±</option>
+          <option value="back">Ø¸Ù‡Ø±</option>
+          <option value="shoulders">Ø£ÙƒØªØ§Ù</option>
+          <option value="biceps">Ø¨Ø§ÙŠØ³Ø¨Ø³</option>
+          <option value="triceps">ØªØ±Ø§ÙŠØ³Ø¨Ø³</option>
+          <option value="legs">Ø±Ø¬Ù„ÙŠÙ†</option>
+          <option value="core">Ø¨Ø·Ù†</option>
         </select>
       </div>
       <div class="coach-filter-select">
         <select id="typeFilter">
-          <option value="">الكل</option>
+          <option value="">Ø§Ù„ÙƒÙ„</option>
           <option value="gym">Gym</option>
           <option value="fitness">Fitness</option>
         </select>
       </div>
       <div class="coach-filter-select">
         <select id="difficultyFilter">
-          <option value="">كل المستويات</option>
-          <option value="beginner">مبتدئ</option>
-          <option value="intermediate">متوسط</option>
-          <option value="advanced">متقدم</option>
+          <option value="">ÙƒÙ„ Ø§Ù„Ù…Ø³ØªÙˆÙŠØ§Øª</option>
+          <option value="beginner">Ù…Ø¨ØªØ¯Ø¦</option>
+          <option value="intermediate">Ù…ØªÙˆØ³Ø·</option>
+          <option value="advanced">Ù…ØªÙ‚Ø¯Ù…</option>
         </select>
       </div>
     </div>
 
     <div class="coach-filter-chips" style="margin-top:var(--space-3);">
-      <button class="coach-chip active" data-filter="all">الكل</button>
-      <button class="coach-chip" data-filter="chest"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> صدر</button>
-      <button class="coach-chip" data-filter="back"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> ظهر</button>
-      <button class="coach-chip" data-filter="legs"><img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> رجلين</button>
-      <button class="coach-chip" data-filter="shoulders"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> أكتاف</button>
-      <button class="coach-chip" data-filter="arms"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> ذراعين</button>
-      <button class="coach-chip" data-filter="core"><img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> بطن</button>
+      <button class="coach-chip active" data-filter="all">Ø§Ù„ÙƒÙ„</button>
+      <button class="coach-chip" data-filter="chest"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> ØµØ¯Ø±</button>
+      <button class="coach-chip" data-filter="back"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> Ø¸Ù‡Ø±</button>
+      <button class="coach-chip" data-filter="legs"><img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø±Ø¬Ù„ÙŠÙ†</button>
+      <button class="coach-chip" data-filter="shoulders"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> Ø£ÙƒØªØ§Ù</button>
+      <button class="coach-chip" data-filter="arms"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> Ø°Ø±Ø§Ø¹ÙŠÙ†</button>
+      <button class="coach-chip" data-filter="core"><img src="svg/leg.png" alt="leg" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø¨Ø·Ù†</button>
     </div>
   </section>
 
@@ -86,8 +86,8 @@
   <section class="panel">
     <div class="section-head">
       <div>
-        <h2>العضلات</h2>
-        <p>تصفح التمارين حسب العضلة المستهدفة</p>
+        <h2>Ø§Ù„Ø¹Ø¶Ù„Ø§Øª</h2>
+        <p>ØªØµÙØ­ Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ† Ø­Ø³Ø¨ Ø§Ù„Ø¹Ø¶Ù„Ø© Ø§Ù„Ù…Ø³ØªÙ‡Ø¯ÙØ©</p>
       </div>
       <span class="badge badge-purple" id="musclesCount">0</span>
     </div>
@@ -95,8 +95,8 @@
     <div class="coach-grid coach-grid-sm" id="musclesGrid">
       <div class="empty-state" style="grid-column:1/-1;">
         <span class="empty-state-icon"><img src="svg/dumbbell.png" alt="Muscle" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></span>
-        <h3>لا توجد عضلات مسجلة</h3>
-        <p>سيتم عرض العضلات عند الربط بالخادم</p>
+        <h3>Ù„Ø§ ØªÙˆØ¬Ø¯ Ø¹Ø¶Ù„Ø§Øª Ù…Ø³Ø¬Ù„Ø©</h3>
+        <p>Ø³ÙŠØªÙ… Ø¹Ø±Ø¶ Ø§Ù„Ø¹Ø¶Ù„Ø§Øª Ø¹Ù†Ø¯ Ø§Ù„Ø±Ø¨Ø· Ø¨Ø§Ù„Ø®Ø§Ø¯Ù…</p>
       </div>
     </div>
   </section>
@@ -105,8 +105,8 @@
   <section class="panel">
     <div class="section-head">
       <div>
-        <h2>التمارين</h2>
-        <p>قائمة التمارين المتاحة في المكتبة</p>
+        <h2>Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ†</h2>
+        <p>Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ† Ø§Ù„Ù…ØªØ§Ø­Ø© ÙÙŠ Ø§Ù„Ù…ÙƒØªØ¨Ø©</p>
       </div>
       <span class="badge badge-blue" id="exercisesCount">0</span>
     </div>
@@ -114,11 +114,11 @@
     <div class="coach-grid" id="exercisesGrid">
       <div class="empty-state" style="grid-column:1/-1;">
         <span class="empty-state-icon"><img src="svg/exercise.png" alt="Exercises" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /></span>
-        <h3>لا توجد تمارين</h3>
-        <p>سيتم عرض التمارين عند الربط بالخادم</p>
+        <h3>Ù„Ø§ ØªÙˆØ¬Ø¯ ØªÙ…Ø§Ø±ÙŠÙ†</h3>
+        <p>Ø³ÙŠØªÙ… Ø¹Ø±Ø¶ Ø§Ù„ØªÙ…Ø§Ø±ÙŠÙ† Ø¹Ù†Ø¯ Ø§Ù„Ø±Ø¨Ø· Ø¨Ø§Ù„Ø®Ø§Ø¯Ù…</p>
         <div style="margin-top:var(--space-4);">
           <button class="coach-btn coach-btn-primary" onclick="openModal('addExerciseModal')">
-            <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> أضف أول تمرين
+            <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> Ø£Ø¶Ù Ø£ÙˆÙ„ ØªÙ…Ø±ÙŠÙ†
           </button>
         </div>
       </div>
@@ -131,37 +131,37 @@
 <div class="coach-modal-overlay" id="addExerciseModal">
   <div class="coach-modal">
     <div class="coach-modal-header">
-      <h2><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة تمرين</h2>
+      <h2><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> Ø¥Ø¶Ø§ÙØ© ØªÙ…Ø±ÙŠÙ†</h2>
       <button class="coach-modal-close" onclick="closeModal('addExerciseModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
     </div>
     <div class="coach-modal-body">
       <div class="coach-form-grid">
         <div class="coach-input-group">
-          <label>اسم التمرين <span style="color:var(--danger)">*</span></label>
-          <input type="text" placeholder="اسم التمرين" required/>
+          <label>Ø§Ø³Ù… Ø§Ù„ØªÙ…Ø±ÙŠÙ† <span style="color:var(--danger)">*</span></label>
+          <input type="text" placeholder="Ø§Ø³Ù… Ø§Ù„ØªÙ…Ø±ÙŠÙ†" required/>
         </div>
         <div class="coach-input-group">
-          <label>العضلة المستهدفة <span style="color:var(--danger)">*</span></label>
+          <label>Ø§Ù„Ø¹Ø¶Ù„Ø© Ø§Ù„Ù…Ø³ØªÙ‡Ø¯ÙØ© <span style="color:var(--danger)">*</span></label>
           <select required>
-            <option value="">اختر العضلة</option>
-            <option value="chest">صدر</option>
-            <option value="back">ظهر</option>
-            <option value="shoulders">أكتاف</option>
-            <option value="biceps">بايسبس</option>
-            <option value="triceps">ترايسبس</option>
-            <option value="legs">رجلين</option>
-            <option value="core">بطن</option>
+            <option value="">Ø§Ø®ØªØ± Ø§Ù„Ø¹Ø¶Ù„Ø©</option>
+            <option value="chest">ØµØ¯Ø±</option>
+            <option value="back">Ø¸Ù‡Ø±</option>
+            <option value="shoulders">Ø£ÙƒØªØ§Ù</option>
+            <option value="biceps">Ø¨Ø§ÙŠØ³Ø¨Ø³</option>
+            <option value="triceps">ØªØ±Ø§ÙŠØ³Ø¨Ø³</option>
+            <option value="legs">Ø±Ø¬Ù„ÙŠÙ†</option>
+            <option value="core">Ø¨Ø·Ù†</option>
           </select>
         </div>
         <div class="coach-input-group">
-          <label>المود</label>
+          <label>Ø§Ù„Ù…ÙˆØ¯</label>
           <select>
             <option value="gym">Gym</option>
             <option value="fitness">Fitness</option>
           </select>
         </div>
         <div class="coach-input-group">
-          <label>نوع الأداء</label>
+          <label>Ù†ÙˆØ¹ Ø§Ù„Ø£Ø¯Ø§Ø¡</label>
           <select>
             <option value="bodybuilding">Bodybuilding</option>
             <option value="strength">Strength</option>
@@ -169,38 +169,38 @@
           </select>
         </div>
         <div class="coach-input-group">
-          <label>المعدة / الأدوات</label>
-          <input type="text" placeholder="بار / دمبلز / وزن الجسم"/>
+          <label>Ø§Ù„Ù…Ø¹Ø¯Ø© / Ø§Ù„Ø£Ø¯ÙˆØ§Øª</label>
+          <input type="text" placeholder="Ø¨Ø§Ø± / Ø¯Ù…Ø¨Ù„Ø² / ÙˆØ²Ù† Ø§Ù„Ø¬Ø³Ù…"/>
         </div>
         <div class="coach-input-group">
-          <label>الصعوبة</label>
+          <label>Ø§Ù„ØµØ¹ÙˆØ¨Ø©</label>
           <select>
-            <option value="beginner">مبتدئ</option>
-            <option value="intermediate">متوسط</option>
-            <option value="advanced">متقدم</option>
+            <option value="beginner">Ù…Ø¨ØªØ¯Ø¦</option>
+            <option value="intermediate">Ù…ØªÙˆØ³Ø·</option>
+            <option value="advanced">Ù…ØªÙ‚Ø¯Ù…</option>
           </select>
         </div>
         <div class="coach-input-group">
-          <label>المجموعات الافتراضية</label>
+          <label>Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹Ø§Øª Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠØ©</label>
           <input type="number" value="3" min="1" max="10"/>
         </div>
         <div class="coach-input-group">
-          <label>العدات الافتراضية</label>
-          <input type="text" placeholder="مثال: 10-12"/>
+          <label>Ø§Ù„Ø¹Ø¯Ø§Øª Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠØ©</label>
+          <input type="text" placeholder="Ù…Ø«Ø§Ù„: 10-12"/>
         </div>
         <div class="coach-input-group">
-          <label>الراحة (ثانية)</label>
+          <label>Ø§Ù„Ø±Ø§Ø­Ø© (Ø«Ø§Ù†ÙŠØ©)</label>
           <input type="number" value="60" min="0" step="15"/>
         </div>
         <div class="coach-input-group full-width">
-          <label>ملاحظات</label>
-          <textarea rows="3" placeholder="ملاحظات عن التمرين..."></textarea>
+          <label>Ù…Ù„Ø§Ø­Ø¸Ø§Øª</label>
+          <textarea rows="3" placeholder="Ù…Ù„Ø§Ø­Ø¸Ø§Øª Ø¹Ù† Ø§Ù„ØªÙ…Ø±ÙŠÙ†..."></textarea>
         </div>
       </div>
     </div>
     <div class="coach-modal-footer">
-      <button class="coach-btn coach-btn-ghost" onclick="closeModal('addExerciseModal')">إلغاء</button>
-      <button class="coach-btn coach-btn-primary" onclick="saveExercise()"><img src="svg/save.png" alt="Save" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حفظ في المكتبة</button>
+      <button class="coach-btn coach-btn-ghost" onclick="closeModal('addExerciseModal')">Ø¥Ù„ØºØ§Ø¡</button>
+      <button class="coach-btn coach-btn-primary" onclick="saveExercise()"><img src="svg/save.png" alt="Save" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> Ø­ÙØ¸ ÙÙŠ Ø§Ù„Ù…ÙƒØªØ¨Ø©</button>
     </div>
   </div>
 </div>
@@ -244,7 +244,7 @@
   });
 
   function saveExercise() {
-    showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> سيتم الحفظ عند الربط بالخادم', 'success');
+    showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø³ÙŠØªÙ… Ø§Ù„Ø­ÙØ¸ Ø¹Ù†Ø¯ Ø§Ù„Ø±Ø¨Ø· Ø¨Ø§Ù„Ø®Ø§Ø¯Ù…', 'success');
     closeModal('addExerciseModal');
   }
 
@@ -255,7 +255,7 @@
         c.classList.remove('active');
       });
       this.classList.add('active');
-      showToast('سيتم تطبيق الفلتر عند الربط', 'info');
+      showToast('Ø³ÙŠØªÙ… ØªØ·Ø¨ÙŠÙ‚ Ø§Ù„ÙÙ„ØªØ± Ø¹Ù†Ø¯ Ø§Ù„Ø±Ø¨Ø·', 'info');
     });
   });
 

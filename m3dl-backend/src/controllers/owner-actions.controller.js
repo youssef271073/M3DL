@@ -24,8 +24,12 @@ const createCoach = asyncHandler(async (req, res) => {
   if (!name || !email) {
     throw new AppError('الاسم والبريد الإلكتروني مطلوبان', 400, 'VALIDATION');
   }
-  if (!password || String(password).length < 6) {
-    throw new AppError('كلمة المرور مطلوبة ويجب أن تكون 6 أحرف على الأقل', 400, 'VALIDATION');
+  // The password is OPTIONAL on purpose: the coach activates his own account
+  // with the invite code and picks his own password, so the gym owner never
+  // knows (or sets) it. A random throw-away password is only needed to
+  // satisfy Supabase Auth at creation time.
+  if (password && String(password).length < 6) {
+    throw new AppError('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 400, 'VALIDATION');
   }
 
   const normalizedEmail = String(email).trim().toLowerCase();
@@ -45,9 +49,14 @@ const createCoach = asyncHandler(async (req, res) => {
   // Step 1: Create Supabase Auth user (email pre-confirmed, no bcrypt)
   let supabaseUser;
   try {
+    // Random placeholder password - the coach replaces it himself when he
+    // activates the account with the invite code.
+    const initialPassword = password
+      ? String(password)
+      : `M3dl!${crypto.randomBytes(8).toString('hex')}`;
     supabaseUser = await authService.adminCreateUser(
       normalizedEmail,
-      String(password),
+      initialPassword,
       { name, role: 'coach', created_by: req.user.id },
       true // email_confirm: true — owner vouches for them
     );

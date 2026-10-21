@@ -31,6 +31,15 @@ function buildDatabaseUrl(raw) {
     if (!url.searchParams.has('pool_timeout')) {
       url.searchParams.set('pool_timeout', String(POOL_TIMEOUT));
     }
+    // Supabase's PgBouncer (transaction mode, port 6543) multiplexes many
+    // logical clients onto few physical connections. Prisma's prepared
+    // statements are per-connection, so two logical clients sharing a backend
+    // collide on the statement name ("prepared statement s2 already exists")
+    // and every query starts failing. Telling Prisma the connection is pooled
+    // makes it skip prepared statements entirely.
+    if (url.hostname.endsWith('pooler.supabase.com') && !url.searchParams.has('pgbouncer')) {
+      url.searchParams.set('pgbouncer', 'true');
+    }
     return url.toString();
   } catch (err) {
     console.warn(`[prisma] Could not parse DATABASE_URL for pool tuning - using it as-is. ${err.message}`);
@@ -49,6 +58,30 @@ const prisma = new PrismaClient({
 
 // Instrument the singleton with manual pool gauges (BONUS FIX 4).
 const trackedPrisma = poolMonitor.instrument(prisma);
+
+/**
+ * Fallback datasource: the direct Postgres host of the same project, derived
+ * from the pooler URL (same credentials - no extra secret needed). It is used
+ * only when the pooler refuses or fails connections.
+ */
+function buildDirectFallbackUrl(raw) {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (!url.hostname.endsWith('pooler.supabase.com')) return null;
+    const ref = url.username.replace(/^postgres\./, '');
+    if (!ref) return null;
+    url.hostname = `db.${ref}.supabase.co`;
+    url.port = '5432';
+    url.searchParams.delete('pgbouncer');
+    url.searchParams.set('connection_limit', String(Math.min(POOL_LIMIT, 5)));
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+let fallbackPrisma = null;
 
 trackedPrisma.$connect()
   .then(() => console.log('[prisma] Database connected'))
@@ -70,6 +103,25 @@ trackedPrisma.$connect()
         console.error(`[prisma] Database reconnect attempt ${attempt} failed:`, retryErr.message);
       }
     }
+    // Last resort: talk to the project's direct Postgres host instead of the
+    // pooler. Same database and same credentials - only the transport changes.
+    const fallbackUrl = buildDirectFallbackUrl(process.env.DATABASE_URL);
+    if (fallbackUrl) {
+      try {
+        fallbackPrisma = new PrismaClient({ log: ['error'], datasourceUrl: fallbackUrl });
+        await fallbackPrisma.$connect();
+        console.log('[prisma] Connected through the direct-database fallback');
+        // Swap the exported client so every caller uses the working one.
+        Object.setPrototypeOf(trackedPrisma, Object.getPrototypeOf(fallbackPrisma));
+        Object.assign(trackedPrisma, fallbackPrisma);
+        return;
+      } catch (fallbackErr) {
+        console.error('[prisma] Direct-database fallback failed:', fallbackErr.message);
+        if (fallbackPrisma) await fallbackPrisma.$disconnect().catch(() => {});
+        fallbackPrisma = null;
+      }
+    }
+
     console.error('[prisma] Database still unreachable - keeping the process alive; Prisma will retry on the next request.');
   });
 

@@ -134,11 +134,11 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'فشل الإرسال');
 
-        // If OTP is returned in response (dev mode), auto-fill it
+        // If OTP is returned in the response (no mail provider yet), auto-fill it
         const otp = data.data?.otp || data.otp;
         if (otp) {
           otpInput.value = String(otp);
-          showToast('تم إرسال الكود! تحقق من بريدك', 'success');
+          showToast('تم إرسال الكود! ظهر في الخانة دي — دلوقتي أكّده', 'success');
         } else {
           showToast('تم إرسال الكود! تحقق من بريدك', 'success');
         }

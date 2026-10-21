@@ -816,6 +816,14 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'فشل الإرسال');
+        const otp = data.data?.otp || data.otp;
+        if (otp) {
+          // No mail provider yet — refill the OTP boxes with the new code.
+          otpInputs.forEach((input, i) => {
+            input.value = String(otp)[i] || '';
+            input.classList.toggle('filled', Boolean(input.value));
+          });
+        }
         showToast('تم إعادة إرسال الكود <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
         startResendTimer();
       } catch (err) {
@@ -926,8 +934,8 @@
         localStorage.setItem('m3dl_gym_type', selectedGymType);
 
         // Show verify modal instead of redirect
-        showMessage('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحقق من بريدك الإلكتروني.', 'success');
-        showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تحقق من بريدك الإلكتروني', 'success');
+        showMessage('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> آخر خطوة: أكّد الكود.', 'success');
+        showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أكّد الكود وكمّل', 'success');
 
         // Send verification OTP and show modal with it
         try {
@@ -938,6 +946,10 @@
           });
           const verifyData = await verifyRes.json();
           const otp = verifyData.data?.otp || verifyData.otp;
+          if (otp) {
+            // No mail provider yet — the code is displayed inside the modal.
+            showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الكود ظهر في الشاشة اللي بعده', 'success');
+          }
           setTimeout(() => {
             showVerifyModal(payload.email, otp);
           }, 800);

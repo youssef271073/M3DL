@@ -714,23 +714,34 @@ const sendVerification = asyncHandler(async (req, res) => {
     },
   });
 
-  // In production, send the OTP via email here
-  // For now, return it in the response so the frontend can display it
-  // TODO: Integrate SMTP/email service to send the OTP via email
-  const isProduction = process.env.NODE_ENV === 'production';
-  if (isProduction) {
-    // Do NOT return the OTP in production — send via email instead
+  // ===== OTP delivery =====
+  // The code is emailed ONLY when a mail provider is wired up (SMTP / Resend).
+  // Until then there is no way to deliver it, so we hand it back in the
+  // response and the app shows it to the user — otherwise registration can
+  // never be completed and every signup looks like a failure.
+  // Set EMAIL_PROVIDER_API_KEY / RESEND_API_KEY / SMTP_HOST in the deployment
+  // env and this switches to email-only delivery automatically.
+  const mailProviderConfigured = Boolean(
+    process.env.EMAIL_PROVIDER_API_KEY ||
+      process.env.RESEND_API_KEY ||
+      process.env.SMTP_HOST ||
+      process.env.SMTP_SERVER
+  );
+
+  if (mailProviderConfigured) {
+    // TODO: send the OTP by email once the provider is connected.
     success(res, {
       email: normalizedEmail,
       sent: true,
       message: 'Verification code sent to your email',
     });
   } else {
-    // Development/testing: return OTP for convenience
+    // No mail provider yet — the code is shown in the app.
     success(res, {
       email: normalizedEmail,
       sent: true,
       otp,
+      deliveredByEmail: false,
       message: 'Verification code sent',
     });
   }

@@ -654,13 +654,6 @@ router.post('/auth/reset-password', async (req, res, next) => {
     next(err);
   }
 });
-// ================= TEMP: error reporting self-test =================
-// Lets us prove the Sentry/GlitchTip pipeline end-to-end. Remove before release.
-router.get('/__self-test/error', async (req, res) => {
-  // eslint-disable-next-line no-unused-vars
-  const { deliberateFailure } = { deliberateFailure: true };
-  throw new Error('M3DL self-test: deliberate failure to verify error reporting');
-});
 // Admin: manage legal content
 router.post('/content/legal', authMiddleware, allowRoles('super_owner'), async (req, res, next) => {
   try {

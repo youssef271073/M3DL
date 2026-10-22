@@ -534,8 +534,23 @@ router.post('/auth/forgot-password', async (req, res, next) => {
     );
 
     if (mailProviderConfigured) {
-      // TODO: deliver the code by e-mail once the provider is wired up.
-      return res.json({ success: true, data: { email: normalizedEmail, sent: true, deliveredByEmail: true }, message: 'بعتنا كود على إيميلك' });
+      // Deliver the code by e-mail (the member never sees it in the app).
+      const { sendCodeEmail } = require('../services/email.service');
+      const sent = await sendCodeEmail({
+        to: normalizedEmail,
+        code,
+        title: 'كود إعادة تعيين كلمة السر',
+      });
+      if (sent.sent) {
+        return res.json({
+          success: true,
+          data: { email: normalizedEmail, sent: true, deliveredByEmail: true },
+          message: 'بعتنا كود على إيميلك',
+        });
+      }
+      // The provider failed - fall back to showing the code so the member is
+      // not locked out of their account.
+      console.error('[auth] verification e-mail failed:', sent.reason);
     }
 
     return res.json({ success: true, data: { email: normalizedEmail, sent: true, deliveredByEmail: false, code }, message: 'الكود ظهر في الشاشة' });
@@ -638,6 +653,13 @@ router.post('/auth/reset-password', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+// ================= TEMP: error reporting self-test =================
+// Lets us prove the Sentry/GlitchTip pipeline end-to-end. Remove before release.
+router.get('/__self-test/error', async (req, res) => {
+  // eslint-disable-next-line no-unused-vars
+  const { deliberateFailure } = { deliberateFailure: true };
+  throw new Error('M3DL self-test: deliberate failure to verify error reporting');
 });
 // Admin: manage legal content
 router.post('/content/legal', authMiddleware, allowRoles('super_owner'), async (req, res, next) => {

@@ -622,47 +622,12 @@ const verifyEmail = asyncHandler(async (req, res) => {
     throw new AppError('User not found', 404, 'USER_NOT_FOUND');
   }
 
-  // Find the OTP record
-  const otpRecord = await prisma.emailVerificationOtp.findFirst({
-    where: {
-      email: normalizedEmail,
-      verified: false,
-      expiresAt: { gt: new Date() },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
-
-  if (!otpRecord) {
-    throw new AppError('No valid verification code found. Please request a new one.', 400, 'OTP_NOT_FOUND');
+  // Verify the code with the shared rules (hash, expiry, attempt limit).
+  const { verifyCode } = require('../services/otp.service');
+  const verified = await verifyCode({ email: normalizedEmail, code: otp });
+  if (!verified.ok) {
+    throw new AppError(verified.reason, 400, 'OTP_INVALID');
   }
-
-  // Check attempts limit
-  if (otpRecord.attempts >= 5) {
-    throw new AppError('Too many failed attempts. Please request a new code.', 400, 'OTP_MAX_ATTEMPTS');
-  }
-
-  // Verify OTP using timing-safe comparison
-  const crypto = require('crypto');
-  const providedHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
-  const isValid = crypto.timingSafeEqual(
-    Buffer.from(providedHash),
-    Buffer.from(otpRecord.otpHash)
-  );
-
-  if (!isValid) {
-    // Increment attempts
-    await prisma.emailVerificationOtp.update({
-      where: { id: otpRecord.id },
-      data: { attempts: { increment: 1 } },
-    });
-    throw new AppError('Invalid verification code', 400, 'OTP_INVALID');
-  }
-
-  // Mark OTP as verified
-  await prisma.emailVerificationOtp.update({
-    where: { id: otpRecord.id },
-    data: { verified: true },
-  });
 
   // Mark email as confirmed in Supabase (source of truth)
   try {
@@ -702,9 +667,8 @@ const verifyEmail = asyncHandler(async (req, res) => {
 
 /**
  * POST /auth/send-verification
- * Generates a 6-digit OTP, stores it in EmailVerificationOtp, and returns it.
- * In production, the OTP would be sent via email. For now, it's returned
- * in the response so the frontend can display it to the user.
+ * Generates a 6-digit OTP, stores it (hashed) and delivers it by e-mail.
+ * The code itself is never returned to the client in production.
  */
 const sendVerification = asyncHandler(async (req, res) => {
   const { email } = req.body || {};
@@ -729,72 +693,30 @@ const sendVerification = asyncHandler(async (req, res) => {
     return;
   }
 
-  // Invalidate any existing OTPs for this email
-  await prisma.emailVerificationOtp.updateMany({
-    where: { email: normalizedEmail, verified: false },
-    data: { verified: true }, // Mark as used so they can't be reused
+  // Create the code (hashed, 10 min TTL) and deliver it by e-mail.
+  const { issueCode } = require('../services/otp.service');
+  const issued = await issueCode({
+    email: normalizedEmail,
+    userId: prismaUser.id,
+    title: 'كود تأكيد بريدك الإلكتروني',
   });
 
-  // Generate 6-digit OTP
-  const crypto = require('crypto');
-  const otp = crypto.randomInt(100000, 999999).toString();
-  const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
-
-  // Store OTP (expires in 10 minutes)
-  await prisma.emailVerificationOtp.create({
-    data: {
-      email: normalizedEmail,
-      otpHash,
-      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-      verified: false,
-      attempts: 0,
-      userId: prismaUser.id,
-    },
-  });
-
-  // ===== OTP delivery =====
-  // The code is emailed ONLY when a mail provider is wired up (SMTP / Resend).
-  // Until then there is no way to deliver it, so we hand it back in the
-  // response and the app shows it to the user — otherwise registration can
-  // never be completed and every signup looks like a failure.
-  // Set EMAIL_PROVIDER_API_KEY / RESEND_API_KEY / SMTP_HOST in the deployment
-  // env and this switches to email-only delivery automatically.
-  const mailProviderConfigured = Boolean(
-    process.env.EMAIL_PROVIDER_API_KEY ||
-      process.env.RESEND_API_KEY ||
-      process.env.SMTP_HOST ||
-      process.env.SMTP_SERVER
-  );
-
-  if (mailProviderConfigured) {
-    // Deliver the code by e-mail (the member never sees it in the app).
-    const { sendCodeEmail } = require('../services/email.service');
-    const sent = await sendCodeEmail({
-      to: normalizedEmail,
-      code: otp,
-      title: 'كود تأكيد بريدك الإلكتروني',
-    });
-    if (sent.sent) {
-      success(res, {
-        email: normalizedEmail,
-        sent: true,
-        deliveredByEmail: true,
-        message: 'Verification code sent to your email',
-      });
-      return;
+  if (!issued.ok) {
+    if (issued.retryable) {
+      throw new AppError('استنى شوية وجرب تاني', 429, 'OTP_ALREADY_SENT');
     }
-    // The provider failed - fall back to showing the code so the member is
-    // not locked out of their account.
-    console.error('[auth] verification e-mail failed:', sent.reason);
+    throw new AppError(
+      'مقدرناش نبعت الكود دلوقتي — جرب تاني بعد شوية',
+      503,
+      'OTP_DELIVERY_FAILED'
+    );
   }
 
-  // No mail provider yet — the code is shown in the app.
   success(res, {
     email: normalizedEmail,
     sent: true,
-    otp,
-    deliveredByEmail: false,
-    message: 'Verification code sent',
+    deliveredByEmail: true,
+    message: 'Verification code sent to your email',
   });
 });
 

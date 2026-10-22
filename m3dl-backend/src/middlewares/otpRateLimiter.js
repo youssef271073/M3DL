@@ -11,19 +11,24 @@
  *    burst: each overflow attempt extends the lockout window (30s, 60s, 120s…).
  *  - Automatic cleanup of expired entries to prevent memory leaks.
  *
- * NOTE: The OTP *verify* endpoint returns 200 for any syntactically-valid
- * request (OTP is pre-confirmed by Supabase at registration), so success/failure
+ * NOTE: the OTP *verify* endpoint answers 200 for any syntactically-valid
+ * request (the account is pre-confirmed at registration), so success/failure
  * cannot be inferred from the status code. We therefore throttle on request
  * count, which is the correct brute-force control for this endpoint.
  *
- * The OTP *resend* endpoint is intentionally NOT limited here.
+ * The per-IP cap used to be 5 requests / 15 min, which locked out whole
+ * groups of real members: in Egypt most mobile traffic shares one public IP
+ * (carrier NAT) and a gym shares one Wi-Fi, so five members verifying their
+ * codes was enough to block everyone. Brute force is already stopped per code
+ * (5 wrong attempts on the stored hash, see otp.service.js), so the IP cap
+ * only has to stop request floods - 60 per 15 min does that comfortably.
  */
 const WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_ATTEMPTS = 5;
+const MAX_ATTEMPTS = 60;
 const CLEANUP_INTERVAL_MS = 5 * 60 * 1000; // purge stale keys every 5 min
 
 // Lockout ladder (seconds) per consecutive overflow attempt:
-//   attempt #6 → 30s, #7 → 120s, #8 → 300s, #9+ → 900s (15 min hard cap).
+//   attempt #61 → 30s, #62 → 120s, #63 → 300s, #64+ → 900s (15 min hard cap).
 const LOCKOUT_LADDER_S = [30, 120, 300, 900];
 
 // key -> { count, firstAttemptAt, retryUntil }

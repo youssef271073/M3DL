@@ -253,30 +253,40 @@ const resetCoachPassword = asyncHandler(async (req, res) => {
   }
 
   const authService = require('../auth/auth.service');
-  const crypto = require('crypto');
 
-  // Step 1 — no code yet: issue a one-time reset code. The owner passes it to
-  // the coach in person; nobody else ever sees the password.
+  // Step 1 — no code yet: issue a one-time reset code and deliver it to the
+  // COACH's own e-mail. Only if the e-mail cannot be sent do we hand the code
+  // to the owner, who passes it to the coach in person - the password itself
+  // is never known to anybody but the coach.
   if (!code) {
-    const otp = crypto.randomInt(100000, 999999).toString();
-    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
-
-    await prisma.emailVerificationOtp.updateMany({
-      where: { email: coach.email, verified: false },
-      data: { verified: true },
-    });
-    await prisma.emailVerificationOtp.create({
-      data: {
-        email: coach.email,
-        otpHash,
-        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
-        verified: false,
-        attempts: 0,
-        userId: coach.id,
-      },
+    const { issueCode } = require('../services/otp.service');
+    const issued = await issueCode({
+      email: coach.email,
+      userId: coach.id,
+      title: 'كود إعادة تعيين كلمة السر',
     });
 
-    return success(res, { resetCode: otp, expiresInMinutes: 15 }, 'كود إعادة التعيين جاهز — ابعته للكوتش');
+    if (issued.ok) {
+      return success(
+        res,
+        { deliveredByEmail: true, expiresInMinutes: 10 },
+        'بعتنا كود إعادة التعيين على إيميل الكوتش'
+      );
+    }
+
+    if (!issued.code) {
+      throw new AppError(
+        'مقدرناش نبعت الكود على الإيميل — جرب تاني بعد شوية',
+        503,
+        'OTP_DELIVERY_FAILED'
+      );
+    }
+
+    return success(
+      res,
+      { resetCode: issued.code, expiresInMinutes: 10, deliveredByEmail: false },
+      'كود إعادة التعيين جاهز — ابعته للكوتش'
+    );
   }
 
   // Step 2 — the coach sets his own password with the code.
@@ -284,25 +294,12 @@ const resetCoachPassword = asyncHandler(async (req, res) => {
     throw new AppError('Password must be at least 6 characters', 400);
   }
 
-  const otpRecord = await prisma.emailVerificationOtp.findFirst({
-    where: { email: coach.email, verified: false, expiresAt: { gt: new Date() } },
-    orderBy: { createdAt: 'desc' },
-  });
-  if (!otpRecord) {
-    throw new AppError('الكود غير صالح أو انتهت صلاحيته — اطلب كود جديد', 400, 'OTP_NOT_FOUND');
-  }
-  if (otpRecord.attempts >= 5) {
-    throw new AppError('محاولات كثيرة — اطلب كود جديد', 400, 'OTP_MAX_ATTEMPTS');
+  const { verifyCode } = require('../services/otp.service');
+  const verified = await verifyCode({ email: coach.email, code });
+  if (!verified.ok) {
+    throw new AppError(verified.reason, 400, 'OTP_INVALID');
   }
 
-  const providedHash = crypto.createHash('sha256').update(String(code)).digest('hex');
-  const isValid = crypto.timingSafeEqual(Buffer.from(providedHash), Buffer.from(otpRecord.otpHash));
-  if (!isValid) {
-    await prisma.emailVerificationOtp.update({ where: { id: otpRecord.id }, data: { attempts: { increment: 1 } } });
-    throw new AppError('الكود غير صحيح', 400, 'OTP_INVALID');
-  }
-
-  await prisma.emailVerificationOtp.update({ where: { id: otpRecord.id }, data: { verified: true } });
   await authService.adminUpdateUser(coach.supabaseId, { password: String(newPassword) });
 
   success(res, { message: 'Password reset' }, 'Password reset successfully');

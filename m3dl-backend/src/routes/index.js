@@ -57,6 +57,7 @@ const {
   requireConversationParticipant,
 } = require('../middlewares/chatGuard');
 const { otpVerifyLimiter } = require('../middlewares/otpRateLimiter');
+const { codeSendLimiter } = require('../middlewares/codeSendLimiter');
 const { validate, schemas } = require('../middlewares/validate');
 const { z } = require('zod');
 
@@ -91,7 +92,7 @@ router.post('/auth/login', authControllerNew.login);
 // Coach invite-code claim (login-coach.html "فعّل حسابك بالكود")
 router.post('/auth/coach/claim', authControllerNew.claimInvite);
 router.post('/auth/verify-email', otpVerifyLimiter, authControllerNew.verifyEmail);
-router.post('/auth/send-verification', authControllerNew.sendVerification);
+router.post('/auth/send-verification', codeSendLimiter(), otpVerifyLimiter, authControllerNew.sendVerification);
 // Password reset is handled by the self-service code flow below
 // (POST /auth/forgot-password + POST /auth/reset-password) — it works even
 // before a mail provider is connected, and no one but the member ever sees
@@ -491,7 +492,7 @@ router.get('/content/privacy', async (req, res, next) => {
 // verification. Until a mail provider is connected the code is shown on
 // screen; once EMAIL_PROVIDER_API_KEY / RESEND_API_KEY / SMTP_HOST is set in
 // the deployment env the same code is delivered by e-mail instead.
-router.post('/auth/forgot-password', async (req, res, next) => {
+router.post('/auth/forgot-password', codeSendLimiter(), async (req, res, next) => {
   try {
     const { email } = req.body || {};
     if (!email) {
@@ -506,60 +507,39 @@ router.post('/auth/forgot-password', async (req, res, next) => {
       return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك كود' });
     }
 
-    const crypto = require('crypto');
-    const code = crypto.randomInt(100000, 999999).toString();
-    const codeHash = crypto.createHash('sha256').update(code).digest('hex');
-
-    // One active code per e-mail.
-    await prisma.emailVerificationOtp.updateMany({
-      where: { email: normalizedEmail, verified: false },
-      data: { verified: true },
-    });
-    await prisma.emailVerificationOtp.create({
-      data: {
-        email: normalizedEmail,
-        otpHash: codeHash,
-        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
-        verified: false,
-        attempts: 0,
-        userId: prismaUser.id,
-      },
+    const { issueCode } = require('../services/otp.service');
+    const issued = await issueCode({
+      email: normalizedEmail,
+      userId: prismaUser.id,
+      title: 'كود إعادة تعيين كلمة السر',
     });
 
-    const mailProviderConfigured = Boolean(
-      process.env.EMAIL_PROVIDER_API_KEY ||
-        process.env.RESEND_API_KEY ||
-        process.env.SMTP_HOST ||
-        process.env.SMTP_SERVER
-    );
-
-    if (mailProviderConfigured) {
-      // Deliver the code by e-mail (the member never sees it in the app).
-      const { sendCodeEmail } = require('../services/email.service');
-      const sent = await sendCodeEmail({
-        to: normalizedEmail,
-        code,
-        title: 'كود إعادة تعيين كلمة السر',
-      });
-      if (sent.sent) {
-        return res.json({
-          success: true,
-          data: { email: normalizedEmail, sent: true, deliveredByEmail: true },
-          message: 'بعتنا كود على إيميلك',
+    if (!issued.ok) {
+      if (issued.retryable) {
+        return res.status(429).json({
+          success: false,
+          message: 'استنى شوية وجرب تاني',
+          code: 'OTP_ALREADY_SENT',
         });
       }
-      // The provider failed - fall back to showing the code so the member is
-      // not locked out of their account.
-      console.error('[auth] verification e-mail failed:', sent.reason);
+      return res.status(503).json({
+        success: false,
+        message: 'مقدرناش نبعت الكود دلوقتي — جرب تاني بعد شوية',
+        code: 'OTP_DELIVERY_FAILED',
+      });
     }
 
-    return res.json({ success: true, data: { email: normalizedEmail, sent: true, deliveredByEmail: false, code }, message: 'الكود ظهر في الشاشة' });
+    return res.json({
+      success: true,
+      data: { email: normalizedEmail, sent: true, deliveredByEmail: true },
+      message: 'بعتنا كود على إيميلك',
+    });
   } catch (err) {
     next(err);
   }
 });
 
-router.post('/auth/verify-otp', async (req, res, next) => {
+router.post('/auth/verify-otp', otpVerifyLimiter, async (req, res, next) => {
   try {
     const { email, otp } = req.body || {};
     if (!email || !otp || !/^\d{6}$/.test(String(otp))) {
@@ -572,28 +552,14 @@ router.post('/auth/verify-otp', async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'مفيش حساب بالإيميل ده' });
     }
 
-    const otpRecord = await prisma.emailVerificationOtp.findFirst({
-      where: { email: normalizedEmail, verified: false, expiresAt: { gt: new Date() } },
-      orderBy: { createdAt: 'desc' },
-    });
-    if (!otpRecord) {
-      return res.status(400).json({ success: false, message: 'الكود مش صالح أو انتهى — اطلب كود جديد' });
+    const { verifyCode } = require('../services/otp.service');
+    const verified = await verifyCode({ email: normalizedEmail, code: otp });
+    if (!verified.ok) {
+      return res.status(400).json({ success: false, message: verified.reason, code: 'OTP_INVALID' });
     }
-    if (otpRecord.attempts >= 5) {
-      return res.status(400).json({ success: false, message: 'محاولات كتير — اطلب كود جديد' });
-    }
-
-    const crypto = require('crypto');
-    const providedHash = crypto.createHash('sha256').update(String(otp)).digest('hex');
-    const isValid = crypto.timingSafeEqual(Buffer.from(providedHash), Buffer.from(otpRecord.otpHash));
-    if (!isValid) {
-      await prisma.emailVerificationOtp.update({ where: { id: otpRecord.id }, data: { attempts: { increment: 1 } } });
-      return res.status(400).json({ success: false, message: 'الكود غلط' });
-    }
-
-    await prisma.emailVerificationOtp.update({ where: { id: otpRecord.id }, data: { verified: true } });
 
     // Signed, short-lived token that authorises exactly one password change.
+    const crypto = require('crypto');
     const secret = process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
     const payload = { email: normalizedEmail, purpose: 'password_reset', exp: Date.now() + 10 * 60 * 1000 };
     const body = Buffer.from(JSON.stringify(payload)).toString('base64url');

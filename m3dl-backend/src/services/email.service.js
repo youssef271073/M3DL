@@ -1,50 +1,58 @@
 /**
  * Outbound e-mail service.
  *
- * Two providers, tried in order:
+ * Providers
+ * ---------
+ * 1) SMTP2GO (HTTP API) - the current primary. It can send from a regular,
+ *    verified mailbox, so it works for every member before we own a domain.
+ *      SMTP2GO_API_KEY   - the API key from smtp2go.com
+ *      SMTP2GO_FROM      - the verified sender, e.g. "M3DL <no-reply@yourmail.com>"
+ *      SMTP2GO_TIMEOUT   - optional, request timeout in ms (default 10000)
  *
- *   1) SMTP  — any SMTP provider (Brevo, SMTP2GO, ...). It sends from a
- *      verified mailbox of yours, so it works for EVERY user without owning a
- *      domain yet. Configured with:
- *        SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE
- *        (and optionally SMTP_FROM to override the sender name/address)
+ * 2) Resend - kept as a fallback, but ONLY when it is actually eligible to
+ *    send to our members. The shared "onboarding@resend.dev" sandbox may only
+ *    mail the account owner, so we skip Resend while it is the sender.
+ *      RESEND_API_KEY / EMAIL_PROVIDER_API_KEY
+ *      EMAIL_FROM
  *
- *   2) Resend — used when no SMTP is configured, or when SMTP fails. Once a
- *      domain is verified there it becomes the better option (better
- *      deliverability, real sender address):
- *        RESEND_API_KEY / EMAIL_PROVIDER_API_KEY, EMAIL_FROM
- *
- * If both fail, the caller falls back to showing the code on screen so nobody
- * is ever locked out of their account.
+ * Switch
+ * ------
+ * MAIL_PROVIDER = smtp2go | resend | auto (default "auto": SMTP2GO first,
+ * then Resend when eligible). A failure of one provider falls through to the
+ * next; if none can send, the caller reports a failure and the user is asked
+ * to try again - the code is NEVER returned to the client in production.
  */
-
-const nodemailer = require('nodemailer');
 
 const API_KEY = process.env.RESEND_API_KEY || process.env.EMAIL_PROVIDER_API_KEY || null;
 const RESEND_FROM = process.env.EMAIL_FROM || 'معضل M3DL <onboarding@resend.dev>';
 const REPLY_TO = process.env.EMAIL_REPLY_TO || null;
 
-const SMTP_HOST = process.env.SMTP_HOST || null;
-const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
-const SMTP_USER = process.env.SMTP_USER || null;
-const SMTP_PASS = process.env.SMTP_PASS || null;
-const SMTP_SECURE = String(process.env.SMTP_SECURE || '').toLowerCase() === 'true' || SMTP_PORT === 465;
-const SMTP_FROM = process.env.SMTP_FROM || SMTP_USER || null;
+const SMTP2GO_KEY = process.env.SMTP2GO_API_KEY || null;
+const SMTP2GO_FROM = process.env.SMTP2GO_FROM || null;
+const SMTP2GO_TIMEOUT = Number(process.env.SMTP2GO_TIMEOUT || 10000);
+// Endpoint override (used by the tests; the default is the real API).
+const SMTP2GO_API_URL = process.env.SMTP2GO_API_URL || 'https://api.smtp2go.com/v3/email/send';
 
-const smtpConfigured = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS && SMTP_FROM);
+const PROVIDER = String(process.env.MAIL_PROVIDER || 'auto').toLowerCase();
+
+// Resend's shared sandbox may only mail the account owner -> not eligible
+// for general sending, so it must not be used as a general fallback.
+const resendIsSandbox = /@resend\.dev\s*>?\s*$/i.test(RESEND_FROM) || /<[^>]*@resend\.dev>/i.test(RESEND_FROM);
+
+const smtp2goConfigured = Boolean(SMTP2GO_KEY && SMTP2GO_FROM);
 const resendConfigured = Boolean(API_KEY);
-const isConfigured = () => smtpConfigured || resendConfigured;
+const resendEligible = resendConfigured && !resendIsSandbox;
 
-let smtpTransport = null;
-function getSmtpTransport() {
-  if (smtpTransport) return smtpTransport;
-  smtpTransport = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: SMTP_PORT,
-    secure: SMTP_SECURE,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
-  return smtpTransport;
+const isConfigured = () => smtp2goConfigured || resendEligible;
+
+/** Which providers we are allowed to use with the current settings. */
+function activeProviders() {
+  if (PROVIDER === 'smtp2go') return smtp2goConfigured ? ['smtp2go'] : [];
+  if (PROVIDER === 'resend') return resendEligible ? ['resend'] : [];
+  const list = [];
+  if (smtp2goConfigured) list.push('smtp2go');
+  if (resendEligible) list.push('resend');
+  return list;
 }
 
 const htmlEscape = (s) =>
@@ -54,9 +62,10 @@ const htmlEscape = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+/** The OTP e-mail template (M3DL look, dark theme, RTL). */
 const codeTemplate = ({ code, title }) => `
     <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;background:#08101f;padding:24px;border-radius:16px">
-      <h2 style="color:#fff;margin:0 0 8px;font-size:20px">${htmlEscape(title)}</h2>
+      <h2 style="color:#fff;margin:0 0 6px;font-size:20px">${htmlEscape(title)}</h2>
       <p style="color:#cbd5e1;margin:0 0 16px;line-height:1.8">كود التأكيد بتاعك هو:</p>
       <div style="direction:ltr;text-align:center;font-size:30px;letter-spacing:8px;font-weight:800;color:#c8ff4d;background:#0f172a;border:1px solid rgba(200,255,77,.3);border-radius:12px;padding:16px">
         ${htmlEscape(code)}
@@ -67,25 +76,37 @@ const codeTemplate = ({ code, title }) => `
       <p style="color:#64748b;margin:12px 0 0;font-size:12px">منصة معضل (M3DL) — m3dlapp1@gmail.com</p>
     </div>`;
 
-/** Send through the SMTP provider. */
-async function sendViaSmtp({ to, subject, html, text }) {
+/** SMTP2GO over its HTTP API. */
+async function sendViaSmtp2go({ to, subject, html, text }) {
   try {
-    const info = await getSmtpTransport().sendMail({
-      from: SMTP_FROM,
-      to,
-      subject,
-      html,
-      text,
-      replyTo: REPLY_TO || undefined,
+    const res = await fetch(SMTP2GO_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Api-Key': SMTP2GO_KEY },
+      body: JSON.stringify({
+        sender: SMTP2GO_FROM,
+        to: [to],
+        subject,
+        html_body: html,
+        text_body: text,
+      }),
+      signal: AbortSignal.timeout(SMTP2GO_TIMEOUT),
     });
-    return { sent: true, provider: 'smtp', id: info && info.messageId };
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.data?.error) {
+      // Never log the code or the provider payload - only the status.
+      console.error('[email] smtp2go send failed:', res.status, data.data?.error || 'unknown error');
+      return { sent: false, provider: 'smtp2go', reason: `provider error ${res.status}` };
+    }
+    return { sent: true, provider: 'smtp2go', id: data.data?.id || null };
   } catch (err) {
-    console.error('[email] smtp send failed:', err.message);
-    return { sent: false, provider: 'smtp', reason: err.message };
+    const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'timeout' : err.message;
+    console.error('[email] smtp2go send failed:', reason);
+    return { sent: false, provider: 'smtp2go', reason };
   }
 }
 
-/** Send through the Resend HTTP API. */
+/** Resend over its HTTP API. */
 async function sendViaResend({ to, subject, html, text }) {
   try {
     const body = { from: RESEND_FROM, to: [to], subject, html, text };
@@ -94,46 +115,53 @@ async function sendViaResend({ to, subject, html, text }) {
       method: 'POST',
       headers: { Authorization: `Bearer ${API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(SMTP2GO_TIMEOUT),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      console.error('[email] resend send failed:', res.status, JSON.stringify(data).slice(0, 200));
-      return { sent: false, provider: 'resend', reason: `provider error ${res.status}`, data };
+      console.error('[email] resend send failed:', res.status);
+      return { sent: false, provider: 'resend', reason: `provider error ${res.status}` };
     }
-    return { sent: true, provider: 'resend', id: data.id };
+    return { sent: true, provider: 'resend', id: data.id || null };
   } catch (err) {
-    console.error('[email] resend send failed:', err.message);
-    return { sent: false, provider: 'resend', reason: err.message };
+    const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'timeout' : err.message;
+    console.error('[email] resend send failed:', reason);
+    return { sent: false, provider: 'resend', reason };
   }
 }
 
 /**
- * Send one e-mail. Never throws - a failed e-mail must not break the request
- * that triggered it (the code is still shown on screen as a fallback).
+ * Send one e-mail through the first provider that works.
+ * Never throws and never leaks the code.
  */
 async function sendEmail({ to, subject, html, text }) {
-  if (!isConfigured()) {
-    return { sent: false, reason: 'no provider configured' };
+  const providers = activeProviders();
+  if (!providers.length) {
+    return { sent: false, reason: 'no eligible provider configured' };
   }
   const payload = { to, subject, html, text };
-
-  if (smtpConfigured) {
-    const smtp = await sendViaSmtp(payload);
-    if (smtp.sent) return smtp;
+  let lastReason = 'all providers failed';
+  for (const name of providers) {
+    const result = name === 'smtp2go' ? await sendViaSmtp2go(payload) : await sendViaResend(payload);
+    if (result.sent) return result;
+    lastReason = result.reason || lastReason;
   }
-  if (resendConfigured) {
-    const resend = await sendViaResend(payload);
-    if (resend.sent) return resend;
-  }
-  return { sent: false, reason: 'all providers failed' };
+  return { sent: false, reason: lastReason };
 }
 
-/** Verification / reset code e-mail (shared by both flows). */
+/** Verification / reset code e-mail (shared by every code flow). */
 async function sendCodeEmail({ to, code, title }) {
   const html = codeTemplate({ code, title });
   const text = `${title}\nالكود: ${code}\nصالح لمدة 10 دقايق.`;
   return sendEmail({ to, subject: `${title} — معضل`, html, text });
 }
 
-module.exports = { isConfigured, sendEmail, sendCodeEmail, smtpConfigured, resendConfigured };
+module.exports = {
+  isConfigured,
+  sendEmail,
+  sendCodeEmail,
+  activeProviders,
+  smtp2goConfigured,
+  resendConfigured,
+  resendEligible,
+};

@@ -26,14 +26,16 @@ const apiLimiter = rateLimit({
 // Limiter for auth endpoints (login).
 // 5 per 15 min was far too tight for mobile networks (shared IP): one user
 // typing a wrong password could lock out an entire carrier NAT block.
-// 30 per 15 min still stops credential stuffing while letting real people in.
+// 30 was still tight for a gym sharing one Wi-Fi (every member logs in from
+// the same public IP), so it is 60 now - still stops credential stuffing,
+// and Supabase applies its own limits on top of this one.
 const authMax = process.env.RATE_LIMIT_AUTH_MAX
   ? parseInt(process.env.RATE_LIMIT_AUTH_MAX, 10)
-  : 30;
+  : 60;
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: Number.isFinite(authMax) && authMax > 0 ? authMax : 30,
+  max: Number.isFinite(authMax) && authMax > 0 ? authMax : 60,
   message: {
     success: false,
     message: 'Too many authentication attempts, please try again later.'

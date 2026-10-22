@@ -134,7 +134,9 @@ app.use('/api/auth/register', registerLimiter);
 // remain active in all environments.
 if (process.env.NODE_ENV !== 'test') {
   app.use('/api/auth/login', authLimiter);
-  app.use('/api/auth/forgot-password', authLimiter);
+  // /api/auth/forgot-password has its OWN budget (codeSendLimiter: per IP and
+  // per e-mail) - it must not share the login budget, otherwise a gym whose
+  // members all forget their password at once locks everybody out.
 }
 
 // General API rate limiting

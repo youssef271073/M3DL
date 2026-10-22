@@ -93,12 +93,39 @@ async function sendViaSmtp2go({ to, subject, html, text }) {
     });
 
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || data.data?.error) {
-      // Never log the code or the provider payload - only the status.
-      console.error('[email] smtp2go send failed:', res.status, data.data?.error || 'unknown error');
-      return { sent: false, provider: 'smtp2go', reason: `provider error ${res.status}` };
+    const result = data.data || {};
+
+    // SMTP2GO answers 200 even when the message was NOT accepted: the real
+    // result is in data.failed / data.failures (e.g. an unverified sender or a
+    // suppressed recipient). We must read the whole payload, not the status.
+    const failed = Number(result.failed || 0);
+    const failures = Array.isArray(result.failures) ? result.failures : [];
+    const apiError = result.error || null;
+
+    if (!res.ok || apiError || failed > 0 || failures.length > 0) {
+      // Never log the code or the whole payload - only the status and the
+      // reason, so no secret and no OTP ever lands in the logs.
+      const firstFailure = failures[0] || {};
+      const reason =
+        apiError ||
+        firstFailure.error ||
+        firstFailure.reason ||
+        (failures.length ? 'recipient rejected' : `failed=${failed}`);
+      console.error(
+        '[email] smtp2go send failed:',
+        res.status,
+        `failed=${failed}`,
+        `failures=${failures.length}`,
+        String(reason).slice(0, 120)
+      );
+      return {
+        sent: false,
+        provider: 'smtp2go',
+        reason: apiError || (failures.length ? 'recipient rejected' : `provider error ${res.status} (failed=${failed})`),
+      };
     }
-    return { sent: true, provider: 'smtp2go', id: data.data?.id || null };
+
+    return { sent: true, provider: 'smtp2go', id: result.id || null };
   } catch (err) {
     const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'timeout' : err.message;
     console.error('[email] smtp2go send failed:', reason);

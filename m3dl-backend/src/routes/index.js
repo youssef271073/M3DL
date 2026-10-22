@@ -57,7 +57,7 @@ const {
   requireConversationParticipant,
 } = require('../middlewares/chatGuard');
 const { otpVerifyLimiter } = require('../middlewares/otpRateLimiter');
-const { codeSendLimiter } = require('../middlewares/codeSendLimiter');
+const { codeSendLimiter, codeVerifyLimiter } = require('../middlewares/codeSendLimiter');
 const { validate, schemas } = require('../middlewares/validate');
 const { z } = require('zod');
 
@@ -91,8 +91,10 @@ router.post('/auth/register', uploadRegister, authControllerNew.register);
 router.post('/auth/login', authControllerNew.login);
 // Coach invite-code claim (login-coach.html "فعّل حسابك بالكود")
 router.post('/auth/coach/claim', authControllerNew.claimInvite);
-router.post('/auth/verify-email', otpVerifyLimiter, authControllerNew.verifyEmail);
-router.post('/auth/send-verification', codeSendLimiter(), otpVerifyLimiter, authControllerNew.sendVerification);
+// Asking for a code and checking a code have separate budgets: a member who
+// asks twice must still be able to check his code.
+router.post('/auth/verify-email', codeVerifyLimiter(), otpVerifyLimiter, authControllerNew.verifyEmail);
+router.post('/auth/send-verification', codeSendLimiter(), authControllerNew.sendVerification);
 // Password reset is handled by the self-service code flow below
 // (POST /auth/forgot-password + POST /auth/reset-password) — it works even
 // before a mail provider is connected, and no one but the member ever sees
@@ -539,7 +541,7 @@ router.post('/auth/forgot-password', codeSendLimiter(), async (req, res, next) =
   }
 });
 
-router.post('/auth/verify-otp', otpVerifyLimiter, async (req, res, next) => {
+router.post('/auth/verify-otp', codeVerifyLimiter(), otpVerifyLimiter, async (req, res, next) => {
   try {
     const { email, otp } = req.body || {};
     if (!email || !otp || !/^\d{6}$/.test(String(otp))) {

@@ -53,13 +53,11 @@ async function issueCode({ email, userId, title }) {
     const code = newCode();
     const codeHash = hashCode(code);
 
-    // Only one active code per e-mail.
-    await prisma.emailVerificationOtp.updateMany({
-      where: { email: normalizedEmail, verified: false },
-      data: { verified: true },
-    });
-
-    await prisma.emailVerificationOtp.create({
+    // The new code is created first and the previous ones are only cancelled
+    // AFTER the e-mail went out. If the provider fails (or times out) we
+    // delete the new code and the member keeps the code they already had -
+    // they are never left with a dead code and no new one.
+    const created = await prisma.emailVerificationOtp.create({
       data: {
         email: normalizedEmail,
         otpHash: codeHash,
@@ -73,11 +71,20 @@ async function issueCode({ email, userId, title }) {
     const sent = await sendCodeEmail({ to: normalizedEmail, code, title });
 
     if (!sent.sent) {
-      // The code exists but never left the building: tell the caller so the
-      // member can ask for a new one. We never hand the code out in production.
+      // Roll back: the new code was never delivered, so it must not shadow the
+      // old one. The member can still use the code they received before.
+      await prisma.emailVerificationOtp
+        .delete({ where: { id: created.id } })
+        .catch(() => {});
       console.error('[otp] delivery failed:', sent.reason);
       return { ok: false, reason: 'e-mail could not be sent - please try again' };
     }
+
+    // Delivered - now the older codes for this e-mail are cancelled.
+    await prisma.emailVerificationOtp.updateMany({
+      where: { email: normalizedEmail, verified: false, id: { not: created.id } },
+      data: { verified: true },
+    });
 
     return { ok: true, delivered: true, code: IS_PRODUCTION ? undefined : code };
   } catch (err) {

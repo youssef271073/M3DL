@@ -767,22 +767,35 @@ const sendVerification = asyncHandler(async (req, res) => {
   );
 
   if (mailProviderConfigured) {
-    // TODO: send the OTP by email once the provider is connected.
-    success(res, {
-      email: normalizedEmail,
-      sent: true,
-      message: 'Verification code sent to your email',
+    // Deliver the code by e-mail (the member never sees it in the app).
+    const { sendCodeEmail } = require('../services/email.service');
+    const sent = await sendCodeEmail({
+      to: normalizedEmail,
+      code: otp,
+      title: 'كود تأكيد بريدك الإلكتروني',
     });
-  } else {
-    // No mail provider yet — the code is shown in the app.
-    success(res, {
-      email: normalizedEmail,
-      sent: true,
-      otp,
-      deliveredByEmail: false,
-      message: 'Verification code sent',
-    });
+    if (sent.sent) {
+      success(res, {
+        email: normalizedEmail,
+        sent: true,
+        deliveredByEmail: true,
+        message: 'Verification code sent to your email',
+      });
+      return;
+    }
+    // The provider failed - fall back to showing the code so the member is
+    // not locked out of their account.
+    console.error('[auth] verification e-mail failed:', sent.reason);
   }
+
+  // No mail provider yet — the code is shown in the app.
+  success(res, {
+    email: normalizedEmail,
+    sent: true,
+    otp,
+    deliveredByEmail: false,
+    message: 'Verification code sent',
+  });
 });
 
 /**

@@ -18,8 +18,9 @@
  * Switch
  * ------
  * MAIL_PROVIDER = smtp2go | resend | auto (default "auto": SMTP2GO first,
- * then Resend when eligible). A failure of one provider falls through to the
- * next; if none can send, the caller reports a failure and the user is asked
+ * then Resend when RESEND_SENDER_VERIFIED=true). Only a definite rejection
+ * may fall through; ambiguous outcomes (timeouts, 5xx, malformed responses)
+ * stop immediately. If none can send, the caller reports a failure and the user is asked
  * to try again - the code is NEVER returned to the client in production.
  */
 
@@ -29,7 +30,9 @@ const REPLY_TO = process.env.EMAIL_REPLY_TO || null;
 
 const SMTP2GO_KEY = process.env.SMTP2GO_API_KEY || null;
 const SMTP2GO_FROM = process.env.SMTP2GO_FROM || null;
-const SMTP2GO_TIMEOUT = Number(process.env.SMTP2GO_TIMEOUT || 10000);
+const configuredTimeout = Number(process.env.SMTP2GO_TIMEOUT || 10000);
+const SMTP2GO_TIMEOUT = Number.isFinite(configuredTimeout) && configuredTimeout > 0
+  ? Math.min(configuredTimeout, 10000) : 10000;
 // Endpoint override (used by the tests; the default is the real API).
 const SMTP2GO_API_URL = process.env.SMTP2GO_API_URL || 'https://api.smtp2go.com/v3/email/send';
 
@@ -41,9 +44,9 @@ const resendIsSandbox = /@resend\.dev\s*>?\s*$/i.test(RESEND_FROM) || /<[^>]*@re
 
 const smtp2goConfigured = Boolean(SMTP2GO_KEY && SMTP2GO_FROM);
 const resendConfigured = Boolean(API_KEY);
-const resendEligible = resendConfigured && !resendIsSandbox;
+const resendEligible = resendConfigured && !resendIsSandbox && process.env.RESEND_SENDER_VERIFIED === 'true';
 
-const isConfigured = () => smtp2goConfigured || resendEligible;
+const isConfigured = () => activeProviders().length > 0;
 
 /** Which providers we are allowed to use with the current settings. */
 function activeProviders() {
@@ -92,44 +95,32 @@ async function sendViaSmtp2go({ to, subject, html, text }) {
       signal: AbortSignal.timeout(SMTP2GO_TIMEOUT),
     });
 
-    const data = await res.json().catch(() => ({}));
-    const result = data.data || {};
+    const data = await res.json().catch(() => null);
+    const result = data?.data;
 
     // SMTP2GO answers 200 even when the message was NOT accepted: the real
     // result is in data.failed / data.failures (e.g. an unverified sender or a
     // suppressed recipient). We must read the whole payload, not the status.
-    const failed = Number(result.failed || 0);
-    const failures = Array.isArray(result.failures) ? result.failures : [];
-    const apiError = result.error || null;
+    const failed = result?.failed;
+    const failures = result?.failures;
+    const apiError = data?.error || result?.error;
 
-    if (!res.ok || apiError || failed > 0 || failures.length > 0) {
-      // Never log the code or the whole payload - only the status and the
-      // reason, so no secret and no OTP ever lands in the logs.
-      const firstFailure = failures[0] || {};
-      const reason =
-        apiError ||
-        firstFailure.error ||
-        firstFailure.reason ||
-        (failures.length ? 'recipient rejected' : `failed=${failed}`);
-      console.error(
-        '[email] smtp2go send failed:',
-        res.status,
-        `failed=${failed}`,
-        `failures=${failures.length}`,
-        String(reason).slice(0, 120)
-      );
-      return {
-        sent: false,
-        provider: 'smtp2go',
-        reason: apiError || (failures.length ? 'recipient rejected' : `provider error ${res.status} (failed=${failed})`),
-      };
+    if (!res.ok || apiError || failed > 0 || (Array.isArray(failures) && failures.length > 0)) {
+      // Provider text can echo message bodies/credentials. Log only our labels.
+      console.error('[email] smtp2go send failed');
+      const definiteRejection = (res.status >= 400 && res.status < 500) ||
+        (res.ok && result?.succeeded === 0 && (failed > 0 || apiError));
+      return { sent: false, provider: 'smtp2go', reason: 'provider rejected or unavailable', ambiguous: !definiteRejection };
     }
-
-    return { sent: true, provider: 'smtp2go', id: result.id || null };
+    if (result?.succeeded !== 1 || failed !== 0 ||
+        (failures !== undefined && (!Array.isArray(failures) || failures.length > 0))) {
+      return { sent: false, provider: 'smtp2go', reason: 'invalid provider response', ambiguous: true };
+    }
+    return { sent: true, provider: 'smtp2go', id: result.email_id || result.id || null };
   } catch (err) {
-    const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'timeout' : err.message;
+    const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'timeout' : 'network failure';
     console.error('[email] smtp2go send failed:', reason);
-    return { sent: false, provider: 'smtp2go', reason };
+    return { sent: false, provider: 'smtp2go', reason, ambiguous: true };
   }
 }
 
@@ -144,16 +135,19 @@ async function sendViaResend({ to, subject, html, text }) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(SMTP2GO_TIMEOUT),
     });
-    const data = await res.json().catch(() => ({}));
+    const data = await res.json().catch(() => null);
     if (!res.ok) {
       console.error('[email] resend send failed:', res.status);
-      return { sent: false, provider: 'resend', reason: `provider error ${res.status}` };
+      return { sent: false, provider: 'resend', reason: 'provider rejected or unavailable', ambiguous: res.status >= 500 };
     }
-    return { sent: true, provider: 'resend', id: data.id || null };
+    if (typeof data?.id !== 'string' || !data.id) {
+      return { sent: false, provider: 'resend', reason: 'invalid provider response', ambiguous: true };
+    }
+    return { sent: true, provider: 'resend', id: data.id };
   } catch (err) {
-    const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'timeout' : err.message;
+    const reason = err.name === 'TimeoutError' || err.name === 'AbortError' ? 'timeout' : 'network failure';
     console.error('[email] resend send failed:', reason);
-    return { sent: false, provider: 'resend', reason };
+    return { sent: false, provider: 'resend', reason, ambiguous: true };
   }
 }
 
@@ -171,6 +165,7 @@ async function sendEmail({ to, subject, html, text }) {
   for (const name of providers) {
     const result = name === 'smtp2go' ? await sendViaSmtp2go(payload) : await sendViaResend(payload);
     if (result.sent) return result;
+    if (result.ambiguous) return result;
     lastReason = result.reason || lastReason;
   }
   return { sent: false, reason: lastReason };

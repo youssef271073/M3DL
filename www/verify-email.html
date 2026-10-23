@@ -90,6 +90,7 @@
     // Load email from localStorage if available
     const storedEmail = localStorage.getItem('pendingEmail') || '';
     emailInput.value = storedEmail;
+    localStorage.removeItem('m3dl_pending_password');
 
     // Offline detection
     const offlineIndicator = document.getElementById('offlineIndicator');
@@ -134,14 +135,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'فشل الإرسال');
 
-        // If OTP is returned in the response (no mail provider yet), auto-fill it
-        const otp = data.data?.otp || data.otp;
-        if (otp) {
-          otpInput.value = String(otp);
-          showToast('تم إرسال الكود! ظهر في الخانة دي — دلوقتي أكّده', 'success');
-        } else {
-          showToast('تم إرسال الكود! تحقق من بريدك', 'success');
-        }
+        showToast('تم إرسال الكود! تحقق من بريدك', 'success');
         return true;
       } catch (err) {
         showToast(err.message, 'error');
@@ -168,34 +162,14 @@
         const res = await fetch(`${API_BASE}/auth/verify-email`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, otp, password: localStorage.getItem('m3dl_pending_password') || undefined })
+          body: JSON.stringify({ email, otp })
         });
 
         const data = await res.json();
 
         if (!res.ok) throw new Error(data.message || 'فشل التحقق');
 
-        // The server opens the session when the password is supplied; otherwise
-        // we log in with the stored credentials as a fallback.
-        let token = data.data?.token || data.token || null;
-        if (!token) {
-          const stored = localStorage.getItem('m3dl_pending_password');
-          if (stored) {
-            try {
-              const li = await fetch(`${API_BASE}/auth/login`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password: stored })
-              });
-              const liData = await li.json();
-              if (li.ok) token = liData.data?.token || liData.token || null;
-            } catch (liErr) { console.error('login after verification failed', liErr); }
-          }
-        }
-        if (token) {
-          localStorage.setItem('token', token);
-          localStorage.removeItem('m3dl_pending_password');
-        }
+        // Passwords are never persisted between pages. Sign in after verification.
 
         showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تأكيد الحساب بنجاح!', 'success');
         showToast('<img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أهلاً بك في معضل!', 'success');
@@ -203,7 +177,8 @@
         localStorage.removeItem('pendingEmail');
 
         setTimeout(() => {
-          window.location.href = token ? 'trainee-home.html' : 'login-trainee.html';
+          const role = new URLSearchParams(location.search).get('role');
+          window.location.href = role === 'coach' ? 'login-coach.html' : role === 'owner' ? 'login-owner.html' : 'login-trainee.html';
         }, 1500);
 
       } catch (err) {
@@ -222,7 +197,7 @@
       setTimeout(() => {
         resendBtn.disabled = false;
         resendBtn.textContent = 'إعادة إرسال الكود';
-      }, 30000);
+      }, 60000);
     });
 
     otpInput.addEventListener('input', () => {

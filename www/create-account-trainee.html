@@ -720,7 +720,7 @@
     }
 
     // ===== SHOW VERIFY MODAL =====
-    function showVerifyModal(email, otp) {
+    function showVerifyModal(email) {
       pendingEmail = email;
       verifyEmailDisplay.textContent = email;
       verifyError.classList.remove('show');
@@ -730,23 +730,12 @@
       resetOtp();
       startResendTimer();
 
-      // If OTP is provided (from send-verification), display it to the user
-      if (otp) {
-        // Auto-fill the OTP inputs for convenience
-        const otpStr = String(otp);
-        otpInputs.forEach((input, i) => {
-          if (otpStr[i]) {
-            input.value = otpStr[i];
-            input.classList.add('filled');
-          }
-        });
-      }
     }
 
     // ===== RESEND TIMER =====
     let resendCooldown = 0;
     function startResendTimer() {
-      resendCooldown = 30;
+      resendCooldown = 60;
       resendBtn.disabled = true;
       resendTimer.style.display = 'inline';
       resendTimer.textContent = `إعادة الإرسال بعد ${resendCooldown} ثانية`;
@@ -791,7 +780,7 @@
         verifySuccess.classList.add('show');
 
         // Save token
-        let token = data.data?.token || data.token || localStorage.getItem('token');
+        let token = data.data?.token || data.token;
         if (!token) {
           // Fallback: log in with the same credentials to get a session.
           try {
@@ -841,14 +830,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'فشل الإرسال');
-        const otp = data.data?.otp || data.otp;
-        if (otp) {
-          // No mail provider yet — refill the OTP boxes with the new code.
-          otpInputs.forEach((input, i) => {
-            input.value = String(otp)[i] || '';
-            input.classList.toggle('filled', Boolean(input.value));
-          });
-        }
+        resetOtp();
         showToast('تم إعادة إرسال الكود <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
         startResendTimer();
       } catch (err) {
@@ -977,7 +959,8 @@
         // Fallback (no session returned): confirm the code first.
         showMessage('تم إنشاء الحساب! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> آخر خطوة: أكّد الكود.', 'success');
         showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> أكّد الكود وكمّل', 'success');
-        localStorage.setItem('m3dl_pending_password', payload.password || '');
+        localStorage.removeItem('m3dl_pending_password');
+        localStorage.setItem('pendingEmail', payload.email);
 
         // Send verification OTP and show modal with it
         try {
@@ -987,18 +970,16 @@
             body: JSON.stringify({ email: payload.email })
           });
           const verifyData = await verifyRes.json();
-          const otp = verifyData.data?.otp || verifyData.otp;
-          if (otp) {
-            // No mail provider yet — the code is displayed inside the modal.
-            showToast('<img src="svg/inbox.png" alt="inbox" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> الكود ظهر في الشاشة اللي بعده', 'success');
-          }
+          if (!verifyRes.ok) throw new Error(verifyData.message || 'تعذر إرسال الكود');
           setTimeout(() => {
-            showVerifyModal(payload.email, otp);
+            showVerifyModal(payload.email);
           }, 800);
         } catch (verifyErr) {
           // If send-verification fails, still show modal (user can retry)
           setTimeout(() => {
             showVerifyModal(payload.email);
+            verifyError.textContent = verifyErr.message || 'تعذر إرسال الكود — حاول تاني';
+            verifyError.classList.add('show');
           }, 800);
         }
 

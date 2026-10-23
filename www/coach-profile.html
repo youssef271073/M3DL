@@ -486,15 +486,9 @@
     }
 
     function showResetPasswordModal() {
-      showModal('إعادة تعيين كلمة المرور', 'هنولّد كودreset تبعته للكوتش في الجيم — وهو يحدّد كلمة السر بنفسه.', function() {
+      showModal('إعادة تعيين كلمة المرور', 'هنبعت كود على إيميل الكوتش. يكمل بنفسه من صفحة نسيت كلمة السر.', function() {
         apiFetch('/coach/profile/' + coachId + '/reset-password', { method: 'POST', body: JSON.stringify({}) }).then(function(res) {
-          var resetCode = res && res.data && res.data.resetCode;
-          if (!resetCode) { showToast('مقدرناش نولّد كود — جرّب تاني', 'error'); return; }
-          var enteredCode = prompt('الكود: ' + resetCode + '\n\nاكتب الكود اللي بعته للكوتش (أو اكتبه في ورقة وخده منه):');
-          if (!enteredCode) return;
-          var newPw = prompt('كلمة السر الجديدة للكوتش (6 أحرف على الأقل):');
-          if (!newPw || newPw.length < 6) { showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'warning'); return; }
-          apiFetch('/coach/profile/' + coachId + '/reset-password', { method: 'POST', body: JSON.stringify({ code: enteredCode, newPassword: newPw }) }).then(function() { showToast('تم تغيير كلمة السر', 'success'); }).catch(function(e) { showToast(e.message || 'فشل تغيير كلمة المرور', 'error'); });
+          showToast('الكود اتبعت للكوتش — يكمل بنفسه من صفحة نسيت كلمة السر', 'success');
         }).catch(function(e) { showToast(e.message || 'فشل توليد الكود', 'error'); });
       });
     }

@@ -638,12 +638,19 @@
       if (avatar) formData.append('avatar', avatar);
 
       try {
-        const res = await fetch(`${API_BASE}/auth/register`, {
+        let res = await fetch(`${API_BASE}/auth/register`, {
           method: 'POST',
           body: formData
         });
 
-        const data = await res.json();
+        let data = await res.json();
+        if (data.code === 'EMAIL_OTP_REQUIRED') {
+          const otp = prompt('اكتب كود التأكيد اللي وصلك على إيميل الدعوة');
+          if (!otp) return;
+          formData.set('otp', otp.trim());
+          res = await fetch(`${API_BASE}/auth/register`, { method: 'POST', body: formData });
+          data = await res.json();
+        }
         if (!res.ok) {
           const e = new Error(data.message || 'فشل إنشاء الحساب');
           e.code = data.code;
@@ -696,7 +703,12 @@
         }));
 
         setTimeout(() => {
-          window.location.href = 'login-coach.html';
+          if (d.requiresEmailVerification) {
+            localStorage.setItem('pendingEmail', (d.user && d.user.email) || document.getElementById('coachEmail').value.trim());
+            window.location.href = 'verify-email.html?role=coach';
+          } else {
+            window.location.href = 'login-coach.html';
+          }
         }, 2200);
 
       } catch (err) {

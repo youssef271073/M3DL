@@ -51,14 +51,12 @@ const createCoach = asyncHandler(async (req, res) => {
   try {
     // Random placeholder password - the coach replaces it himself when he
     // activates the account with the invite code.
-    const initialPassword = password
-      ? String(password)
-      : `M3dl!${crypto.randomBytes(8).toString('hex')}`;
+    const initialPassword = `M3dl!${crypto.randomBytes(32).toString('hex')}`;
     supabaseUser = await authService.adminCreateUser(
       normalizedEmail,
       initialPassword,
       { name, role: 'coach', created_by: req.user.id },
-      true // email_confirm: true — owner vouches for them
+      false // The coach verifies his own mailbox when claiming the invitation.
     );
   } catch (err) {
     throw new AppError('فشل إنشاء حساب المستخدم', 500, 'AUTH_CREATE_FAILED');

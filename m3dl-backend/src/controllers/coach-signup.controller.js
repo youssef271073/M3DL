@@ -165,17 +165,9 @@ const approveRequest = asyncHandler(async (req, res) => {
     data: { signupStatus: 'active', escalatedAt: null, rejectionReason: null, requestedAt: null },
   });
 
-  // Link to the gym if not already linked, then confirm the email so the
-  // coach can log in right away.
+  // Approval opens the status gate; only mailbox verification confirms email.
   if (gym && !profile.gymLinks.some((l) => l.gymId === gym.id)) {
     await prisma.gymCoach.create({ data: { gymId: gym.id, coachId: profile.id } });
-  }
-  try {
-    await authService.adminUpdateUser(profile.user.supabaseId, { email_confirm: true });
-    await prisma.user.update({ where: { id: profile.userId }, data: { isEmailVerified: true } });
-  } catch (err) {
-    // Supabase hiccup shouldn't block approval — login still works once the
-    // coach verifies, and the status gate is now open.
   }
 
   await pushSystemMessage(

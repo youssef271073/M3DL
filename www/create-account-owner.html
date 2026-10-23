@@ -387,7 +387,7 @@
           status: 'pending'
         }));
         localStorage.setItem('pendingEmail', payload.email || '');
-        localStorage.setItem('m3dl_pending_password', payload.password || '');
+        localStorage.removeItem('m3dl_pending_password');
 
         setTimeout(() => {
           window.location.href = 'owner-pending.html';

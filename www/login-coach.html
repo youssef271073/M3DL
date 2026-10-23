@@ -104,6 +104,7 @@
 
         <div class="login-links">
           <a href="forgot-password.html?role=coach" class="login-link">نسيت كلمة السر؟</a>
+          <a href="verify-email.html?role=coach" class="login-link">تأكيد البريد الإلكتروني</a>
           <a href="create-account-coach.html" class="login-link highlight">إنشاء حساب جديد</a>
           <button type="button" class="login-link highlight" id="openClaimBtn">عندي كود دعوة — فعّل حسابك</button>
         </div>
@@ -434,12 +435,21 @@
       if (navigator.vibrate) navigator.vibrate(40);
       setClaimLoading(true);
       try {
-        const res = await fetch(`${API_BASE}/auth/coach/claim`, {
+        let res = await fetch(`${API_BASE}/auth/coach/claim`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ gymId, gymInvitationCode: code, password: pw })
         });
-        const data = await res.json();
+        let data = await res.json();
+        if (data.code === 'EMAIL_OTP_REQUIRED') {
+          const otp = prompt('اكتب كود التأكيد اللي وصلك على إيميل الدعوة');
+          if (!otp) return;
+          res = await fetch(`${API_BASE}/auth/coach/claim`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ gymId, gymInvitationCode: code, password: pw, otp: otp.trim() })
+          });
+          data = await res.json();
+        }
         if (!res.ok) {
           const err = new Error(data.message || 'فشل تفعيل الحساب');
           err.code = data.code;

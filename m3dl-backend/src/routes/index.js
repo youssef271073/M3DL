@@ -90,7 +90,7 @@ router.post('/auth/complete-registration', authControllerNew.completeRegistratio
 router.post('/auth/register', uploadRegister, authControllerNew.register);
 router.post('/auth/login', authControllerNew.login);
 // Coach invite-code claim (login-coach.html "فعّل حسابك بالكود")
-router.post('/auth/coach/claim', authControllerNew.claimInvite);
+router.post('/auth/coach/claim', otpVerifyLimiter, authControllerNew.claimInvite);
 // Asking for a code and checking a code have separate budgets: a member who
 // asks twice must still be able to check his code.
 router.post('/auth/verify-email', codeVerifyLimiter(), otpVerifyLimiter, authControllerNew.verifyEmail);
@@ -391,7 +391,7 @@ router.get('/coach/profile/:coachId', authMiddleware, coachProfileController.get
 router.put('/coach/profile/:coachId', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), coachProfileController.updateCoachProfile);
 router.put('/coach/profile/:coachId/featured', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), coachProfileController.toggleFeatured);
 router.put('/coach/profile/:coachId/website-visibility', authMiddleware, allowRoles('super_owner'), coachProfileController.toggleWebsiteVisibility);
-router.post('/coach/profile/:coachId/reset-password', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), coachProfileController.resetCoachPassword);
+router.post('/coach/profile/:coachId/reset-password', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), codeSendLimiter(), coachProfileController.resetCoachPassword);
 router.get('/coaches/search', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), coachProfileController.searchCoaches);
 
 // ================= COACH SYSTEM (My Coach, Inbox, Notes, Badges) =================
@@ -491,9 +491,7 @@ router.get('/content/privacy', async (req, res, next) => {
 // ================= USER-SIDE PASSWORD RESET =================
 // Nobody (not even the super owner) ever sees a member's password: the member
 // resets it themselves with a one-time code, exactly like the e-mail
-// verification. Until a mail provider is connected the code is shown on
-// screen; once EMAIL_PROVIDER_API_KEY / RESEND_API_KEY / SMTP_HOST is set in
-// the deployment env the same code is delivered by e-mail instead.
+// verification. Codes are delivered only by e-mail, never in API responses.
 router.post('/auth/forgot-password', codeSendLimiter(), async (req, res, next) => {
   try {
     const { email } = req.body || {};
@@ -514,6 +512,7 @@ router.post('/auth/forgot-password', codeSendLimiter(), async (req, res, next) =
       email: normalizedEmail,
       userId: prismaUser.id,
       title: 'كود إعادة تعيين كلمة السر',
+      purpose: 'password_reset',
     });
 
     if (!issued.ok) {
@@ -555,18 +554,12 @@ router.post('/auth/verify-otp', codeVerifyLimiter(), otpVerifyLimiter, async (re
     }
 
     const { verifyCode } = require('../services/otp.service');
-    const verified = await verifyCode({ email: normalizedEmail, code: otp });
+    const verified = await verifyCode({ email: normalizedEmail, code: otp, purpose: 'password_reset', createResetToken: true });
     if (!verified.ok) {
       return res.status(400).json({ success: false, message: verified.reason, code: 'OTP_INVALID' });
     }
 
-    // Signed, short-lived token that authorises exactly one password change.
-    const crypto = require('crypto');
-    const secret = process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const payload = { email: normalizedEmail, purpose: 'password_reset', exp: Date.now() + 10 * 60 * 1000 };
-    const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-    const signature = crypto.createHmac('sha256', secret).update(body).digest('base64url');
-    const resetToken = `${body}.${signature}`;
+    const resetToken = verified.resetToken;
 
     res.json({ success: true, data: { email: normalizedEmail, resetToken, verified: true }, message: 'تم التحقق' });
   } catch (err) {
@@ -586,20 +579,9 @@ router.post('/auth/reset-password', async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'كلمة السر الجديدة لازم تكون 6 حروف على الأقل' });
     }
 
-    const crypto = require('crypto');
-    const secret = process.env.JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const [body, signature] = resetToken.split('.');
-    if (!body || !signature) {
-      return res.status(400).json({ success: false, message: 'الكود مش صالح' });
-    }
-    const expected = crypto.createHmac('sha256', secret).update(body).digest('base64url');
-    const okSig = signature.length === expected.length && crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-    if (!okSig) {
-      return res.status(400).json({ success: false, message: 'الكود مش صالح' });
-    }
-    let payload;
-    try { payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')); } catch { payload = null; }
-    if (!payload || payload.purpose !== 'password_reset' || !payload.exp || payload.exp < Date.now()) {
+    const { consumeResetToken } = require('../services/otp.service');
+    const payload = await consumeResetToken(resetToken);
+    if (!payload) {
       return res.status(400).json({ success: false, message: 'انتهت صلاحية الكود — اطلب كود جديد' });
     }
 

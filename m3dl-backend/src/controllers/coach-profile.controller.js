@@ -252,18 +252,17 @@ const resetCoachPassword = asyncHandler(async (req, res) => {
     throw new AppError('Coach has no Supabase account linked', 400, 'NO_SUPABASE_ID');
   }
 
-  const authService = require('../auth/auth.service');
-
-  // Step 1 — no code yet: issue a one-time reset code and deliver it to the
-  // COACH's own e-mail. Only if the e-mail cannot be sent do we hand the code
-  // to the owner, who passes it to the coach in person - the password itself
-  // is never known to anybody but the coach.
+  // Send to the coach's mailbox; the coach completes the public recovery flow.
+  if (code || newPassword) {
+    throw new AppError('الكوتش يغيّر كلمة السر بنفسه من صفحة نسيت كلمة السر', 403, 'SELF_SERVICE_RESET_REQUIRED');
+  }
   if (!code) {
     const { issueCode } = require('../services/otp.service');
     const issued = await issueCode({
       email: coach.email,
       userId: coach.id,
       title: 'كود إعادة تعيين كلمة السر',
+      purpose: 'password_reset',
     });
 
     if (issued.ok) {
@@ -274,35 +273,13 @@ const resetCoachPassword = asyncHandler(async (req, res) => {
       );
     }
 
-    if (!issued.code) {
-      throw new AppError(
-        'مقدرناش نبعت الكود على الإيميل — جرب تاني بعد شوية',
-        503,
-        'OTP_DELIVERY_FAILED'
-      );
-    }
-
-    return success(
-      res,
-      { resetCode: issued.code, expiresInMinutes: 10, deliveredByEmail: false },
-      'كود إعادة التعيين جاهز — ابعته للكوتش'
+    throw new AppError(
+      'مقدرناش نبعت الكود على الإيميل — جرب تاني بعد شوية',
+      issued.retryable ? 429 : 503,
+      issued.retryable ? 'OTP_ALREADY_SENT' : 'OTP_DELIVERY_FAILED'
     );
   }
 
-  // Step 2 — the coach sets his own password with the code.
-  if (!newPassword || String(newPassword).length < 6) {
-    throw new AppError('Password must be at least 6 characters', 400);
-  }
-
-  const { verifyCode } = require('../services/otp.service');
-  const verified = await verifyCode({ email: coach.email, code });
-  if (!verified.ok) {
-    throw new AppError(verified.reason, 400, 'OTP_INVALID');
-  }
-
-  await authService.adminUpdateUser(coach.supabaseId, { password: String(newPassword) });
-
-  success(res, { message: 'Password reset' }, 'Password reset successfully');
 });
 
 // Toggle featured coach

@@ -143,7 +143,7 @@ const completeRegistration = asyncHandler(async (req, res) => {
  * Shared by POST /auth/register (code + matching email) and
  * POST /auth/coach/claim (code + password, no email needed).
  */
-async function claimCoachInvite({ code, password, gymId, io }) {
+async function claimCoachInvite({ code, password, gymId, io, otp }) {
   const cleanCode = String(code || '').trim().toUpperCase();
   if (!cleanCode) throw new AppError('كود الدعوة مطلوب', 400, 'VALIDATION_ERROR');
   if (!password || String(password).length < 6) {
@@ -166,6 +166,19 @@ async function claimCoachInvite({ code, password, gymId, io }) {
     throw new AppError('كود الدعوة لا ينطبق على هذا الجيم المختار', 400, 'INVALID_INVITE_GYM');
   }
   const gymName = (invite.gymLinks[0] && invite.gymLinks[0].gym && invite.gymLinks[0].gym.name) || '';
+
+  // An owner-issued invitation is not proof of mailbox ownership.
+  const otpService = require('../services/otp.service');
+  if (!otp) {
+    const issued = await otpService.issueCode({ email: invite.user.email, userId: invite.user.id,
+      purpose: 'coach_invite', title: 'كود تأكيد دعوة الكوتش' });
+    if (!issued.ok && !issued.retryable) {
+      throw new AppError('تعذر إرسال كود التأكيد — حاول تاني بعد شوية', 503, 'OTP_DELIVERY_FAILED');
+    }
+    throw new AppError('اكتب كود التأكيد اللي وصلك على بريد الدعوة', 403, 'EMAIL_OTP_REQUIRED');
+  }
+  const verified = await otpService.verifyCode({ email: invite.user.email, code: otp, purpose: 'coach_invite' });
+  if (!verified.ok) throw new AppError(verified.reason, 400, 'OTP_INVALID');
 
   // The coach secures the account himself: his own password + confirmed email
   await authService.adminUpdateUser(invite.user.supabaseId, {
@@ -242,9 +255,9 @@ function assertCoachLoginAllowed(profile) {
  *
  * Flow:
  *   Client sends { name, email, phone, password, role }
- *   → Backend creates the user in Supabase Auth (email pre-confirmed)
+ *   → Backend creates the user in Supabase Auth (email unconfirmed)
  *   → Backend creates the Prisma User + role-specific profiles
- *   → Backend signs the user in and returns { token, user }
+ *   → Client requests an email code; no session until verification
  */
 const register = asyncHandler(async (req, res) => {
   const {
@@ -301,7 +314,7 @@ const register = asyncHandler(async (req, res) => {
         'INVITE_EMAIL_MISMATCH'
       );
     }
-    const claimed = await claimCoachInvite({ code: cleanCode, password, gymId, io: req.io });
+    const claimed = await claimCoachInvite({ code: cleanCode, password, gymId, io: req.io, otp: req.body.otp });
     return success(
       res,
       {
@@ -342,15 +355,12 @@ const register = asyncHandler(async (req, res) => {
   }
 
   // 2. Create the user in Supabase Auth (source of truth)
-  //    The account is created ACTIVE on purpose: the platform has no mail
-  //    provider yet, so asking for an e-mail confirmation would leave every
-  //    new user stuck on a code that can never arrive. The session is opened
-  //    right away and the app walks the user straight in.
+  //    Email ownership must be verified before opening a session.
   const supabaseUser = await authService.adminCreateUser(
     normalizedEmail,
     password,
     { name, role, acceptedTerms: acceptedTerms === true || acceptedTerms === 'true' },
-    true // emailConfirm: true
+    false // emailConfirm: false
   );
 
   // 3. Create the Prisma User + role profiles
@@ -367,7 +377,7 @@ const register = asyncHandler(async (req, res) => {
         password: 'supabase-managed',
         role,
         gender: gender === 'female' ? 'female' : gender === 'male' ? 'male' : undefined,
-        isEmailVerified: true, // The account is active from the start (no mail provider yet)
+        isEmailVerified: false,
         acceptedTerms: acceptedTerms === true || acceptedTerms === 'true',
         acceptedTermsAt: acceptedTerms ? new Date() : undefined,
         acceptedTermsVersion: '1.0',
@@ -469,6 +479,7 @@ const register = asyncHandler(async (req, res) => {
         user: safeUser(newUser),
         coachStatus: coachSignup.status,
         pendingApproval: true,
+        requiresEmailVerification: true,
         gymName: coachSignup.gymName || null,
         message:
           coachSignup.status === 'pending_gym'
@@ -486,14 +497,8 @@ const register = asyncHandler(async (req, res) => {
   //    whole registration with 401, so nobody could get past the first step.
   //    Now we return "verification required" and the session is issued right
   //    after the email is confirmed (POST /auth/verify-email).
-  let accessToken = null;
-  let requiresEmailVerification = false;
-  try {
-    ({ accessToken } = await authService.signInWithPassword(normalizedEmail, password));
-  } catch (signInErr) {
-    if (!/not\s*confirmed/i.test(String(signInErr && signInErr.message))) throw signInErr;
-    requiresEmailVerification = true;
-  }
+  const accessToken = null;
+  const requiresEmailVerification = true;
 
   const response = {
     token: accessToken,
@@ -635,8 +640,8 @@ const verifyEmail = asyncHandler(async (req, res) => {
       email_confirm: true,
     });
   } catch (err) {
-    console.error('Failed to confirm email in Supabase:', err.message);
-    // Continue — the OTP is verified, Supabase confirmation is best-effort
+    console.error('[auth] email confirmation failed');
+    throw new AppError('تعذر تأكيد البريد — اطلب كود جديد وحاول تاني', 503, 'EMAIL_CONFIRMATION_FAILED');
   }
 
   // Update Prisma user
@@ -650,7 +655,12 @@ const verifyEmail = asyncHandler(async (req, res) => {
   // sign in on its behalf and hand the token straight back.
   let token = null;
   let sessionExpiresAt = null;
-  if (password) {
+  let canSignIn = true;
+  if (prismaUser.role === 'coach') {
+    const profile = await prisma.coachProfile.findUnique({ where: { userId: prismaUser.id } });
+    canSignIn = profile?.signupStatus === 'active';
+  }
+  if (password && canSignIn) {
     try {
       const signedIn = await authService.signInWithPassword(normalizedEmail, password);
       token = signedIn.accessToken || null;
@@ -658,7 +668,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
         ? new Date(extractExpFromToken(token) * 1000).toISOString()
         : null;
     } catch (signInErr) {
-      console.error('Sign-in after verification failed:', signInErr.message);
+      console.error('[auth] sign-in after verification failed');
     }
   }
 
@@ -1132,11 +1142,12 @@ function computePermissions(role) {
  * owner-created coach account and sign in. No other data needed.
  */
 const claimInvite = asyncHandler(async (req, res) => {
-  const { gymInvitationCode, gymId, password } = req.body || {};
+  const { gymInvitationCode, gymId, password, otp } = req.body || {};
   const claimed = await claimCoachInvite({
     code: gymInvitationCode,
     password,
     gymId,
+    otp,
     io: req.io,
   });
 

@@ -1,0 +1,71 @@
+{
+  "sourceFileCount": 419,
+  "publicSecretCandidates": [],
+  "codeExecutionSinks": [],
+  "outboundRequestLocations": [
+    {
+      "file": "m3dl-backend/src/services/email.service.js",
+      "line": 85
+    },
+    {
+      "file": "m3dl-backend/src/services/email.service.js",
+      "line": 132
+    },
+    {
+      "file": "m3dl-backend/src/services/telegram.service.js",
+      "line": 37
+    },
+    {
+      "file": "m3dl-backend/src/services/telegram.service.js",
+      "line": 57
+    },
+    {
+      "file": "m3dl-backend/src/services/telegram.service.js",
+      "line": 69
+    },
+    {
+      "file": "m3dl-backend/src/utils/alert.js",
+      "line": 75
+    }
+  ],
+  "lockfiles": [
+    {
+      "project": ".",
+      "packageCount": 237,
+      "missingIntegrity": [],
+      "nonRegistrySources": [],
+      "lifecycleScripts": [
+        "node_modules/@prisma/client",
+        "node_modules/@prisma/engines",
+        "node_modules/@sentry/node-cpu-profiler",
+        "node_modules/prisma"
+      ],
+      "multer": "2.5.0"
+    },
+    {
+      "project": "m3dl-backend",
+      "packageCount": 265,
+      "missingIntegrity": [],
+      "nonRegistrySources": [],
+      "lifecycleScripts": [
+        "node_modules/@prisma/client",
+        "node_modules/@prisma/engines",
+        "node_modules/@sentry/node-cpu-profiler",
+        "node_modules/fsevents",
+        "node_modules/prisma"
+      ],
+      "multer": "2.5.0"
+    },
+    {
+      "project": "m3dl-website",
+      "packageCount": 467,
+      "missingIntegrity": [],
+      "nonRegistrySources": [],
+      "lifecycleScripts": [
+        "node_modules/next/node_modules/sharp",
+        "node_modules/unrs-resolver"
+      ],
+      "multer": null
+    }
+  ]
+}

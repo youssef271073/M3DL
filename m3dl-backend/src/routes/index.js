@@ -507,6 +507,10 @@ router.post('/auth/forgot-password', codeSendLimiter(), async (req, res, next) =
       return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك كود' });
     }
 
+    if (!await authService.getRecoveryUser(prismaUser, normalizedEmail)) {
+      return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك كود' });
+    }
+
     const { issueCode } = require('../services/otp.service');
     const issued = await issueCode({
       email: normalizedEmail,
@@ -555,8 +559,9 @@ router.post('/auth/verify-otp', codeVerifyLimiter(), otpVerifyLimiter, async (re
 
     const { verifyCode } = require('../services/otp.service');
     const verified = await verifyCode({ email: normalizedEmail, code: otp, purpose: 'password_reset', createResetToken: true });
-    if (!verified.ok) {
-      return res.status(400).json({ success: false, message: verified.reason, code: 'OTP_INVALID' });
+    if (!verified.ok || verified.record.userId !== prismaUser.id ||
+        !await authService.getRecoveryUser(prismaUser, normalizedEmail)) {
+      return res.status(400).json({ success: false, message: verified.reason || 'تعذر التحقق من هوية الاسترجاع', code: 'OTP_INVALID' });
     }
 
     const resetToken = verified.resetToken;
@@ -585,15 +590,13 @@ router.post('/auth/reset-password', async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'انتهت صلاحية الكود — اطلب كود جديد' });
     }
 
-    const prismaUser = await prisma.user.findUnique({ where: { email: payload.email } });
+    const prismaUser = payload.userId ? await prisma.user.findUnique({ where: { id: payload.userId } }) : null;
     if (!prismaUser) {
       return res.status(404).json({ success: false, message: 'مفيش حساب بالإيميل ده' });
     }
 
     // The member sets their own password — nobody else ever sees it.
-    const supabaseUser = prismaUser.supabaseId
-      ? { id: prismaUser.supabaseId }
-      : await authService.adminGetUserByEmail(payload.email);
+    const supabaseUser = await authService.getRecoveryUser(prismaUser, payload.email);
     if (!supabaseUser || !supabaseUser.id) {
       return res.status(400).json({ success: false, message: 'حساب المصادقة غير موجود — كلّمنا' });
     }

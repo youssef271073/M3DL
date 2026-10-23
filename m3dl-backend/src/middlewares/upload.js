@@ -45,14 +45,51 @@ function uploadFileFilter(req, file, cb) {
  * avatar / payment / register / attachment uploaders (memory storage).
  */
 function imageFileFilter(req, file, cb) {
+  if (file.mimetype === 'application/pdf') return cb(new AppError('Image required', 400, 'INVALID_FILE_TYPE'));
   uploadFileFilter(req, file, cb);
 }
 
 const memoryStorage = multer.memoryStorage();
+const uploadLimits = { fileSize: MAX_UPLOAD_SIZE, files: 2, fields: 40, parts: 42, fieldSize: 64 * 1024 };
+const extensions = { 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'], 'image/webp': ['.webp'], 'application/pdf': ['.pdf'] };
+
+function validateContent(file) {
+  const b = file.buffer;
+  const type = file.mimetype;
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  const valid = Buffer.isBuffer(b) && (
+    (type === 'image/png' && b.length >= 33 && b.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) && b.toString('ascii', 12, 16) === 'IHDR' && b.subarray(-12).equals(Buffer.from('0000000049454e44ae426082', 'hex'))) ||
+    (type === 'image/jpeg' && b.length >= 4 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff && b[b.length - 2] === 0xff && b[b.length - 1] === 0xd9) ||
+    (type === 'image/webp' && b.length >= 20 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP' && b.readUInt32LE(4) + 8 === b.length) ||
+    (type === 'application/pdf' && b.length >= 12 && b.toString('ascii', 0, 5) === '%PDF-' && /%%EOF\s*$/.test(b.subarray(-1024).toString('ascii')))
+  );
+  if (!valid || !extensions[type]?.includes(ext)) {
+    throw new AppError('File content does not match its type', 400, 'INVALID_FILE_TYPE');
+  }
+}
+
+function validated(parser, certificate = false) {
+  return (req, res, next) => parser(req, res, async err => {
+    if (err) return next(err);
+    try {
+      const files = req.file ? [req.file] : Object.values(req.files || {}).flat();
+      files.forEach(validateContent);
+      if (certificate && req.file) {
+        const fs = require('fs').promises;
+        const dir = path.join(__dirname, '../../uploads/certificates');
+        await fs.mkdir(dir, { recursive: true });
+        req.file.filename = `cert-${crypto.randomBytes(16).toString('hex')}${extensions[req.file.mimetype][0]}`;
+        req.file.path = path.join(dir, req.file.filename);
+        await fs.writeFile(req.file.path, req.file.buffer, { flag: 'wx' });
+      }
+      next();
+    } catch (error) { next(error); }
+  });
+}
 
 const uploadPaymentProof = multer({
   storage: memoryStorage,
-  limits: { fileSize: MAX_UPLOAD_SIZE },
+  limits: uploadLimits,
   fileFilter: uploadFileFilter,
 }).fields([
   { name: 'screenshot', maxCount: 1 },
@@ -61,42 +98,24 @@ const uploadPaymentProof = multer({
 
 const uploadRegister = multer({
   storage: memoryStorage,
-  limits: { fileSize: MAX_UPLOAD_SIZE },
-  fileFilter: uploadFileFilter,
+  limits: uploadLimits,
+  fileFilter: imageFileFilter,
 }).fields([
   { name: 'avatar', maxCount: 1 },
 ]);
 
 const uploadAvatar = multer({
   storage: memoryStorage,
-  limits: { fileSize: MAX_UPLOAD_SIZE },
-  fileFilter: uploadFileFilter,
+  limits: uploadLimits,
+  fileFilter: imageFileFilter,
 }).single('avatar');
 
 // Dedicated certificate upload middleware (Fix #10: aligned with JPG/PNG/WebP/PDF)
 const ALLOWED_CERT_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-const MAX_CERT_SIZE = MAX_UPLOAD_SIZE; // 10MB
-
-const certStorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    const uploadsDir = path.join(__dirname, '../../uploads/certificates');
-    const fs = require('fs');
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-    cb(null, uploadsDir);
-  },
-  filename: function (req, file, cb) {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const sanitized = file.originalname.replace(/[^a-zA-Z0-9_.-]/g, '_').slice(0, 50);
-    const random = crypto.randomBytes(8).toString('hex');
-    cb(null, `cert-${Date.now()}-${random}${ext}`);
-  },
-});
 
 const uploadCertificate = multer({
-  storage: certStorage,
-  limits: { fileSize: MAX_CERT_SIZE },
+  storage: memoryStorage,
+  limits: uploadLimits,
   fileFilter: function (req, file, cb) {
     if (!ALLOWED_CERT_TYPES.includes((file.mimetype || '').toLowerCase())) {
       return cb(new AppError('Invalid file type. Allowed: JPG, PNG, WebP, PDF', 400, 'INVALID_FILE_TYPE'), false);
@@ -108,11 +127,10 @@ const uploadCertificate = multer({
 // Store module — product image upload (same validation + memory storage as the
 // existing uploaders; persisted via the shared storage service).
 const ALLOWED_STORE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_STORE_IMAGE_SIZE = MAX_UPLOAD_SIZE; // 10MB
 
 const uploadStoreImage = multer({
   storage: memoryStorage,
-  limits: { fileSize: MAX_STORE_IMAGE_SIZE },
+  limits: uploadLimits,
   fileFilter: function (req, file, cb) {
     const mime = (file.mimetype || '').toLowerCase();
     if (!ALLOWED_STORE_IMAGE_TYPES.includes(mime)) {
@@ -125,19 +143,19 @@ const uploadStoreImage = multer({
 // Store module — payment-proof screenshot upload (single field 'screenshot').
 const uploadStorePaymentProof = multer({
   storage: memoryStorage,
-  limits: { fileSize: MAX_UPLOAD_SIZE },
+  limits: uploadLimits,
   fileFilter: uploadFileFilter,
 }).single('screenshot');
 
 const FILE_SIZE_ERROR = 'File too large. Max: 10MB';
 
 module.exports = {
-  uploadPaymentProof,
-  uploadRegister,
-  uploadAvatar,
-  uploadCertificate,
-  uploadStoreImage,
-  uploadStorePaymentProof,
+  uploadPaymentProof: validated(uploadPaymentProof),
+  uploadRegister: validated(uploadRegister),
+  uploadAvatar: validated(uploadAvatar),
+  uploadCertificate: validated(uploadCertificate, true),
+  uploadStoreImage: validated(uploadStoreImage),
+  uploadStorePaymentProof: validated(uploadStorePaymentProof),
   uploadFileFilter,
   MAX_UPLOAD_SIZE,
   FILE_SIZE_ERROR,

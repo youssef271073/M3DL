@@ -4,6 +4,14 @@ const AppError = require('../utils/AppError');
 const { success } = require('../utils/response');
 const { parsePagination } = require('../utils/pagination');
 const cacheService = require('../services/cache.service');
+const { assertOwnerCanAccessCoach } = require('../middlewares/scopeGuard');
+const authService = require('../auth/auth.service');
+
+async function authorizeCoachMutation(req) {
+  const profile = await prisma.coachProfile.findUnique({ where: { userId: req.params.coachId } });
+  if (!profile) throw new AppError('Coach not found', 404, 'NOT_FOUND');
+  await assertOwnerCanAccessCoach(req.user.id, req.user.role, profile.id);
+}
 
 const getCoachProfile = asyncHandler(async (req, res) => {
   const { coachId } = req.params;
@@ -47,6 +55,23 @@ const getCoachProfile = asyncHandler(async (req, res) => {
   });
 
   if (!coach) throw new AppError('Coach not found', 404, 'NOT_FOUND');
+
+  if (!coach.coachProfile) throw new AppError('Coach profile not found', 404, 'NOT_FOUND');
+  const isSelf = req.user.id === coach.id;
+  const isManager = ['owner', 'super_owner'].includes(req.user.role);
+  if (isManager) await assertOwnerCanAccessCoach(req.user.id, req.user.role, coach.coachProfile.id);
+  if (!isSelf && !isManager) {
+    // Public profile is an explicit allowlist: never include salary, contact,
+    // activity, assignments or other trainees' identities.
+    const p = coach.coachProfile;
+    return success(res, {
+      id: coach.id, name: coach.name, avatarUrl: coach.avatarUrl,
+      specialization: p.specialization, bio: p.biography,
+      yearsOfExperience: p.yearsOfExperience, verifiedCoach: p.verifiedCoach,
+      coachType: p.coachType, languages: p.languages,
+      acceptingNewTrainees: p.acceptingNewTrainees,
+    }, 'Coach profile loaded');
+  }
 
   const isOwnerOrSuper = req.user.role === 'owner' || req.user.role === 'super_owner';
   const certWhere = isOwnerOrSuper ? {} : { status: 'approved' };
@@ -193,16 +218,23 @@ const getCoachProfile = asyncHandler(async (req, res) => {
 
 // Update coach profile (owner/super_owner only)
 const updateCoachProfile = asyncHandler(async (req, res) => {
+  await authorizeCoachMutation(req);
+  if (req.body.websiteVisible !== undefined && req.user.role !== 'super_owner') {
+    throw new AppError('Access denied', 403, 'FORBIDDEN');
+  }
   const { coachId } = req.params;
   const { name, email, phone, specialization, biography, yearsOfExperience, languages, employmentType, salary, maxTrainees, acceptingNewTrainees, featuredVolunteer, websiteVisible, coachType } = req.body;
 
   const coach = await prisma.user.findUnique({ where: { id: coachId, role: 'coach' } });
   if (!coach) throw new AppError('Coach not found', 404);
 
+  if (email !== undefined && String(email).trim().toLowerCase() !== coach.email.toLowerCase()) {
+    throw new AppError('Email changes require mailbox verification', 403, 'VERIFIED_EMAIL_CHANGE_REQUIRED');
+  }
+
   // Update user fields
   const userData = {};
   if (name !== undefined) userData.name = name;
-  if (email !== undefined) userData.email = email;
   if (phone !== undefined) userData.phone = phone;
   if (Object.keys(userData).length > 0) {
     await prisma.user.update({ where: { id: coachId }, data: userData });
@@ -242,6 +274,7 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
 
 // Reset coach password
 const resetCoachPassword = asyncHandler(async (req, res) => {
+  await authorizeCoachMutation(req);
   const { coachId } = req.params;
   const { code, newPassword } = req.body;
 
@@ -250,6 +283,10 @@ const resetCoachPassword = asyncHandler(async (req, res) => {
 
   if (!coach.supabaseId) {
     throw new AppError('Coach has no Supabase account linked', 400, 'NO_SUPABASE_ID');
+  }
+
+  if (!await authService.getRecoveryUser(coach, coach.email)) {
+    throw new AppError('Verified recovery mailbox required', 400, 'RECOVERY_IDENTITY_MISMATCH');
   }
 
   // Send to the coach's mailbox; the coach completes the public recovery flow.
@@ -284,6 +321,7 @@ const resetCoachPassword = asyncHandler(async (req, res) => {
 
 // Toggle featured coach
 const toggleFeatured = asyncHandler(async (req, res) => {
+  await authorizeCoachMutation(req);
   const { coachId } = req.params;
   const { featured } = req.body;
 

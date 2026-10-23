@@ -148,7 +148,9 @@ const getWorkoutHistory = asyncHandler(async (req, res) => {
     throw new AppError('Trainee profile not found', 404, 'PROFILE_NOT_FOUND');
   }
 
-  const limit = parseInt(req.query.limit) || 10;
+  const requestedLimit = Number(req.query.limit);
+  const limit = Number.isSafeInteger(requestedLimit) && requestedLimit > 0
+    ? Math.min(requestedLimit, 100) : 10;
   const history = await planSaver.getWorkoutPlanHistory(traineeProfile.id, limit);
 
   success(res, { history }, 'Workout plan history retrieved');

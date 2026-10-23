@@ -3,6 +3,9 @@
  */
 (function () {
   const API = () => window.M3DLAPI;
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
 
   const fetchingMap = new Map();
 
@@ -218,16 +221,16 @@
             listEl.innerHTML = '<div class="leaderboard-empty"><p>لا توجد بيانات تصنيف بعد</p></div>';
           } else {
             listEl.innerHTML = entries.map(entry => {
-              const rank = entry.rank;
+              const rank = Number(entry.rank) || 0;
               const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
               return `
                 <div class="leaderboard-item" style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--panel); border-radius:12px; margin-bottom:8px; border:1px solid var(--border-light);">
                   <span style="font-weight:bold; min-width:24px;">${medal}</span>
                   <div style="flex:1; display:flex; flex-direction:column;">
-                    <span style="font-weight:600; font-size:13px;">${entry.displayName || entry.name}</span>
-                    <span style="font-size:10px; color:var(--muted);">${entry.currentStreak ? `🔥 ${entry.currentStreak} يوم ستريك` : ''}</span>
+                    <span style="font-weight:600; font-size:13px;">${escapeHTML(entry.displayName || entry.name)}</span>
+                    <span style="font-size:10px; color:var(--muted);">${Number(entry.currentStreak) ? `🔥 ${Number(entry.currentStreak)} يوم ستريك` : ''}</span>
                   </div>
-                  <strong style="color:var(--primary); font-size:13px;">${entry.score.toLocaleString('ar-EG')}</strong>
+                  <strong style="color:var(--primary); font-size:13px;">${Number(entry.score || 0).toLocaleString('ar-EG')}</strong>
                 </div>
               `;
             }).join('');
@@ -254,16 +257,16 @@
                   listEl.innerHTML = '<div class="leaderboard-empty"><p>لا توجد بيانات تصنيف بعد</p></div>';
                 } else {
                   listEl.innerHTML = entries.map(entry => {
-                    const rank = entry.rank;
+                    const rank = Number(entry.rank) || 0;
                     const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
                     return `
                       <div class="leaderboard-item" style="display:flex; align-items:center; gap:12px; padding:10px 14px; background:var(--panel); border-radius:12px; margin-bottom:8px; border:1px solid var(--border-light);">
                         <span style="font-weight:bold; min-width:24px;">${medal}</span>
                         <div style="flex:1; display:flex; flex-direction:column;">
-                          <span style="font-weight:600; font-size:13px;">${entry.displayName || entry.name}</span>
-                          <span style="font-size:10px; color:var(--muted);">${entry.currentStreak ? `🔥 ${entry.currentStreak} يوم ستريك` : ''}</span>
+                          <span style="font-weight:600; font-size:13px;">${escapeHTML(entry.displayName || entry.name)}</span>
+                          <span style="font-size:10px; color:var(--muted);">${Number(entry.currentStreak) ? `🔥 ${Number(entry.currentStreak)} يوم ستريك` : ''}</span>
                         </div>
-                        <strong style="color:var(--primary); font-size:13px;">${entry.score.toLocaleString('ar-EG')}</strong>
+                        <strong style="color:var(--primary); font-size:13px;">${Number(entry.score || 0).toLocaleString('ar-EG')}</strong>
                       </div>
                     `;
                   }).join('');

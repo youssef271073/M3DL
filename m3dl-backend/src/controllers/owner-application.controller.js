@@ -97,7 +97,7 @@ exports.getApplicationById = async (req, res, next) => {
 // ================= SUPER OWNER: Approve application =================
 exports.approveApplication = async (req, res, next) => {
   try {
-    const { username, password } = req.body;
+    const { username } = req.body;
     const application = await prisma.ownerApplication.findUnique({ where: { id: req.params.id } });
 
     if (!application) {
@@ -107,29 +107,25 @@ exports.approveApplication = async (req, res, next) => {
       return res.status(400).json({ success: false, error: { message: 'Application already processed' } });
     }
 
-    if (!username || !password) {
-      return res.status(400).json({ success: false, error: { message: 'Username and password are required' } });
-    }
-
     const authService = require('../auth/auth.service');
-
-    // Create Supabase Auth user (email pre-confirmed)
-    let supabaseUser;
-    try {
-      supabaseUser = await authService.adminCreateUser(
-        application.email,
-        String(password),
-        { name: application.ownerName, role: 'owner' },
-        true
-      );
-    } catch (authErr) {
-      return res.status(500).json({ success: false, error: { message: 'Failed to create auth account' } });
-    }
-
-    // Create owner Prisma user
-    const user = await prisma.user.create({
+    let user;
+    if (application.createdUserId) {
+      user = await prisma.user.findUnique({ where: { id: application.createdUserId } });
+      if (!user || user.role !== 'owner' || user.email.toLowerCase() !== application.email.toLowerCase()) {
+        return res.status(409).json({ success: false, error: { message: 'Application identity mismatch' } });
+      }
+      user = await prisma.user.update({ where: { id: user.id }, data: { ownerApproved: true, ownerApprovedAt: new Date() } });
+    } else {
+      const existing = await prisma.user.findUnique({ where: { email: application.email } });
+      if (existing) return res.status(409).json({ success: false, error: { message: 'Account already exists; use its linked application' } });
+      // Approval never grants mailbox ownership or discloses an initial password.
+      const initialPassword = require('crypto').randomBytes(32).toString('hex');
+      const supabaseUser = await authService.adminCreateUser(application.email, initialPassword,
+        { name: application.ownerName, role: 'owner' }, false);
+      user = await prisma.user.create({
       data: {
         supabaseId: supabaseUser.id,
+        password: 'supabase-managed',
         name: application.ownerName,
         email: application.email,
         phone: application.phone,
@@ -137,12 +133,13 @@ exports.approveApplication = async (req, res, next) => {
         ownerApproved: true,
         ownerApprovedAt: new Date()
       }
-    });
+      });
+    }
 
     // Create gym with all application data
     const gymCode = application.gymName.substring(0, 4).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
     
-    const gym = await prisma.gym.create({
+    const gym = await prisma.gym.findFirst({ where: { ownerId: user.id } }) || await prisma.gym.create({
       data: {
         name: application.gymName,
         code: gymCode,
@@ -171,7 +168,7 @@ exports.approveApplication = async (req, res, next) => {
     // Mark application as approved
     await prisma.ownerApplication.update({
       where: { id: req.params.id },
-      data: { status: 'approved' }
+      data: { status: 'approved', createdUserId: user.id }
     });
 
     // Phase 4 — counts changed; an approved application ALSO created a gym +
@@ -201,7 +198,8 @@ exports.approveApplication = async (req, res, next) => {
         user: { id: user.id, name: user.name, email: user.email, role: user.role },
         gym: { id: gym.id, name: gym.name, code: gym.code },
         username,
-        password
+        requiresEmailVerification: true,
+        passwordSetup: 'self_service'
       }
     });
   } catch (err) {

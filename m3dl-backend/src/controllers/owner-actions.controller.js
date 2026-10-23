@@ -14,7 +14,7 @@ const { notifySuperOwners, notifyUsers } = require('../utils/systemInbox');
  *
  * Flow:
  *   1. Validate input
- *   2. Create Supabase Auth user (admin, email_confirm: true)
+ *   2. Create unconfirmed Supabase Auth user with an undisclosed random password
  *   3. In Prisma transaction: create User + CoachProfile + gym link + certificates + welcome chat
  *   4. If Prisma fails → delete Supabase user (rollback)
  *   5. Return success
@@ -46,7 +46,7 @@ const createCoach = asyncHandler(async (req, res) => {
     throw new AppError('ليس لديك جيم بعد', 400, 'NO_GYM');
   }
 
-  // Step 1: Create Supabase Auth user (email pre-confirmed, no bcrypt)
+  // Step 1: Create unconfirmed Supabase Auth user.
   let supabaseUser;
   try {
     // Random placeholder password - the coach replaces it himself when he
@@ -225,15 +225,15 @@ const createCoach = asyncHandler(async (req, res) => {
  *
  * Flow:
  *   1. Validate input
- *   2. Create Supabase Auth user (admin, email_confirm: true)
+ *   2. Create unconfirmed Supabase Auth user with an undisclosed random password
  *   3. In Prisma transaction: create User + TraineeProfile + TraineeSettings + gym link
  *   4. If Prisma fails → delete Supabase user (rollback)
  *   5. Return success
  */
 const createTrainee = asyncHandler(async (req, res) => {
-  const { name, email, password, age, heightCm, weightKg, goal, phone } = req.body;
-  if (!name || !email || !password) {
-    throw new AppError('الاسم والبريد الإلكتروني وكلمة السر مطلوبة', 400, 'VALIDATION');
+  const { name, email, age, heightCm, weightKg, goal, phone } = req.body;
+  if (!name || !email) {
+    throw new AppError('الاسم والبريد الإلكتروني مطلوبان', 400, 'VALIDATION');
   }
 
   const normalizedEmail = String(email).trim().toLowerCase();
@@ -251,14 +251,14 @@ const createTrainee = asyncHandler(async (req, res) => {
     throw new AppError('ليس لديك جيم بعد', 400, 'NO_GYM');
   }
 
-  // Step 1: Create Supabase Auth user (email pre-confirmed, no bcrypt)
+  // Step 1: Create unconfirmed Supabase Auth user.
   let supabaseUser;
   try {
     supabaseUser = await authService.adminCreateUser(
       normalizedEmail,
-      String(password),
+      crypto.randomBytes(32).toString('hex'),
       { name, role: 'trainee', created_by: req.user.id },
-      true // email_confirm: true — owner vouches for them
+      false // The member verifies their own mailbox and sets their password.
     );
   } catch (err) {
     throw new AppError('فشل إنشاء حساب المستخدم', 500, 'AUTH_CREATE_FAILED');

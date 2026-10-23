@@ -11,10 +11,8 @@
  *    burst: each overflow attempt extends the lockout window (30s, 60s, 120s…).
  *  - Automatic cleanup of expired entries to prevent memory leaks.
  *
- * NOTE: the OTP *verify* endpoint answers 200 for any syntactically-valid
- * request (the account is pre-confirmed at registration), so success/failure
- * cannot be inferred from the status code. We therefore throttle on request
- * count, which is the correct brute-force control for this endpoint.
+ * Counts all verification requests. Actual verification also enforces the
+ * database-backed per-code attempt limit; registration does not pre-confirm email.
  *
  * The per-IP cap used to be 5 requests / 15 min, which locked out whole
  * groups of real members: in Egypt most mobile traffic shares one public IP
@@ -48,7 +46,6 @@ if (timer.unref) timer.unref();
 
 function ipOf(req) {
   return (
-    req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
     req.ip ||
     req.socket?.remoteAddress ||
     'unknown'

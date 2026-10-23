@@ -292,7 +292,7 @@ function recoveryFixture() {
   const service = otp(db, async msg => { mailedCode = msg.code; return { sent: true }; });
   const handlers = new Map();
   const user = { id: 'test-user', email: message.to, supabaseId: 'fake-auth' };
-  const auth = { adminUpdateUser: async () => { passwordChanges++; } };
+  const auth = { getRecoveryUser: async () => ({ id: 'fake-auth' }), adminUpdateUser: async () => { passwordChanges++; } };
   const source = fs.readFileSync(path.join(__dirname, '../src/routes/index.js'), 'utf8');
   const start = source.indexOf("router.post('/auth/forgot-password'");
   const end = source.indexOf('// Admin: manage legal content', start);
@@ -341,6 +341,40 @@ test('Auth outage does not make a consumed reset token replayable', async () => 
   await assert.rejects(() => f.request('/auth/reset-password', { newPassword: 'only-test-password' }, token));
   assert.equal((await f.request('/auth/reset-password', { newPassword: 'only-test-password' }, token)).statusCode, 400);
   assert.equal(updates, 1);
+});
+
+test('Real local HTTP timeout is bounded and never falls through to Resend', async () => {
+  const http = require('node:http');
+  const server = http.createServer(() => {}); // Accept request, never respond.
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const endpoint = `http://127.0.0.1:${server.address().port}/send`;
+  const calls = [];
+  try {
+    const svc = load('services/email.service.js', {
+      process: { env: { NODE_ENV: 'production', MAIL_PROVIDER: 'auto', SMTP2GO_API_KEY: 'fake', SMTP2GO_FROM: 'sender@example.test', SMTP2GO_API_URL: endpoint, SMTP2GO_TIMEOUT: '100', RESEND_API_KEY: 'fake', EMAIL_FROM: 'sender@example.test', RESEND_SENDER_VERIFIED: 'true' } },
+      fetch: (url, options) => { calls.push(url); if (url !== endpoint) throw Error('External network blocked'); return fetch(url, options); },
+    });
+    const start = Date.now();
+    const result = await svc.sendCodeEmail(message);
+    assert.equal(result.sent, false);
+    assert.equal(result.reason, 'timeout');
+    assert.ok(Date.now() - start < 2000);
+    assert.equal(calls.length, 1);
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('Expired and modified reset capabilities cannot authorize password changes', async () => {
+  const db = store(); let code;
+  const svc = otp(db, async msg => { code = msg.code; return { sent: true }; });
+  await svc.issueCode({ email: message.to, purpose: 'password_reset' });
+  const result = await svc.verifyCode({ email: message.to, code, purpose: 'password_reset', createResetToken: true });
+  const altered = (result.resetToken[0] === 'A' ? 'B' : 'A') + result.resetToken.slice(1);
+  assert.equal(await svc.consumeResetToken(altered), null);
+  db.rows[0].expiresAt = new Date(0);
+  assert.equal(await svc.consumeResetToken(result.resetToken), null);
 });
 test('Send and verification budgets are separate', () => {
   const svc = load('middlewares/codeSendLimiter.js');

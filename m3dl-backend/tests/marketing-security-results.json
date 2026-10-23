@@ -1,0 +1,57 @@
+{
+  "target": "http://127.0.0.1:4603",
+  "requests": 9,
+  "results": [
+    {
+      "name": "Production-built marketing home loads",
+      "passed": true
+    },
+    {
+      "name": "Security response headers present",
+      "passed": true
+    },
+    {
+      "name": "CSP blocks framing and object content",
+      "passed": true
+    },
+    {
+      "name": "No sensitive file/API at /.env",
+      "passed": true
+    },
+    {
+      "name": "No sensitive file/API at /.git/config",
+      "passed": true
+    },
+    {
+      "name": "No sensitive file/API at /package.json",
+      "passed": true
+    },
+    {
+      "name": "No sensitive file/API at /src/app/layout.tsx",
+      "passed": true
+    },
+    {
+      "name": "No sensitive file/API at /api/auth/reset-password",
+      "passed": true
+    },
+    {
+      "name": "Query marker is not reflected as executable HTML",
+      "passed": true
+    },
+    {
+      "name": "next parameter does not cause external redirect",
+      "passed": true
+    },
+    {
+      "name": "Image optimizer rejects unconfigured internal URL without fetching it",
+      "passed": true
+    }
+  ],
+  "observedLocalHeaders": {
+    "content-security-policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    "x-frame-options": "DENY",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin"
+  },
+  "limitations": "Static marketing build only. No live TLS/CDN settings, full RSC exploit assessment, or third-party infrastructure tested."
+}

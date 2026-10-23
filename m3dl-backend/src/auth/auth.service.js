@@ -190,6 +190,17 @@ class AuthService {
    * @param {object} data - Fields to update (email, password, user_metadata, etc.)
    * @returns {Promise<object>} Updated Supabase user
    */
+  async getRecoveryUser(user, email) {
+    if (!user?.supabaseId || !email) return null;
+    const { data, error } = await supabaseAdmin.auth.admin.getUserById(user.supabaseId);
+    if (error) throw new AppError('Unable to verify recovery identity', 503, 'AUTH_LOOKUP_FAILED');
+    const identity = data?.user;
+    const normalized = String(email).trim().toLowerCase();
+    if (!identity || identity.id !== user.supabaseId || !identity.email_confirmed_at ||
+        String(identity.email || '').trim().toLowerCase() !== normalized) return null;
+    return identity;
+  }
+
   async adminUpdateUser(uid, data) {
     const { data: updated, error } = await supabaseAdmin.auth.admin.updateUserById(uid, data);
 

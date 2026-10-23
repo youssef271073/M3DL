@@ -51,5 +51,31 @@ rate limiter. No claim of real SMTP2GO inbox delivery is made by these tests.
 
 Deployment and environment changes require explicit approval. Do not run the
 historical temporary integration/cleanup scripts: they mixed local data with
-Production Auth. This suite does not verify unrelated legacy admin-created
-trainee/owner provisioning workflows.
+Production Auth.
+
+## Additional browser and legacy checks
+
+See `REMAINING-TEST-RESULTS.md` for the findings, including currently failing
+legacy provisioning expectations. Run that suite separately:
+
+```powershell
+node --test m3dl-backend/tests/legacy-provisioning.isolated.test.cjs
+```
+
+For frontend checks, start the isolated static/API fixture:
+
+```powershell
+node m3dl-backend/tests/browser-fixture.local.cjs
+```
+
+Open `http://127.0.0.1:4601/forgot-password.html`, then load
+`/__test/browser-tests.js` as a script and call `runRecoveryBrowserTests()`.
+On `verify-email.html?role=coach`, call `runVerificationBrowserTests()` with
+empty localStorage. On `create-account-trainee.html`, call
+`runRegistrationBrowserTests()` and, on a fresh page, call it again with
+`'send-failure'`. Each runner returns named assertions.
+
+These browser checks execute the real pages but use synthetic API responses.
+They are frontend integration tests, not full live-Supabase or inbox-delivery
+tests. The server binds only to loopback and restricts connections to itself
+through CSP. No real credentials should be entered in these pages.

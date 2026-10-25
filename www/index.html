@@ -92,11 +92,18 @@
       const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
       const role = localStorage.getItem('m3dl_user_role');
 
-      // GUEST MODE — no account yet: the intro slideshow shows on every app
-      // launch (once per browser session, so the landing page stays reachable).
-      if (!token && !sessionStorage.getItem('m3dl_ob_session_done')) {
-        window.location.replace('onboarding.html');
-        return;
+      // GUEST MODE — no account yet: the intro slideshow shows on EVERY app
+      // launch, until the user registers. `m3dl_ob_land` is a one-shot marker
+      // set only when they just finished the slideshow, so we can paint the
+      // landing page once without an instant redirect loop. It is consumed
+      // (removed) right here, so the next launch shows the intro again.
+      if (!token) {
+        const justFinishedIntro = sessionStorage.getItem('m3dl_ob_land');
+        if (!justFinishedIntro) {
+          window.location.replace('onboarding.html');
+          return;
+        }
+        sessionStorage.removeItem('m3dl_ob_land');
       }
 
       if (token && role) {

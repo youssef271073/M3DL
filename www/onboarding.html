@@ -357,7 +357,7 @@
         slides: ROLES.owner.slides
       };
 
-      var INTRO_KEY = 'm3dl_onboarding_intro_done';
+      /* ================= Role/onboarding storage keys ================= */
       function roleKey(r) { return 'm3dl_onboarding_role_done_' + r; }
 
       /* ================= Storage helpers ================= */
@@ -398,12 +398,11 @@
       } else if (force === 'intro') {
         mode = 'intro'; slides = INTRO;
       } else {
-        // Auto: a guest (no account) gets the intro on EVERY app launch until they
-        // register; returning users see pending role onboarding, else nothing.
-        var seenThisSession = false;
-        try { seenThisSession = !!sessionStorage.getItem('m3dl_ob_session_done'); } catch (e) {}
+        // Auto: a guest (no account yet) gets the intro on EVERY app launch
+        // until they register; registered users see pending role onboarding,
+        // else land on the app.
         var hasAcct = !!(getLS('token') || getLS('m3dl_access_token'));
-        if (!getLS(INTRO_KEY) || (!hasAcct && !seenThisSession)) {
+        if (!hasAcct) {
           mode = 'intro'; slides = INTRO;
         } else {
           var r = detectRole();
@@ -509,14 +508,16 @@
 
       /* ================= Completion ================= */
       function finishIntro() {
-        setLS(INTRO_KEY, '1');
-        try { sessionStorage.setItem('m3dl_ob_session_done', '1'); } catch (e) {}
         var r = detectRole();
         if (r && !getLS(roleKey(r))) {
           // intro done → continue straight to role-based onboarding for this role
           currentRole = r; mode = 'role'; slides = ROLES[r].slides; index = 0;
           rebuild();
         } else {
+          // Guest (no account yet): let index.html paint the landing page ONCE
+          // right after the slideshow (no redirect loop), but the next app
+          // launch shows the intro again until they register.
+          try { sessionStorage.setItem('m3dl_ob_land', '1'); } catch (e) {}
           location.replace('index.html');
         }
       }

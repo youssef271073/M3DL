@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Monitor, Smartphone, Radio } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { Reveal } from "@/components/Reveal";
+import { IPHoneMock, PhoneStage } from "@/components/IPhoneMock";
 
 export const metadata: Metadata = {
   title: "لقطات من التطبيق",
@@ -54,17 +55,18 @@ export default function ScreenshotsPage() {
               </span>
             </div>
             <div className="mt-6 flex justify-center">
-              <div className="phone h-[600px]">
-                <div className="phone-screen">
-                  <div className="phone-notch" />
-                  <iframe
-                    src="https://m3dl.vercel.app"
-                    title="معضل — لقطة موبايل مباشرة"
-                    className="h-full w-full border-0"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
+              <PhoneStage>
+                <IPHoneMock
+                  screen={
+                    <iframe
+                      src="https://m3dl.vercel.app"
+                      title="معضل — لقطة موبايل مباشرة"
+                      className="m3dl-screen-safe"
+                      loading="lazy"
+                    />
+                  }
+                />
+              </PhoneStage>
             </div>
           </Reveal>
 

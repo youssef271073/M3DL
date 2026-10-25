@@ -144,44 +144,39 @@
        on every screen — no crop, no letterbox, no reflow between devices. */
     .ob-figure {
       position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      max-width: min(720px, 92%);
-      max-height: var(--fig-max-h);
-      border-radius: var(--radius);
+      display: block;
+      width: calc(var(--fig-max-h) * 440 / 956);
+      height: var(--fig-max-h);
+      max-width: 90%;
+      border-radius: 34px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 5px solid #202733;
       background: var(--bg-2);
       box-shadow: 0 22px 48px rgba(2, 8, 23, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03), 0 14px 40px rgba(37, 99, 235, 0.2);
       flex: 0 0 auto;
       min-height: 0;
     }
 
-    .ob-figure picture { display: flex; max-width: 100%; }
+    .ob-status { height: 6.5%; display:flex; align-items:center; justify-content:space-between; padding:0 8%; color:#fff; font:600 9px system-ui; direction:ltr; }
+    .ob-island { position:absolute; z-index:2; top:1.5%; left:36%; width:28%; height:3.5%; border-radius:999px; background:#000; }
+    .ob-island::after { content:''; position:absolute; right:10%; top:30%; width:6px; height:6px; background:#172943; border-radius:50%; }
+    .ob-home { height:3.5%; display:grid; place-items:center; }
+    .ob-home::after { content:''; width:34%; height:3px; border-radius:8px; background:#fff; }
 
     .ob-figure img {
       display: block;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 90%;
       max-width: 100%;
-      max-height: calc(var(--fig-max-h) - 2px);
+      max-height: none;
       object-fit: contain;
       background: var(--bg-2);
       opacity: 0;
-      transform: scale(1.03);
-      transition: opacity 0.4s var(--ease), transform 0.5s var(--ease);
+      transition: opacity 0.2s ease;
     }
 
     .ob-figure img.loaded { opacity: 1; transform: scale(1); }
 
-    .ob-figure::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 62%, rgba(8, 16, 31, 0.55));
-      pointer-events: none;
-    }
 
     .ob-slide h1 {
       font-size: clamp(22px, 4vw, 40px);
@@ -275,7 +270,7 @@
 
     /* ============ Responsive ============ */
     @media (max-width: 640px) {
-      .ob-figure { max-width: 100%; border-radius: 16px; }
+      .ob-figure { max-width: 100%; }
       .ob-btn { min-width: 130px; padding: 13px 26px; }
       .ob-actions { gap: 10px; }
       .ob-slide { gap: 12px; }
@@ -295,8 +290,6 @@
     }
   </style>
 
-  <!-- Preload the first slide so it paints instantly on slow phones -->
-  <link rel="preload" as="image" href="assets/onboarding/slide-1.webp" fetchpriority="high">
 </head>
 <body data-m3dl-page="onboarding">
   <header class="ob-header">
@@ -327,35 +320,35 @@
 
       /* ================= Content ================= */
       var INTRO = [
-        { img: 'assets/onboarding/slide-1.webp', mob: 'assets/onboarding/slide-1-login-mobile.webp', title: 'مرحباً بك في M3DL', desc: 'نظام متكامل يجمع احتياجات اللياقة في مكان واحد' },
-        { img: 'assets/onboarding/slide-2.webp', mob: 'assets/onboarding/slide-2-dashboard-mobile.webp', title: 'تتبع تقدمك', desc: 'سجل تمارينك وتابع تطورك يوم بيوم' },
-        { img: 'assets/onboarding/slide-3.webp', title: 'تغذية صحية', desc: 'خطط غذائية مخصصة حسب أهدافك' },
-        { img: 'assets/onboarding/slide-4.webp', title: 'تواصل مع مدربك', desc: 'استشارات مباشرة وإدارة كاملة لتجربتك' }
+        { img: 'assets/onboarding/iphone/welcome.webp', title: 'مرحباً بك في معضل', desc: 'نظام متكامل يجمع احتياجات اللياقة في مكان واحد' },
+        { img: 'assets/onboarding/iphone/dashboard.webp', title: 'تتبع تقدمك', desc: 'سجل تمارينك وتابع تطورك يوم بيوم' },
+        { img: 'assets/onboarding/iphone/diet.webp', title: 'تغذية صحية', desc: 'خطط غذائية مخصصة حسب أهدافك' },
+        { img: 'assets/onboarding/iphone/chat.webp', title: 'تواصل مع مدربك', desc: 'استشارات مباشرة وإدارة كاملة لتجربتك' }
       ];
 
       var ROLES = {
         trainee: {
           home: 'trainee-home.html', label: 'المتدرب',
           slides: [
-            { img: 'assets/onboarding/slide-2-dashboard.webp', mob: 'assets/onboarding/slide-2-dashboard-mobile.webp', title: 'لوحة التحكم الخاصة بك', desc: 'اشتراكك وتمارينك وتغذيتك — كل تفاصيل رحلتك في مكان واحد' },
-            { img: 'assets/onboarding/slide-3-workouts.webp', mob: 'assets/onboarding/slide-3-workouts-mobile.webp', title: 'تتبع التمارين والتقدم', desc: 'سجل حصصك وتابع تطورك أسبوعاً بعد أسبوع' },
-            { img: 'assets/onboarding/slide-5-store.webp', mob: 'assets/onboarding/slide-5-store-mobile.webp', title: 'المتجر والمكملات', desc: 'اطلب احتياجاتك من متجر معضل مع توصيل لباب البيت' }
+            { img: 'assets/onboarding/iphone/dashboard.webp', title: 'لوحة التحكم الخاصة بك', desc: 'اشتراكك وتمارينك وتغذيتك — كل تفاصيل رحلتك في مكان واحد' },
+            { img: 'assets/onboarding/iphone/workouts.webp', title: 'تتبع التمارين والتقدم', desc: 'سجل حصصك وتابع تطورك أسبوعاً بعد أسبوع' },
+            { img: 'assets/onboarding/iphone/store.webp', title: 'المتجر والمكملات', desc: 'اطلب احتياجاتك من متجر معضل مع توصيل لباب البيت' }
           ]
         },
         coach: {
           home: 'coach-home.html', label: 'الكوتش',
           slides: [
-            { img: 'assets/onboarding/role-coach-manage.webp', title: 'إدارة المتدربين', desc: 'أضف متدربيك ونظّم خططهم التدريبية بسهولة' },
-            { img: 'assets/onboarding/role-coach-progress.webp', title: 'متابعة التقدم', desc: 'راقب نتائج متدربيك وتحليلاتهم يوماً بيوم' },
-            { img: 'assets/onboarding/role-coach-messages.webp', title: 'التواصل المباشر', desc: 'محادثات فورية مع متدربيك والإشعارات في مكان واحد' }
+            { img: 'assets/onboarding/iphone/coach-trainees.webp', title: 'إدارة المتدربين', desc: 'أضف متدربيك ونظّم خططهم التدريبية بسهولة' },
+            { img: 'assets/onboarding/iphone/coach-progress.webp', title: 'متابعة التقدم', desc: 'راقب نتائج متدربيك وتحليلاتهم يوماً بيوم' },
+            { img: 'assets/onboarding/iphone/coach-messages.webp', title: 'التواصل المباشر', desc: 'محادثات فورية مع متدربيك والإشعارات في مكان واحد' }
           ]
         },
         owner: {
           home: 'owner-home.html', label: 'المالك',
           slides: [
-            { img: 'assets/onboarding/slide-10-owner.webp', mob: 'assets/onboarding/slide-10-owner-mobile.webp', title: 'إدارة الجيم', desc: 'تحكم كامل في الجيم والاشتراكات والمدربين' },
-            { img: 'assets/onboarding/role-owner-charts.webp', title: 'التقارير والإحصائيات', desc: 'تحليلات مالية ورسوم بيانية تساعدك على قرارات أذكى' },
-            { img: 'assets/onboarding/role-owner-team.webp', title: 'إدارة الفريق', desc: 'أضف الكوتشز وحدّد الأدوار وصلاحيات فريقك' }
+            { img: 'assets/onboarding/iphone/owner.webp', title: 'إدارة الجيم', desc: 'تحكم كامل في الجيم والاشتراكات والمدربين' },
+            { img: 'assets/onboarding/iphone/owner-charts.webp', title: 'التقارير والإحصائيات', desc: 'تحليلات مالية ورسوم بيانية تساعدك على قرارات أذكى' },
+            { img: 'assets/onboarding/iphone/owner-team.webp', title: 'إدارة الفريق', desc: 'أضف الكوتشز وحدّد الأدوار وصلاحيات فريقك' }
           ]
         }
       };
@@ -435,30 +428,31 @@
 
       var index = 0;
 
-      /* ============ Slide builder (shared with rebuild) ============
-         <picture> picks the tall mobile WebP on phones; the <img> gets its
-         real src lazily via ensureLoaded() so the first paint never downloads
-         every slide image at once (that eager load was the startup lag). */
+      // Mobile captures on every screen. No source/srcset for hidden slides:
+      // browsers fetch <picture> sources even when their parent is transparent.
       function buildSlide(s, i) {
         var sec = document.createElement('section');
         sec.className = 'ob-slide' + (i === 0 ? ' active' : '');
         var fig = document.createElement('figure');
         fig.className = 'ob-figure';
-        var pic = document.createElement('picture');
-        if (s.mob) {
-          var srcEl = document.createElement('source');
-          srcEl.media = '(max-width: 640px)';
-          srcEl.srcset = s.mob;
-          pic.appendChild(srcEl);
-        }
+        fig.setAttribute('aria-label', 'معاينة بمحاكاة iPhone 17 Pro Max');
+        var status = document.createElement('div');
+        status.className = 'ob-status'; status.setAttribute('aria-hidden', 'true');
+        status.innerHTML = '<span>9:41</span><span>▴ ▰</span>';
+        var island = document.createElement('span'); island.className = 'ob-island';
+        island.setAttribute('aria-hidden', 'true');
+        fig.appendChild(status); fig.appendChild(island);
         var img = document.createElement('img');
         img.alt = s.title.replace(/"/g, '');
         img.decoding = 'async';
+        img.width = 880; img.height = 1720;
+        img.fetchPriority = i === 0 ? 'high' : 'auto';
         img.dataset.src = s.img;
         img.addEventListener('load', function () { img.classList.add('loaded'); });
         img.addEventListener('error', function () { img.classList.add('loaded'); img.style.opacity = 0; });
-        pic.appendChild(img);
-        fig.appendChild(pic);
+        fig.appendChild(img);
+        var home = document.createElement('div'); home.className = 'ob-home'; home.setAttribute('aria-hidden', 'true');
+        fig.appendChild(home);
         sec.appendChild(fig);
         var h1 = document.createElement('h1');
         h1.textContent = s.title;
@@ -474,7 +468,7 @@
         return { sec: sec, dot: dot };
       }
 
-      /* Only the current + next slide get a real src. */
+      /* Fetch only the current slide; previously visited slides remain cached. */
       function ensureLoaded(i) {
         var sEl = slideEls[i];
         if (!sEl) return;
@@ -496,6 +490,8 @@
         slideEls.forEach(function (el, i) {
           el.classList.toggle('active', i === index);
           el.classList.toggle('leaving-right', i < index);
+          el.setAttribute('aria-hidden', String(i !== index));
+          el.inert = i !== index;
         });
         dotEls.forEach(function (el, i) { el.classList.toggle('active', i === index); });
         var last = index === slides.length - 1;
@@ -503,7 +499,6 @@
         btnStart.hidden = !last;
         counter.textContent = (index + 1) + ' / ' + slides.length;
         ensureLoaded(index);
-        if (index + 1 < slides.length) ensureLoaded(index + 1);
       }
 
       function go(i) {

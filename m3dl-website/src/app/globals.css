@@ -52,7 +52,7 @@ body {
 
 /* Film-grain noise for depth (very subtle) */
 body::before {
-  content: "";
+  content: none;
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -74,9 +74,9 @@ h1, h2, h3, h4, .font-display {
 .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(110px);
+  opacity: 0.6;
+  mask-image: radial-gradient(ellipse, #000 0%, transparent 70%);
   pointer-events: none;
-  will-change: transform;
 }
 
 .orb-violet { background: rgba(139, 92, 246, 0.28); }
@@ -89,8 +89,7 @@ h1, h2, h3, h4, .font-display {
   50%      { transform: translate3d(0, -34px, 0) scale(1.06); }
 }
 
-.anim-float { animation: float-slow 12s ease-in-out infinite; }
-.anim-float-delayed { animation: float-slow 15s ease-in-out infinite; animation-delay: -6s; }
+.anim-float, .anim-float-delayed { animation: none; }
 
 /* ---------- Buttons ---------- */
 .btn {
@@ -170,8 +169,7 @@ h1, h2, h3, h4, .font-display {
 }
 
 @media (hover: none) and (pointer: coarse) {
-  .card { backdrop-filter: blur(14px); }
-  .btn-ghost { backdrop-filter: blur(8px); }
+  .card, .btn-ghost { backdrop-filter: none; }
 }
 
 /* sheen sweep on hover */
@@ -257,34 +255,427 @@ h1, h2, h3, h4, .font-display {
   -webkit-mask-image: linear-gradient(to left, transparent, black 12%, black 88%, transparent);
 }
 
-/* ---------- Phone mock ---------- */
-.phone {
-  width: 292px;
-  border-radius: 46px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(180deg, #0c1424, #070b14);
-  padding: 14px;
-  box-shadow:
-    0 40px 90px -30px rgba(0, 0, 0, 0.9),
-    inset 0 0 0 2px rgba(255, 255, 255, 0.04);
+/* ============================================================
+   iPhone 17 Pro Max mockup — premium product showcase
+   The phone is drawn ONCE at a fixed 300×624 natural size and
+   scaled via a GPU transform (--phone-scale), so inner layout
+   never reflows. Slide transitions animate transform + opacity
+   only: no layout, no paint-heavy box-shadow churn.
+   ============================================================ */
+
+:root {
+  --phone-scale: 1;
+}
+@media (min-width: 1280px) {
+  :root { --phone-scale: 0.95; }
+}
+@media (min-width: 1024px) {
+  @media (max-width: 1279px) {
+    :root { --phone-scale: 0.86; }
+  }
+}
+@media (min-width: 768px) {
+  @media (max-width: 1023px) {
+    :root { --phone-scale: 0.78; }
+  }
+}
+@media (min-width: 480px) {
+  @media (max-width: 767px) {
+    :root { --phone-scale: 0.7; }
+  }
+}
+@media (max-width: 479px) {
+  :root { --phone-scale: 0.6; }
 }
 
-.phone-screen {
-  border-radius: 34px;
-  background: radial-gradient(120% 120% at 80% 0%, rgba(99, 102, 241, 0.16), transparent 55%), #0a0f1c;
-  overflow: hidden;
+/* Scaled stage: the only element whose layout size changes with the viewport */
+.m3dl-phone-stage {
   position: relative;
-  height: 100%;
+  width: calc(300px * var(--phone-scale));
+  height: calc(624px * var(--phone-scale));
+  touch-action: pan-y;
+}
+
+.m3dl-phone-natural {
+  position: absolute;
+  inset: 0;
+  width: 300px;
+  height: 624px;
+  transform: scale(var(--phone-scale));
+  transform-origin: top left;
+  will-change: transform;
+}
+
+/* Gentle idle float — Apple-style, 5s cycle */
+@keyframes m3dl-float {
+  0%   { transform: translate3d(0, -4px, 0) rotate(-0.5deg); }
+  25%  { transform: translate3d(0, 2px, 0) rotate(-0.1deg); }
+  50%  { transform: translate3d(0, -7px, 0) rotate(0.35deg); }
+  75%  { transform: translate3d(0, 3px, 0) rotate(-0.15deg); }
+  100% { transform: translate3d(0, -4px, 0) rotate(-0.5deg); }
+}
+.m3dl-phone-float {
+  animation: m3dl-float 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Breathing floor shadow, synced to the float */
+@keyframes m3dl-shadow-breathe {
+  0%, 100% { transform: scaleX(1); opacity: 0.8; }
+  50%      { transform: scaleX(0.86); opacity: 0.5; }
+}
+.m3dl-floor-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -18px;
+  width: calc(150px * var(--phone-scale));
+  height: calc(22px * var(--phone-scale));
+  margin-left: calc(-75px * var(--phone-scale));
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(2, 4, 10, 0.5), transparent 70%);
+  animation: m3dl-shadow-breathe 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ---- Device frame: titanium body, antenna bands, side buttons ---- */
+.m3dl-iphone {
+  position: relative;
+  width: 300px;
+  height: 624px;
+  border-radius: 46px;
+  background: linear-gradient(160deg, #41474f 0%, #282e35 34%, #1f242b 68%, #242a31 100%);
+  box-shadow:
+    0 34px 80px -28px rgba(0, 0, 0, 0.85),
+    0 4px 18px -6px rgba(2, 6, 14, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Frame material sheen — soft top light + diagonal reflection */
+.m3dl-iphone::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 46px;
+  background:
+    radial-gradient(90% 60% at 88% 4%, rgba(255, 255, 255, 0.15), transparent 62%),
+    linear-gradient(118deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.015) 34%, transparent 52%, rgba(255, 255, 255, 0.05) 100%);
+  pointer-events: none;
+}
+
+/* Antenna band segments (top of the frame) */
+.m3dl-antenna {
+  position: absolute;
+  top: 2.5px;
+  left: 50%;
+  width: 138px;
+  height: 3px;
+  border-radius: 2px;
+  margin-left: -69px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%, transparent 7%, rgba(255, 255, 255, 0.22) 7%, rgba(255, 255, 255, 0.05) 13%,
+    transparent 21%, transparent 27%, rgba(255, 255, 255, 0.2) 27%, rgba(255, 255, 255, 0.05) 33%,
+    transparent 43%, transparent 51%, rgba(255, 255, 255, 0.2) 51%, rgba(255, 255, 255, 0.05) 59%,
+    transparent 69%, transparent 75%, rgba(255, 255, 255, 0.2) 75%, rgba(255, 255, 255, 0.06) 83%,
+    transparent 93%, transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Side buttons: action + volume + power rocker */
+.m3dl-iphone::after {
+  content: "";
+  position: absolute;
+  right: -2.5px;
+  top: 176px;
+  width: 3.5px;
+  height: 70px;
+  border-radius: 1.6px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 86px 0 0 rgba(255, 255, 255, 0.13),
+    0 172px 0 0 rgba(255, 255, 255, 0.2);
+  pointer-events: none;
+}
+
+/* ---- Edge-to-edge display ---- */
+.m3dl-iphone-screen {
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  top: 12px;
+  bottom: 12px;
+  border-radius: 37px;
+  overflow: hidden;
+  background: #04060c;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Very subtle glass reflection over the display */
+.m3dl-iphone-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 37px;
+  background: linear-gradient(116deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.012) 30%, transparent 46%, rgba(255, 255, 255, 0.018) 74%, transparent 100%);
+  pointer-events: none;
+  z-index: 90;
+}
+
+/* ---- Dynamic Island — fixed, never part of a slide ---- */
+.m3dl-island {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 122px;
+  height: 34px;
+  margin-left: -61px;
+  border-radius: 17px;
+  z-index: 110;
+  background: linear-gradient(180deg, #07070a 0%, #0b0b0e 30%, #050508 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* Subtle pill highlight band */
+.m3dl-island::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 1.5px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+  pointer-events: none;
+}
+
+/* Tiny camera glints — barely-there realism */
+.m3dl-island::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 7px;
+  height: 5px;
+  border-radius: 3px;
+  transform: translateY(-50%);
+  background: radial-gradient(circle at 40% 40%, rgba(112, 168, 255, 0.5), rgba(0, 0, 0, 0) 72%);
+  pointer-events: none;
+}
+
+/* Static tab bar — rendered once, stays put while slides change */
+.m3dl-tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 60;
+  background: rgba(7, 12, 22, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.m3dl-tab {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+}
+.m3dl-tab.is-active .m3dl-tab-icon {
+  color: var(--lime);
 }
 
-.phone-notch {
-  width: 96px;
-  height: 22px;
-  border-radius: 12px;
-  background: #05070d;
-  margin: 10px auto 2px;
+/* ---- Slide layer: the fixed content window between island and tab bar ---- */
+.m3dl-slide-layer {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  bottom: 52px;
+  overflow: hidden;
+  perspective: 1400px;
+}
+.m3dl-slide-layer.no-tabs {
+  bottom: 0;
+}
+
+.m3dl-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(130% 120% at 78% 0%, rgba(99, 102, 241, 0.13), transparent 55%),
+    #0a0f1c;
+  will-change: transform, opacity;
+}
+
+.m3dl-slide-transit {
+  transition:
+    transform 0.62s cubic-bezier(0.3, 0.72, 0.22, 1),
+    opacity 0.5s linear;
+}
+
+/* Entrance — RTL: "next" enters from the LEFT, "prev" from the RIGHT.
+   A touch of rotateY gives depth without distracting. */
+.m3dl-slide-enter-next {
+  opacity: 0;
+  transform: translate3d(-52px, 0, 0) rotateY(10deg) scale(0.96);
+}
+.m3dl-slide-enter-prev {
+  opacity: 0;
+  transform: translate3d(52px, 0, 0) rotateY(-10deg) scale(0.96);
+}
+.m3dl-slide-enter-active {
+  opacity: 1;
+  transform: none;
+}
+
+/* Exit states */
+.m3dl-slide-leave-next {
+  opacity: 0.25;
+  transform: translate3d(40px, 0, 0) rotateY(-6deg) scale(0.97);
+}
+.m3dl-slide-leave-prev {
+  opacity: 0.25;
+  transform: translate3d(-40px, 0, 0) rotateY(6deg) scale(0.97);
+}
+
+/* Staggered "pop" for a slide's inner blocks (spring-like overshoot) */
+@keyframes m3dl-pop {
+  0%   { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.98); }
+  60%  { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.002); }
+  100% { opacity: 1; transform: none; }
+}
+.m3dl-pop {
+  animation: m3dl-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Full-bleed app screen (used standalone, inside the iPhone) */
+.m3dl-screen-body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ---- Slide caption (title / description under the phone) ---- */
+.m3dl-caption-wrap {
+  position: relative;
+  min-height: 122px;
+}
+.m3dl-caption {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+.m3dl-caption.is-leaving {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0) scale(0.99);
+  transition: opacity 0.32s linear, transform 0.32s ease;
+}
+
+/* ---- Slideshow controls ---- */
+.m3dl-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 15, 28, 0.55);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 14px 36px -16px rgba(0, 0, 0, 0.8);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.m3dl-nav-btn:hover {
+  transform: scale(1.07);
+  background: rgba(139, 92, 246, 0.2);
+}
+.m3dl-nav-btn:active {
+  transform: scale(0.93);
+}
+
+.m3dl-dots {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.m3dl-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition:
+    width 0.45s cubic-bezier(0.3, 0.72, 0.22, 1),
+    background-color 0.3s ease;
+}
+.m3dl-dot:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+.m3dl-dot.is-active {
+  width: 28px;
+  background: linear-gradient(90deg, var(--violet), var(--cyan));
+  box-shadow: 0 0 12px -2px rgba(139, 92, 246, 0.45);
+}
+
+.m3dl-play-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 15, 28, 0.5);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+.m3dl-play-toggle:hover {
+  background: rgba(139, 92, 246, 0.18);
+  transform: translateY(-1px);
+}
+
+.slideshow-root {
+  position: relative;
+  outline: none;
+}
+.slideshow-root:focus-visible {
+  outline: 2px solid rgba(139, 92, 246, 0.5);
+  outline-offset: 4px;
+  border-radius: 26px;
+}
+
+/* iframe helper for the live screenshots page */
+.m3dl-screen-safe {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 0;
 }
 
 /* ---------- Dashboard mock ---------- */
@@ -337,6 +728,13 @@ h1, h2, h3, h4, .font-display {
   box-shadow: 0 16px 40px -18px rgba(0, 0, 0, 0.9);
 }
 
+/* Chips float around the slideshow phone — desktop only, so they never
+   crowd the small-screen composition. Owned here in plain CSS (no clash
+   with the Tailwind utilities cascade). */
+@media (max-width: 1023px) {
+  .chip { display: none; }
+}
+
 /* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #070b13; }
@@ -348,6 +746,12 @@ h1, h2, h3, h4, .font-display {
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .anim-float, .anim-float-delayed, .marquee-track { animation: none !important; }
+  .m3dl-phone-float, .m3dl-floor-shadow, .m3dl-pop { animation: none !important; }
   html { scroll-behavior: auto; }
   * { transition-duration: 0.01ms !important; }
+  .m3dl-slide { transition-duration: 0.34s; }
+  .m3dl-slide-enter-next,
+  .m3dl-slide-enter-prev,
+  .m3dl-slide-leave-next,
+  .m3dl-slide-leave-prev { transform: none; }
 }

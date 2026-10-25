@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X, ArrowLeft } from "lucide-react";
 import { Logo } from "./Logo";
 
@@ -19,7 +18,7 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#05070d]/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#05070d]">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Logo />
 
@@ -28,6 +27,7 @@ export function Navbar() {
             <Link
               key={l.href}
               href={l.href}
+              prefetch={false}
               className="relative text-sm font-bold text-white/65 transition-colors hover:text-white after:absolute after:-bottom-1.5 after:right-0 after:h-[2px] after:w-0 after:rounded-full after:bg-gradient-to-l after:from-violet-400 after:to-cyan-400 after:transition-all after:duration-300 hover:after:w-full"
             >
               {l.name}
@@ -58,13 +58,8 @@ export function Navbar() {
         </button>
       </div>
 
-      <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
+          <div
             className="overflow-hidden border-t border-white/[0.06] bg-[#070b13]/95 lg:hidden"
           >
             <nav className="space-y-1 px-4 py-4">
@@ -72,6 +67,7 @@ export function Navbar() {
                 <Link
                   key={l.href}
                   href={l.href}
+                  prefetch={false}
                   onClick={() => setOpen(false)}
                   className="block rounded-xl px-4 py-3 text-base font-bold text-white/80 transition-colors hover:bg-white/5 hover:text-white"
                 >
@@ -95,9 +91,8 @@ export function Navbar() {
                 </Link>
               </div>
             </nav>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </header>
   );
 }

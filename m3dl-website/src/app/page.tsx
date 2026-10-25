@@ -11,7 +11,6 @@ import {
   BarChart3,
   ShieldCheck,
   Sparkles,
-  Quote,
   Rocket,
   CreditCard,
   Headphones,
@@ -133,27 +132,6 @@ const steps = [
     icon: Headphones,
     title: "وسيب معضل يشتغل",
     desc: "تجديدات، فحص وجبات، متجر، وتقارير — وأنت مركز في التمرين بس.",
-  },
-];
-
-const testimonials = [
-  {
-    name: "كابتن مصطفى ر.",
-    role: "كابتن لياقة — القاهرة",
-    text: "قبل معضل كنت بلقط التزام متدربي من الاستوري. دلوقتي كل وجبة متسجّلة — واللي غش بيتكشف بنفسه 🔥",
-    avatar: "م",
-  },
-  {
-    name: "أ. خالد س.",
-    role: "مالك جيم — الإسكندرية",
-    text: "التجديدات بقت أوتوماتيك والإيراد واضح قدام كل يوم. أول مرة أحس إني فاهم جيمي وإرقامه بجد.",
-    avatar: "خ",
-  },
-  {
-    name: "محمود ع.",
-    role: "متدرب — 2 سنة خبرة",
-    text: "فحص الوجبات غيّر حياتي. الكابتن واخد باله لحظة ما أقول «عكيت» — والنتيجة 10 كيلو نزول.",
-    avatar: "م",
   },
 ];
 
@@ -365,43 +343,6 @@ export default function Home() {
                   <h3 className="mb-2.5 font-display text-xl font-extrabold text-white">{s.title}</h3>
                   <p className="text-sm leading-relaxed text-white/60">{s.desc}</p>
                 </div>
-              </RevealItem>
-            ))}
-          </RevealGroup>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="section relative overflow-hidden bg-[#070b13]/50">
-        <div className="orb orb-violet" style={{ width: 380, height: 380, bottom: -140, right: -100 }} />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Reveal className="mb-14 text-center">
-            <span className="eyebrow mb-5">
-              <Quote className="h-4 w-4" /> آراء المستخدمين
-            </span>
-            <h2 className="font-display text-3xl font-black text-white sm:text-5xl">
-              ناس زيك <span className="text-gradient">غيّروا شغلهم</span>
-            </h2>
-          </Reveal>
-
-          <RevealGroup className="grid gap-6 md:grid-cols-3">
-            {testimonials.map((t) => (
-              <RevealItem key={t.name}>
-                <figure className="card card-hover flex h-full flex-col p-7">
-                  <Quote className="mb-4 h-7 w-7 text-violet-400/60" />
-                  <blockquote className="mb-6 flex-1 text-[0.95rem] leading-relaxed text-white/70">
-                    «{t.text}»
-                  </blockquote>
-                  <figcaption className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-blue-500 font-display font-black text-white">
-                      {t.avatar}
-                    </span>
-                    <div>
-                      <p className="font-display text-sm font-extrabold text-white">{t.name}</p>
-                      <p className="text-xs text-white/45">{t.role}</p>
-                    </div>
-                  </figcaption>
-                </figure>
               </RevealItem>
             ))}
           </RevealGroup>

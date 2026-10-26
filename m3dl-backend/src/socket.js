@@ -95,10 +95,11 @@ function installSocketRedisAdapter(io) {
 }
 
 function initSocket(httpServer, app) {
+  const { isAllowedOrigin } = require('./config/cors-origins');
   const io = new Server(httpServer, {
     cors: {
       origin: process.env.NODE_ENV === 'production'
-        ? (process.env.CLIENT_URL || 'http://localhost:3000')
+        ? (origin, callback) => callback(null, isAllowedOrigin(origin))
         : true,
       credentials: true,
     },

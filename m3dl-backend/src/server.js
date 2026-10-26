@@ -104,10 +104,11 @@ if (missing.length) {
 }
 
 // Security middleware
+const { isAllowedOrigin } = require('./config/cors-origins');
 app.use(helmet());
 
 const corsOrigin = process.env.NODE_ENV === 'production'
-  ? (process.env.CLIENT_URL || 'http://localhost:3000')
+  ? (origin, callback) => callback(null, isAllowedOrigin(origin))
   : true;
 
 app.use(cors({

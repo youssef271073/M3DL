@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, LayoutDashboard, ClipboardList, BellRing, MessageCircle, Star, Users2 } from "lucide-react";
+import { LayoutDashboard, ClipboardList, BellRing, MessageCircle, Star, Users2 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { DownloadAppButton } from "@/components/DownloadAppButton";
 import { CoachDashboardMock } from "@/components/CoachDashboardMock";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
@@ -81,10 +82,7 @@ export default function CoachesPage() {
                 <span className="text-gradient-strong">كابتن منظم ومتواصل.</span>
               </h2>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href="https://m3dl.vercel.app/create-account-coach.html" className="btn btn-lime">
-                  ابدأ مجاناً ككابتن
-                  <ArrowLeft className="h-5 w-5" />
-                </a>
+                <DownloadAppButton label="ابدأ مجاناً ككابتن" webUrl="https://m3dl.vercel.app/create-account-coach.html" />
                 <Link href="/features" className="btn btn-ghost">
                   شوف كل المميزات
                 </Link>

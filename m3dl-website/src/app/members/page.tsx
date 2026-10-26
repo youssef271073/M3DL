@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, UtensilsCrossed, TrendingUp, MessageCircleHeart, Flame, Target, ShoppingBag } from "lucide-react";
+import { UtensilsCrossed, TrendingUp, MessageCircleHeart, Flame, Target, ShoppingBag } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { DownloadAppButton } from "@/components/DownloadAppButton";
 import { PhoneMock } from "@/components/PhoneMock";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
@@ -85,10 +86,7 @@ export default function MembersPage() {
                 <span className="text-gradient-strong">محتاج نظام — لا أكثر.</span>
               </h2>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href="https://m3dl.vercel.app/create-account-trainee.html" className="btn btn-lime">
-                  سجّل الآن مجاناً
-                  <ArrowLeft className="h-5 w-5" />
-                </a>
+                <DownloadAppButton label="سجّل الآن مجاناً" webUrl="https://m3dl.vercel.app/create-account-trainee.html" />
                 <Link href="/coaches" className="btn btn-ghost">
                   اعرف أكتر عن الكباتن
                 </Link>

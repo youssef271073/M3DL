@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, ArrowLeft } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
+import { DownloadAppButton } from "./DownloadAppButton";
 
 const navLinks = [
   { name: "المميزات", href: "/features" },
@@ -42,10 +43,7 @@ export function Navbar() {
           >
             تسجيل الدخول
           </Link>
-          <Link href="https://m3dl.vercel.app/portal.html" className="btn btn-lime btn-sm">
-            ابدأ مجاناً
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
+          <DownloadAppButton label="ابدأ مجاناً" className="btn btn-lime btn-sm" />
         </div>
 
         <button
@@ -82,13 +80,10 @@ export function Navbar() {
                 >
                   تسجيل الدخول
                 </Link>
-                <Link
-                  href="https://m3dl.vercel.app/portal.html"
+                <DownloadAppButton
+                  label="ابدأ مجاناً"
                   className="btn btn-lime w-full"
-                  onClick={() => setOpen(false)}
-                >
-                  ابدأ مجاناً
-                </Link>
+                />
               </div>
             </nav>
           </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, Sparkles, CheckCircle2, PackageCheck } from "lucide-react";
+import { Sparkles, CheckCircle2, PackageCheck } from "lucide-react";
 import { PhoneSlideshow } from "./PhoneSlideshow";
+import { DownloadAppButton } from "./DownloadAppButton";
 
 export function Hero() {
   return (
@@ -18,7 +19,7 @@ export function Hero() {
             معضل يجمع الاشتراكات، خطط التمارين والوجبات، متابعة المتدربين، المتجر، والدردشة — في مكان واحد.
           </p>
           <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-            <a href="https://m3dl.vercel.app/portal.html" className="btn btn-lime w-full sm:w-auto">ابدأ مجاناً<ArrowLeft className="h-5 w-5" /></a>
+            <DownloadAppButton label="ابدأ مجاناً" className="btn btn-lime w-full sm:w-auto" />
             <Link href="/pricing" prefetch={false} className="btn btn-ghost w-full sm:w-auto">شوف الأسعار</Link>
           </div>
           <p className="mt-6 text-sm font-medium text-white/40">مجاني للانطلاق • بدون بطاقة ائتمان</p>

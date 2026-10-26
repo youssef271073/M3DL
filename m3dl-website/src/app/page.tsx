@@ -16,6 +16,7 @@ import {
   Headphones,
 } from "lucide-react";
 import { Hero } from "@/components/Hero";
+import { DownloadAppButton } from "@/components/DownloadAppButton";
 import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { FAQ } from "@/components/FAQ";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
@@ -381,10 +382,7 @@ export default function Home() {
                   افتح معضل دلوقتي وجرّبه بنفسك — من غير أي التزام. الجيم هيشكرك.
                 </p>
                 <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                  <a href="https://m3dl.vercel.app/portal.html" className="btn btn-lime">
-                    ابدأ مجاناً الآن
-                    <ArrowLeft className="h-5 w-5" />
-                  </a>
+                  <DownloadAppButton label="ابدأ مجاناً الآن" />
                   <Link href="/contact" className="btn btn-ghost">
                     كلّمنا
                   </Link>

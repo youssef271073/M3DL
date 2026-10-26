@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Users2, Dumbbell, Building2, ShieldCheck } from "lucide-react";
+import { Users2, Dumbbell, Building2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { DownloadAppButton } from "@/components/DownloadAppButton";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
 export const metadata: Metadata = {
@@ -197,10 +198,7 @@ export default function AboutPage() {
                 جرّب معضل على الموبايل. الخطط والمتابعة والاشتراكات — كلهم في تطبيق واحد. ولو عندك ملاحظة أو طلب، ابعتلنا.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <a href="https://m3dl.vercel.app/portal.html" className="btn btn-lime">
-                  حمّل التطبيق وابدأ
-                  <ArrowLeft className="h-5 w-5" />
-                </a>
+                <DownloadAppButton label="حمّل التطبيق وابدأ" />
                 <a href="mailto:m3dlapp1@gmail.com" className="btn btn-ghost">
                   m3dlapp1@gmail.com
                 </a>

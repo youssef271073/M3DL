@@ -4,6 +4,7 @@ import { Check, ArrowLeft, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { FAQ } from "@/components/FAQ";
 import { Reveal } from "@/components/Reveal";
+import { DownloadAppButton } from "@/components/DownloadAppButton";
 
 export const metadata: Metadata = {
   title: "الأسعار",
@@ -125,13 +126,20 @@ export default function PricingPage() {
                     ))}
                   </ul>
 
-                  <Link
-                    href={p.href}
-                    className={`btn mt-auto w-full ${p.featured ? "btn-lime" : "btn-ghost"}`}
-                  >
-                    {p.cta}
-                    <ArrowLeft className="h-4 w-4" />
-                  </Link>
+                  {p.href.startsWith("http") ? (
+                    <DownloadAppButton
+                      label={p.cta}
+                      className={`btn mt-auto w-full ${p.featured ? "btn-lime" : "btn-ghost"}`}
+                    />
+                  ) : (
+                    <Link
+                      href={p.href}
+                      className={`btn mt-auto w-full ${p.featured ? "btn-lime" : "btn-ghost"}`}
+                    >
+                      {p.cta}
+                      <ArrowLeft className="h-4 w-4" />
+                    </Link>
+                  )}
                 </div>
               ))}
             </div>

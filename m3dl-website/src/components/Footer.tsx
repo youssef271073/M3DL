@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { Heart } from "lucide-react";
+import { DownloadAppButton } from "./DownloadAppButton";
 
 const cols = [
   {
@@ -43,13 +44,10 @@ export function Footer() {
               منصة واحدة تجمع المتدرب والكابتن ومالك الجيم في نظام موحّد —
               اشتراكات، وجبات، متجر، دردشة، وتقارير. بتجربة ذكية وشكل يليق بيك.
             </p>
-            <a
-              href="https://m3dl.vercel.app/portal.html"
+            <DownloadAppButton
+              label="التطبيق يعمل الآن — جرّبه"
               className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-bold text-white/80 transition-colors hover:border-lime-300/40 hover:text-lime-300"
-            >
-              <span className="h-2 w-2 animate-pulse rounded-full bg-lime-400" />
-              التطبيق يعمل الآن — جرّبه
-            </a>
+            />
           </div>
 
           {cols.map((col) => (

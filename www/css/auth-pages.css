@@ -460,3 +460,6 @@ body.auth-page:not(.auth-shell) {
   background: #dbeafe;
   color: #1d4ed8;
 }
+
+/* Subtext line under headings (e.g., OTP-sent notice) */
+.subtext { margin: var(--space-2) 0 var(--space-4); color: var(--text-secondary); font-size: 0.85rem; line-height: 1.6; }

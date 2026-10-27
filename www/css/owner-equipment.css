@@ -399,3 +399,7 @@ body.dark-mode .equipment-modal-image {
 body.dark-mode .plate-slot {
   background: var(--bg);
 }
+
+/* Filter visibility: hidden-card is toggled by JS to hide non-matching cards */
+.equipment-card.hidden-card { display: none; }
+.equipment-card.lazy-card { animation: fadeInUp 0.3s ease both; }

@@ -414,6 +414,248 @@ body.dark-mode .owner-quick-card small { color: var(--text-secondary); }
 .owner-tab:hover { color: var(--primary); background: var(--panel-soft); }
 .owner-tab.active { color: var(--primary); background: var(--surface); border: 1px solid var(--border); border-bottom-color: transparent; margin-bottom: -1px; }
 
+/* ---- Filter toolbar (buttons + sort select) ---- */
+.filter-bar {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-btn {
+  padding: 6px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--panel);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+.filter-btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+.sort-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 6px 30px 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--panel);
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 8L1.5 3.5h9z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 10px center;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s;
+}
+.sort-select:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ---- Owner Modal ---- */
+.owner-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 2000;
+}
+.owner-modal.show { display: flex; }
+
+.owner-modal-box {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  animation: fadeInUp 0.25s ease both;
+}
+.owner-modal-box .section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.owner-modal-box .section-head h2 { font-size: 1.05rem; font-weight: 800; margin: 0; color: var(--text); }
+.owner-modal-box > .owner-form-grid,
+.owner-modal-box > div:not(.section-head) { padding: var(--space-5); overflow-y: auto; }
+
+/* ---- Owner Form (grid + input) ---- */
+.owner-form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+.owner-input-box { display: flex; flex-direction: column; gap: var(--space-2); }
+.owner-input-box label { font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); }
+.owner-input-box input,
+.owner-input-box select,
+.owner-input-box textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  outline: none;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: inherit;
+  transition: var(--transition-fast);
+}
+.owner-input-box input:focus,
+.owner-input-box select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+/* ---- Owner Action button (modal close / small actions) ---- */
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  min-height: 34px;
+}
+.action-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+/* ---- Owner badge ---- */
+.owner-badge { background: rgba(37, 99, 235, 0.15); color: var(--primary); }
+
+/* ---- Owner summary list ---- */
+.owner-summary-list {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ---- Page structure & misc components ---- */
+.payment-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+.payment-page-header h1 { font-size: 1.3rem; font-weight: 800; color: var(--text); margin: 0; }
+
+.content-section { margin-bottom: var(--space-6); }
+
+.empty-state-title { text-align: center; color: var(--text-secondary); font-size: 0.9rem; padding: var(--space-4) 0; }
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6) 0;
+  color: var(--text-secondary);
+}
+.empty-icon img { width: 48px; height: 48px; opacity: 0.6; }
+
+.filter-buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-4); }
+.payments-toolbar { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-4); }
+.payments-empty { text-align: center; padding: var(--space-6) var(--space-4); color: var(--text-secondary); }
+
+.payment-status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.payment-status-badge.status-active,
+.payment-status-badge.status-approved,
+.payment-status-badge.status-paid { background: rgba(22, 163, 74, 0.15); color: #16a34a; }
+.payment-status-badge.status-pending { background: rgba(217, 119, 6, 0.15); color: #d97706; }
+.payment-status-badge.status-rejected,
+.payment-status-badge.status-inactive { background: rgba(220, 38, 38, 0.15); color: #dc2626; }
+
+.owner-panel.small-panel { padding: var(--space-4); }
+.owner-list-card.simple-card { box-shadow: none; }
+.link-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.search-box { display: flex; align-items: center; gap: var(--space-2); }
+
+.skeleton-loader {
+  display: inline-block;
+  background: linear-gradient(90deg, var(--border) 25%, var(--border-light) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  border-radius: var(--radius);
+  animation: shimmer 1.5s infinite;
+}
+
+/* ---- Empty state text (secondary line under title) ---- */
+.empty-state-text { text-align: center; color: var(--text-secondary); font-size: 0.8rem; opacity: 0.8; }
+
+/* ---- Owner card internals (info + actions row) ---- */
+.owner-info { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.owner-info h3 { font-size: 1rem; font-weight: 800; margin: 0; color: var(--text); }
+.owner-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ---- Error state icon ---- */
+.error-icon { display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-3); }
+.error-icon img { width: 40px; height: 40px; opacity: 0.7; }
+
+/* ---- Gym select-all checkbox ---- */
+.gym-checkbox { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+/* ---- Select-all row (bulk selection header) ---- */
+.select-all-row { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); margin-bottom: var(--space-2); }
+
+/* ---- Pagination ---- */
+.trainee-pagination { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-5); padding: var(--space-4) 0; }
+.trainee-pagination .page-info { font-size: 0.8rem; color: var(--text-secondary); }
+
+/* ---- Bulk action bar (sticky footer) ---- */
+.bulk-bar { display: none; position: sticky; bottom: 0; align-items: center; gap: var(--space-2); flex-wrap: wrap; padding: var(--space-3) var(--space-4); background: var(--surface); border-top: 2px solid var(--primary); z-index: 100; }
+
+/* ---- Finance type toggle (income / expense) ---- */
+.type-toggle button.income.active { background: var(--success, #16a34a); color: #fff; }
+.type-toggle button.expense.active { background: var(--danger, #dc2626); color: #fff; }
+
+/* ---- Vertical bar chart (super-owner charts) ---- */
+.vertical-chart { display: flex; align-items: flex-end; justify-content: space-around; gap: var(--space-3); height: 180px; padding: var(--space-3) 0; }
+.vertical-chart .v-bar-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--space-2); flex: 1; height: 100%; }
+.vertical-chart .v-bar { width: 100%; max-width: 34px; border-radius: var(--radius) var(--radius) 0 0; background: linear-gradient(to top, var(--primary), var(--primary-light, #3b82f6)); min-height: 4px; }
+
+/* ---- Plans chart list (ranked rows with bars) ---- */
+.plans-chart-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.plan-chart-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+
+/* ---- Payment card (skeleton + loaded) ---- */
+.payment-card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.payment-card-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.payment-details { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* ---- Button group (row of actions) ---- */
+.btn-group { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ---- Bulk actions bar (sticky selection footer) ---- */
+.bulk-actions-bar { display: none; position: sticky; bottom: 0; align-items: center; gap: var(--space-3); flex-wrap: wrap; padding: var(--space-3) var(--space-4); background: var(--surface); border-top: 2px solid var(--primary); z-index: 100; }
+.bulk-actions-bar > span { font-size: 0.85rem; color: var(--text-secondary); }
+
 /* ---- Scrollbar ---- */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }

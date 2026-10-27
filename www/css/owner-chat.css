@@ -743,6 +743,22 @@
   max-height: 85vh;
   overflow-y: auto;
 }
+.of-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #9ca3af);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+.of-modal-close:hover { color: var(--danger, #dc2626); border-color: var(--danger, #dc2626); }
 
 .oc-modal-header {
   display: flex;

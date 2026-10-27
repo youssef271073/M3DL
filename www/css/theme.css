@@ -146,6 +146,13 @@ body.dark-mode {
 /* Dark mode badge overrides — soft, readable colors */
 body.dark-mode .badge-blue { background: #1e3a5f; color: #93c5fd; }
 body.dark-mode .badge-green { background: #14532d; color: #86efac; }
+
+/* Reversed-order color modifiers (used across dashboards) */
+.purple-badge { background: #3b0764; color: #c4b5fd; }
+.blue-badge { background: #1e3a5f; color: #93c5fd; }
+.green-badge { background: #14532d; color: #86efac; }
+.orange-badge { background: #431407; color: #fdba74; }
+.gold-badge { background: #451a03; color: #fcd34d; }
 body.dark-mode .badge-purple { background: #3b0764; color: #c4b5fd; }
 body.dark-mode .badge-orange { background: #431407; color: #fdba74; }
 body.dark-mode .badge-gray { background: #1e293b; color: #cbd5e1; }
@@ -281,6 +288,9 @@ body.dark-mode .toast {
   border-color: var(--border);
   color: #F5F7FA;
 }
+.toast-icon { display: inline-flex; align-items: center; flex-shrink: 0; }
+.toast-icon img { width: 20px; height: 20px; }
+.toast-message { flex: 1; }
 
 /* ============================================
    THEME TRANSITION — Smooth 300ms
@@ -351,7 +361,76 @@ body {
 
 a { text-decoration: none; color: inherit; }
 img { max-width: 100%; height: auto; display: block; }
-input, select, textarea, button { font-family: inherit; }
+
+/* ---- Base form controls ----
+   Establishes a clean, themed default for bare/unclassed controls (search inputs,
+   filter <select> dropdowns, pagination buttons, etc). Class-based components
+   (e.g. .main-btn, .coach-btn, .input-group input) override these via specificity. */
+input, select, textarea, button { font-family: inherit; font-size: 14px; color: var(--text); }
+
+input, select, textarea {
+  background: var(--input-bg, var(--panel-soft));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  outline: none;
+  max-width: 100%;
+  transition: var(--transition-fast);
+}
+input::placeholder, textarea::placeholder { color: var(--text-muted); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Search inputs — keep a consistent box, drop native decorations */
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-results-button { -webkit-appearance: none; }
+
+/* Select — remove native widget, draw a clean chevron (RTL: arrow on the left) */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-size: 16px 16px;
+  padding-left: 36px;
+  cursor: pointer;
+}
+[dir="ltr"] select { background-position: right 12px center; padding-left: 12px; padding-right: 36px; }
+
+/* Checkbox / radio — brand accent */
+input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--primary);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+/* Button — clean neutral default (classed buttons override) */
+button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-weight: 600;
+  padding: 9px 16px;
+  min-height: 40px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: var(--transition-fast);
+}
+button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Page container */
 .page-container {

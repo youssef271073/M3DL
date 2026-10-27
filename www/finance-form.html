@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ù…Ø¹Ø¶Ù„ - ØªØ³Ø¬ÙŠÙ„ Ø­Ø±ÙƒØ© Ù…Ø§Ù„ÙŠØ©</title>
+  <title>معضل - تسجيل حركة مالية</title>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/navigation.css">
   <link rel="stylesheet" href="css/components.css">
@@ -26,51 +26,51 @@
   <div class="page-container">
     <div class="form-page">
       <div class="form-page-header">
-        <a href="owner-financial.html" class="back-btn" style="display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-md);"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> Ø±Ø¬ÙˆØ¹</a>
-        <h1><img src="svg/money.png" alt="Finance" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> ØªØ³Ø¬ÙŠÙ„ Ø­Ø±ÙƒØ© Ù…Ø§Ù„ÙŠØ©</h1>
-        <p>Ø¥Ø¶Ø§ÙØ© Ø¥ÙŠØ±Ø§Ø¯ Ø£Ùˆ Ù…ØµØ±ÙˆÙ Ù„Ù„Ø¬ÙŠÙ…</p>
+        <a href="owner-financial.html" class="back-btn" style="display: inline-flex; align-items: center; gap: 6px; margin-bottom: var(--space-md);"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> رجوع</a>
+        <h1><img src="svg/money.png" alt="Finance" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> تسجيل حركة مالية</h1>
+        <p>إضافة إيراد أو مصروف للجيم</p>
       </div>
 
       <div class="form-card">
         <div class="type-toggle" id="typeToggle">
-          <button class="income active" data-type="income"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> Ø¥ÙŠØ±Ø§Ø¯</button>
-          <button class="expense" data-type="expense"><img src="svg/money.png" alt="Finance" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> Ù…ØµØ±ÙˆÙ</button>
+          <button class="income active" data-type="income"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> إيراد</button>
+          <button class="expense" data-type="expense"><img src="svg/money.png" alt="Finance" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> مصروف</button>
         </div>
 
         <div class="input-group">
-          <label>Ø§Ù„Ù…Ø¨Ù„Øº <span class="required">*</span></label>
-          <input type="number" id="amountInput" placeholder="Ù…Ø«Ø§Ù„: 500" min="1" step="0.5" required>
+          <label>المبلغ <span class="required">*</span></label>
+          <input type="number" id="amountInput" placeholder="مثال: 500" min="1" step="0.5" required>
         </div>
 
         <div class="input-group">
-          <label>Ø§Ù„ØªØµÙ†ÙŠÙ</label>
+          <label>التصنيف</label>
           <select id="categoryInput">
-            <option value="subscription">Ø§Ø´ØªØ±Ø§Ùƒ Ù…ØªØ¯Ø±Ø¨</option>
-            <option value="equipment">Ù…Ø¹Ø¯Ø§Øª</option>
-            <option value="salary">Ù…Ø±ØªØ¨Ø§Øª</option>
-            <option value="maintenance">ØµÙŠØ§Ù†Ø©</option>
-            <option value="utilities">ÙÙˆØ§ØªÙŠØ±</option>
-            <option value="rent">Ø¥ÙŠØ¬Ø§Ø±</option>
-            <option value="marketing">ØªØ³ÙˆÙŠÙ‚</option>
-            <option value="other">Ø£Ø®Ø±Ù‰</option>
+            <option value="subscription">اشتراك متدرب</option>
+            <option value="equipment">معدات</option>
+            <option value="salary">مرتبات</option>
+            <option value="maintenance">صيانة</option>
+            <option value="utilities">فواتير</option>
+            <option value="rent">إيجار</option>
+            <option value="marketing">تسويق</option>
+            <option value="other">أخرى</option>
           </select>
         </div>
 
         <div class="input-group">
-          <label>Ø§Ù„ÙˆØµÙ</label>
-          <textarea id="descriptionInput" rows="3" placeholder="ÙˆØµÙ Ø§Ù„Ø­Ø±ÙƒØ© Ø§Ù„Ù…Ø§Ù„ÙŠØ©"></textarea>
+          <label>الوصف</label>
+          <textarea id="descriptionInput" rows="3" placeholder="وصف الحركة المالية"></textarea>
         </div>
 
         <div class="input-group">
-          <label>Ù…Ø±Ø¬Ø¹ (Ø§Ø®ØªÙŠØ§Ø±ÙŠ)</label>
-          <input type="text" id="referenceInput" placeholder="Ø±Ù‚Ù… Ø§Ù„ÙØ§ØªÙˆØ±Ø© Ø£Ùˆ Ø§Ù„Ø¥ÙŠØµØ§Ù„">
+          <label>مرجع (اختياري)</label>
+          <input type="text" id="referenceInput" placeholder="رقم الفاتورة أو الإيصال">
         </div>
 
         <div id="formMessage" class="message-box"></div>
 
         <div class="form-actions">
-          <a href="owner-financial.html" class="btn btn-outline">Ø¥Ù„ØºØ§Ø¡</a>
-          <button class="btn btn-primary" id="submitBtn">ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø­Ø±ÙƒØ©</button>
+          <a href="owner-financial.html" class="btn btn-outline">إلغاء</a>
+          <button class="btn btn-primary" id="submitBtn">تسجيل الحركة</button>
         </div>
       </div>
     </div>
@@ -113,18 +113,18 @@
         const amount = parseFloat(amountInput.value);
 
         if (!amount || amount <= 0) {
-          showMessage('Ø§Ù„Ù…Ø¨Ù„Øº Ù…Ø·Ù„ÙˆØ¨ ÙˆÙŠØ¬Ø¨ Ø£Ù† ÙŠÙƒÙˆÙ† Ø£ÙƒØ¨Ø± Ù…Ù† 0', 'error');
+          showMessage('المبلغ مطلوب ويجب أن يكون أكبر من 0', 'error');
           return;
         }
 
         const token = getToken();
         if (!token) {
-          showMessage('ÙŠØ¬Ø¨ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø¯Ø®ÙˆÙ„ Ø£ÙˆÙ„Ø§Ù‹', 'error');
+          showMessage('يجب تسجيل الدخول أولاً', 'error');
           return;
         }
 
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Ø¬Ø§Ø±ÙŠ Ø§Ù„ØªØ³Ø¬ÙŠÙ„...';
+        submitBtn.textContent = 'جاري التسجيل...';
         showMessage('', '');
 
         try {
@@ -146,11 +146,11 @@
           const data = await res.json();
 
           if (!res.ok) {
-            throw new Error(data.message || 'Ø­Ø¯Ø« Ø®Ø·Ø£');
+            throw new Error(data.message || 'حدث خطأ');
           }
 
-          const typeLabel = selectedType === 'income' ? 'Ø¥ÙŠØ±Ø§Ø¯' : 'Ù…ØµØ±ÙˆÙ';
-          showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ØªÙ… ØªØ³Ø¬ÙŠÙ„ ' + typeLabel + ' Ø¨Ù‚ÙŠÙ…Ø© ' + amount + ' Ø¬.Ù… Ø¨Ù†Ø¬Ø§Ø­', 'success');
+          const typeLabel = selectedType === 'income' ? 'إيراد' : 'مصروف';
+          showMessage('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم تسجيل ' + typeLabel + ' بقيمة ' + amount + ' ج.م بنجاح', 'success');
           amountInput.value = '';
           descriptionInput.value = '';
           referenceInput.value = '';
@@ -159,10 +159,10 @@
             window.location.href = 'owner-financial.html';
           }, 2000);
         } catch (err) {
-          showMessage(err.message || 'ÙØ´Ù„ ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø­Ø±ÙƒØ© Ø§Ù„Ù…Ø§Ù„ÙŠØ©', 'error');
+          showMessage(err.message || 'فشل تسجيل الحركة المالية', 'error');
         } finally {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'ØªØ³Ø¬ÙŠÙ„ Ø§Ù„Ø­Ø±ÙƒØ©';
+          submitBtn.textContent = 'تسجيل الحركة';
         }
       });
 

@@ -104,6 +104,11 @@ router.get('/auth/me', authMiddleware, authControllerNew.getMe);
 router.get('/auth/profile', authMiddleware, authControllerNew.getProfile);
 router.put('/auth/profile', authMiddleware, authControllerNew.updateProfile);
 router.post('/auth/logout-all', authMiddleware, authControllerNew.logoutAll);
+// Social sign-in (Google/Apple) — same Supabase Auth, no second auth system.
+const oauthController = require('../auth/oauth.controller');
+router.post('/auth/oauth/start', codeSendLimiter(), oauthController.start);
+router.post('/auth/oauth/select-role', otpVerifyLimiter, oauthController.selectRole);
+router.post('/auth/oauth/refresh', oauthController.refresh);
 router.delete('/auth/profile', authMiddleware, authControllerNew.deleteAccount);
 
 // ================= COACH SIGNUP REQUESTS =================

@@ -1,0 +1,13 @@
+{
+  "appId": "com.m3dl",
+  "appName": "معضل",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "Keyboard": {
+      "resize": "body"
+    }
+  }
+}

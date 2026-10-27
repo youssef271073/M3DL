@@ -99,7 +99,9 @@
       // (removed) right here, so the next launch shows the intro again.
       if (!token) {
         const justFinishedIntro = sessionStorage.getItem('m3dl_ob_land');
-        if (!justFinishedIntro) {
+        // Intro plays once per guest (never repeats unnecessarily); after an
+        // account exists the role-based stage takes over.
+        if (!justFinishedIntro && (typeof m3dlIntroSeen !== 'function' || !m3dlIntroSeen())) {
           window.location.replace('onboarding.html');
           return;
         }
@@ -115,8 +117,8 @@
         };
         const target = dashboards[role];
         if (target) {
-          // ROLE ONBOARDING — shown once per role (localStorage flag)
-          if (!localStorage.getItem('m3dl_onboarding_role_done_' + role)) {
+          // ROLE ONBOARDING — shown once per user/role (helpers in api-config.js)
+          if (!(typeof m3dlOnboardingSeen === 'function' ? m3dlOnboardingSeen(role) : localStorage.getItem('m3dl_onboarding_role_done_' + role))) {
             window.location.replace('onboarding.html?mode=role&role=' + role);
             return;
           }

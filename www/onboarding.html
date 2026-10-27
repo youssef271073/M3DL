@@ -17,10 +17,24 @@
       --border: rgba(59, 130, 246, 0.28);
       --radius: 22px;
       --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
-      --fig-max-h: min(56vh, 540px);
+      --fig-max-h: min(66vh, 680px);
+      --fig-radius: calc(var(--fig-max-h) * 0.06);
+      --fig-border: calc(var(--fig-max-h) * 0.011);
     }
 
-    @supports (height: 1dvh) { :root { --fig-max-h: min(56dvh, 540px); } }
+    @supports (height: 1dvh) { :root { --fig-max-h: min(66dvh, 680px); } }
+
+    /* Short viewports (older phones) — keep the whole slide on screen. */
+    @media (max-height: 700px) {
+      :root { --fig-max-h: min(54vh, 470px); }
+      @supports (height: 1dvh) { :root { --fig-max-h: min(54dvh, 470px); } }
+    }
+
+    /* Wide screens get the big two-column layout with a much larger phone. */
+    @media (min-width: 861px) and (min-height: 601px) {
+      :root { --fig-max-h: min(76vh, 780px); }
+      @supports (height: 1dvh) { :root { --fig-max-h: min(76dvh, 780px); } }
+    }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
@@ -45,7 +59,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(14px, 2.5vh, 26px) clamp(16px, 4vw, 44px);
+      padding: clamp(10px, 1.8vh, 18px) clamp(14px, 4vw, 44px);
       flex: 0 0 auto;
       z-index: 5;
     }
@@ -106,15 +120,19 @@
       align-items: center;
       justify-content: center;
       min-height: 0;
+      overflow: hidden;
       padding: 0 clamp(14px, 4vw, 44px);
     }
 
     .ob-track {
       position: relative;
-      width: min(980px, 100%);
-      height: min(100%, 760px);
+      width: min(1180px, 100%);
+      height: min(100%, 880px);
     }
 
+    /* Mobile-first: phone on top, copy underneath, everything centered.
+       The figure shrinks first if a slide ever runs out of room, so nothing
+       is ever clipped on short screens. */
     .ob-slide {
       position: absolute;
       inset: 0;
@@ -122,13 +140,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: clamp(12px, 2.4vh, 26px);
+      gap: clamp(10px, 1.6vh, 18px);
       opacity: 0;
-      transform: translateX(-46px);
-      transition: opacity 0.38s var(--ease), transform 0.38s var(--ease);
+      transform: translateX(-34px);
+      transition: opacity 0.42s var(--ease), transform 0.42s var(--ease);
+      will-change: opacity, transform;
       pointer-events: none;
       text-align: center;
-      padding-bottom: clamp(6px, 2vh, 18px);
+      padding-bottom: clamp(4px, 1.5vh, 14px);
     }
 
     .ob-slide.active {
@@ -138,64 +157,225 @@
       z-index: 2;
     }
 
-    .ob-slide.leaving-right { transform: translateX(46px); }
+    .ob-slide.leaving-right { transform: translateX(34px); }
 
     /* The image itself defines the figure box, so the ratio is always exact
        on every screen — no crop, no letterbox, no reflow between devices. */
     .ob-figure {
       position: relative;
       display: block;
-      width: calc(var(--fig-max-h) * 440 / 956);
+      aspect-ratio: 440 / 956;
+      width: auto;
       height: var(--fig-max-h);
-      max-width: 90%;
-      border-radius: 34px;
-      overflow: hidden;
-      border: 5px solid #202733;
-      overflow: hidden;
-      background: var(--bg-2);
-      box-shadow: 0 22px 48px rgba(2, 8, 23, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03), 0 14px 40px rgba(37, 99, 235, 0.2);
-      flex: 0 0 auto;
+      max-width: 100%;
+      flex: 0 1 auto;
       min-height: 0;
+      border: var(--fig-border) solid #171d28;
+      border-radius: var(--fig-radius);
+      overflow: hidden;
+      background: #000;
+      box-shadow:
+        0 34px 64px rgba(2, 8, 23, 0.75),
+        0 14px 38px rgba(37, 99, 235, 0.3),
+        0 0 0 1px rgba(255, 255, 255, 0.07);
+      /* subtle settle-in on every slide change (no bounce, no zoom) */
+      transform: translateY(14px) scale(0.985);
+      transition: transform 0.5s var(--ease);
     }
 
-    .ob-status { height: 6.5%; display:flex; align-items:center; justify-content:space-between; padding:0 8%; color:#fff; font:600 9px system-ui; direction:ltr; }
-    .ob-island { position:absolute; z-index:2; top:1.5%; left:36%; width:28%; height:3.5%; border-radius:999px; background:#000; }
-    .ob-island::after { content:''; position:absolute; right:10%; top:30%; width:6px; height:6px; background:#172943; border-radius:50%; }
-    .ob-home { height:3.5%; display:grid; place-items:center; }
-    .ob-home::after { content:''; width:34%; height:3px; border-radius:8px; background:#fff; }
+    /* Inner titanium rim above the screenshot. */
+    .ob-figure::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      border-radius: calc(var(--fig-radius) - var(--fig-border));
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.85);
+    }
+
+    .ob-status {
+      height: 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5%;
+      padding: 0 7%;
+      color: #fff;
+      background: #000;
+      direction: ltr;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: clamp(9px, calc(var(--fig-max-h) * 0.0185), 15px);
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .ob-status-r { display: flex; align-items: center; gap: 0.5em; }
+
+    /* Signal bars + battery drawn in pure CSS — no emoji / no icon glyphs. */
+    .ob-sig { display: flex; align-items: flex-end; gap: 1.5px; height: 0.85em; }
+    .ob-sig i { width: 0.24em; background: #fff; border-radius: 1px; }
+    .ob-sig i:nth-child(1) { height: 40%; }
+    .ob-sig i:nth-child(2) { height: 60%; }
+    .ob-sig i:nth-child(3) { height: 80%; }
+    .ob-sig i:nth-child(4) { height: 100%; }
+
+    .ob-batt {
+      position: relative;
+      width: 1.7em;
+      height: 0.9em;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 3px;
+      background: linear-gradient(to right, #fff 74%, rgba(255, 255, 255, 0.25) 74%);
+    }
+    .ob-batt::after {
+      content: '';
+      position: absolute;
+      right: -0.32em;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 45%;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* Dynamic Island — stays entirely inside the status bar area, so it can
+       never overlap the app screenshot below it. */
+    .ob-island {
+      position: absolute;
+      z-index: 3;
+      top: 1.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30%;
+      height: 3.6%;
+      border-radius: 999px;
+      background: #000;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+    .ob-island::after {
+      content: '';
+      position: absolute;
+      right: 9%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 11%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b4a75, #0d1a2e 70%);
+    }
+
+    .ob-home {
+      height: 2%;
+      display: grid;
+      place-items: center;
+      background: #000;
+    }
+    .ob-home::after {
+      content: '';
+      width: 34%;
+      height: max(3px, calc(var(--fig-max-h) * 0.005));
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+    }
 
     .ob-figure img {
       display: block;
       width: 100%;
-      height: 90%;
-      max-width: 100%;
-      max-height: none;
-      object-fit: contain;
+      height: 93%;
+      object-fit: cover;
+      object-position: top;
       background: var(--bg-2);
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.25s ease;
     }
 
-    .ob-figure img.loaded { opacity: 1; transform: scale(1); }
-
+    .ob-figure img.loaded { opacity: 1; }
 
     .ob-slide h1 {
-      font-size: clamp(22px, 4vw, 40px);
+      font-size: clamp(23px, 5.2vw, 34px);
       font-weight: 800;
       line-height: 1.3;
+      letter-spacing: -0.2px;
       background: linear-gradient(90deg, #ffffff, #bfdbfe);
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      max-width: 800px;
+      max-width: 640px;
+      position: relative;
+      padding-bottom: clamp(13px, 1.7vw, 20px);
+      flex: 0 0 auto;
+      transform: translateY(10px);
+      transition: transform 0.46s var(--ease) 0.04s;
+    }
+
+    /* Accent rule under the headline — pure CSS, no icon glyphs. */
+    .ob-slide h1::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 50%;
+      transform: translateX(50%);
+      width: clamp(52px, 7vw, 84px);
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, var(--primary-light));
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.65);
     }
 
     .ob-slide p {
-      font-size: clamp(14px, 2vw, 19px);
+      font-size: clamp(14px, 3.9vw, 18px);
       color: var(--muted);
-      line-height: 1.7;
-      max-width: 640px;
+      line-height: 1.75;
+      max-width: 620px;
       font-weight: 500;
+      margin-inline: auto;
+      flex: 0 0 auto;
+      transform: translateY(10px);
+      transition: transform 0.46s var(--ease) 0.09s;
+    }
+
+    .ob-slide.active h1,
+    .ob-slide.active p { transform: translateY(0); }
+    .ob-slide.active .ob-figure { transform: translateY(0) scale(1); }
+    .ob-slide.leaving-right .ob-figure { transform: translateY(-12px) scale(0.985); }
+
+    /* Desktop: two balanced columns — large phone leads, copy beside it. */
+    @media (min-width: 861px) {
+      .ob-slide {
+        display: grid;
+        grid-template-columns: auto minmax(0, 600px);
+        grid-template-rows: auto auto;
+        align-content: center;
+        justify-content: center;
+        align-items: center;
+        column-gap: clamp(26px, 5vw, 84px);
+        row-gap: clamp(6px, 1.2vh, 14px);
+        text-align: start;
+      }
+
+      .ob-figure { grid-column: 1; grid-row: 1 / span 2; justify-self: center; }
+
+      .ob-slide h1 {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        justify-self: stretch;
+        font-size: clamp(26px, 3vw, 46px);
+        margin-inline: 0;
+      }
+
+      .ob-slide h1::after { right: 0; transform: none; }
+
+      .ob-slide p {
+        grid-column: 2;
+        grid-row: 2;
+        align-self: start;
+        justify-self: stretch;
+        font-size: clamp(15px, 1.35vw, 21px);
+        margin-inline: 0;
+      }
     }
 
     /* ============ Footer ============ */
@@ -205,7 +385,7 @@
       flex-direction: column;
       align-items: center;
       gap: clamp(12px, 2vh, 20px);
-      padding: clamp(12px, 2.5vh, 26px) clamp(16px, 4vw, 44px) clamp(18px, 3.5vh, 34px);
+      padding: clamp(10px, 1.8vh, 20px) clamp(14px, 4vw, 44px) clamp(14px, 3vh, 30px);
       z-index: 5;
     }
 
@@ -224,7 +404,7 @@
 
     .ob-dot.active { width: 30px; background: linear-gradient(90deg, var(--primary-light), var(--primary)); box-shadow: 0 0 12px rgba(59, 130, 246, 0.7); }
 
-    .ob-actions { display: flex; align-items: center; gap: 14px; width: min(980px, 100%); justify-content: center; }
+    .ob-actions { display: flex; align-items: center; gap: 14px; width: min(1180px, 100%); justify-content: center; }
 
     .ob-btn {
       font-family: inherit;
@@ -256,6 +436,14 @@
 
     .ob-btn.success:hover { box-shadow: 0 16px 42px rgba(22, 163, 74, 0.6); }
 
+    .ob-btn.ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .ob-btn.ghost:hover { background: rgba(255, 255, 255, 0.1); }
+
     .ob-btn[hidden] { display: none; }
 
     .ob-counter {
@@ -271,23 +459,29 @@
 
     /* ============ Responsive ============ */
     @media (max-width: 640px) {
-      .ob-figure { max-width: 100%; }
-      .ob-btn { min-width: 130px; padding: 13px 26px; }
+      .ob-btn { min-width: 132px; padding: 13px 26px; }
       .ob-actions { gap: 10px; }
-      .ob-slide { gap: 12px; }
       .ob-skip { padding: 8px 16px; }
+      .ob-counter { font-size: 12px; }
     }
 
     @media (max-height: 700px) {
-      :root { --fig-max-h: min(46vh, 420px); }
-      @supports (height: 1dvh) { :root { --fig-max-h: min(46dvh, 420px); } }
       .ob-slide h1 { font-size: clamp(19px, 3.4vh, 30px); }
       .ob-slide p { font-size: clamp(13px, 2.4vh, 16px); }
+      .ob-slide h1 { padding-bottom: clamp(10px, 1.6vh, 16px); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ob-slide, .ob-figure img { transition: opacity 0.3s ease; }
+      .ob-slide,
+      .ob-figure,
+      .ob-figure img,
+      .ob-slide h1,
+      .ob-slide p {
+        transition: opacity 0.25s ease !important;
+        transform: none !important;
+      }
       .ob-slide { transform: none !important; }
+      .ob-slide.leaving-right { transform: none !important; }
     }
   </style>
 
@@ -310,11 +504,14 @@
   <footer class="ob-footer">
     <div class="ob-dots" id="dots"></div>
     <div class="ob-actions">
+      <button class="ob-btn ghost" id="btnBack" type="button" hidden>السابق</button>
       <button class="ob-btn primary" id="btnNext" type="button">التالي</button>
       <button class="ob-btn success" id="btnStart" type="button" hidden>ابدأ الآن</button>
     </div>
   </footer>
 
+  <!-- Shared helpers: native API base + per-user onboarding completion -->
+  <script src="js/api-config.js"></script>
   <script>
     (function () {
       'use strict';
@@ -360,6 +557,16 @@
 
       /* ================= Role/onboarding storage keys ================= */
       function roleKey(r) { return 'm3dl_onboarding_role_done_' + r; }
+      // Completion is recorded per user AND per role (helpers live in
+      // js/api-config.js); the local keys remain as a standalone fallback.
+      function roleSeen(r) {
+        return typeof window.m3dlOnboardingSeen === 'function'
+          ? window.m3dlOnboardingSeen(r) : !!getLS(roleKey(r));
+      }
+      function roleMark(r) {
+        if (typeof window.m3dlOnboardingMark === 'function') window.m3dlOnboardingMark(r);
+        else setLS(roleKey(r), '1');
+      }
 
       /* ================= Storage helpers ================= */
       function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -407,7 +614,7 @@
           mode = 'intro'; slides = INTRO;
         } else {
           var r = detectRole();
-          if (r && !getLS(roleKey(r))) { mode = 'role'; currentRole = r; slides = ROLES[r].slides; }
+          if (r && !roleSeen(r)) { mode = 'role'; currentRole = r; slides = ROLES[r].slides; }
           else { location.replace('index.html'); return; }  // everything seen already
         }
       }
@@ -416,6 +623,7 @@
       var track = document.getElementById('track');
       var dotsBox = document.getElementById('dots');
       var btnNext = document.getElementById('btnNext');
+      var btnBack = document.getElementById('btnBack');
       var btnStart = document.getElementById('btnStart');
       var btnSkip = document.getElementById('btnSkip');
       var counter = document.getElementById('counter');
@@ -438,7 +646,9 @@
         fig.setAttribute('aria-label', 'معاينة بمحاكاة iPhone 17 Pro Max');
         var status = document.createElement('div');
         status.className = 'ob-status'; status.setAttribute('aria-hidden', 'true');
-        status.innerHTML = '<span>9:41</span><span>▴ ▰</span>';
+        status.innerHTML = '<span>9:41</span>' +
+          '<span class="ob-status-r"><span class="ob-sig"><i></i><i></i><i></i><i></i></span>' +
+          '<span class="ob-batt"></span></span>';
         var island = document.createElement('span'); island.className = 'ob-island';
         island.setAttribute('aria-hidden', 'true');
         fig.appendChild(status); fig.appendChild(island);
@@ -496,6 +706,7 @@
         dotEls.forEach(function (el, i) { el.classList.toggle('active', i === index); });
         var last = index === slides.length - 1;
         btnNext.hidden = last;
+        btnBack.hidden = index === 0;
         btnStart.hidden = !last;
         counter.textContent = (index + 1) + ' / ' + slides.length;
         ensureLoaded(index);
@@ -509,22 +720,23 @@
 
       /* ================= Completion ================= */
       function finishIntro() {
+        // Intro is a guest one-shot: remember it so it never repeats on this device.
+        if (typeof window.m3dlIntroMark === 'function') window.m3dlIntroMark();
         var r = detectRole();
-        if (r && !getLS(roleKey(r))) {
+        if (r && !roleSeen(r)) {
           // intro done → continue straight to role-based onboarding for this role
           currentRole = r; mode = 'role'; slides = ROLES[r].slides; index = 0;
           rebuild();
         } else {
           // Guest (no account yet): let index.html paint the landing page ONCE
-          // right after the slideshow (no redirect loop), but the next app
-          // launch shows the intro again until they register.
+          // right after the slideshow (no redirect loop); the intro stays done.
           try { sessionStorage.setItem('m3dl_ob_land', '1'); } catch (e) {}
           location.replace('index.html');
         }
       }
 
       function finishRole() {
-        setLS(roleKey(currentRole), '1');
+        roleMark(currentRole);
         if (hasSession()) location.replace(ROLES[currentRole].home);
         else location.replace('index.html');
       }
@@ -550,6 +762,7 @@
 
       /* ================= Events ================= */
       btnNext.addEventListener('click', function () { go(index + 1); });
+      btnBack.addEventListener('click', function () { go(index - 1); });
       btnStart.addEventListener('click', finish);
       btnSkip.addEventListener('click', finish);
 

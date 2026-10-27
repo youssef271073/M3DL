@@ -173,11 +173,11 @@
 
         if (res.ok && me) {
           if (me.role === 'super_owner') {
-            window.location.href = localStorage.getItem('m3dl_onboarding_role_done_super_owner') ? 'super-owner-home.html' : 'onboarding.html?mode=role&role=super_owner';
+            window.location.href = (window.m3dlOnboardingSeen ? window.m3dlOnboardingSeen('super_owner') : localStorage.getItem('m3dl_onboarding_role_done_super_owner')) ? 'super-owner-home.html' : 'onboarding.html?mode=role&role=super_owner';
           } else if (me.role === 'owner') {
             // Backend exposes ownerApproved (Boolean) — false means awaiting Super Owner review
             if (me.ownerApproved) {
-              window.location.href = localStorage.getItem('m3dl_onboarding_role_done_owner') ? 'owner-home.html' : 'onboarding.html?mode=role&role=owner';
+              window.location.href = (window.m3dlOnboardingSeen ? window.m3dlOnboardingSeen('owner') : localStorage.getItem('m3dl_onboarding_role_done_owner')) ? 'owner-home.html' : 'onboarding.html?mode=role&role=owner';
             } else {
               window.location.href = 'owner-pending.html';
             }
@@ -247,11 +247,11 @@
         // Backend exposes ownerApproved (Boolean) — false means awaiting Super Owner review
         if (userData && userData.role === 'super_owner') {
           showToast('تم تسجيل الدخول كـ معضل! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
-          setTimeout(() => { window.location.href = localStorage.getItem('m3dl_onboarding_role_done_super_owner') ? 'super-owner-home.html' : 'onboarding.html?mode=role&role=super_owner'; }, 800);
+          setTimeout(() => { window.location.href = (window.m3dlOnboardingSeen ? window.m3dlOnboardingSeen('super_owner') : localStorage.getItem('m3dl_onboarding_role_done_super_owner')) ? 'super-owner-home.html' : 'onboarding.html?mode=role&role=super_owner'; }, 800);
         } else if (userData && userData.role === 'owner') {
           if (userData.ownerApproved) {
             showToast('تم تسجيل الدخول! <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" />', 'success');
-            setTimeout(() => { window.location.href = localStorage.getItem('m3dl_onboarding_role_done_owner') ? 'owner-home.html' : 'onboarding.html?mode=role&role=owner'; }, 800);
+            setTimeout(() => { window.location.href = (window.m3dlOnboardingSeen ? window.m3dlOnboardingSeen('owner') : localStorage.getItem('m3dl_onboarding_role_done_owner')) ? 'owner-home.html' : 'onboarding.html?mode=role&role=owner'; }, 800);
           } else {
             showToast('حسابك في انتظار موافقة معضل ⏳', 'success');
             setTimeout(() => window.location.href = 'owner-pending.html', 1500);

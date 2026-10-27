@@ -478,6 +478,18 @@
           <div id="formMessage" class="message-box" role="status" aria-live="polite"></div>
         </form>
 
+        <!-- Social sign-up (Google / Apple) — same Supabase Auth as email -->
+        <div data-m3dl-oauth data-role="trainee" style="margin-top:18px;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;color:var(--muted);font-size:13px;">
+            <span style="flex:1;height:1px;background:rgba(59,130,246,.28);"></span>
+            <span>أو أنشئ حساب بحساب</span>
+            <span style="flex:1;height:1px;background:rgba(59,130,246,.28);"></span>
+          </div>
+          <button type="button" data-provider="google" style="width:100%;margin-bottom:10px;padding:12px;border-radius:12px;border:1px solid rgba(59,130,246,.35);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:15px;cursor:pointer;">المتابعة بحساب Google</button>
+          <button type="button" data-provider="apple" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(59,130,246,.35);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:15px;cursor:pointer;">المتابعة بحساب Apple</button>
+          <p id="oauthStatus" role="status" aria-live="polite" style="min-height:18px;margin-top:10px;font-size:13px;font-weight:600;text-align:center;"></p>
+        </div>
+
         <div class="auth-footer">
           عندك حساب؟ <a href="login-trainee.html">سجل دخول</a>
         </div>
@@ -807,7 +819,7 @@
         }
 
         setTimeout(() => {
-          window.location.href = localStorage.getItem('m3dl_onboarding_role_done_trainee') ? 'trainee-home.html' : 'onboarding.html?mode=role&role=trainee';
+          window.location.href = (window.m3dlOnboardingSeen ? window.m3dlOnboardingSeen('trainee') : localStorage.getItem('m3dl_onboarding_role_done_trainee')) ? 'trainee-home.html' : 'onboarding.html?mode=role&role=trainee';
         }, 2000);
 
       } catch (err) {
@@ -949,7 +961,7 @@
           showMessage('أهلاً بيك في معضل! <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> بنوديك على التطبيق.', 'success');
           showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> بنوديك على معضل', 'success');
           setTimeout(() => {
-            window.location.href = localStorage.getItem('m3dl_onboarding_role_done_trainee')
+            window.location.href = (window.m3dlOnboardingSeen ? window.m3dlOnboardingSeen('trainee') : localStorage.getItem('m3dl_onboarding_role_done_trainee'))
               ? 'trainee-home.html'
               : 'onboarding.html?mode=role&role=trainee';
           }, 700);

@@ -156,10 +156,19 @@
             <span class="macro-tag macro-fats">دهون: ${m.fats || 0}g</span>
           </div>
           <div class="meal-card-actions">
-            ${!m.isDone 
-              ? `<button class="main-btn btn-small meal-complete-btn" data-meal-id="${m.id}">✅ تحديد كمكتملة</button>
-                 <button class="main-btn btn-small btn-soft skip-meal-btn" data-meal-id="${m.id}">⏭ تخطي الوجبة</button>`
-              : `<button class="main-btn btn-small btn-soft meal-undo-btn" data-meal-id="${m.id}">↩️ تراجع</button>`}
+            ${m.source === 'store' && m.storeProductId
+              ? `<a href="trainee-store-product.html?id=${m.storeProductId}" class="main-btn btn-small store-meal-btn" title="افتح منتج الوجبة في المتجر">
+                   🛒 اطلب هذه الوجبة من المتجر
+                 </a>`
+              : !m.isDone 
+                ? `<button class="main-btn btn-small meal-complete-btn" data-meal-id="${m.id}">✅ تحديد كمكتملة</button>
+                   <button class="main-btn btn-small btn-soft skip-meal-btn" data-meal-id="${m.id}">⏭ تخطي الوجبة</button>`
+                : `<button class="main-btn btn-small btn-soft meal-undo-btn" data-meal-id="${m.id}">↩️ تراجع</button>`}
+            ${m.source !== 'store'
+              ? `<button class="main-btn btn-small btn-outline order-meal-from-store-btn" data-meal-id="${m.id}" data-meal-title="${esc(m.title || 'وجبة')}" title="اطلب هذه الوجبة من متجر معضل">
+                   🛒 اطلب من المتجر
+                 </button>`
+              : ''}
           </div>
         </div>`;
     }).join('');
@@ -201,6 +210,21 @@
       btn.addEventListener('click', () => {
         currentMealId = btn.dataset.mealId;
         showSkipMealModal();
+      });
+    });
+
+    // Bind "Order from store" buttons
+    list.querySelectorAll('.order-meal-from-store-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mealId = btn.dataset.mealId;
+        const mealTitle = btn.dataset.mealTitle || 'وجبة';
+        // navigate to store filtered to Food & Meals category, passing meal context
+        const url = new URL('trainee-store.html', window.location.origin);
+        url.searchParams.set('from', 'diet');
+        url.searchParams.set('mealId', mealId);
+        url.searchParams.set('mealTitle', mealTitle);
+        url.searchParams.set('category', 'food_meals');
+        window.location.href = url.toString();
       });
     });
   }
@@ -320,6 +344,10 @@
     } else {
       alert(message);
     }
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   // Initialize on DOM ready

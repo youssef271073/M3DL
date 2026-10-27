@@ -124,15 +124,50 @@ const addDietMeal = asyncHandler(async (req, res) => {
     if (!access.ok) throw new AppError(access.message, access.status, 'ACCESS_DENIED');
   }
 
+  const source = String(body.source || 'regular');
+  if (!['regular', 'store'].includes(source)) {
+    throw new AppError('Invalid meal source. Must be "regular" or "store"', 400, 'VALIDATION_ERROR');
+  }
+
   const items = Array.isArray(body.items)
     ? body.items.map((item) => String(item).trim()).filter(Boolean)
     : [];
+
+  let storeProductId = null;
+  let storeSnapshot = null;
+
+  if (source === 'store') {
+    storeProductId = String(body.storeProductId || '').trim() || null;
+    if (!storeProductId) {
+      throw new AppError('storeProductId is required for store meals', 400, 'VALIDATION_ERROR');
+    }
+
+    const product = await prisma.storeProduct.findFirst({
+      where: { id: storeProductId, isActive: true, deletedAt: null },
+      include: { category: true },
+    });
+    if (!product) {
+      throw new AppError('Store product not found or unavailable', 404, 'NOT_FOUND');
+    }
+
+    storeSnapshot = {
+      name: product.name,
+      nameAr: product.category?.nameAr || product.category?.name,
+      price: Number(product.discountedPrice != null ? product.discountedPrice : product.priceBeforeDiscount),
+      imageUrl: product.imageUrl || null,
+      categoryKey: product.category?.key || null,
+      categoryName: product.category?.name || null,
+    };
+  }
 
   const meal = await prisma.dietMeal.create({
     data: {
       dietDayId,
       title: normalizeString(body.title),
       time: normalizeString(body.time),
+      source,
+      storeProductId,
+      storeSnapshot,
       items,
       protein: normalizeNumber(body.protein),
       carbs: normalizeNumber(body.carbs),

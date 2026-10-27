@@ -612,11 +612,20 @@ model DietMeal {
   fats        Float?
   waterLiters Float?
 
-  dietDay       DietDay        @relation(fields: [dietDayId], references: [id], onDelete: Cascade)
-  mealLogs      DietMealLog[]
+  // Meal source: 'regular' (normal food from coach) or 'store' (product from M3DL Store)
+  source          String   @default("regular")
+  storeProductId  String?
+  // Frozen snapshot at the moment the coach adds this meal to the diet:
+  // { name, nameAr, price, imageUrl, categoryKey, categoryName }
+  storeSnapshot   Json?
+
+  storeProduct StoreProduct? @relation(fields: [storeProductId], references: [id], onDelete: SetNull)
+  dietDay      DietDay        @relation(fields: [dietDayId], references: [id], onDelete: Cascade)
+  mealLogs     DietMealLog[]
   dietMealSkips DietMealSkip[]
 
   @@index([dietDayId])
+  @@index([source])
 }
 
 // ================= FOOD CATALOG ("خطتك الغذائية" self-builder) =================

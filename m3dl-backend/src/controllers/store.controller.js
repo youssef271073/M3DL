@@ -289,6 +289,11 @@ module.exports = {
     success(res, data, 'Store settings loaded');
   }),
 
+  getStoreReports: asyncHandler(async (req, res) => {
+    const data = await storeService.getStoreReports();
+    success(res, data, 'Store reports loaded');
+  }),
+
   updateSettings: asyncHandler(async (req, res) => {
     const { vodafoneCash, instapay, lowStockThreshold, currency } = req.body;
     const updates = {};

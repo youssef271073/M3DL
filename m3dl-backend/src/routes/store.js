@@ -19,6 +19,9 @@ const storeController = require('../controllers/store.controller');
 router.get('/categories', authMiddleware, allowRoles('trainee'), storeController.getCategories);
 router.get('/products', authMiddleware, allowRoles('trainee'), storeController.listProducts);
 router.get('/products/:id', authMiddleware, allowRoles('trainee'), storeController.getProduct);
+// Coach / Owner / Super Owner catalog view (read-only active products) — used when
+// a coach adds a Store Meal to a trainee's diet plan.
+router.get('/products/catalog', authMiddleware, allowRoles('coach', 'owner', 'super_owner'), storeController.listProducts);
 router.get('/payment-methods', authMiddleware, allowRoles('trainee'), storeController.getPaymentMethods);
 
 // Delivery Areas (Trainee - for checkout)
@@ -82,6 +85,9 @@ router.post('/super-owner/inventory/:productId/adjust', authMiddleware, allowRol
 // Settings
 router.get('/super-owner/settings', authMiddleware, allowRoles('super_owner'), storeController.getSettings);
 router.put('/super-owner/settings', authMiddleware, allowRoles('super_owner'), storeController.updateSettings);
+
+// Financial reports (super owner only)
+router.get('/super-owner/reports', authMiddleware, allowRoles('super_owner'), storeController.getStoreReports);
 
 // Delivery Areas (Super Owner Admin)
 router.get('/super-owner/delivery-areas', authMiddleware, allowRoles('super_owner'), storeController.listAdminDeliveryAreas);

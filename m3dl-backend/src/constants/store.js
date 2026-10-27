@@ -8,7 +8,7 @@
 const STORE_CURRENCY = 'EGP';
 
 // Official MVP categories. DB-backed (StoreCategory), seeded by migration.
-const STORE_CATEGORY_KEYS = ['gym_wear', 'sports_wear', 'supplements'];
+const STORE_CATEGORY_KEYS = ['gym_wear', 'sports_wear', 'supplements', 'food_meals'];
 
 // Existing M3DL payment types (PaymentMethod.type) — the Store reuses the same
 // payment methods the rest of the platform actually supports.

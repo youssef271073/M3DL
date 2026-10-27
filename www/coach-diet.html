@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - إدارة النظام الغذائي</title>
+  <link rel="stylesheet" href="coach.css"/>
+  <style>
+    .diet-grid { display:grid; gap:16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); margin-top:16px; }
+    .diet-day-card { border:1px solid var(--border); border-radius:14px; padding:16px; background:var(--panel); }
+    .diet-day-card h3 { margin:0 0 10px 0; font-size:1rem; color:var(--text); }
+    .diet-day-card .day-meta { font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px; }
+    .meal-row { display:flex; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+    .meal-row:last-child { border-bottom:none; }
+    .meal-source { font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:700; }
+    .source-regular { background:#eef2ff; color:#3730a3; }
+    .source-store { background:#f0fdf4; color:#166534; }
+    .meal-title { font-weight:700; min-width:110px; }
+    .meal-time { color:var(--text-secondary); min-width:70px; }
+    .meal-macros { color:var(--text-secondary); font-size:0.82rem; margin-left:auto; }
+    .btn-add-meal { margin-top:14px; width:100%; }
+    .store-chip { background:#fef3c7; color:#92400e; font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:700; margin-left:8px; }
+    .empty-state { text-align:center; padding:40px 20px; color:var(--text-secondary); }
+  </style>
+</head>
+<body data-m3dl-page="coach-diet" class="coach-page">
+  <div class="toast-container" id="toastContainer"></div>
+  <main class="page-container">
+    <div class="sub-page-header">
+      <a href="coach-trainees.html" class="back-btn">
+        <img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> رجوع للمتدربين
+      </a>
+      <h1><img src="svg/plans.png" alt="Diet" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> النظام الغذائي للمتدرب</h1>
+    </div>
+
+    <!-- Step 1: Choose trainee -->
+    <section class="panel">
+      <div class="section-head"><div><h2>اختر المتدرب</h2><p>اختر المتدرب لإدارة نظامه الغذائي وإضافة الوجبات</p></div></div>
+      <div class="coach-form-grid">
+        <div class="coach-input-group">
+          <label>المتدرب <span style="color:var(--danger)">*</span></label>
+          <select id="traineeSelect"><option value="">اختر المتدرب</option></select>
+        </div>
+        <div class="coach-input-group">
+          <button class="coach-btn coach-btn-primary" onclick="loadDiet()">تحميل النظام الغذائي</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Diet days & meals -->
+    <section id="dietSection" style="display:none;">
+      <div class="section-head"><div><h2 id="dietPageTitle">أيام النظام والوجبات</h2><p>يمكنك إضافة وجبة من المتجر مباشرة إلى أي يوم</p></div></div>
+
+      <div id="dietDaysContainer" class="diet-grid"></div>
+
+      <!-- Add meal form -->
+      <div class="coach-form-grid" id="addMealForm" style="margin-top:20px; border:1px solid var(--border); padding:18px; border-radius:14px; background:var(--panel);">
+        <h3 style="margin-top:0;">إضافة وجبة جديدة</h3>
+        <div class="coach-input-group">
+          <label>اليوم <span style="color:var(--danger)">*</span></label>
+          <select id="mealDaySelect"></select>
+        </div>
+        <div class="coach-input-group">
+          <label>اسم الوجبة <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="mealTitle" placeholder="مثال: وجبة الغداء" />
+        </div>
+        <div class="coach-input-group">
+          <label>الموعد</label>
+          <input type="text" id="mealTime" placeholder="مثال: 2 م" />
+        </div>
+        <div class="coach-input-group">
+          <label>نوع الوجبة <span style="color:var(--danger)">*</span></label>
+          <select id="mealSource" onchange="toggleStoreGroup()">
+            <option value="regular">وجبة عادية (تحددها أنت كمدرب)</option>
+            <option value="store">وجبة من متجر معضل (يطلبها المتدرب من المتجر)</option>
+          </select>
+        </div>
+        <div class="coach-input-group" id="storeProductGroup" style="display:none;">
+          <label>منتج المتجر <span style="color:var(--danger)">*</span></label>
+          <select id="storeProductSelect"><option value="">اختر منتجًا من المتجر</option></select>
+        </div>
+        <div class="coach-input-group">
+          <label>بروتين (جم)</label>
+          <input type="number" id="mealProtein" value="0" min="0" step="0.1" />
+        </div>
+        <div class="coach-input-group">
+          <label>كارب (جم)</label>
+          <input type="number" id="mealCarbs" value="0" min="0" step="0.1" />
+        </div>
+        <div class="coach-input-group">
+          <label>دهون (جم)</label>
+          <input type="number" id="mealFats" value="0" min="0" step="0.1" />
+        </div>
+        <div class="coach-input-group full-width">
+          <button class="coach-btn coach-btn-primary btn-add-meal" onclick="addMeal()">إضافة الوجبة للنظام</button>
+        </div>
+      </div>
+
+      <!-- Add day if none -->
+      <div id="addDayBox" style="margin-top:16px; text-align:center; display:none;">
+        <button class="coach-btn coach-btn-outline-dark" onclick="addDay()">إضافة يوم جديد للنظام</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const API = () => window.M3DLAPI;
+
+      let trainees = [];
+      let products = [];
+      let currentTraineeId = null;
+      let currentPlanId = null;
+      let days = []; // { id, dayNumber, title }
+
+      function toast(msg, type) {
+        const c = document.getElementById('toastContainer');
+        const t = document.createElement('div');
+        t.className = 'toast ' + (type || 'info');
+        t.innerHTML = '<span>' + msg + '</span>';
+        c.appendChild(t);
+        setTimeout(() => { t.style.opacity='0'; setTimeout(() => t.remove(), 300); }, 3000);
+      }
+
+      function $ (id) { return document.getElementById(id); }
+
+      async function api(path, opts = {}) {
+        const fetchFn = API().fetchEnvelope || API().fetch;
+        const res = await fetchFn(path, {
+          headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+          ...opts,
+        });
+        return res;
+      }
+
+      async function loadTrainees() {
+        try {
+          const res = await api('/coach/trainees', { method: 'GET' });
+          if (!res || !res.success) throw new Error(res?.error?.message || 'فشل تحميل المتدربين');
+          trainees = res.data || [];
+          const sel = $('traineeSelect');
+          sel.innerHTML = '<option value="">اختر المتدرب</option>';
+          trainees.forEach(t => {
+            // t.id is traineeProfile.id; t.user.name / t.name for display
+            const name = (t.user && t.user.name) || t.name || 'متدرب';
+            const opt = document.createElement('option');
+            opt.value = t.id;
+            opt.textContent = name;
+            sel.appendChild(opt);
+          });
+        } catch (err) {
+          toast(err.message || 'فشل تحميل المتدربين', 'error');
+        }
+      }
+
+      async function loadProducts() {
+        try {
+          const res = await api('/store/products/catalog', { method: 'GET' });
+          if (!res || !res.success) throw new Error(res?.error?.message || 'فشل تحميل منتجات المتجر');
+          products = res.data || [];
+          const sel = $('storeProductSelect');
+          sel.innerHTML = '<option value="">اختر منتجًا من المتجر</option>';
+          products.forEach(p => {
+            const label = `${p.name} — ${p.finalPrice} ج.م` + (p.stockQuantity <= 0 ? ' (نفد المخزون)' : '');
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = label;
+            opt.disabled = p.stockQuantity <= 0;
+            sel.appendChild(opt);
+          });
+        } catch (err) {
+          // products are optional; a regular meal can still be added
+          console.warn('[coach-diet] products load failed:', err.message);
+        }
+      }
+
+      function toggleStoreGroup() {
+        const group = $('storeProductGroup');
+        if ($('mealSource').value === 'store') {
+          group.style.display = 'block';
+        } else {
+          group.style.display = 'none';
+        }
+      }
+
+      async function loadDiet() {
+        const tid = $('traineeSelect').value;
+        if (!tid) { toast('اختر متدربًا أولاً', 'error'); return; }
+        currentTraineeId = tid;
+
+        try {
+          $('dietSection').style.display = 'none';
+          $('addDayBox').style.display = 'none';
+          $('dietDaysContainer').innerHTML = '';
+
+          const res = await api(`/coach/trainees/${tid}/diet`, { method: 'GET' });
+          if (!res || !res.success) throw new Error(res?.error?.message || 'فشل تحميل النظام الغذائي');
+
+          const plan = res.data.plan || res.data;
+          currentPlanId = plan.id;
+          $('dietPageTitle').textContent = `النظام الغذائي — ${plan.title || 'بدون اسم'}`;
+          $('dietSection').style.display = 'block';
+
+          days = (plan.days || []).sort((a, b) => a.dayNumber - b.dayNumber);
+          const daySel = $('mealDaySelect');
+          daySel.innerHTML = '';
+          days.forEach(d => {
+            const opt = document.createElement('option');
+            opt.value = d.id;
+            opt.textContent = `اليوم ${d.dayNumber} — ${d.title || 'يوم'}`;
+            daySel.appendChild(opt);
+          });
+
+          if (days.length === 0) {
+            $('addDayBox').style.display = 'block';
+            $('dietDaysContainer').innerHTML = '<div class="empty-state"><p>لا توجد أيام في النظام بعد</p></div>';
+          } else {
+            $('addDayBox').style.display = 'none';
+            renderDays(plan.days || []);
+          }
+        } catch (err) {
+          toast(err.message || 'فشل تحميل النظام الغذائي', 'error');
+        }
+      }
+
+      function renderDays(daysList) {
+        const container = $('dietDaysContainer');
+        container.innerHTML = daysList.map(day => {
+          const meals = Array.isArray(day.meals) ? day.meals : [];
+          return `
+            <div class="diet-day-card">
+              <h3>اليوم ${day.dayNumber} — ${day.title || 'يوم'}</h3>
+              <div class="day-meta">بروتين ${day.targets?.protein || 0} | كارب ${day.targets?.carbs || 0} | دهون ${day.targets?.fats || 0}</div>
+              ${meals.length ? meals.map(m => {
+                const srcStore = m.source === 'store';
+                const snap = m.storeSnapshot || {};
+                const cal = m.calories || Math.round(((m.protein||0)*4)+((m.carbs||0)*4)+((m.fats||0)*9));
+                return `
+                  <div class="meal-row">
+                    <div>
+                      <div class="meal-title">${escHtml(m.title || 'وجبة')}</div>
+                      <div class="meal-time">${m.time ? '🕐 ' + m.time : ''}</div>
+                      ${srcStore ? `<span class="meal-source source-store">من المتجر</span>` : `<span class="meal-source source-regular">عادية</span>`}
+                      ${srcStore && snap.price ? `<span class="store-chip">💰 ${snap.price} ج.م</span>` : ''}
+                    </div>
+                    <div class="meal-macros">
+                      ${m.protein || 0}г بروتين · ${m.carbs || 0}г كارب · ${m.fats || 0}г دهون · ${cal} سعرة
+                    </div>
+                  </div>`;
+              }).join('') : '<div style="color:var(--text-secondary); font-size:0.85rem;">لا توجد وجبات لهذا اليوم</div>'}
+            </div>`;
+        }).join('');
+      }
+
+      async function addDay() {
+        if (!currentPlanId) { toast('لا توجد خطة نشطة', 'error'); return; }
+        const dayNumber = days.length + 1;
+        const title = prompt('اسم اليوم الجديد (مثال: يوم الإثنين):', `اليوم ${dayNumber}`);
+        if (!title) return;
+        try {
+          const res = await api(`/diet-plans/${currentPlanId}/days`, {
+            method: 'POST',
+            body: JSON.stringify({ dayNumber, title }),
+          });
+          if (!res || !res.success) throw new Error(res?.error?.message || 'فشل إضافة اليوم');
+          toast('تم إضافة اليوم', 'success');
+          loadDiet();
+        } catch (err) {
+          toast(err.message || 'فشل إضافة اليوم', 'error');
+        }
+      }
+
+      async function addMeal() {
+        const dayId = $('mealDaySelect').value;
+        const title = $('mealTitle').value.trim();
+        const time = $('mealTime').value.trim();
+        const source = $('mealSource').value;
+        const protein = Number($('mealProtein').value) || 0;
+        const carbs = Number($('mealCarbs').value) || 0;
+        const fats = Number($('mealFats').value) || 0;
+
+        if (!dayId) { toast('اختر اليوم', 'error'); return; }
+        if (!title) { toast('أدخل اسم الوجبة', 'error'); return; }
+
+        const body = { title, time, source, protein, carbs, fats };
+
+        if (source === 'store') {
+          const storeProductId = $('storeProductSelect').value;
+          if (!storeProductId) { toast('اختر منتجًا من المتجر', 'error'); return; }
+          body.storeProductId = storeProductId;
+        }
+
+        try {
+          const res = await api(`/diet-days/${dayId}/meals`, {
+            method: 'POST',
+            body: JSON.stringify(body),
+          });
+          if (!res || !res.success) throw new Error(res?.error?.message || 'فشل إضافة الوجبة');
+          toast('تم إضافة الوجبة', 'success');
+          $('mealTitle').value = '';
+          $('mealTime').value = '';
+          $('mealProtein').value = '0';
+          $('mealCarbs').value = '0';
+          $('mealFats').value = '0';
+          loadDiet();
+        } catch (err) {
+          toast(err.message || 'فشل إضافة الوجبة', 'error');
+        }
+      }
+
+      function escHtml(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, (ch) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+      }
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        if (!API().requireAuth) return;
+        await loadTrainees();
+        await loadProducts();
+        toggleStoreGroup();
+
+        // Support deep-link ?traineeId=... from coach-trainees.html
+        const params = new URLSearchParams(location.search);
+        const tid = params.get('traineeId');
+        if (tid && trainees.some((t) => t.id === tid)) {
+          $('traineeSelect').value = tid;
+          await loadDiet();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

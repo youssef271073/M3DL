@@ -20,6 +20,25 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .prod-img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: var(--bg); }
     .mono { direction: ltr; text-align: right; font-family: monospace; font-size: 0.78rem; }
+    /* Reports */
+    .rep-card { border:1px solid var(--border); border-radius:12px; padding:14px 16px; background:var(--panel); text-align:center; }
+    .rep-card .val { font-size:1.5rem; font-weight:800; color:var(--text); display:block; margin-top:4px; }
+    .rep-card .lbl { font-size:0.78rem; color:var(--text-secondary); }
+    .rep-cat-row { display:flex; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--border); font-size:0.9rem; }
+    .rep-cat-row:last-child { border-bottom:none; }
+    .rep-cat-name { font-weight:700; min-width:140px; }
+    .rep-cat-bar { flex:1; height:10px; background:var(--bg); border-radius:99px; overflow:hidden; }
+    .rep-cat-bar-fill { height:100%; background:var(--primary); border-radius:99px; }
+    .rep-top-section { margin:20px 0; }
+    .rep-top-section h4 { font-size:0.95rem; margin:0 0 10px 0; color:var(--text); }
+    .rep-product-card { border:1px solid var(--border); border-radius:12px; padding:12px 14px; background:var(--panel); display:flex; gap:12px; align-items:center; }
+    .rep-product-img { width:46px; height:46px; border-radius:10px; object-fit:cover; background:var(--bg); flex-shrink:0; }
+    .rep-product-info { flex:1; }
+    .rep-product-name { font-weight:700; color:var(--text); font-size:0.92rem; }
+    .rep-product-meta { font-size:0.8rem; color:var(--text-secondary); }
+    .rep-product-stats { text-align:right; }
+    .rep-product-stats .big { font-weight:800; color:var(--primary); font-size:1.1rem; }
+    .rep-badge { font-size:0.72rem; padding:2px 8px; border-radius:10px; font-weight:700; background:#fef3c7; color:#92400e; }
   </style>
 </head>
 <body data-m3dl-page="super-owner-store">
@@ -36,6 +55,7 @@
       <button class="so-tab" data-tab="orders" onclick="showTab('orders')">الطلبات</button>
       <button class="so-tab" data-tab="inventory" onclick="showTab('inventory')">المخزون</button>
       <button class="so-tab" data-tab="settings" onclick="showTab('settings')">الإعدادات</button>
+      <button class="so-tab" data-tab="reports" onclick="showTab('reports')">التقارير المالية</button>
     </div>
 
     <!-- ================= OVERVIEW ================= -->
@@ -313,6 +333,45 @@
     </div>
   </div>
 
+  <!-- ================= REPORTS ================= -->
+    <section class="page-section" id="tab-reports">
+      <div class="so-store-toolbar">
+        <h2 style="margin:0;font-size:1.1rem;">التقارير المالية ومبيعات المنتجات</h2>
+        <p style="font-size:0.82rem;color:var(--text-secondary);margin:6px 0 0 0;">
+          الإيرادات وأفضل المنتجات حسب الفئة (وجبات، مكملات، ملابس، إلخ)
+        </p>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="so-stat-grid" id="reportsSummary" style="margin:16px 0;"></div>
+
+      <!-- Category breakdown -->
+      <div style="margin:24px 0 12px 0;">
+        <h3 style="font-size:1rem;margin:0 0 10px 0;">الإيرادات والوحدات حسب الفئة</h3>
+        <div class="so-table-wrap">
+          <table class="so-table">
+            <thead>
+              <tr>
+                <th>الفئة</th>
+                <th>إيرادات (ج.م)</th>
+                <th>الوحدات المباعة</th>
+                <th>نسبة من الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody id="reportsCategoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top products per category -->
+      <div id="reportsTopProducts" style="margin-top:24px;"></div>
+
+      <!-- Empty state -->
+      <div id="reportsEmpty" class="empty-state" style="display:none;margin-top:40px;">
+        <p>لا توجد مبيعات مسجلة بعد في المتجر.</p>
+      </div>
+    </section>
+
   <!-- ================= ORDER DETAILS MODAL ================= -->
   <div class="store-modal-overlay" id="orderModal">
     <div class="store-modal" style="max-width:640px;">
@@ -535,6 +594,7 @@
       if (name === 'orders') loadOrders(1);
       if (name === 'inventory') loadInventory(1);
       if (name === 'settings') loadSettings();
+      if (name === 'reports') loadReports();
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove('show'); }
@@ -579,6 +639,78 @@
                 <span style="color:#f59e0b; font-weight:800;">${p.stockQuantity} / حد ${p.lowStockThreshold}</span>
               </div>`).join('')
           : '<p style="color:var(--text-secondary); font-size:0.82rem; padding:12px 0;">لا توجد منتجات منخفضة المخزون.</p>';
+      } catch (e) { Store().showToast(e.message, 'error'); }
+    }
+
+    // ---------- Reports ----------
+    async function loadReports() {
+      try {
+        const res = await API().fetch(API_PREFIX + '/reports');
+        if (!res.success) throw new Error(res.error?.message || 'فشل تحميل التقارير');
+        const d = res.data || {};
+        const s = d.summary || {};
+
+        // Summary cards
+        const summaryEl = document.getElementById('reportsSummary');
+        summaryEl.innerHTML = `
+          <div class="rep-card"><div class="lbl">إجمالي الطلبات المكتملة</div><div class="val">${s.totalOrders ?? 0}</div></div>
+          <div class="rep-card"><div class="lbl">إجمالي الإيرادات</div><div class="val">${Store().formatPrice(s.totalRevenue ?? 0, s.currency || 'EGP')}</div></div>
+          <div class="rep-card"><div class="lbl">إجمالي الوحدات المباعة</div><div class="val">${s.totalUnits ?? 0}</div></div>
+        `;
+
+        const totalRev = Number(s.totalRevenue || 0);
+
+        // Category breakdown table
+        const catBody = document.getElementById('reportsCategoryBody');
+        const categories = d.categories || [];
+        if (categories.length) {
+          document.getElementById('reportsEmpty').style.display = 'none';
+          catBody.innerHTML = categories.map((c) => {
+            const pct = totalRev > 0 ? ((c.revenue / totalRev) * 100).toFixed(1) : 0;
+            return `
+              <div class="rep-cat-row">
+                <div class="rep-cat-name">${Store().escapeHtml(c.nameAr || c.name)}</div>
+                <div style="flex:1; display:flex; align-items:center; gap:10px;">
+                  <div class="rep-cat-bar"><div class="rep-cat-bar-fill" style="width:${pct}%;"></div></div>
+                  <span class="mono" style="min-width:55px;">${pct}%</span>
+                </div>
+                <div class="mono">${Store().formatPrice(c.revenue, s.currency || 'EGP')}</div>
+                <div class="mono">${c.units}</div>
+              </div>`;
+          }).join('');
+        } else {
+          catBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-secondary);padding:12px 0;">لا توجد بيانات</td></tr>';
+        }
+
+        // Top products per category
+        const topContainer = document.getElementById('reportsTopProducts');
+        const topPerCategory = d.topPerCategory || [];
+        if (topPerCategory.length) {
+          topContainer.innerHTML = topPerCategory.map((tc) => {
+            const cat = tc.category || {};
+            const products = tc.topProducts || [];
+            return `
+              <div class="rep-top-section">
+                <h4>${Store().escapeHtml(cat.nameAr || cat.name || 'فئة')} <span class="rep-badge">${products.length} منتج</span></h4>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                  ${products.map((p) => `
+                    <div class="rep-product-card">
+                      ${p.imageUrl ? `<img class="rep-product-img" src="${Store().escapeHtml(p.imageUrl)}" alt="">` : `<div class="rep-product-img" style="background:var(--bg);"></div>`}
+                      <div class="rep-product-info">
+                        <div class="rep-product-name">${Store().escapeHtml(p.name)}</div>
+                        <div class="rep-product-meta">${Store().escapeHtml(p.categoryNameAr || p.categoryName)}</div>
+                      </div>
+                      <div class="rep-product-stats">
+                        <div class="big">${p.qty} وحدة</div>
+                        <div style="font-size:0.78rem;color:var(--text-secondary);">${Store().formatPrice(p.revenue, s.currency || 'EGP')}</div>
+                      </div>
+                    </div>`).join('')}
+                </div>
+              </div>`;
+          }).join('');
+        } else {
+          topContainer.innerHTML = '';
+        }
       } catch (e) { Store().showToast(e.message, 'error'); }
     }
 

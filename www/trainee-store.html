@@ -280,7 +280,7 @@
     <!-- Hero -->
     <section class="store-hero">
       <h1><img src="svg/package.png" alt="Store" style="width:24px;height:24px;vertical-align:middle;margin-left:6px;" /> متجر معضل</h1>
-      <p>اكتشف منتجاتنا الرسمية: ملابس جيم، ملابس رياضية، ومكملات غذائية</p>
+      <p>اكتشف منتجاتنا الرسمية: ملابس جيم، ملابس رياضية، مكملات غذائية، ووجبات وأكل</p>
     </section>
 
     <!-- Active offers strip (كودات الخصم المنشورة من معضل) -->
@@ -564,6 +564,21 @@
     // Init
     document.addEventListener('DOMContentLoaded', async () => {
       if (!API().requireAuth('trainee')) return;
+
+      // Support deep-link from Diet page: ?from=diet&mealId=...&mealTitle=...&category=food_meals
+      const params = new URLSearchParams(location.search);
+      const fromDiet = params.get('from');
+      const mealTitle = params.get('mealTitle');
+      const categoryParam = params.get('category');
+      if (categoryParam) {
+        currentFilters.category = categoryParam;
+        const sel = document.getElementById('categoryFilter');
+        if (sel) sel.value = categoryParam;
+      }
+      if (fromDiet === 'diet' && mealTitle) {
+        showToast(`هذه الوجبة "${escHtml(mealTitle)}" — اختر المنتج المناسب من المتجر وأضفه للسلة 🛒`, 'info');
+      }
+
       loadStoreOffers(); // كروت العروض (كودات معضل) — بدون انتظار
       await loadCategories();
       loadProducts(1);

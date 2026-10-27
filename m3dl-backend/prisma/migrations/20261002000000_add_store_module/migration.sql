@@ -257,6 +257,7 @@ INSERT INTO "StoreCategory" ("id", "key", "name", "nameAr", "sortOrder", "isActi
 VALUES
   ('00000000-0000-4000-8000-00000000c001', 'gym_wear',   'Gym Wear',    'ملابس الجيم',    1, true, CURRENT_TIMESTAMP),
   ('00000000-0000-4000-8000-00000000c002', 'sports_wear', 'Sports Wear', 'ملابس رياضية',  2, true, CURRENT_TIMESTAMP),
-  ('00000000-0000-4000-8000-00000000c003', 'supplements', 'Supplements', 'مكملات غذائية', 3, true, CURRENT_TIMESTAMP)
+  ('00000000-0000-4000-8000-00000000c003', 'supplements', 'Supplements', 'مكملات غذائية', 3, true, CURRENT_TIMESTAMP),
+  ('00000000-0000-4000-8000-00000000c004', 'food_meals',   'Food & Meals',  'وجبات وأكل',     4, true, CURRENT_TIMESTAMP)
 ON CONFLICT ("key") DO NOTHING;
 

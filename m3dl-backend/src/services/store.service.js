@@ -2164,6 +2164,117 @@ async function getSuperOwnerDashboard() {
 }
 
 /**
+ * Store financial reports — super owner only.
+ * Aggregates settled orders (paid / processing / completed) and breaks down
+ * revenue + units by StoreCategory, plus top products per category.
+ */
+async function getStoreReports() {
+  const settledStatuses = ['paid', 'processing', 'completed'];
+
+  // All settled orders with their items + product + category.
+  const orders = await prisma.storeOrder.findMany({
+    where: { status: { in: settledStatuses } },
+    include: {
+      items: {
+        include: {
+          product: {
+            include: { category: true },
+          },
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const totalOrders = orders.length;
+  const totalRevenue = round2(
+    orders.reduce((s, o) => s + Number(o.totalAmount || 0), 0)
+  );
+  const totalUnits = orders.reduce(
+    (s, o) => s + (o.items || []).reduce((i, it) => i + Number(it.quantity || 0), 0),
+    0
+  );
+
+  // Per-category aggregation.
+  const catMap = new Map();
+  const productMap = new Map(); // productId -> { categoryKey, name, qty, revenue }
+
+  for (const order of orders) {
+    for (const item of order.items || []) {
+      const prod = item.product;
+      if (!prod) continue;
+      const cat = prod.category;
+      const catKey = cat ? cat.key : 'uncategorized';
+      const catNameAr = cat ? (cat.nameAr || cat.name) : 'غير مصنف';
+      const catName = cat ? cat.name : 'غير مصنف';
+      const qty = Number(item.quantity || 0);
+      const lineRevenue = round2(Number(item.finalPriceSnapshot || 0) * qty);
+
+      // Category totals
+      if (!catMap.has(catKey)) {
+        catMap.set(catKey, {
+          key: catKey,
+          name: catName,
+          nameAr: catNameAr,
+          revenue: 0,
+          units: 0,
+          products: [],
+        });
+      }
+      const c = catMap.get(catKey);
+      c.revenue = round2(c.revenue + lineRevenue);
+      c.units += qty;
+
+      // Product totals
+      if (!productMap.has(prod.id)) {
+        productMap.set(prod.id, {
+          id: prod.id,
+          name: prod.name,
+          categoryKey: catKey,
+          categoryName: catName,
+          categoryNameAr: catNameAr,
+          qty: 0,
+          revenue: 0,
+          imageUrl: prod.imageUrl || null,
+        });
+        catMap.get(catKey).products.push(productMap.get(prod.id));
+      }
+      const p = productMap.get(prod.id);
+      p.qty += qty;
+      p.revenue = round2(p.revenue + lineRevenue);
+    }
+  }
+
+  // Sort categories by revenue desc.
+  const categories = Array.from(catMap.values()).sort((a, b) => b.revenue - a.revenue);
+
+  // Top products per category (top 5 by qty).
+  const topPerCategory = categories.map((c) => ({
+    category: c,
+    topProducts: c.products
+      .sort((a, b) => b.qty - a.qty || b.revenue - a.revenue)
+      .slice(0, 5),
+  }));
+
+  // Overall top products across all categories.
+  const allTopProducts = Array.from(productMap.values())
+    .sort((a, b) => b.qty - a.qty || b.revenue - a.revenue)
+    .slice(0, 10);
+
+  return {
+    summary: {
+      totalOrders,
+      totalRevenue,
+      totalUnits,
+      currency: STORE_CURRENCY,
+    },
+    categories,
+    topPerCategory,
+    allTopProducts,
+  };
+}
+
+/**
  * Trainee-facing list of coupons currently redeemable at checkout — closes the
  * offers/discount visibility gap (super owner creates codes, nobody could see
  * them). Windowed + under-cap only; lean shape safe to render in the store.
@@ -2233,6 +2344,7 @@ module.exports = {
   inventoryList,
   inventoryAdjust,
   getSuperOwnerDashboard,
+  getStoreReports,
   getStoreSettings,
   updateStoreSettings,
   getStorePaymentMethods,

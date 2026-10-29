@@ -1,10 +1,40 @@
 # Not needed in the deployment bundle (backend installs its own deps locally;
 # Vercel installs from the ROOT package.json instead).
 m3dl-backend/node_modules
+m3dl-backend/test
+m3dl-backend/logs
+m3dl-backend/uploads
 node_modules
 .vercel
+
+# Native build projects + extra sites (not part of the m3dl.vercel.app bundle)
+android
+ios
+m3dl-website
+supabase
+.agents
+.vscode
+docs
+scripts
+tests
+tools
+test-results
+playwright-report
+"m3dl variant logos"
+
+# Backend directories not needed at runtime (logs, test artifacts, etc)
+m3dl-backend/logs
+m3dl-backend/test
+m3dl-backend/uploads
+m3dl-backend/tests
+m3dl-backend/scripts
+m3dl-backend/check-db.js
+m3dl-backend/migrate_status.txt
+m3dl-backend/resolve1.txt
+m3dl-backend/diff2.txt
 
 # Local test/doc litter — not part of the app
 *.docx
 *.pptx
 *.ppt
+backups

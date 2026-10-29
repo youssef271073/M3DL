@@ -29,3 +29,6 @@ playwright-report/
 
 # Never track the hosted installer copy (published APK lives in m3dl-website/public/downloads/)
 www/downloads/
+.vercel
+.env*
+backups/

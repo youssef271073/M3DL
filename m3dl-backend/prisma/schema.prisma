@@ -1928,6 +1928,7 @@ model StoreProduct {
   cartItems            StoreCartItem[]
   orderItems           StoreOrderItem[]
   inventoryAdjustments StoreInventoryAdjustment[]
+  dietMeals            DietMeal[]
 
   @@index([categoryId, isActive])
   @@index([isActive, deletedAt])

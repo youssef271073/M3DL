@@ -5,12 +5,12 @@ m3dl-backend/test
 m3dl-backend/logs
 m3dl-backend/uploads
 node_modules
+.next
 .vercel
 
 # Native build projects + extra sites (not part of the m3dl.vercel.app bundle)
 android
 ios
-m3dl-website
 supabase
 .agents
 .vscode

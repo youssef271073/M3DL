@@ -101,6 +101,20 @@
     // SMART LOGIN — Auto-redirect if valid session
     // ============================================
     (function () {
+      // ==========================================
+      // PASSWORD RECOVERY LINK landing — Supabase
+      // redirects here with a one-time recovery
+      // token in the URL fragment (#access_token=
+      // ...&type=recovery). Forward it BEFORE any
+      // other redirect below, otherwise the hash
+      // is dropped and the link is lost.
+      // ==========================================
+      const recoveryHash = window.location.hash || '';
+      if (recoveryHash.includes('access_token') || recoveryHash.includes('type=recovery')) {
+        window.location.replace('reset-password.html' + recoveryHash);
+        return;
+      }
+
       const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
       const role = localStorage.getItem('m3dl_user_role');
 

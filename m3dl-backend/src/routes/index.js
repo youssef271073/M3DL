@@ -524,40 +524,33 @@ router.post('/auth/forgot-password', codeSendLimiter(), async (req, res, next) =
     // Always answer the same way, so the endpoint can't be used to find out
     // whether an e-mail is registered.
     if (!prismaUser) {
-      return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك كود' });
+      return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك رابط استرجاع' });
     }
 
     if (!await authService.getRecoveryUser(prismaUser, normalizedEmail)) {
-      return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك كود' });
+      return res.json({ success: true, data: { email: normalizedEmail, sent: true }, message: 'لو الإيميل ده مسجّل عندنا، بعتنالك رابط استرجاع' });
     }
 
-    const { issueCode } = require('../services/otp.service');
-    const issued = await issueCode({
-      email: normalizedEmail,
-      userId: prismaUser.id,
-      title: 'كود إعادة تعيين كلمة السر',
-      purpose: 'password_reset',
-    });
-
-    if (!issued.ok) {
-      if (issued.retryable) {
-        return res.status(429).json({
+    // Delivers a one-time recovery LINK by e-mail (Supabase built-in sender).
+    // Opening the link proves mailbox ownership — no 6-digit code needed, and
+    // it works without any third-party SMTP provider.
+    try {
+      await authService.resetPassword(normalizedEmail);
+    } catch (sendErr) {
+      if (sendErr && sendErr.code === 'RESET_EMAIL_FAILED') {
+        return res.status(503).json({
           success: false,
-          message: 'استنى شوية وجرب تاني',
-          code: 'OTP_ALREADY_SENT',
+          message: 'مقدرناش نبعت رابط الاسترجاع دلوقتي — جرب تاني بعد شوية',
+          code: 'OTP_DELIVERY_FAILED',
         });
       }
-      return res.status(503).json({
-        success: false,
-        message: 'مقدرناش نبعت الكود دلوقتي — جرب تاني بعد شوية',
-        code: 'OTP_DELIVERY_FAILED',
-      });
+      throw sendErr;
     }
 
     return res.json({
       success: true,
       data: { email: normalizedEmail, sent: true, deliveredByEmail: true },
-      message: 'بعتنا كود على إيميلك',
+      message: 'بعتنا رابط استرجاع على إيميلك — افتحه خلال ساعة',
     });
   } catch (err) {
     next(err);
@@ -594,14 +587,28 @@ router.post('/auth/verify-otp', codeVerifyLimiter(), otpVerifyLimiter, async (re
 
 router.post('/auth/reset-password', async (req, res, next) => {
   try {
-    const { newPassword } = req.body || {};
+    const { newPassword, accessToken } = req.body || {};
+    if (!newPassword || String(newPassword).length < 6) {
+      return res.status(400).json({ success: false, message: 'كلمة السر الجديدة لازم تكون 6 حروف على الأقل' });
+    }
+
+    // PRIMARY PATH — token carried by the e-mail recovery LINK
+    // (#access_token=...&type=recovery). Verified against Supabase, then the
+    // password is changed and every cached session for the member is dropped.
+    if (accessToken) {
+      const supabaseUser = await authService.resetPasswordWithToken(String(accessToken), String(newPassword));
+      return res.json({
+        success: true,
+        data: { email: supabaseUser.email, passwordChanged: true },
+        message: 'تم تغيير كلمة السر — سجّل دخول بكلمة السر الجديدة',
+      });
+    }
+
+    // LEGACY PATH — one-time code flow (kept for older clients).
     const authHeader = req.headers.authorization || '';
     const resetToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
     if (!resetToken) {
       return res.status(400).json({ success: false, message: 'لازم تتحقق من الكود الأول' });
-    }
-    if (!newPassword || String(newPassword).length < 6) {
-      return res.status(400).json({ success: false, message: 'كلمة السر الجديدة لازم تكون 6 حروف على الأقل' });
     }
 
     const { consumeResetToken } = require('../services/otp.service');

@@ -157,6 +157,30 @@ class AuthService {
   }
 
   /**
+   * Set a new password using the one-time recovery LINK token
+   * (#access_token=...&type=recovery that Supabase e-mails to the member).
+   * Possession of the token proves the requester opened the e-mail link, so
+   * no separate OTP code is required. The token is short-lived (1h) and is
+   * verified against Supabase before anything is changed.
+   * @param {string} accessToken - Recovery session access token from the link
+   * @param {string} newPassword - The member's chosen new password
+   * @returns {Promise<object>} The Supabase user whose password changed
+   */
+  async resetPasswordWithToken(accessToken, newPassword) {
+    const { data, error } = await supabaseAdmin.auth.getUser(accessToken);
+    if (error || !data?.user) {
+      throw new AppError('الرابط غير صالح أو انتهت صلاحيته — اطلب رابط جديد', 400, 'INVALID_RECOVERY_TOKEN');
+    }
+
+    await this.adminUpdateUser(data.user.id, { password: String(newPassword) });
+
+    // Cached sessions for this member are now stale (password changed).
+    await this.invalidateAllUserSessions(data.user.id);
+
+    return data.user;
+  }
+
+  /**
    * Create a new user in Supabase Auth (admin operation).
    * Used by owner/super_owner when creating coach/trainee accounts.
    * @param {string} email - User's email

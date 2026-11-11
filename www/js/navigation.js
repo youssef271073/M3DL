@@ -48,6 +48,7 @@
         { href: 'coach-messages.html', label: 'الرسائل', icon: 'svg/chat.png' },
         { href: 'coach-calendar.html', label: 'التقويم', icon: 'svg/calendar.png' },
         { href: 'announcement-inbox.html', label: 'الإعلانات', icon: 'svg/notes.png' },
+        { href: 'coach-pricing.html', label: 'الأسعار', icon: 'svg/money.png' },
         { href: 'coach-myacc.html', label: 'حسابي', icon: 'svg/my-account.png' }
       ],
       bottomLinks: [
@@ -67,6 +68,7 @@
         { href: 'owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
         { href: 'owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
         { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
+        { href: 'owner-pricing.html', label: 'الأسعار', icon: 'svg/money.png' },
         { href: 'owner-chat.html', label: 'الشات', icon: 'svg/chat.png' },
         { href: 'announcements-management.html', label: 'الإعلانات', icon: 'svg/notes.png' },
         { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }
@@ -116,8 +118,16 @@
       const token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
       if (!token) return null;
       const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      const role = payload.role || (payload.user_metadata && payload.user_metadata.role);
+      // Supabase access tokens carry role="authenticated"; the app role is in
+      // user_metadata (written at signup). Reading payload.role first used to
+      // win and bounce logged-in members back to a login page (flash).
+      const meta = payload.user_metadata || {};
+      const role = meta.role || (payload.role && payload.role !== 'authenticated' ? payload.role : null);
       if (role && NAV_CONFIG[role]) return role;
+      try {
+        const cached = localStorage.getItem('m3dl_user_role');
+        if (cached && NAV_CONFIG[cached]) return cached;
+      } catch (e) { /* ignore */ }
       return null;
     } catch (e) { return null; }
   }
@@ -286,7 +296,7 @@
     // Remove transition class after animation completes
     setTimeout(function() {
       document.body.classList.remove('theme-transitioning');
-    }, 350);
+    }, 240);
   }
 
   async function checkSubscriptionLimit(role) {
@@ -496,9 +506,22 @@
   // INIT
   // ============================================
   async function init() {
+    // Role-based theming (fast path): paint the accent from the cached role
+    // instantly, then refine once the authoritative role resolves below.
+    try {
+      var cachedRole = localStorage.getItem('m3dl_user_role');
+      if (cachedRole && NAV_CONFIG[cachedRole]) {
+        document.body.setAttribute('data-role', cachedRole);
+      }
+    } catch (e) { /* ignore */ }
+
     // The role comes from the account (API), so the menu always matches the
     // person who is signed in - not the page that happens to be open.
     const role = await resolveRole();
+    // Expose the role to CSS so [data-role="..."] accent tokens activate.
+    try {
+      if (role && NAV_CONFIG[role]) document.body.setAttribute('data-role', role);
+    } catch (e) { /* ignore */ }
     checkSubscriptionLimit(role);
     const { topNavHtml, bottomNavHtml } = buildNavbar(role);
 
@@ -558,6 +581,19 @@
   // ============================================
   window.toggleTheme = toggleTheme;
   window.معضلNav = { init, detectRole, fetchNotifCount };
+
+  // Wire the next-gen theme engine (light/dark/system + circular reveal toggle).
+  // Injected once, centrally, so all pages that load navigation.js get it.
+  // Runs AFTER window.toggleTheme is defined above, so the engine can wrap it.
+  try {
+    if (!document.querySelector('script[data-m3dl-theme-engine]') && !window.__m3dlThemeEngineLoaded) {
+      window.__m3dlThemeEngineLoaded = true;
+      var themeEngineScript = document.createElement('script');
+      themeEngineScript.src = 'theme-engine.js'; // all pages live at www/ root
+      themeEngineScript.setAttribute('data-m3dl-theme-engine', '1');
+      document.head.appendChild(themeEngineScript);
+    }
+  } catch (e) { /* theme engine is optional — app works without it */ }
 
   // Run on DOM ready
   if (document.readyState === 'loading') {

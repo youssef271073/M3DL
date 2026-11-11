@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>معضل - موسوعة العضلات</title>
@@ -10,8 +16,14 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/forms.css">
   <link rel="stylesheet" href="trainee-style.css">
-  </head>
+    
+</head>
 <body data-m3dl-page="trainee-muscles">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <main class="page-container">
 
@@ -55,6 +67,12 @@ async function fetchMuscleLibrary() {
   }
 }
 
+// Per-muscle illustration (generated SVG) with graceful fallback.
+function muscleImg(name) {
+  const slug = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug ? `svg/muscles/${slug}.svg` : 'svg/shoulders.jpg';
+}
+
 function renderMuscles(muscles) {
   const grid = document.getElementById('musclesGrid');
   grid.innerHTML = '';
@@ -72,8 +90,7 @@ function renderMuscles(muscles) {
     };
 
     card.innerHTML = `
-      <!-- Placeholder Image -->
-      <div class="muscle-image-placeholder"><img src="svg/shoulders.jpg" alt="Muscle" style="max-width:300px;height:220px;object-fit:contain;border-radius:12px;" /></div>
+      <div class="muscle-image-placeholder"><img src="${muscleImg(muscle.name)}" onerror="this.onerror=null;this.src='svg/shoulders.jpg'" alt="${(muscle.name || '').replace(/"/g, '')}" style="max-width:300px;height:220px;object-fit:contain;border-radius:12px;" /></div>
       <div class="muscle-name-en">${muscle.name}</div>
     `;
 

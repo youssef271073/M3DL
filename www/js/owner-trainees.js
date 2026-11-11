@@ -486,7 +486,10 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (document.body.getAttribute('data-m3dl-page') === 'owner-trainees') {
-      init().catch(function (err) { console.error('Owner trainees init error:', err); });
+      // init() is synchronous (returns undefined) — wrap so .catch is always valid.
+      Promise.resolve()
+        .then(function () { return init(); })
+        .catch(function (err) { console.error('Owner trainees init error:', err); });
     }
   });
 })();

@@ -25,18 +25,36 @@ const checkGymAccess = (gym, user) => {
 const createGym = asyncHandler(async (req, res) => {
   const { name, code, address, phone } = req.body;
 
-  const existing = await prisma.gym.findUnique({
-    where: { code: normalizeString(code) },
-  });
+  if (!name || !String(name).trim()) {
+    throw new AppError('Gym name is required', 400, 'VALIDATION_ERROR');
+  }
 
-  if (existing) {
-    throw new AppError('Gym code already exists', 409, 'CODE_EXISTS');
+  // The super-owner "add gym" form doesn't carry a code — generate a unique
+  // one so the second gym doesn't collide on the empty unique column.
+  const crypto = require('crypto');
+  let finalCode = normalizeString(code);
+  if (!finalCode) {
+    const prefix = (normalizeString(name).replace(/[^\w]/g, '').toUpperCase().slice(0, 4)) || 'GYM';
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const candidate = prefix + crypto.randomBytes(3).toString('hex').toUpperCase();
+      const clash = await prisma.gym.findUnique({ where: { code: candidate } });
+      if (!clash) { finalCode = candidate; break; }
+    }
+    if (!finalCode) finalCode = prefix + Date.now().toString(36).toUpperCase();
+  } else {
+    const existing = await prisma.gym.findUnique({
+      where: { code: finalCode },
+    });
+
+    if (existing) {
+      throw new AppError('Gym code already exists', 409, 'CODE_EXISTS');
+    }
   }
 
   const gym = await prisma.gym.create({
     data: {
       name: normalizeString(name),
-      code: normalizeString(code),
+      code: finalCode,
       address: normalizeString(address),
       phone: normalizeString(phone),
       ownerId: req.user.id,

@@ -43,25 +43,9 @@ if (typeof window !== "undefined") {
     } catch (e) { return ''; }
   };
   window.m3dlOnboardingSeen = function (role) {
-    if (!role) return false;
-    var scalar = 'm3dl_onboarding_role_done_' + role;
-    var uid = window.m3dlCurrentUserId();
-    if (uid) {
-      try {
-        var map = JSON.parse(localStorage.getItem(__obUsersKey) || '{}');
-        if (map[uid] && map[uid][role]) return true;
-        // Migrate the pre-existing device-level flag to this user so nothing
-        // that was already completed ever shows up twice.
-        if (localStorage.getItem(scalar)) {
-          map[uid] = map[uid] || {};
-          map[uid][role] = 1;
-          localStorage.setItem(__obUsersKey, JSON.stringify(map));
-          return true;
-        }
-      } catch (e) { /* fall through */ }
-      return false;
-    }
-    try { return !!localStorage.getItem(scalar); } catch (e) { return false; }
+    // The role slideshow is no longer part of the login or signup flow.
+    // Keep the helper for older screens and preserve the separate intro.
+    return !!role;
   };
   window.m3dlOnboardingMark = function (role) {
     if (!role) return;

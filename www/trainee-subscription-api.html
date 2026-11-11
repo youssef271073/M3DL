@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>معضل - الاشتراكات</title>
@@ -42,8 +48,8 @@
               currentSubDiv.innerHTML = `
                 <div class="subscription-card active">
                   <h3>اشتراكك الحالي نشط <img src="svg/the best.png" alt="the best" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></h3>
-                  <p>الباقة: \${sub.package?.name || 'باقة مخصصة'}</p>
-                  <p>تاريخ الانتهاء: \${new Date(sub.endsAt).toLocaleDateString('ar-EG')}</p>
+                  <p>الباقة: ${sub.package?.name || 'باقة مخصصة'}</p>
+                  <p>تاريخ الانتهاء: ${new Date(sub.endsAt).toLocaleDateString('ar-EG')}</p>
                 </div>
               `;
             }
@@ -70,21 +76,21 @@
               packagesDiv.innerHTML = `
                 <h2>الباقات المتاحة</h2>
                 <div class="packages-grid">
-                  \${pkgs.map(p => `
+                  ${pkgs.map(p => `
                     <div class="package-card">
                       <div class="package-header">
-                        <h4>\${p.name}</h4>
+                        <h4>${p.name}</h4>
                         <div class="package-price">
-                          <span class="price">\${p.price}</span>
-                          <span class="period">ج.م / \${p.months} شهور</span>
+                          <span class="price">${p.price}</span>
+                          <span class="period">ج.م / ${p.months} شهور</span>
                         </div>
                       </div>
                       <ul class="package-features">
-                        <li>نوع الباقة: \${p.hasCoach ? 'مع كابتن' : 'تمرين ذاتي'}</li>
-                        <li>مدة الاشتراك: \${p.months} شهور</li>
+                        <li>نوع الباقة: ${p.hasCoach ? 'مع كابتن' : 'تمرين ذاتي'}</li>
+                        <li>مدة الاشتراك: ${p.months} شهور</li>
                       </ul>
                       <div class="package-footer">
-                        <button class="btn btn-primary" onclick="requestPackage('\${p.id}', \${p.price})">طلب الباقة</button>
+                        <button class="btn btn-primary" onclick="requestPackage('${p.id}', ${p.price})">طلب الباقة</button>
                       </div>
                     </div>
                   `).join('')}
@@ -395,8 +401,14 @@
       to { transform: translateY(0); opacity: 1; }
     }
   </style>
+  
 </head>
 <body data-m3dl-page="trainee-subscription-api" class="auth-page">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
   <div class="subscription-container">
     <section class="hero-section">
       <div>

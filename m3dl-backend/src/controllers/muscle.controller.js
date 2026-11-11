@@ -1,6 +1,7 @@
 const prisma = require('../config/prisma');
 const asyncHandler = require('../middlewares/asyncHandler');
 const { success } = require('../utils/response');
+const { getTraineeProfileForUser } = require('../utils/access');
 const cacheService = require('../services/cache.service');
 
 /**
@@ -12,9 +13,7 @@ async function buildMuscleLibraryPayload() {
   const library = await prisma.muscleLibrary.findMany({
     include: {
       functions: true,
-      injuries: {
-        include: { equipment: true }
-      },
+      injuries: true,
       causes: true,
       primaryExercises: {
         where: { isGlobal: true },
@@ -108,7 +107,8 @@ const getLibrary = asyncHandler(async (req, res) => {
 });
 
 const getDevelopment = asyncHandler(async (req, res) => {
-  const traineeId = req.traineeProfile?.id;
+  const traineeProfile = req.traineeProfile || await getTraineeProfileForUser(req.user.id);
+  const traineeId = traineeProfile?.id;
   if (!traineeId) {
     return res.status(403).json({ success: false, message: 'Only trainees can access development' });
   }

@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { Hero } from "@/components/Hero";
 import { DownloadAppButton } from "@/components/DownloadAppButton";
-import { AnimatedCounter } from "@/components/AnimatedCounter";
 import { FAQ } from "@/components/FAQ";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
@@ -45,7 +44,7 @@ const audiences = [
     href: "/members",
     points: [
       "خطة وجبات مخصصة من كابتنك",
-      "فحص يومي: أكلتها، عكيت، ولا سكيب",
+      "تسجيل يومي للوجبات ومتابعة الالتزام",
       "متابعة الوزن والقياسات لحظة بلحظة",
       "محادثة مباشرة مع كابتنك",
     ],
@@ -62,8 +61,8 @@ const audiences = [
     points: [
       "لوحة لكل متدربيك وأدائهم",
       "خطط وجبات وجداول تمارين",
-      "تنبيهات فورية عند الغش أو التأخر",
-      "تقييمات ومراجعات موثوقة",
+      "تنبيهات عند تأخر تسجيل الوجبات",
+      "متابعة تقدّم المتدربين وتقاريرهم",
     ],
   },
   {
@@ -76,10 +75,10 @@ const audiences = [
     iconColor: "text-cyan-300",
     href: "/owners",
     points: [
-      "اشتراكات وتجديدات أوتوماتيك",
+      "إدارة الاشتراكات ومواعيد التجديد",
       "إيرادات وتكلفة بأرقام واضحة",
       "إدارة الكباتن والفروع من مكان واحد",
-      "المتجر مع خصومات وتوصيل سريع",
+      "إدارة المتجر والطلبات المتاحة",
     ],
   },
 ];
@@ -94,14 +93,14 @@ const features = [
   {
     icon: UtensilsCrossed,
     title: "فحص الوجبات اليومي",
-    desc: "المتدرب يسجّل وجبته بلمسة، والكابتن ياخد تنبيه فوري بأي غش أو تأخّر.",
+    desc: "يسجّل المتدرب وجباته، ويتابع الكابتن التزامه من التطبيق.",
     span: "lg:col-span-2",
     highlight: true,
   },
   {
     icon: ShoppingBag,
     title: "المتجر",
-    desc: "مكملات ومنتجات بخصومات وكوبونات — مع توصيل سريع وتتبّع للطلبات.",
+    desc: "اعرض المنتجات المتاحة وتابع الطلبات من مكان واحد.",
     span: "lg:col-span-1",
   },
   {
@@ -121,13 +120,13 @@ const features = [
 const steps = [
   {
     icon: Rocket,
-    title: "سجّل جيمك في دقائق",
-    desc: "بيانات الجيم، الباقات، والكباتن — الإعداد بسيط وبنمشي معك خطوة بخطوة.",
+      title: "تعرّف على النظام",
+      desc: "استكشف أدوات إدارة الجيم ومتابعة المتدربين في مكان واحد.",
   },
   {
     icon: CreditCard,
-    title: "المتدربين ينضموا برابط",
-    desc: "كل متدرب يختار باقته، يدفع إلكتروني، ويبدأ خطة كابتنه فوراً.",
+      title: "اختر الخطة المناسبة",
+      desc: "تعرّف على خيارات التسعير وتواصل معنا لمعرفة تفاصيل خطة الجيم.",
   },
   {
     icon: Headphones,
@@ -145,17 +144,17 @@ const homeFaq = [
   {
     question: "فيه خطة مجانية؟",
     answer:
-      "أكيد. المتدربين يبدأوا مجاناً، والكباتن يقدروا ينطلقوا بمتابعة متدربيهم، وجيمات الفروع الواحدة تبدأ من غير أي تكلفة.",
+      "المتدرب يستخدم التطبيق بـ100 جنيه شهريًا للاستخدام المستقل، أو يختار باقة مدفوعة: دايت وتمرين 750 جنيهًا لـ3 أشهر، متابعة شهرية 3,000 جنيه، متابعة أسبوعية 6,000 جنيه، وباقة الهرمونات والمنشطات 4,000 جنيه شهريًا مع كوتش متخصص ودعم من دكاترة موثوقين. أما الجيمات فأول 200 لاعب مجانًا. كل التفاصيل في صفحة الأسعار.",
   },
   {
     question: "إزاي الدفع بيشتغل؟",
     answer:
-      "الاشتراكات تتجدد إلكترونياً، والدفع بيدعم المحافظ الرقمية زي فودافون كاش وانستاباي — مع تأكيد تلقائي للعمليات.",
+      "تختلف وسائل الدفع المتاحة بحسب الجيم والاشتراك. تواصل مع الجيم لمعرفة الطريقة المناسبة وتأكيد الدفع.",
   },
   {
     question: "هل معضل بيدعم أكتر من فرع؟",
     answer:
-      "نعم، معضل بيدعم الفروع المتعددة مع تقارير مركزية لكل فرع، وصلاحيات مخصصة للكباتن والمديرين.",
+      "تواصل معنا لمعرفة خيارات إدارة الفروع والصلاحيات المتاحة لخطة جيمك.",
   },
   {
     question: "هل بياناتي في أمان؟",
@@ -183,25 +182,6 @@ export default function Home() {
               </span>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Stats */}
-      <section className="section">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <RevealGroup className="grid grid-cols-2 gap-8 text-center md:grid-cols-4">
-            {[
-              { end: 0, suffix: "", label: "جيم شريك" },
-              { end: 0, suffix: "", label: "متدرب نشط" },
-              { end: 0, suffix: "", label: "كابتن" },
-              { end: 0, suffix: "", label: "رضا المستخدمين" },
-            ].map((s) => (
-              <RevealItem key={s.label}>
-                <AnimatedCounter end={s.end} suffix={s.suffix} />
-                <p className="mt-2 text-sm font-bold text-white/45">{s.label}</p>
-              </RevealItem>
-            ))}
-          </RevealGroup>
         </div>
       </section>
 
@@ -382,7 +362,7 @@ export default function Home() {
                   افتح معضل دلوقتي وجرّبه بنفسك — من غير أي التزام. الجيم هيشكرك.
                 </p>
                 <div className="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                  <DownloadAppButton label="ابدأ مجاناً الآن" />
+                  <DownloadAppButton label="حمّل التطبيق" />
                   <Link href="/contact" className="btn btn-ghost">
                     كلّمنا
                   </Link>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+
+
+
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>معضل - أسعار الكابتن</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/navigation.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/forms.css">
+  <link rel="stylesheet" href="owner-dashboard.css">
+  <style>
+    .pricing-tier-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4, 16px); }
+    .pricing-tier-card {
+      background: var(--panel, #fff);
+      border: 1px solid var(--border, #dbe5f0);
+      border-radius: var(--radius-lg, 14px);
+      padding: var(--space-5, 20px);
+      display: flex; flex-direction: column; gap: var(--space-3, 12px);
+    }
+    .pricing-tier-card.featured { border-color: var(--primary, #2563eb); box-shadow: 0 0 0 1px var(--primary, #2563eb) inset; }
+    .pricing-tier-card h3 { margin: 0; font-size: 1rem; font-weight: 800; color: var(--text, #0f172a); }
+    .pricing-tier-card .price { font-size: 1.4rem; font-weight: 900; color: var(--primary, #2563eb); }
+    .pricing-tier-card .price small { font-size: 0.75rem; font-weight: 700; color: var(--text-muted, #64748b); }
+    .pricing-tier-card p { margin: 0; font-size: 0.82rem; color: var(--text-secondary, #475569); line-height: 1.6; }
+    .pricing-tier-card ul { margin: 0; padding: 0 18px 0 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--text-secondary, #475569); }
+    .pricing-tier-card li::before { content: "✓ "; color: var(--success, #16a34a); font-weight: 700; }
+    body.dark-mode .pricing-tier-card { background: var(--panel, #1e293b); border-color: var(--border, #334155); }
+    .pricing-note {
+      background: var(--panel-soft, #f1f5f9);
+      border: 1px dashed var(--border, #dbe5f0);
+      border-radius: var(--radius-lg, 14px);
+      padding: var(--space-4, 16px) var(--space-5, 20px);
+      font-size: 0.85rem; color: var(--text-secondary, #475569); line-height: 1.8;
+    }
+    body.dark-mode .pricing-note { background: var(--panel, #1e293b); }
+  </style>
+
+</head>
+<body class="owner-page" data-m3dl-page="coach-pricing">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+
+
+
+
+  
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+
+    <section class="page-header">
+      <h1>أسعار الكابتن</h1>
+    </section>
+
+    <!-- Coach fee tiers -->
+    <section class="panel">
+      <div class="section-head">
+        <h2>خطط اشتراك الكابتن</h2>
+      </div>
+      <div class="pricing-tier-grid">
+        <div class="pricing-tier-card featured">
+          <h3>الكابتن المستقل</h3>
+          <div class="price">أول 3 لاعبين مجانًا</div>
+          <p>ثم 50 جنيهًا شهريًا لكل لاعب إضافي.</p>
+          <ul>
+            <li>أول 3 لاعبين مجانًا</li>
+            <li>50 جنيهًا شهريًا لكل لاعب إضافي</li>
+            <li>لوحة متابعة وتقييمات المتدربين</li>
+          </ul>
+        </div>
+        <div class="pricing-tier-card">
+          <h3>الكابتن المتطوع</h3>
+          <div class="price">70% للكابتن</div>
+          <p>من سعر الاشتراك — تحصل معضل على 30%.</p>
+          <ul>
+            <li>حصة الكابتن: 70% من سعر الاشتراك</li>
+            <li>حصة معضل: 30% من سعر الاشتراك</li>
+            <li>بدون رسوم شهرية ثابتة</li>
+          </ul>
+        </div>
+        <div class="pricing-tier-card">
+          <h3>الكابتن التابع لجيم</h3>
+          <div class="price">مجانًا</div>
+          <p>ضمن حساب الجيم — النظام على حساب الجيم.</p>
+          <ul>
+            <li>استخدام النظام مجانًا</li>
+            <li>خطة ووجبات ومحادثات مع متدربيك</li>
+            <li>تقييمات تبني سمعتك</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trainee packages (live from the API) -->
+    <section class="panel">
+      <div class="section-head">
+        <h2>باقات المتدربين الحالية</h2>
+        <span style="font-size:0.78rem;color:var(--text-muted);">الأسعار التي يدفعها المتدربون عبر المنصة</span>
+      </div>
+      <div id="coachPackagesGrid" class="pricing-tier-grid">
+        <div class="empty-state"><p>جاري تحميل الباقات...</p></div>
+      </div>
+    </section>
+
+    <section class="pricing-note">
+      <strong>ملاحظة:</strong> الكابتن التابع لجيم يستخدم النظام مجانًا. أسعار اللاعبين للمتدربين المستقلين تُحتسب
+      على الجيم المالك بعد أول 200 لاعب حسب عدد الفروع.
+    </section>
+
+  </main>
+
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/role-pricing.js"></script>
+<script src="js/navigation.js"></script>
+</body>
+</html>

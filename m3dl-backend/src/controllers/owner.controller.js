@@ -138,6 +138,100 @@ const getDashboard = asyncHandler(async (req, res) => {
     }),
   ]);
 
+  // Super-owner dashboard extras: the home/charts pages read these as FLAT
+  // fields (snapshot.gymsCount, snapshot.grossRevenue, ...), while the legacy
+  // payload only exposed nested `stats`, so every KPI rendered as 0.
+  let extras = {};
+  try {
+    const [ownersCount, superOwnersCount, paymentRequestsCount, expenseAggregate, storeDiscountSum, gymTraineeCount, coachPackageSubs, assignedPlans, gymsForRank] = await Promise.all([
+      prisma.user.count({ where: { role: 'owner' } }),
+      prisma.user.count({ where: { role: 'super_owner' } }),
+      prisma.paymentRequest.count(),
+      prisma.financialRecord.aggregate({ where: { type: 'expense' }, _sum: { amount: true } }),
+      prisma.storeOrder.aggregate({ _sum: { couponDiscountAmount: true } }),
+      prisma.gymTrainee.count(),
+      prisma.subscription.count({ where: { isActive: true, package: { hasCoach: true } } }),
+      prisma.assignedPlan.groupBy({
+        by: ['planId'],
+        _count: { _all: true },
+        orderBy: { _count: { planId: 'desc' } },
+        take: 5,
+      }),
+      prisma.gym.findMany({ select: { id: true, name: true, _count: { select: { trainees: true } } } }),
+    ]);
+
+    const monthNames = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+    const monthlyGrowth = [];
+    for (let i = 5; i >= 0; i--) {
+      const start = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
+      const count = await prisma.user.count({ where: { createdAt: { gte: start, lt: end } } });
+      monthlyGrowth.push({ label: monthNames[start.getMonth()], month: start.getMonth() + 1, count });
+    }
+
+    const planIds = assignedPlans.map((p) => p.planId);
+    const planRows = planIds.length
+      ? await prisma.plan.findMany({ where: { id: { in: planIds } }, select: { id: true, title: true } })
+      : [];
+    const planTitle = new Map(planRows.map((p) => [p.id, p.title]));
+
+    const pkgCounts = await prisma.paymentRequest.groupBy({
+      by: ['packageId'],
+      _count: { _all: true },
+      orderBy: { _count: { packageId: 'desc' } },
+      take: 5,
+    });
+    const pkgIds = pkgCounts.map((p) => p.packageId);
+    const pkgRows = pkgIds.length
+      ? await prisma.subscriptionPackage.findMany({ where: { id: { in: pkgIds } }, select: { id: true, name: true } })
+      : [];
+    const pkgName = new Map(pkgRows.map((p) => [p.id, p.name]));
+
+    const gross = totalRevenue._sum.amount || 0;
+    const expenses = expenseAggregate._sum.amount || 0;
+
+    extras = {
+      usersCount,
+      coachesCount,
+      traineesCount,
+      exercisesCount,
+      plansCount,
+      activeSubscriptions,
+      pendingPayments,
+      pendingRefunds,
+      supportTickets,
+      gymsCount,
+      totalRevenue: gross,
+      todayRevenue: todayRevenue._sum.amount || 0,
+      ownersCount,
+      superOwnersCount,
+      paymentRequestsCount,
+      grossRevenue: gross,
+      netRevenue: gross - expenses,
+      discountsTotal: storeDiscountSum._sum.couponDiscountAmount || 0,
+      partnerGymTrainees: gymTraineeCount,
+      smartSoloTrainees: Math.max(0, traineesCount - gymTraineeCount),
+      coachPackageTrainees: coachPackageSubs,
+      monthlyGrowth,
+      topPlans: assignedPlans.map((p) => ({
+        id: p.planId,
+        name: planTitle.get(p.planId) || 'خطة',
+        count: p._count?._all || 0,
+      })),
+      topPackages: pkgCounts.map((p) => ({
+        id: p.packageId,
+        name: pkgName.get(p.packageId) || 'باقة',
+        count: p._count?._all || 0,
+      })),
+      topGyms: gymsForRank
+        .map((g) => ({ id: g.id, name: g.name, count: g._count.trainees || 0 }))
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 5),
+    };
+  } catch (extraErr) {
+    console.error('[owner dashboard] super-owner extras failed:', extraErr.message);
+  }
+
   const globalPayload = {
     stats: {
       usersCount,
@@ -153,6 +247,7 @@ const getDashboard = asyncHandler(async (req, res) => {
       totalRevenue: totalRevenue._sum.amount || 0,
       todayRevenue: todayRevenue._sum.amount || 0,
     },
+    ...extras,
   };
   await cacheService.set(globalCacheKey, globalPayload, cacheService.DASHBOARD_TTL);
 

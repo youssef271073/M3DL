@@ -1,13 +1,25 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>معضل - طلبات الدفع</title>
   <link rel="stylesheet" href="owner-dashboard.css"/>
 <base target="_blank">
+  
 </head>
 <body data-m3dl-page="super-owner-payments" class="owner-page payments-page">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -120,6 +132,7 @@
 let allPayments = [];
 let filteredPayments = [];
 let allCoaches = [];
+const selectedIds = new Set();
 let currentFilter = 'all';
 let autoRefreshInterval = null;
 
@@ -187,7 +200,42 @@ async function apiPost(endpoint, data) {
   } catch (error) { throw error; }
 }
 
+async function apiPut(endpoint, data) {
+  const token = getAuthToken();
+  try {
+    const response = await fetch(`${API_BASE}${endpoint}`, {
+      method: 'PUT',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(data || {})
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return await response.json();
+  } catch (error) { throw error; }
+}
+
 // ---- Data Loading ----
+// The API returns raw PaymentRequest rows (trainee/package relations), while the
+// page renders a flattened view — translate once here so every button and card
+// shows real data instead of "--".
+function mapPayment(r) {
+  return {
+    id: r.id,
+    status: r.status,
+    traineeName: (r.trainee && (r.trainee.user?.name || r.trainee.name)) || '--',
+    traineeUserId: (r.trainee && r.trainee.user && r.trainee.user.id) || null,
+    traineeProfileId: r.traineeId || null,
+    packageName: (r.package && r.package.name) || r.packageName || '--',
+    months: (r.package && r.package.months) || r.months || 0,
+    amount: r.amount || (r.package && r.package.price) || 0,
+    paymentMethod: r.paymentMethod === 'vodafone_cash' ? 'فودافون كاش' : (r.paymentMethod || '--'),
+    paymentPhone: r.transactionId || r.note || '--',
+    screenshot: r.screenshot || null,
+    requestedAt: r.requestedAt || r.createdAt,
+    packageType: (r.package && r.package.hasCoach) ? 'coach' : (r.packageType || 'self'),
+    rejectionReason: r.rejectionReason || r.note || null,
+  };
+}
+
 async function loadPayments() {
   const refreshBtn = document.getElementById('refreshBtn');
   refreshBtn.classList.add('spinning');
@@ -200,8 +248,10 @@ async function loadPayments() {
       console.warn('Failed to load coaches:', e);
     }
 
-    const data = await apiGet('/payments');
-    allPayments = data.payments || data || [];
+    const data = await apiGet('/payment-requests');
+    const raw = Array.isArray(data) ? data : (data.payments || data.items || []);
+    allPayments = raw.map(mapPayment);
+    selectedIds.clear();
     filteredPayments = [...allPayments];
     renderStats();
     renderPayments();
@@ -253,6 +303,7 @@ function renderPayments() {
     return `
       <div class="payment-card status-${req.status}">
         <div class="payment-card-header">
+          ${req.status === 'pending' ? `<label style="margin-left:auto;cursor:pointer;display:flex;align-items:center;"><input type="checkbox" ${selectedIds.has(req.id) ? 'checked' : ''} onchange="toggleSelect('${req.id}', this.checked)"></label>` : ''}
           <h3>${escapeHtml(req.traineeName || '--')}</h3>
           <span class="payment-status-badge status-${req.status}">
             ${req.status === 'pending' ? '⏳ معلق' : req.status === 'approved' ? '<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> مقبول' : '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> مرفوض'}
@@ -375,7 +426,17 @@ async function approvePayment(id) {
   }
 
   try {
-    await apiPost(`/payments/${id}/approve`, { coachId: payment.assignedCoachSlug, coachSlug: payment.assignedCoachSlug });
+    await apiPost(`/payment-requests/${id}/approve`, {});
+    // Coach package: the chosen coach must really be linked to the trainee,
+    // otherwise the selector would be decorative.
+    if (payment.packageType === 'coach' && payment.assignedCoachSlug && payment.traineeUserId) {
+      try {
+        await apiPut(`/owner/trainees/${payment.traineeUserId}/coach`, { coachId: payment.assignedCoachSlug });
+      } catch (assignError) {
+        console.error('coach assignment failed:', assignError);
+        showToast('<img src="svg/bell.png" alt="bell" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم قبول الدفع لكن تعذر ربط الكوتش — اربطه يدويًا', 'warning');
+      }
+    }
     payment.status = 'approved';
     showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم قبول الطلب بنجاح', 'success');
     applyFilters();
@@ -390,7 +451,8 @@ async function rejectPayment(id) {
   if (!payment || payment.status !== 'pending') return;
 
   try {
-    await apiPost(`/payments/${id}/reject`, {});
+    const reason = prompt('سبب الرفض (اختياري):');
+    await apiPost(`/payment-requests/${id}/reject`, { reason: reason || '' });
     payment.status = 'rejected';
     showToast('<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم رفض الطلب', 'warning');
     applyFilters();
@@ -400,6 +462,58 @@ async function rejectPayment(id) {
   }
 }
 
+function toggleSelect(id, checked) {
+  if (checked) selectedIds.add(id); else selectedIds.delete(id);
+  updateBulkBar();
+}
+
+function updateBulkBar() {
+  const bar = document.getElementById('bulkActionsBar');
+  const cnt = document.getElementById('selectedCount');
+  if (cnt) cnt.textContent = selectedIds.size;
+  if (bar) bar.style.display = selectedIds.size > 0 ? '' : 'none';
+}
+
+function pendingSelectedIds() {
+  return [...selectedIds].filter((id) => {
+    const p = allPayments.find((x) => x.id === id);
+    return p && p.status === 'pending';
+  });
+}
+
+async function bulkApprove() {
+  const ids = pendingSelectedIds();
+  if (!ids.length) { showToast('حدد طلبات دفع أولاً', 'error'); return; }
+  const coachPkg = ids.filter((id) => (allPayments.find((x) => x.id === id) || {}).packageType === 'coach');
+  if (coachPkg.length) {
+    showToast('طلبات باقة الكوتش تحتاج اختيار كوتش لكل طلب يدويًا', 'error');
+    return;
+  }
+  if (!confirm('اعتماد ' + ids.length + ' طلب دفع؟')) return;
+  let ok = 0, fail = 0;
+  for (const id of ids) {
+    try { await apiPost('/payment-requests/' + id + '/approve', {}); ok++; }
+    catch (e) { fail++; }
+  }
+  selectedIds.clear();
+  await loadPayments();
+  showToast('تم اعتماد ' + ok + (fail ? ' طلب وفشل ' + fail : ' طلب'), fail ? 'warning' : 'success');
+}
+
+async function bulkReject() {
+  const ids = pendingSelectedIds();
+  if (!ids.length) { showToast('حدد طلبات دفع أولاً', 'error'); return; }
+  const reason = prompt('سبب الرفض (سيطبق على الطلبات المحددة):');
+  if (reason === null) return;
+  let ok = 0, fail = 0;
+  for (const id of ids) {
+    try { await apiPost('/payment-requests/' + id + '/reject', { reason: reason || '' }); ok++; }
+    catch (e) { fail++; }
+  }
+  selectedIds.clear();
+  await loadPayments();
+  showToast('تم رفض ' + ok + (fail ? ' طلب وفشل ' + fail : ' طلب'), 'warning');
+}
 function viewPaymentDetails(id) {
   const payment = allPayments.find(p => p.id === id);
   if (!payment) return;
@@ -439,10 +553,13 @@ function viewPaymentDetails(id) {
     </div>
     <div style="margin-top: 20px;">
       <h4><img src="svg/certificate.png" alt="certificate" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> إيصال الدفع</h4>
-      <div style="background: #f8fafc; border-radius: 12px; padding: 40px; text-align: center; color: var(--muted);">
-        <img src="svg/certificate.png" alt="certificate" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> صورة الإيصال ستظهر هنا<br>
-        <small>(من الـ Backend)</small>
-      </div>
+      ${payment.screenshot
+        ? `<div style="background: #f8fafc; border-radius: 12px; padding: 12px; text-align: center;">
+             <img src="${escapeHtml(payment.screenshot)}" alt="إيصال الدفع" style="max-width:100%; max-height:420px; border-radius:8px;" onerror="this.parentElement.innerHTML='<span style=&quot;color:var(--muted);&quot;>تعذر تحميل صورة الإيصال</span>'" />
+           </div>`
+        : `<div style="background: #f8fafc; border-radius: 12px; padding: 40px; text-align: center; color: var(--muted);">
+             لم يتم رفع صورة إيصال لهذا الطلب
+           </div>`}
     </div>
   `;
 

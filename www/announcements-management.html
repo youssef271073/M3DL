@@ -1,6 +1,12 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>معضل - إدارة الإعلانات</title>
@@ -35,8 +41,14 @@
     .form-grid { display: grid; gap: 14px; }
     body.dark-mode .announ-table tr:hover td { background: rgba(37,99,235,0.06); }
   </style>
+  
 </head>
 <body class="owner-page" data-m3dl-page="announcements-management">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -73,6 +85,9 @@
         </select>
       </div>
       <div id="manageList"><div class="empty-state"><h3>جاري تحميل الإعلانات...</h3></div></div>
+      <div style="text-align:center;margin-top:14px;">
+        <button id="loadMoreBtn" class="btn" style="display:none;" onclick="loadMore()">تحميل المزيد</button>
+      </div>
 <!-- Create / Edit modal -->
   <div class="modal-overlay" id="createModal" style="display:none;">
     <div class="modal">
@@ -164,7 +179,15 @@
       var parts = token.split('.');
       if (parts.length < 2) return null;
       var payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return payload.role || (payload.user_metadata && payload.user_metadata.role) || null;
+            var meta = payload.user_metadata || {};
+      var r = meta.role || payload.role;
+      var KNOWN = ['trainee', 'coach', 'owner', 'super_owner'];
+      if (r && KNOWN.indexOf(r) !== -1) return r;
+      try {
+        var cached = localStorage.getItem('m3dl_user_role');
+        if (cached && KNOWN.indexOf(cached) !== -1) return cached;
+      } catch (e2) {}
+      return null;
     } catch (e) { return null; }
   }
 
@@ -241,7 +264,8 @@
         '<thead><tr><th>العنوان</th><th>النوع</th><th>المستهدف</th><th>النطاق</th><th style="text-align:center;">قراءات</th><th>الحالة</th><th style="text-align:center;">إجراءات</th></tr></thead>' +
         '<tbody>' + rows + '</tbody></table></div>';
     }
-    document.getElementById('loadMoreBtn').style.display = hasMore ? 'inline-block' : 'none';
+    var loadMoreBtn = document.getElementById('loadMoreBtn');
+    if (loadMoreBtn) loadMoreBtn.style.display = hasMore ? 'inline-block' : 'none';
   }
 
   function updateStats() {

@@ -1,13 +1,25 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>معضل - Manage Plan</title>
   <link rel="stylesheet" href="coach.css"/>
 <base target="_blank">
+  
 </head>
 <body class="coach-page" data-m3dl-page="coach-manage-plan">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -43,7 +55,7 @@
         <select id="planGoal">
           <option value="">اختر الهدف</option>
           <option value="muscle">زيادة عضل</option>
-          <option value="fatloss">خسارة دهون</option>
+          <option value="fat_loss">خسارة دهون</option>
           <option value="strength">قوة</option>
           <option value="fitness">لياقة</option>
         </select>
@@ -85,23 +97,14 @@
       <button class="coach-tab" data-day="3">اليوم 3</button>
     </div>
 
-    <!-- Day Content -->
-    <div class="coach-tab-content active" id="day1">
-      <div class="empty-state" style="padding:var(--space-8) 0;">
-        <span class="empty-state-icon"><img src="svg/exercise.png" alt="Exercises" style="width:32px;height:32px;opacity:0.6;" /></span>
-        <h3>لا توجد تمارين</h3>
-        <p>سيتم عرض التمارين عند الربط بالخادم</p>
-        <button class="coach-btn coach-btn-primary" style="margin-top:var(--space-4);" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
-          <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة تمرين
-        </button>
-      </div>
-    </div>
+    <!-- Day Content (rendered by JS) -->
+    <div id="daysContainer"></div>
 
-    <div style="display:flex; gap:var(--space-3); margin-top:var(--space-4);">
-      <button class="coach-btn coach-btn-outline-dark" onclick="showToast('سيتم التفعيل عند الربط', 'info')">
+    <div style="display:flex; gap:var(--space-3); margin-top:var(--space-4); flex-wrap:wrap;">
+      <button id="addDayBtn" class="coach-btn coach-btn-outline-dark" onclick="addDay()">
         <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة يوم
       </button>
-      <button class="coach-btn coach-btn-primary" onclick="showToast('سيتم الحفظ عند الربط', 'success')">
+      <button id="savePlanBtn" class="coach-btn coach-btn-primary" onclick="savePlan()">
         <img src="svg/save.png" alt="Save" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حفظ الخطة
       </button>
     </div>
@@ -139,6 +142,21 @@
 
 </main>
 
+<!-- Exercise Picker Modal -->
+<div id="exPickerModal" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.72); z-index:70; align-items:center; justify-content:center; padding:16px;">
+  <div class="panel" style="width:min(560px,100%); max-height:82vh; display:flex; flex-direction:column; overflow:hidden; margin:0;">
+    <div class="section-head" style="padding-bottom:10px; border-bottom:1px solid rgba(148,163,184,0.18);">
+      <div>
+        <h2>اختر تمرينًا لليوم <span id="exPickerDay">1</span></h2>
+        <p>ابحث بالاسم ثم اضغط على التمرين</p>
+      </div>
+      <button class="coach-btn coach-btn-sm" onclick="closeExercisePicker()" aria-label="إغلاق">✕</button>
+    </div>
+    <input type="text" id="exPickerSearch" placeholder="بحث عن تمرين..." oninput="renderPickerList()" style="margin:10px 0;" />
+    <div id="exPickerList" style="overflow:auto; min-height:120px;"></div>
+  </div>
+</div>
+
 <script>
   function showToast(message, type) {
     var container = document.getElementById('toastContainer');
@@ -149,22 +167,297 @@
     setTimeout(function() { toast.remove(); }, 4000);
   }
 
-  // Tab switching
-  document.querySelectorAll('.coach-tab').forEach(function(tab) {
-    tab.addEventListener('click', function() {
-      document.querySelectorAll('.coach-tab').forEach(function(t) {
-        t.classList.remove('active');
-      });
-      this.classList.add('active');
-      showToast('سيتم عرض اليوم عند الربط', 'info');
+  // ============ Plan builder — wired to the API ============
+  var dayCount = 3;
+  var activeDay = 1;
+  var planExercises = {};   // day -> [{ exerciseId, name, sets, reps }] (NOT saved yet)
+  var savedByDay = {};      // day -> [existing PlanExercise] (edit mode, read-only)
+  var exerciseCatalog = null;
+  var editingPlanId = new URLSearchParams(window.location.search).get('planId') || '';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
-  });
+  }
+
+  function totalNewExercises() {
+    var n = 0;
+    Object.keys(planExercises).forEach(function (d) { n += (planExercises[d] || []).length; });
+    return n;
+  }
+
+  function totalSavedExercises() {
+    var n = 0;
+    Object.keys(savedByDay).forEach(function (d) { n += (savedByDay[d] || []).length; });
+    return n;
+  }
+
+  function updateSummary() {
+    var d = document.getElementById('summaryDays');
+    var e = document.getElementById('summaryExercises');
+    if (d) d.textContent = dayCount;
+    if (e) e.textContent = totalNewExercises() + totalSavedExercises();
+    var daysInput = document.getElementById('planDays');
+    if (daysInput && document.activeElement !== daysInput) daysInput.value = dayCount;
+  }
+
+  function renderDayTabs() {
+    var tabs = document.getElementById('daysTabs');
+    if (!tabs) return;
+    var html = '';
+    for (var d = 1; d <= dayCount; d++) {
+      html += '<button class="coach-tab' + (d === activeDay ? ' active' : '') + '" data-day="' + d + '" onclick="switchDay(' + d + ')">اليوم ' + d + '</button>';
+    }
+    tabs.innerHTML = html;
+  }
+
+  function switchDay(n) {
+    activeDay = Math.min(Math.max(1, n), dayCount);
+    renderDayTabs();
+    renderDayContent();
+  }
+
+  function addDay() {
+    if (dayCount >= 7) { showToast('الحد الأقصى 7 أيام في الأسبوع', 'error'); return; }
+    dayCount++;
+    activeDay = dayCount;
+    renderDayTabs();
+    renderDayContent();
+  }
+
+  function updateExField(day, idx, field, value) {
+    var list = planExercises[day] || [];
+    if (!list[idx]) return;
+    list[idx][field] = value;
+  }
+
+  function removeExercise(day, idx) {
+    var list = planExercises[day] || [];
+    list.splice(idx, 1);
+    renderDayContent();
+  }
+
+  function renderDayContent() {
+    var box = document.getElementById('daysContainer');
+    if (!box) return;
+    var saved = savedByDay[activeDay] || [];
+    var fresh = planExercises[activeDay] || [];
+
+    var savedRows = saved.map(function (pe) {
+      var ex = pe.exercise || {};
+      return '<div class="coach-list-row" style="gap:8px;flex-wrap:wrap;">' +
+        '<span style="flex:1 1 200px;">' + esc(ex.name || 'تمرين') + '</span>' +
+        '<span class="badge badge-primary" style="font-size:11px;">' + (pe.sets ? pe.sets + '×' + esc(pe.reps || '10') : 'محفوظ') + '</span>' +
+        '<span class="badge" style="background:rgba(148,163,184,0.18);color:#94a3b8;font-size:11px;">موجود</span>' +
+        '</div>';
+    }).join('');
+
+    var freshRows = fresh.map(function (ex, idx) {
+      return '<div class="coach-list-row" style="gap:8px;flex-wrap:wrap;">' +
+        '<span style="flex:1 1 200px;">' + esc(ex.name) + '</span>' +
+        '<label style="font-size:12px;">مجموعات <input type="number" min="1" max="20" value="' + esc(ex.sets || 3) + '" data-day="' + activeDay + '" data-idx="' + idx + '" data-field="sets" class="ex-field" style="width:64px;" /></label>' +
+        '<label style="font-size:12px;">تكرارات <input type="text" value="' + esc(ex.reps || '10') + '" data-day="' + activeDay + '" data-idx="' + idx + '" data-field="reps" class="ex-field" style="width:72px;" /></label>' +
+        '<button class="coach-btn coach-btn-sm" onclick="removeExercise(' + activeDay + ',' + idx + ')">حذف</button>' +
+        '</div>';
+    }).join('');
+
+    var addBtn = '<button class="coach-btn coach-btn-primary" style="margin-top:var(--space-3);" onclick="openExercisePicker()">' +
+      '<img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إضافة تمرين</button>';
+
+    if (!saved.length && !fresh.length) {
+      box.innerHTML = '<div class="coach-tab-content active"><div class="empty-state" style="padding:var(--space-8) 0;">' +
+        '<span class="empty-state-icon"><img src="svg/exercise.png" alt="Exercises" style="width:32px;height:32px;opacity:0.6;" /></span>' +
+        '<h3>لا توجد تمارين في اليوم ' + activeDay + '</h3>' +
+        '<p>اضغط «إضافة تمرين» للاختيار من مكتبة التمارين</p>' +
+        addBtn + '</div></div>';
+    } else {
+      box.innerHTML = '<div class="coach-tab-content active">' + savedRows + freshRows + addBtn + '</div>';
+    }
+    updateSummary();
+  }
+
+  async function loadExerciseCatalog() {
+    if (exerciseCatalog) return exerciseCatalog;
+    var res = await M3DLAPI.fetch('/exercises');
+    exerciseCatalog = Array.isArray(res) ? res : (res && Array.isArray(res.data) ? res.data : []);
+    return exerciseCatalog;
+  }
+
+  async function openExercisePicker() {
+    if (!window.M3DLAPI) { showToast('تعذر الاتصال بالخادم', 'error'); return; }
+    var modal = document.getElementById('exPickerModal');
+    document.getElementById('exPickerDay').textContent = activeDay;
+    document.getElementById('exPickerSearch').value = '';
+    modal.style.display = 'flex';
+    try {
+      await loadExerciseCatalog();
+      renderPickerList();
+    } catch (e) {
+      document.getElementById('exPickerList').innerHTML = '<div class="empty-state"><h3>تعذر تحميل مكتبة التمارين</h3></div>';
+    }
+  }
+
+  function closeExercisePicker() {
+    document.getElementById('exPickerModal').style.display = 'none';
+  }
+
+  function renderPickerList() {
+    var q = (document.getElementById('exPickerSearch').value || '').trim().toLowerCase();
+    var all = exerciseCatalog || [];
+    var list = all.filter(function (e) {
+      if (!q) return true;
+      return String(e.name || '').toLowerCase().indexOf(q) !== -1 ||
+        String(e.nameAr || '').toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 60);
+    var el = document.getElementById('exPickerList');
+    if (!list.length) { el.innerHTML = '<div class="empty-state"><h3>لا توجد نتائج مطابقة</h3></div>'; return; }
+    el.innerHTML = list.map(function (e) {
+      var muscle = e.primaryMuscle && e.primaryMuscle.name ? ' · ' + esc(e.primaryMuscle.name) : '';
+      return '<button type="button" class="coach-btn" style="display:block;width:100%;text-align:right;margin-bottom:6px;" ' +
+        'onclick="addExerciseToDay(this.getAttribute(\'data-id\'))" data-id="' + esc(e.id) + '">' +
+        esc(e.name) + muscle + '</button>';
+    }).join('');
+  }
+
+  function addExerciseToDay(exerciseId) {
+    var list = exerciseCatalog || [];
+    var found = list.filter(function (e) { return e.id === exerciseId; })[0];
+    if (!found) return;
+    if (!planExercises[activeDay]) planExercises[activeDay] = [];
+    planExercises[activeDay].push({ exerciseId: found.id, name: found.name || 'تمرين', sets: 3, reps: '10' });
+    closeExercisePicker();
+    renderDayContent();
+  }
+
+  function collectPlanPayload() {
+    var name = (document.getElementById('planName').value || '').trim();
+    var payload = { title: name, name: name };
+    var desc = (document.getElementById('planDesc').value || '').trim();
+    if (desc) payload.description = desc;
+    var goal = document.getElementById('planGoal').value;
+    if (goal) payload.goal = goal;
+    var level = document.getElementById('planLevel').value;
+    if (level) { payload.level = level; payload.difficulty = level; }
+    return payload;
+  }
+
+  async function savePlan() {
+    var name = (document.getElementById('planName').value || '').trim();
+    if (!name) { showToast('اكتب اسم الخطة أولًا', 'error'); return; }
+    if (!window.M3DLAPI) { showToast('تعذر الاتصال بالخادم', 'error'); return; }
+
+    var btn = document.getElementById('savePlanBtn');
+    if (btn) btn.disabled = true;
+    try {
+      var plan;
+      if (editingPlanId) {
+        plan = await M3DLAPI.fetch('/plans/' + editingPlanId, { method: 'PUT', body: JSON.stringify(collectPlanPayload()) });
+        if (plan && plan.success === false) throw new Error((plan.error && plan.error.message) || 'تعذر حفظ التعديلات');
+        plan = plan || { id: editingPlanId };
+      } else {
+        plan = await M3DLAPI.fetch('/plans', { method: 'POST', body: JSON.stringify(collectPlanPayload()) });
+        if (plan && plan.success === false) throw new Error((plan.error && plan.error.message) || 'تعذر حفظ الخطة');
+        if (!plan || !plan.id) throw new Error('تعذر حفظ الخطة');
+      }
+
+      var added = 0, failed = 0;
+      for (var d = 1; d <= dayCount; d++) {
+        var list = planExercises[d] || [];
+        for (var i = 0; i < list.length; i++) {
+          var ex = list[i];
+          try {
+            var r = await M3DLAPI.fetch('/plans/' + plan.id + '/exercises', {
+              method: 'POST',
+              body: JSON.stringify({
+                exerciseId: ex.exerciseId,
+                dayNumber: d,
+                order: (savedByDay[d] || []).length + i + 1,
+                sets: parseInt(ex.sets, 10) || 3,
+                reps: String(ex.reps || '10'),
+              }),
+            });
+            if (r && r.success === false) throw new Error('rejected');
+            added++;
+          } catch (e) { failed++; }
+        }
+      }
+
+      if (failed && !added) throw new Error('تم حفظ بيانات الخطة لكن إضافة التمارين فشلت');
+      showToast('تم حفظ الخطة بنجاح ✅' + (added ? ' (' + added + ' تمرين)' : ''), 'success');
+      setTimeout(function () { window.location.href = 'coach-plans.html'; }, 900);
+    } catch (err) {
+      showToast((err && err.message) || 'تعذر حفظ الخطة', 'error');
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function initManagePlan() {
+    renderDayTabs();
+    renderDayContent();
+
+    // Keep the in-memory exercise rows in sync with the sets/reps inputs
+    // (delegated so it survives every re-render of the day content).
+    document.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (!t || !t.classList || !t.classList.contains('ex-field')) return;
+      var day = parseInt(t.getAttribute('data-day'), 10);
+      var idx = parseInt(t.getAttribute('data-idx'), 10);
+      var field = t.getAttribute('data-field');
+      if (planExercises[day] && planExercises[day][idx]) planExercises[day][idx][field] = t.value;
+    });
+
+    // Sync the "days per week" input with the day tabs.
+    var daysInput = document.getElementById('planDays');
+    if (daysInput) {
+      daysInput.addEventListener('input', function () {
+        var v = parseInt(daysInput.value, 10);
+        if (!isNaN(v) && v >= 1 && v <= 7) {
+          dayCount = v;
+          if (activeDay > dayCount) activeDay = dayCount;
+          renderDayTabs();
+          renderDayContent();
+        }
+      });
+    }
+
+    if (!window.M3DLAPI) return;
+    if (!M3DLAPI.requireAuth('coach')) return;
+
+    // Edit mode: load the existing plan (basic info handled by dashboard-bindings,
+    // here we load its exercises so they show up per day).
+    if (editingPlanId) {
+      try {
+        var plan = await M3DLAPI.fetch('/plans/' + editingPlanId);
+        if (plan && plan.success === false) throw new Error(plan.error && plan.error.message);
+        var byDay = {};
+        (plan.exercises || []).forEach(function (pe) {
+          var day = pe.dayNumber || 1;
+          if (!byDay[day]) byDay[day] = [];
+          byDay[day].push(pe);
+          if (day > dayCount) dayCount = day;
+        });
+        savedByDay = byDay;
+        renderDayTabs();
+        renderDayContent();
+      } catch (e) {
+        console.warn('[coach-manage-plan] load existing plan failed:', e.message);
+      }
+    }
+  }
 
   document.addEventListener('DOMContentLoaded', function() {
-    showToast('<img src="svg/plans.png" alt="Manage" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /> صفحة إدارة الخطة', 'info');
+    initManagePlan().catch(function (e) {
+      console.error('[coach-manage-plan]', e);
+      showToast('تعذر تحميل صفحة إدارة الخطة', 'error');
+    });
   });
 </script>
 
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
+  <script src="js/dashboard-bindings.js"></script>
   <script src="js/navigation.js"></script>
 </body>
 </html>

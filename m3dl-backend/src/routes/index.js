@@ -18,6 +18,7 @@ const {
 // Controllers
 const exerciseController = require('../controllers/exercise.controller');
 const coachController = require('../controllers/coach.controller');
+const coachTasksController = require('../controllers/coach-tasks.controller');
 const planController = require('../controllers/plan.controller');
 const selfPlanController = require('../controllers/selfplan.controller');
 const workoutController = require('../controllers/workout.controller');
@@ -161,7 +162,13 @@ router.get('/owner/trainees', authMiddleware, requireApprovedOwner, allowRoles('
 router.get('/owner/payment-requests/pending', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), ownerController.getPendingPayments);
 
 // Super-owner aliases (same handlers)
-router.get('/owners', authMiddleware, allowRoles('super_owner'), withRole('owner', ownerController.getUsers));
+const superOwnerOwnersController = require('../controllers/super-owner-owners.controller');
+router.get('/owners', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.listOwners);
+router.post('/owners', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.createOwner);
+router.patch('/owners/:id', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.updateOwner);
+router.patch('/owners/:id/status', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.updateOwnerStatus);
+router.post('/owners/:id/message', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.messageOwner);
+router.post('/super-owners', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.createSuperOwner);
 router.get('/super-owner/snapshot', authMiddleware, allowRoles('super_owner'), ownerController.getDashboard);
 
 // ================= CHAT =================
@@ -238,6 +245,11 @@ router.put('/coach/trainees/:id', authMiddleware, allowRoles('coach'), coachCont
 router.get('/coach/trainees/:traineeId/plans', authMiddleware, requireApprovedOwner, allowRoles('coach', 'owner', 'super_owner'), coachController.getTraineePlans);
 router.get('/coach/trainees/:traineeId/stats', authMiddleware, requireApprovedOwner, allowRoles('coach', 'owner', 'super_owner'), coachController.getTraineeStats);
 router.get('/coach/trainees/:traineeId/activity', authMiddleware, requireApprovedOwner, allowRoles('coach', 'owner', 'super_owner'), coachController.getTraineeActivity);
+
+// Coach calendar tasks (coach-calendar.html) — list / create / delete.
+router.get('/coach/tasks', authMiddleware, allowRoles('coach'), coachTasksController.listTasks);
+router.post('/coach/tasks', authMiddleware, allowRoles('coach'), coachTasksController.createTask);
+router.delete('/coach/tasks/:id', authMiddleware, allowRoles('coach'), coachTasksController.deleteTask);
 
 // ================= TRAINEE SELF-BUILT PLANS ("خطتك" / "خطتك الغذائية") ==========
 // Must be registered BEFORE the generic /plans/:id routes below.
@@ -318,6 +330,9 @@ router.post('/diet-days/:dietDayId/meals', authMiddleware, requireApprovedOwner,
 // ================= PAYMENT & SUBSCRIPTION =================
 router.get('/packages', authMiddleware, paymentController.getPackages);
 router.post('/packages', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), paymentController.createPackage);
+// Super Owner owns platform-wide pricing: edit / deactivate packages freely.
+router.put('/packages/:id', authMiddleware, allowRoles('super_owner'), paymentController.updatePackage);
+router.delete('/packages/:id', authMiddleware, allowRoles('super_owner'), paymentController.deletePackage);
 router.post('/payment-requests', authMiddleware, allowRoles('trainee'), paymentValidation, paymentController.createPaymentRequest);
 router.get('/payment-requests', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), paymentController.getPaymentRequests);
 router.get('/trainee/payment-requests', authMiddleware, allowRoles('trainee'), paymentController.getMyPaymentRequests);
@@ -393,7 +408,7 @@ router.get('/browse/coaches', authMiddleware, browseCoachesController.browseCoac
 // ================= COACH PROFILE =================
 const coachProfileController = require('../controllers/coach-profile.controller');
 router.get('/coach/profile/:coachId', authMiddleware, coachProfileController.getCoachProfile);
-router.put('/coach/profile/:coachId', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), coachProfileController.updateCoachProfile);
+router.put('/coach/profile/:coachId', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner', 'coach'), coachProfileController.updateCoachProfile);
 router.put('/coach/profile/:coachId/featured', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), coachProfileController.toggleFeatured);
 router.put('/coach/profile/:coachId/website-visibility', authMiddleware, allowRoles('super_owner'), coachProfileController.toggleWebsiteVisibility);
 router.post('/coach/profile/:coachId/reset-password', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), codeSendLimiter(), coachProfileController.resetCoachPassword);

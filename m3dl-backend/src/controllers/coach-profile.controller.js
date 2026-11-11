@@ -10,7 +10,16 @@ const authService = require('../auth/auth.service');
 async function authorizeCoachMutation(req) {
   const profile = await prisma.coachProfile.findUnique({ where: { userId: req.params.coachId } });
   if (!profile) throw new AppError('Coach not found', 404, 'NOT_FOUND');
+  // Self-service: a coach editing his OWN profile (coach-myacc.html) passes
+  // here — but only for his own userId. Anything else stays manager-only.
+  if (req.user.role === 'coach') {
+    if (req.params.coachId !== req.user.id) {
+      throw new AppError('Access denied', 403, 'FORBIDDEN');
+    }
+    return profile;
+  }
   await assertOwnerCanAccessCoach(req.user.id, req.user.role, profile.id);
+  return profile;
 }
 
 const getCoachProfile = asyncHandler(async (req, res) => {
@@ -115,7 +124,7 @@ const getCoachProfile = asyncHandler(async (req, res) => {
   const plans = await prisma.plan.findMany({
     where: { createdById: coachId },
     orderBy: { updatedAt: 'desc' },
-    select: { id: true, title: true, goal: true, level: true, daysCount: true, updatedAt: true, _count: { select: { exercises: true, assignedPlans: true } } },
+    select: { id: true, title: true, goal: true, level: true, updatedAt: true, _count: { select: { exercises: true, assignedPlans: true } } },
   });
 
   // Current trainees
@@ -221,6 +230,16 @@ const updateCoachProfile = asyncHandler(async (req, res) => {
   await authorizeCoachMutation(req);
   if (req.body.websiteVisible !== undefined && req.user.role !== 'super_owner') {
     throw new AppError('Access denied', 403, 'FORBIDDEN');
+  }
+  // Self-service edit (coach-myacc): a coach may only touch his own identity
+  // and presentation fields — never salary, employment type, visibility or
+  // featured flags (those stay owner/super-owner decisions).
+  if (req.user.role === 'coach') {
+    const selfEditable = ['name', 'phone', 'specialization', 'biography', 'yearsOfExperience', 'languages', 'acceptingNewTrainees', 'maxTrainees'];
+    const forbidden = Object.keys(req.body).filter((k) => !selfEditable.includes(k) && k !== 'email');
+    if (forbidden.length) {
+      throw new AppError('لا يمكن تعديل هذه الحقول من حساب المدرب', 403, 'FORBIDDEN');
+    }
   }
   const { coachId } = req.params;
   const { name, email, phone, specialization, biography, yearsOfExperience, languages, employmentType, salary, maxTrainees, acceptingNewTrainees, featuredVolunteer, websiteVisible, coachType } = req.body;

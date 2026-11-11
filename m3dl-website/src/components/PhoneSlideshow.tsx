@@ -233,7 +233,7 @@ export function PhoneSlideshow({ overlay }: { overlay?: ReactNode }) {
       tab: 3,
       eyebrow: "المتجر والتوصيل",
       title: "تسوّق وتتبّع طلبك",
-      desc: "مكملات بخصومات وتوصيل سريع — والطلب قدامك خطوة بخطوة.",
+      desc: "تصفّح المنتجات المتاحة وتابع حالة طلبك من التطبيق.",
       screen: <StoreScreen />,
     },
   ];

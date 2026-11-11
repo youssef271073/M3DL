@@ -63,6 +63,11 @@ const serializePlan = (plan) => {
     updatedAt: plan.updatedAt,
     exercises: flatExercises,
     days: daysArray,
+    // Flat counters the dashboards/plan editor read directly
+    // (plan days / exercise totals were always 0 before).
+    daysCount: daysArray.length || (plan.builderMeta && plan.builderMeta.totalDays) || 0,
+    exercisesCount: flatExercises.length,
+    lastUpdated: plan.updatedAt,
   };
 };
 
@@ -127,7 +132,7 @@ const createPlan = asyncHandler(async (req, res) => {
 
   const plan = await prisma.plan.create({
     data: {
-      title: normalizeString(body.title),
+      title: normalizeString(body.title) || normalizeString(body.name),
       description: normalizeString(body.description),
       goal: normalizeString(body.goal),
       level: normalizeString(body.level),
@@ -175,7 +180,7 @@ const updatePlan = asyncHandler(async (req, res) => {
   const updated = await prisma.plan.update({
     where: { id: plan.id },
     data: {
-      title: body.title !== undefined ? normalizeString(body.title) || plan.title : plan.title,
+      title: body.title !== undefined || body.name !== undefined ? normalizeString(body.title) || normalizeString(body.name) || plan.title : plan.title,
       description: body.description !== undefined ? normalizeString(body.description) : plan.description,
       goal: body.goal !== undefined ? normalizeString(body.goal) : plan.goal,
       level: body.level !== undefined ? normalizeString(body.level) : plan.level,

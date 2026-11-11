@@ -83,7 +83,8 @@
 
     async deleteAccount() {
       try {
-        return await apiFetch('/auth/delete-account', {
+        // Backend exposes account deletion as DELETE /auth/profile.
+        return await apiFetch('/auth/profile', {
           method: 'DELETE',
         });
       } catch (err) {

@@ -285,7 +285,8 @@
 
     } catch (err) {
       console.error('Home load failed:', err);
-      if (err.status === 401 || err.status === 403) {
+      const errStatus = err.status || (err.error && err.error.status);
+      if (errStatus === 401 || errStatus === 403) {
         window.location.href = 'login-trainee.html';
       } else {
         alert('حدث خطأ في الخادم أثناء تحميل بيانات الرئيسية');
@@ -801,7 +802,8 @@
       });
     } catch (err) {
       console.error('Profile load failed:', err);
-      if (err.status === 401 || err.status === 403) {
+      const errStatus = err.status || (err.error && err.error.status);
+      if (errStatus === 401 || errStatus === 403) {
         window.location.href = 'login-trainee.html';
       } else {
         alert('حدث خطأ أثناء تحميل بيانات الحساب');
@@ -921,7 +923,8 @@
       }
     } catch (err) {
       console.error('Coach home load failed:', err);
-      if (err.status === 401 || err.status === 403) {
+      const errStatus = err.status || (err.error && err.error.status);
+      if (errStatus === 401 || errStatus === 403) {
         window.location.href = 'login-coach.html';
       } else {
         alert('حدث خطأ أثناء تحميل بيانات الكوتش');
@@ -968,27 +971,44 @@
   async function _initCoachPlans() {
     if (!API().requireAuth('coach')) return;
     const plans = await safeFetch('/plans');
+    const trainees = await safeFetch('/coach/trainees');
     const grid = document.getElementById('myPlansGrid');
-    if (!grid) return;
-    if (!plans.length) return;
-    grid.innerHTML = plans.map((p) => `
+    const count = document.getElementById('myPlansCount');
+    if (count) count.textContent = String(plans.length);
+    if (grid) {
+      grid.innerHTML = plans.length
+        ? plans.map((p) => `
       <div class="coach-card">
-        <h3>${p.title}</h3>
+        <h3>${p.title || 'خطة'}</h3>
         <p>${p.description || ''}</p>
         <span class="badge badge-purple">${p.level || '—'}</span>
-      </div>`).join('');
+        <div style="margin-top:var(--space-3);display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="coach-assign-plan.html?plan=${p.id}" class="coach-btn coach-btn-sm coach-btn-primary">تعيين لمتدرب</a>
+        </div>
+      </div>`).join('')
+        : `<div class="empty-state" style="grid-column:1/-1;">
+            <span class="empty-state-icon"><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /></span>
+            <h3>لا توجد خطط بعد</h3>
+            <p>أنشئ خطتك من زر + بالأسفل أو ابدأ من القوالب الجاهزة</p>
+            <a href="coach-plan-templates.html" class="coach-btn coach-btn-primary">استعرض الخطط الجاهزة</a>
+          </div>`;
+    }
 
-    const trainees = await safeFetch('/coach/trainees');
     const tSel = document.getElementById('quickAssignTrainee');
     const pSel = document.getElementById('quickAssignPlan');
     if (tSel) {
       tSel.innerHTML = '<option value="">اختر المتدرب</option>' + trainees.map((t) =>
-        `<option value="${t.traineeId}">${t.name}</option>`).join('');
+        `<option value="${t.traineeId}">${t.name || 'متدرب'}</option>`).join('');
     }
     if (pSel) {
-      pSel.innerHTML = '<option value="">اختر الخطة</option>' + plans.map((p) =>
-        `<option value="${p.id}">${p.title}</option>`).join('');
+      pSel.innerHTML = plans.length
+        ? '<option value="">اختر الخطة</option>' + plans.map((p) => `<option value="${p.id}">${p.title || 'خطة'}</option>`).join('')
+        : '<option value="">لا توجد خطط — أنشئ خطة أولًا</option>';
     }
+    // The button must stay usable (it validates the selection) but we hint at
+    // the missing prerequisite instead of failing silently on click.
+    const btn = document.getElementById('quickAssignBtn');
+    if (btn) btn.disabled = false;
   }
 
   async function _initCoachProgress() {
@@ -1120,7 +1140,8 @@
       }
     } catch (err) {
       console.error('Owner home load failed:', err);
-      if (err.status === 401 || err.status === 403) {
+      const errStatus = err.status || (err.error && err.error.status);
+      if (errStatus === 401 || errStatus === 403) {
         window.location.href = 'login-owner.html';
       } else {
         alert('حدث خطأ أثناء تحميل بيانات لوحة المالك');
@@ -1242,8 +1263,8 @@
         topPlansChart.innerHTML = plans.length > 0 ? plans.slice(0, 3).map(p => `
           <div class="list-item">
             <div class="item-info">
-              <h4>${p.title}</h4>
-              <p>${p.level}</p>
+              <h4>${p.title || 'خطة تدريبية'}</h4>
+              <p>${p.level || 'مستوى عام'}</p>
             </div>
             <span class="badge badge-primary">${p.daysCount || 0} أيام</span>
           </div>
@@ -1305,7 +1326,8 @@
       };
     } catch (err) {
       console.error('Settings load failed:', err);
-      if (err.status === 401 || err.status === 403) {
+      const errStatus = err.status || (err.error && err.error.status);
+      if (errStatus === 401 || errStatus === 403) {
         window.location.href = 'login-owner.html';
       } else {
         alert('حدث خطأ أثناء تحميل الإعدادات');
@@ -1353,6 +1375,9 @@
     if (!API().requireAuth('coach')) return;
     const urlParams = new URLSearchParams(window.location.search);
     let planId = urlParams.get('planId');
+    // Create mode (no ?planId=): leave the form blank — prefilling it with an
+    // arbitrary existing plan made "new plan" silently edit the first one.
+    if (!planId) return;
 
     try {
       const plans = await safeFetch('/plans');

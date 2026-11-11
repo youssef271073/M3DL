@@ -290,6 +290,11 @@ class AuthService {
 
     return {
       accessToken: data.session.access_token,
+      // Refresh token lets the client renew the session before it expires
+      // (Supabase access tokens live ~1h). Returned to the login pages so a
+      // long-lived tab doesn't bounce the user back to the login screen.
+      refreshToken: data.session.refresh_token || null,
+      expiresIn: data.session.expires_in || null,
       user: data.user,
     };
   }

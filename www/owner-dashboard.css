@@ -469,7 +469,10 @@ body.dark-mode .owner-quick-card small { color: var(--text-secondary); }
   padding: var(--space-4);
   z-index: 2000;
 }
-.owner-modal.show { display: flex; }
+/* .show is the canonical opener; .show-modal is what the page scripts add —
+   accept both so owner modals actually open. */
+.owner-modal.show,
+.owner-modal.show-modal { display: flex; }
 
 .owner-modal-box {
   background: var(--surface);

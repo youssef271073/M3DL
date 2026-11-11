@@ -490,9 +490,36 @@ body.dark-mode .theme-toggle-btn .theme-icon-dark {
   }
   
   body {
-    padding-bottom: var(--bottom-nav-height);
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bottom-nav {
+    box-sizing: border-box;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .bottom-nav .bottom-nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 2px;
+  }
+
+  .bottom-nav .bottom-nav-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .notif-bell-btn { display: flex; }
   .theme-toggle-btn { display: flex; }
+}
+
+@media (max-width: 360px) {
+  .top-navbar { padding-inline: 10px; gap: 8px; }
+  .top-navbar .navbar-brand { min-width: 0; gap: 5px; font-size: 13px; }
+  .top-navbar .navbar-brand .brand-text { overflow: hidden; text-overflow: ellipsis; }
+  .navbar-actions { flex: 0 0 auto; gap: 4px; }
+  .bottom-nav .bottom-nav-item span { font-size: 8px; }
 }

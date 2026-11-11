@@ -54,7 +54,13 @@ const exerciseValidation = [
 
 // Plan validations
 const planValidation = [
-  body('name').trim().notEmpty().withMessage('Plan name is required'),
+  // Clients send either `name` (legacy) or `title` (current UI) — accept both
+  // and require at least one, otherwise createPlan stored a null title.
+  body('name').custom((value, { req }) => {
+    const title = String(value || req.body.title || '').trim();
+    if (!title) throw new Error('Plan name is required');
+    return true;
+  }),
   body('description').optional().trim(),
   body('difficulty').optional().isIn(['beginner', 'intermediate', 'advanced']),
   handleValidationErrors

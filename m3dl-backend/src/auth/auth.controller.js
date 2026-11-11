@@ -6,6 +6,7 @@ const { safeUser } = require('../utils/safeUser');
 const { extractBearerToken } = require('./auth.helpers');
 const authService = require('./auth.service');
 const cacheService = require('../services/cache.service');
+const emailService = require('../services/email.service');
 const {
   pushSystemMessage,
   notifySuperOwners,
@@ -216,8 +217,8 @@ async function claimCoachInvite({ code, password, gymId, io, otp }) {
     '🤝',
   );
 
-  const { accessToken } = await authService.signInWithPassword(user.email, String(password));
-  return { accessToken, user, profile, gymName, gymId: inviteGymId };
+  const { accessToken, refreshToken, expiresIn } = await authService.signInWithPassword(user.email, String(password));
+  return { accessToken, refreshToken, expiresIn, user, profile, gymName, gymId: inviteGymId };
 }
 
 /**
@@ -319,6 +320,8 @@ const register = asyncHandler(async (req, res) => {
       res,
       {
         token: claimed.accessToken,
+        refreshToken: claimed.refreshToken || null,
+        expiresIn: claimed.expiresIn || null,
         user: safeUser(claimed.user),
         coachStatus: 'active',
         claimedInvite: true,
@@ -355,12 +358,17 @@ const register = asyncHandler(async (req, res) => {
   }
 
   // 2. Create the user in Supabase Auth (source of truth)
-  //    Email ownership must be verified before opening a session.
+  //    Email ownership must be verified before opening a session — UNLESS no
+  //    e-mail provider is configured (SMTP2GO/Resend both need a paid/verified
+  //    sender). In that case an OTP would be a dead end: the code can never be
+  //    delivered, so every signup would hang on the verification modal. We
+  //    confirm the e-mail at creation instead and open the session right away.
+  const otpRequired = emailService.activeProviders().length > 0;
   const supabaseUser = await authService.adminCreateUser(
     normalizedEmail,
     password,
     { name, role, acceptedTerms: acceptedTerms === true || acceptedTerms === 'true' },
-    false // emailConfirm: false
+    !otpRequired // emailConfirm: true when no OTP can ever be delivered
   );
 
   // 3. Create the Prisma User + role profiles
@@ -377,7 +385,7 @@ const register = asyncHandler(async (req, res) => {
         password: 'supabase-managed',
         role,
         gender: gender === 'female' ? 'female' : gender === 'male' ? 'male' : undefined,
-        isEmailVerified: false,
+        isEmailVerified: !otpRequired,
         acceptedTerms: acceptedTerms === true || acceptedTerms === 'true',
         acceptedTermsAt: acceptedTerms ? new Date() : undefined,
         acceptedTermsVersion: '1.0',
@@ -497,11 +505,27 @@ const register = asyncHandler(async (req, res) => {
   //    whole registration with 401, so nobody could get past the first step.
   //    Now we return "verification required" and the session is issued right
   //    after the email is confirmed (POST /auth/verify-email).
-  const accessToken = null;
-  const requiresEmailVerification = true;
+  //    When no e-mail provider is configured (see step 2) there is no OTP to
+  //    wait for — issue the session immediately so signup never dead-ends.
+  let accessToken = null;
+  let refreshToken = null;
+  let expiresIn = null;
+  const requiresEmailVerification = otpRequired;
+  if (!otpRequired) {
+    try {
+      const signedIn = await authService.signInWithPassword(normalizedEmail, password);
+      accessToken = signedIn.accessToken || null;
+      refreshToken = signedIn.refreshToken || null;
+      expiresIn = signedIn.expiresIn || null;
+    } catch (signInErr) {
+      console.error('[auth] sign-in after registration failed:', signInErr.message);
+    }
+  }
 
   const response = {
     token: accessToken,
+    refreshToken,
+    expiresIn,
     requiresEmailVerification,
     user: safeUser(newUser),
     sessionExpiresAt: extractExpFromToken(accessToken)
@@ -539,12 +563,16 @@ const login = asyncHandler(async (req, res) => {
 
   let supabaseUser;
   let accessToken = bearerToken;
+  // Captured from the password branch so the response can hand the client a
+  // refresh token (Bearer logins already have their own session).
+  let passwordSession = null;
 
   if (email && password) {
     // Email/password login via Supabase
     const result = await authService.signInWithPassword(email, password);
     supabaseUser = result.user;
     accessToken = result.accessToken;
+    passwordSession = result;
   } else if (bearerToken) {
     // Token login
     supabaseUser = await authService.verifySession(bearerToken);
@@ -594,6 +622,10 @@ const login = asyncHandler(async (req, res) => {
   const response = {
     token: accessToken,
     user: safeUser(prismaUser),
+    // Sent so login-*.html can persist it and refresh the session proactively
+    // instead of logging the user out when the ~1h access token lapses.
+    refreshToken: passwordSession && passwordSession.refreshToken ? passwordSession.refreshToken : null,
+    expiresIn: passwordSession && passwordSession.expiresIn ? passwordSession.expiresIn : null,
     sessionExpiresAt: extractExpFromToken(accessToken)
       ? new Date(extractExpFromToken(accessToken) * 1000).toISOString()
       : null,
@@ -655,6 +687,8 @@ const verifyEmail = asyncHandler(async (req, res) => {
   // sign in on its behalf and hand the token straight back.
   let token = null;
   let sessionExpiresAt = null;
+  let refreshToken = null;
+  let expiresIn = null;
   let canSignIn = true;
   if (prismaUser.role === 'coach') {
     const profile = await prisma.coachProfile.findUnique({ where: { userId: prismaUser.id } });
@@ -664,6 +698,8 @@ const verifyEmail = asyncHandler(async (req, res) => {
     try {
       const signedIn = await authService.signInWithPassword(normalizedEmail, password);
       token = signedIn.accessToken || null;
+      refreshToken = signedIn.refreshToken || null;
+      expiresIn = signedIn.expiresIn || null;
       sessionExpiresAt = extractExpFromToken(token)
         ? new Date(extractExpFromToken(token) * 1000).toISOString()
         : null;
@@ -672,7 +708,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
     }
   }
 
-  success(res, { email: normalizedEmail, verified: true, token, sessionExpiresAt }, 'Email verified successfully');
+  success(res, { email: normalizedEmail, verified: true, token, refreshToken, expiresIn, sessionExpiresAt }, 'Email verified successfully');
 });
 
 /**
@@ -1155,6 +1191,8 @@ const claimInvite = asyncHandler(async (req, res) => {
     res,
     {
       token: claimed.accessToken,
+      refreshToken: claimed.refreshToken || null,
+      expiresIn: claimed.expiresIn || null,
       user: safeUser(claimed.user),
       coachStatus: 'active',
       gymName: claimed.gymName || null,

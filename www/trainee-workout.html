@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>معضل - التمرين</title>
@@ -10,8 +16,14 @@
   <link rel="stylesheet" href="css/forms.css" />
   <link rel="stylesheet" href="trainee-style.css" />
   <link rel="stylesheet" href="trainee-workout-enhanced.css" />
+  
 </head>
 <body data-m3dl-page="trainee-workout">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
   <main class="page-container">
 
@@ -25,7 +37,7 @@
     <div id="workoutEmptyState" class="workout-empty-state" style="display:none;">
       <span class="empty-icon"><img src="svg/subscriptions.png" alt="subscriptions" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></span>
       <h2>لا توجد خطة تدريبية</h2>
-      <p id="workoutEmptyMessage">لا توجد خطة تدريبية نشطة. تواصل مع الكوتش.</p>
+      <p id="workoutEmptyMessage" role="status" aria-live="polite">لا توجد خطة تدريبية نشطة. تواصل مع الكوتش.</p>
       <div id="workoutEmptyActions" style="margin-top:14px;"></div>
     </div>
 
@@ -45,9 +57,9 @@
       <div class="workout-progress-bar">
         <span style="font-size:12px;font-weight:700;color:var(--muted);">التقدم</span>
         <div class="workout-progress-track">
-          <div class="workout-progress-fill" id="workoutProgressFill"></div>
+          <div class="workout-progress-fill" id="workoutProgressFill" role="progressbar" aria-label="تقدم التمرين" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
         </div>
-        <span class="workout-progress-text" id="workoutProgressText">0/0</span>
+        <span class="workout-progress-text" id="workoutProgressText" role="status" aria-live="polite">0/0</span>
       </div>
 
       <!-- Rest Timer Panel -->

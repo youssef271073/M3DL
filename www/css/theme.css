@@ -104,6 +104,69 @@
   --radius-pill: 999px;
   --shadow-primary: 0 8px 20px rgba(37, 99, 235, 0.2);
   --transition-base: 0.2s ease;
+
+  /* ============ NEXT-GEN DESIGN TOKENS (Experimental) ============ */
+  /* Neon accents — Dark Mode primary */
+  --neon-cyan: #22d3ee;
+  --neon-blue: #3b82f6;
+  --neon-violet: #a78bfa;
+  --neon-emerald: #34d399;
+  --neon-gold: #fbbf24;
+  --neon-rose: #fb7185;
+
+  /* Role-based accents (default = Trainee blue; overridden per-role below) */
+  --role-accent: var(--neon-blue);
+  --role-accent-soft: rgba(59, 130, 246, 0.15);
+  --role-glow: rgba(59, 130, 246, 0.4);
+
+  /* Subscription tiers (default = Basic; overridden per-tier below) */
+  --tier-accent: var(--role-accent);
+  --tier-badge-bg: rgba(59, 130, 246, 0.12);
+  --tier-badge-text: var(--neon-blue);
+
+  /* Theme mode (light/dark/system) — JS sets data-theme on <html> */
+  --theme-transition-speed: 350ms;
+}
+
+/* ============ ROLE-BASED VISUAL IDENTITY ============ */
+/* Trainee: Electric Blue + Neon Cyan */
+[data-role="trainee"] {
+  --role-accent: #3b82f6;
+  --role-accent-soft: rgba(59, 130, 246, 0.12);
+  --role-glow: rgba(59, 130, 246, 0.35);
+}
+
+/* Coach: Deep Purple + Neon Violet */
+[data-role="coach"] {
+  --role-accent: #8b5cf6;
+  --role-accent-soft: rgba(139, 92, 246, 0.12);
+  --role-glow: rgba(139, 92, 246, 0.35);
+}
+
+/* Gym Owner: Emerald + Electric Gold */
+[data-role="owner"] {
+  --role-accent: #10b981;
+  --role-accent-soft: rgba(16, 185, 129, 0.12);
+  --role-glow: rgba(16, 185, 129, 0.35);
+}
+
+/* Super Owner: Obsidian + Platinum */
+[data-role="super_owner"] {
+  --role-accent: #e5e7eb;
+  --role-accent-soft: rgba(229, 231, 235, 0.1);
+  --role-glow: rgba(229, 231, 235, 0.3);
+}
+
+/* ============ THEME REVEAL OVERLAY (Circular reveal toggle) ============ */
+.theme-reveal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  will-change: clip-path, opacity;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-reveal-overlay { display: none !important; }
 }
 
 /* Dark Mode — M3DL Dark UI Palette (Sprint 17.9 UI Polish) */
@@ -141,6 +204,57 @@ body.dark-mode {
   --shadow-md: 0 4px 12px rgba(0,0,0,0.35);
   --shadow-lg: 0 8px 20px rgba(0,0,0,0.35);
   --shadow-xl: 0 12px 30px rgba(0,0,0,0.45);
+}
+
+/* ============ NEON DARK POLISH (Experimental) ============ */
+/* Subtle neon layer on top of the dark palette — glow only where it helps
+   orientation (actions, active state, focus). Never on body text. */
+
+/* Primary actions — soft neon halo */
+body.dark-mode .btn-primary,
+body.dark-mode .m3dl-btn-primary {
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45), 0 0 0 1px rgba(59, 130, 246, 0.35);
+}
+body.dark-mode .btn-primary:hover,
+body.dark-mode .m3dl-btn-primary:hover {
+  box-shadow: 0 6px 22px rgba(37, 99, 235, 0.55), 0 0 0 1px rgba(59, 130, 246, 0.5);
+}
+
+/* Top navbar — neon edge + active link pill */
+body.dark-mode .top-navbar {
+  border-bottom: 1px solid rgba(34, 211, 238, 0.18);
+  box-shadow: 0 2px 14px rgba(34, 211, 238, 0.10);
+}
+body.dark-mode .nav-links a.active-link {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.6);
+  color: #93c5fd !important;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+}
+
+/* Bottom nav — role-accent active state */
+body.dark-mode .bottom-nav {
+  border-top: 1px solid rgba(34, 211, 238, 0.14);
+}
+body.dark-mode .bottom-nav .bottom-nav-item.active {
+  color: var(--role-accent);
+  background: var(--role-accent-soft);
+  box-shadow: 0 0 14px var(--role-glow);
+}
+
+/* Theme toggle — cyan neon edge */
+body.dark-mode .theme-toggle-btn {
+  border-color: rgba(34, 211, 238, 0.45);
+}
+body.dark-mode .theme-toggle-btn:hover {
+  border-color: rgba(34, 211, 238, 0.8);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+}
+
+/* Cards — neon rim on hover */
+body.dark-mode .m3dl-card:hover {
+  border-color: rgba(34, 211, 238, 0.4);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.22), 0 8px 24px rgba(0,0,0,0.45);
 }
 
 /* Dark mode badge overrides — soft, readable colors */
@@ -260,13 +374,13 @@ body.dark-mode .stat-card:hover {
   background: #272D39;
 }
 
-/* Dark mode focus ring for all interactive elements */
+/* Dark mode focus ring for all interactive elements (neon for visibility) */
 body.dark-mode button:focus-visible,
 body.dark-mode a:focus-visible,
 body.dark-mode input:focus-visible,
 body.dark-mode select:focus-visible,
 body.dark-mode textarea:focus-visible {
-  outline: 2px solid rgba(255,255,255,0.25);
+  outline: 2px solid rgba(34, 211, 238, 0.85);
   outline-offset: 2px;
 }
 
@@ -293,24 +407,26 @@ body.dark-mode .toast {
 .toast-message { flex: 1; }
 
 /* ============================================
-   THEME TRANSITION — Smooth 300ms
+   THEME TRANSITION — Snappy 180ms
    Applied only during theme toggle via JS class
+   (kept short: this selector matches EVERY element,
+   so a long duration made big dashboards feel laggy)
    ============================================ */
 body.theme-transitioning,
 body.theme-transitioning *,
 body.theme-transitioning *::before,
 body.theme-transitioning *::after {
-  transition: background-color 300ms ease !important,
-              color 300ms ease !important,
-              border-color 300ms ease !important,
-              box-shadow 300ms ease !important;
+  transition: background-color 180ms ease !important,
+              color 180ms ease !important,
+              border-color 180ms ease !important,
+              box-shadow 180ms ease !important;
 }
 
 /* ============================================
    THEME ICON ANIMATION — Rotate + Scale + Fade
    ============================================ */
 .theme-toggle-btn.animating {
-  animation: themeIconSpin 300ms ease-out;
+  animation: themeIconSpin 220ms ease-out;
 }
 
 @keyframes themeIconSpin {

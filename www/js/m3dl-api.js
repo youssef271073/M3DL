@@ -57,10 +57,29 @@
         };
 
         if (res.status === 401 || errorObj.error.code === 'TOKEN_EXPIRED') {
-          localStorage.removeItem('token');
-          localStorage.removeItem('m3dl_access_token');
-          // Optionally show toast or redirect here
-          setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+          // Only tear the session down when we actually SENT a token and the
+          // server rejected it. Calls made without a session (public pages,
+          // login forms) must not bounce the visitor out of the page they
+          // just opened - that produced the login-page flash loop.
+          const hadToken = !!(localStorage.getItem('token') || localStorage.getItem('m3dl_access_token'));
+          if (hadToken) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('m3dl_access_token');
+            // Go to THIS member's role login page - index.html re-routes by
+            // the cached role and flashed the dashboard before settling.
+            const loginFor = {
+              trainee: 'login-trainee.html',
+              coach: 'login-coach.html',
+              owner: 'login-owner.html',
+              super_owner: 'login-owner.html',
+            };
+            let roleLogin = 'index.html';
+            try {
+              const cachedRole = localStorage.getItem('m3dl_user_role');
+              if (cachedRole && loginFor[cachedRole]) roleLogin = loginFor[cachedRole];
+            } catch (e) { /* ignore */ }
+            setTimeout(() => { window.location.href = roleLogin; }, 1500);
+          }
         }
 
         return errorObj; // Safe return

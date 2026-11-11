@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
@@ -221,8 +227,14 @@
       }
     }
   </style>
+  
 </head>
 <body data-m3dl-page="create-account-trainee" class="auth-page auth-shell">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
   <div class="offline-indicator" id="offlineIndicator"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> لا يوجد اتصال بالإنترنت</div>
 
   <button class="page-back-btn" type="button" onclick="window.location.href='index.html'" aria-label="العودة">
@@ -617,23 +629,18 @@
 
     async function loadPartnerGyms() {
       try {
-        const M3DLAPI = window.M3DLAPI;
-        if (!M3DLAPI) {
-          const token = localStorage.getItem('token');
-          if (!token) return;
-          const res = await fetch(`${API_BASE}/partner-gyms`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-          });
-          const data = await res.json();
-          const select = document.getElementById('pGym');
-          select.innerHTML = '<option value="">اختر الجيم</option>' +
-            (data || []).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
-        } else {
-          const data = await M3DLAPI.fetch('/partner-gyms');
-          const select = document.getElementById('pGym');
-          select.innerHTML = '<option value="">اختر الجيم</option>' +
-            (data || []).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
-        }
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        // Public active-gym catalog (the old /partner-gyms path never existed).
+        const res = await fetch(`${API_BASE}/gyms?active=true`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const body = await res.json();
+        const gyms = Array.isArray(body) ? body : (body.data || body.items || []);
+        const select = document.getElementById('pGym');
+        select.innerHTML = '<option value="">اختر الجيم</option>' +
+          gyms.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
       } catch (e) {
         console.error('Failed to load partner gyms:', e);
       }
@@ -793,6 +800,8 @@
 
         // Save token
         let token = data.data?.token || data.token;
+        let refreshToken = data.data?.refreshToken || data.refreshToken || null;
+        let expiresIn = data.data?.expiresIn || data.expiresIn || null;
         if (!token) {
           // Fallback: log in with the same credentials to get a session.
           try {
@@ -802,13 +811,24 @@
               body: JSON.stringify({ email: pendingEmail, password: (document.getElementById('regPassword') || {}).value })
             });
             const liData = await li.json();
-            if (li.ok) token = liData.data?.token || liData.token || null;
+            if (li.ok) {
+              token = liData.data?.token || liData.token || null;
+              refreshToken = liData.data?.refreshToken || liData.refreshToken || null;
+              expiresIn = liData.data?.expiresIn || liData.expiresIn || null;
+            }
           } catch (liErr) {
             console.error('login after verification failed', liErr);
           }
         }
         if (token) {
           localStorage.setItem('token', token);
+          // Keep the refresh session so the ~1h access token renews itself.
+          if (refreshToken && window.M3DLOAuth && window.M3DLOAuth.saveSession) {
+            window.M3DLOAuth.saveSession(token, refreshToken, expiresIn);
+          } else if (refreshToken) {
+            localStorage.setItem('m3dl_refresh_token', refreshToken);
+            if (expiresIn) localStorage.setItem('m3dl_token_exp', String(Date.now() + expiresIn * 1000));
+          }
           localStorage.removeItem('m3dl_pending_password');
         }
         else {
@@ -952,6 +972,17 @@
         const newToken = data.data?.token || data.token;
         if (newToken) localStorage.setItem('token', newToken);
         else localStorage.removeItem('token');
+        // Keep the refresh session so the ~1h access token renews itself.
+        const newRefresh = data.data?.refreshToken || data.refreshToken || null;
+        const newExpiresIn = data.data?.expiresIn || data.expiresIn || null;
+        if (newToken && newRefresh) {
+          if (window.M3DLOAuth && window.M3DLOAuth.saveSession) {
+            window.M3DLOAuth.saveSession(newToken, newRefresh, newExpiresIn);
+          } else {
+            localStorage.setItem('m3dl_refresh_token', newRefresh);
+            if (newExpiresIn) localStorage.setItem('m3dl_token_exp', String(Date.now() + newExpiresIn * 1000));
+          }
+        }
         localStorage.setItem('m3dl_gym_type', selectedGymType);
 
         // The account is ready and the session is open — walk the user straight

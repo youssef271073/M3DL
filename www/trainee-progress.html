@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>معضل Trainee - Progress</title>
@@ -144,26 +150,71 @@
     }
     .macro-mini .label { font-size: 11px; color: var(--muted); }
     .macro-mini .value { font-size: 16px; font-weight: 700; }
+    .weekly-trend { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:10px; align-items:end; min-height:150px; margin-top:16px; }
+    .weekly-trend-day { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px; min-width:0; height:140px; color:var(--muted); font-size:11px; }
+    .weekly-trend-bar { display:flex; align-items:flex-end; width:min(100%,32px); height:100px; background:var(--bg); border-radius:8px; overflow:hidden; }
+    .weekly-trend-bar > span { display:block; width:100%; min-height:3px; background:var(--primary); border-radius:8px; transition:height .5s ease; }
+    .weekly-summary-card p { color:var(--text-secondary); line-height:1.7; }
     @media (max-width: 768px) {
+      #progressMainContent { padding-inline: 14px; }
+      #progressMainContent .hero-section { width:100%; min-width:0; padding:18px; gap:14px; }
+      .progress-hero-actions { width:100%; }
+      .progress-hero-actions .main-btn { flex:1 1 140px; min-height:44px; white-space:normal; }
       .sub-scores-grid { grid-template-columns: repeat(3, 1fr); }
-      .progress-grid { grid-template-columns: 1fr; }
+      .progress-grid { grid-template-columns:minmax(0,1fr); }
+      .progress-card, .score-card { min-width:0; overflow-wrap:anywhere; }
+      .stats-row { gap:12px; align-items:flex-start; }
+      .stats-row .label { flex:1; min-width:0; line-height:1.5; }
+      .stats-row .value { flex:0 1 auto; text-align:end; overflow-wrap:anywhere; }
+      .weekly-trend { gap:4px; }
+      .weekly-trend-day { font-size:10px; }
     }
     @media (max-width: 480px) {
-      .sub-scores-grid { grid-template-columns: repeat(2, 1fr); }
-      .score-card .score-value { font-size: 36px; }
+      #progressMainContent { padding:12px 10px calc(var(--bottom-nav-height) + 20px); }
+      #progressMainContent .hero-section { padding:16px 14px; border-radius:16px; }
+      #progressMainContent .hero-section h1 { font-size:21px; }
+      #progressMainContent .hero-section p { font-size:13px; }
+      .score-card { padding:20px 14px; margin-bottom:16px; }
+      .score-card .score-value { font-size:clamp(32px, 10vw, 40px); }
+      .sub-scores-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap:8px; }
+      .sub-score-item { padding:10px 6px; min-width:0; }
+      .progress-section { margin-bottom:20px; }
+      .progress-section h2 { font-size:17px; margin-bottom:12px; }
+      .progress-grid { gap:10px; }
+      .progress-card { padding:15px 13px; border-radius:14px; }
+      .progress-card .value { font-size:21px; }
+      .stats-row .label { font-size:12px; }
+      .stats-row .value { font-size:13px; }
+      .weekly-trend { gap:2px; min-height:128px; margin-inline:-4px; }
+      .weekly-trend-day { height:120px; gap:5px; font-size:9px; }
+      .weekly-trend-bar { height:82px; width:min(100%,24px); }
+      .macro-mini { padding:8px 5px; }
+      .macro-mini .value { font-size:14px; }
+    }
+    @media (max-width: 350px) {
+      #progressMainContent { padding-inline:8px; }
+      .score-card { padding-inline:10px; }
+      .progress-card { padding-inline:10px; }
+      .weekly-trend-day { font-size:8px; }
     }
   </style>
+  
 </head>
 <body data-m3dl-page="trainee-progress">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
   <!-- Loading State -->
-  <div id="progressLoadingState" class="progress-loading">
+  <div id="progressLoadingState" class="progress-loading" role="status" aria-live="polite">
     <div class="m3dl-spinner"></div>
     <p>جاري تحميل بيانات التطور...</p>
   </div>
 
   <!-- Error State -->
-  <div id="progressErrorState" class="progress-error">
+  <div id="progressErrorState" class="progress-error" role="alert" aria-live="assertive">
     <div class="empty-state-icon"><img src="svg/injury.png" alt="injury" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
     <h3>حدث خطأ</h3>
     <p class="error-message">تعذر تحميل بيانات التطور</p>
@@ -183,7 +234,7 @@
     </section>
 
     <!-- Overall Score -->
-    <section class="score-card">
+    <section class="score-card" aria-live="polite">
       <div class="score-label">النتيجة الإجمالية</div>
       <div class="score-value" id="overallScoreValue">—</div>
       <div class="sub-scores-grid">
@@ -217,7 +268,7 @@
         <div class="progress-card">
           <h3>الالتزام بالتمرين</h3>
           <div class="value" id="workoutAdherence">0%</div>
-          <div class="bar-track"><div class="bar-fill bar-primary" id="workoutAdherenceBar" style="width:0%"></div></div>
+          <div class="bar-track" role="progressbar" aria-label="الالتزام بالتمرين" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill bar-primary" id="workoutAdherenceBar" style="width:0%"></div></div>
         </div>
         <div class="progress-card">
           <h3>إحصائيات</h3>
@@ -226,7 +277,12 @@
           <div class="stats-row"><span class="label">هذا الأسبوع</span><span class="value" id="workoutWeeklyCompleted">0</span></div>
           <div class="stats-row"><span class="label">معدل التحميل الزائد</span><span class="value" id="progressiveOverloadCount">0</span></div>
           <div class="stats-row"><span class="label">متوسط المدة</span><span class="value" id="workoutAvgDuration">—</span></div>
+          <div class="stats-row"><span class="label">مقارنة بالفترة السابقة</span><span class="value" id="workoutComparison">—</span></div>
         </div>
+      </div>
+      <div class="progress-card" style="margin-top:16px;">
+        <h3>التمارين المكتملة خلال الأسبوع</h3>
+        <div id="weeklyWorkoutTrend" class="weekly-trend" role="img" aria-label="مخطط التمارين المكتملة خلال أيام الأسبوع"></div>
       </div>
     </section>
 
@@ -237,7 +293,7 @@
         <div class="progress-card">
           <h3>الالتزام الغذائي</h3>
           <div class="value" id="dietAdherence">0%</div>
-          <div class="bar-track"><div class="bar-fill bar-success" id="dietAdherenceBar" style="width:0%"></div></div>
+          <div class="bar-track" role="progressbar" aria-label="الالتزام الغذائي" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill bar-success" id="dietAdherenceBar" style="width:0%"></div></div>
         </div>
         <div class="progress-card">
           <h3>إحصائيات الوجبات</h3>
@@ -264,7 +320,7 @@
         <div class="progress-card">
           <h3>المياه هذا الأسبوع</h3>
           <div class="value"><span id="waterTotalLiters">0</span>L / <span id="waterGoalLiters">3.0</span>L</div>
-          <div class="bar-track"><div class="bar-fill bar-info" id="waterProgressBar" style="width:0%"></div></div>
+          <div class="bar-track" role="progressbar" aria-label="استهلاك المياه مقارنة بالهدف" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar-fill bar-info" id="waterProgressBar" style="width:0%"></div></div>
         </div>
       </div>
     </section>

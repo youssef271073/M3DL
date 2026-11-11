@@ -1,13 +1,25 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>معضل - Plans</title>
   <link rel="stylesheet" href="coach.css"/>
 <base target="_blank">
+  
 </head>
 <body class="coach-page" data-m3dl-page="coach-plans">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -81,14 +93,14 @@
     </div>
 
     <div style="margin-top:var(--space-4);">
-      <button class="coach-btn coach-btn-primary coach-btn-full" onclick="showToast('سيتم التعيين عند الربط بالخادم', 'info')">
+      <button id="quickAssignBtn" class="coach-btn coach-btn-primary coach-btn-full" onclick="quickAssign()">
         <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تعيين الخطة
       </button>
     </div>
 
     <div class="empty-state" style="padding:var(--space-6) 0 0;">
       <p style="font-size:0.875rem; color:var(--text-muted);">
-        <img src="svg/ai.png" alt="Tip" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> <strong>تلميح:</strong> سيتم تعبئة القوائم تلقائياً عند الربط بالخادم
+        <img src="svg/ai.png" alt="Tip" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> <strong>تلميح:</strong> تعيين الخطة يوقف الخطة الحالية للمتدرب وتفعّل الجديدة فورًا
       </p>
     </div>
   </section>
@@ -108,6 +120,35 @@
     toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
     container.appendChild(toast);
     setTimeout(function() { toast.remove(); }, 4000);
+  }
+
+  // Quick assign: POST /plans/:planId/assign { traineeId }
+  async function quickAssign() {
+    var tSel = document.getElementById('quickAssignTrainee');
+    var pSel = document.getElementById('quickAssignPlan');
+    var traineeId = tSel ? tSel.value : '';
+    var planId = pSel ? pSel.value : '';
+    if (!traineeId || !planId) {
+      showToast('اختر المتدرب والخطة أولًا', 'error');
+      return;
+    }
+    if (!window.M3DLAPI) { showToast('تعذر الاتصال بالخادم', 'error'); return; }
+    var btn = document.getElementById('quickAssignBtn');
+    if (btn) btn.disabled = true;
+    try {
+      var res = await M3DLAPI.fetch('/plans/' + planId + '/assign', {
+        method: 'POST',
+        body: JSON.stringify({ traineeId: traineeId }),
+      });
+      if (res && res.success === false) {
+        throw new Error((res.error && res.error.message) || 'تعذر تعيين الخطة');
+      }
+      showToast('تم تعيين الخطة للمتدرب بنجاح ✅', 'success');
+    } catch (err) {
+      showToast((err && err.message) || 'تعذر تعيين الخطة', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
 </script>

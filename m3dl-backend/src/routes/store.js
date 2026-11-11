@@ -16,12 +16,14 @@ const { uploadStoreImage, uploadStorePaymentProof } = require('../middlewares/up
 const storeController = require('../controllers/store.controller');
 
 // ========================= TRAINEE STORE =========================
+// Coach / Owner / Super Owner catalog view (read-only active products) — used when
+// a coach adds a Store Meal to a trainee's diet plan.
+// NOTE: must be registered BEFORE '/products/:id' or Express matches it as an
+// :id="catalog" request, which then fails allowRoles('trainee') with a 403.
+router.get('/products/catalog', authMiddleware, allowRoles('coach', 'owner', 'super_owner'), storeController.listProducts);
 router.get('/categories', authMiddleware, allowRoles('trainee'), storeController.getCategories);
 router.get('/products', authMiddleware, allowRoles('trainee'), storeController.listProducts);
 router.get('/products/:id', authMiddleware, allowRoles('trainee'), storeController.getProduct);
-// Coach / Owner / Super Owner catalog view (read-only active products) — used when
-// a coach adds a Store Meal to a trainee's diet plan.
-router.get('/products/catalog', authMiddleware, allowRoles('coach', 'owner', 'super_owner'), storeController.listProducts);
 router.get('/payment-methods', authMiddleware, allowRoles('trainee'), storeController.getPaymentMethods);
 
 // Delivery Areas (Trainee - for checkout)

@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>معضل - Super Owner Dashboard</title>
@@ -35,8 +41,15 @@
       background: #fff;
     }
   </style>
+  
 </head>
 <body data-m3dl-page="super-owner-home" class="owner-page">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
+  <script src="js/theme-early.js"></script>
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -233,7 +246,7 @@
         <input type="text" id="newGymAddress" placeholder="العنوان الكامل"/>
       </div>
       <div class="owner-input-box">
-        <label>اسم الـ Owner <span style="color:var(--danger)">*</span></label>
+        <label>??? ??? Owner <span style="color:var(--muted);font-weight:400;">(الخياري)</span></label>
         <input type="text" id="newGymOwner" placeholder="اسم صاحب الجيم"/>
       </div>
       <div class="owner-input-box">
@@ -400,7 +413,7 @@ async function loadDashboardData() {
   try {
     const [snapshot, topGyms, topPackages] = await Promise.all([
       apiGet('/super-owner/snapshot'),
-      apiGet('/super-owner/top-gyms').catch(() => []),
+      apiGet('/leaderboard/top-gyms').catch(() => []),
       apiGet('/super-owner/top-packages').catch(() => [])
     ]);
 
@@ -452,21 +465,23 @@ function renderDashboard(snapshot, topGyms, topPackages) {
     ? gymsData.map(item => `
         <div class="owner-list-card">
           <div>
-            <h3>${escapeHtml(item[0] || item.name)}</h3>
-            <p>عدد المتدربين داخل هذا القطاع</p>
+            <h3>${escapeHtml(item.name || item[0] || '--')}</h3>
+            <p>${escapeHtml(item.location ? item.location + ' • ' : '')}عدد المتدربين داخل هذا القطاع</p>
           </div>
-          <span class="count-badge">${item[1] || item.count}</span>
+          <span class="count-badge">${item.count ?? item.score ?? item[1] ?? 0}</span>
         </div>
       `).join('')
     : `<div class="owner-list-card simple-card"><p>لا توجد بيانات كافية حتى الآن.</p></div>`;
 
   const packagesList = document.getElementById('superTopPackagesList');
-  const packagesData = topPackages.length ? topPackages : (snapshot.topPackages || []);
+  const packagesData = (snapshot.topPackages && snapshot.topPackages.length)
+    ? snapshot.topPackages
+    : (topPackages.length ? topPackages : (snapshot.topPackages || []));
   packagesList.innerHTML = packagesData.length
     ? packagesData.map(item => `
         <div class="list-row">
-          <span>${escapeHtml(item[0] || item.name)}</span>
-          <strong>${item[1] || item.count}</strong>
+          <span>${escapeHtml(item.name || item[0] || '--')}</span>
+          <strong>${item.count ?? item[1] ?? 0}</strong>
         </div>
       `).join('')
     : `<div class="list-row"><span>لا توجد باقات مستخدمة</span><strong>0</strong></div>`;
@@ -552,7 +567,7 @@ async function submitNewGym() {
   msgBox.textContent = '';
   msgBox.className = 'message-box';
 
-  if (!name || !address || !owner || !phone) {
+  if (!name || !address || !phone) {
     msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> يرجى ملء جميع الحقول المطلوبة';
     msgBox.className = 'message-box show error';
     shakeElement(msgBox);
@@ -589,180 +604,6 @@ async function submitNewGym() {
     btn.innerHTML = 'إضافة الجيم';
   }
 }
-
-async function submitNewOwner() {
-  const name = document.getElementById('newOwnerName').value.trim();
-  const email = document.getElementById('newOwnerEmail').value.trim();
-  const phone = document.getElementById('newOwnerPhone').value.trim();
-  const password = document.getElementById('newOwnerPassword').value;
-  const msgBox = document.getElementById('addOwnerMessage');
-  const btn = document.getElementById('addOwnerBtn');
-
-  msgBox.textContent = '';
-  msgBox.className = 'message-box';
-
-  if (!name || !email || !phone || !password) {
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> يرجى ملء جميع الحقول المطلوبة';
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    return;
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> البريد الإلكتروني غير صالح';
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    return;
-  }
-
-  if (!/^01[0-9]{9}$/.test(phone)) {
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> رقم الهاتف يجب أن يبدأ بـ 01 ويتكون من 11 رقم';
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    return;
-  }
-
-  if (password.length < 6) {
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> كلمة المرور يجب أن تكون 6 أحرف على الأقل';
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    return;
-  }
-
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner">⏳</span> جاري الإضافة...';
-
-  try {
-    await apiPost('/super-owners', { name, email, phone, password });
-    showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم إضافة Super Owner بنجاح!', 'success');
-    closeModal('addOwnerModal');
-    document.getElementById('newOwnerName').value = '';
-    document.getElementById('newOwnerEmail').value = '';
-    document.getElementById('newOwnerPhone').value = '';
-    document.getElementById('newOwnerPassword').value = '';
-    refreshData();
-  } catch (error) {
-    console.error('Add owner error:', error);
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (error.message || 'حدث خطأ في الاتصال بالخادم. تأكد من اتصالك بالإنترنت.');
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    showToast('<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> فشل إضافة Super Owner', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = 'إضافة Super Owner';
-  }
-}
-
-async function sendNotification() {
-  const title = document.getElementById('notifTitle').value.trim();
-  const body = document.getElementById('notifBody').value.trim();
-  const target = document.getElementById('notifTarget').value;
-  const msgBox = document.getElementById('notifMessage');
-  const btn = document.getElementById('sendNotifBtn');
-
-  msgBox.textContent = '';
-  msgBox.className = 'message-box';
-
-  if (!title || !body) {
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> يرجى ملء عنوان ومحتوى الإشعار';
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    return;
-  }
-
-  if (title.length < 3) {
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> عنوان الإشعار قصير جداً (3 أحرف على الأقل)';
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    return;
-  }
-
-  const targetNames = {
-    'all': 'الجميع',
-    'owners': 'الملاك',
-    'coaches': 'الكباتن',
-    'trainees': 'المتدربين'
-  };
-
-  btn.disabled = true;
-  btn.innerHTML = '<span class="spinner">⏳</span> جاري الإرسال...';
-
-  try {
-    await apiPost('/notifications/broadcast', { title, body, target });
-    showToast(`<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم إرسال الإشعار لـ ${targetNames[target]} بنجاح!`, 'success');
-    closeModal('sendNotificationModal');
-    document.getElementById('notifTitle').value = '';
-    document.getElementById('notifBody').value = '';
-    document.getElementById('notifTarget').value = 'all';
-  } catch (error) {
-    console.error('Send notification error:', error);
-    msgBox.textContent = '<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> ' + (error.message || 'حدث خطأ في الاتصال بالخادم. تأكد من اتصالك بالإنترنت.');
-    msgBox.className = 'message-box show error';
-    shakeElement(msgBox);
-    showToast('<img src="svg/trash.png" alt="trash" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> فشل إرسال الإشعار', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = 'إرسال الإشعار';
-  }
-}
-
-// ---- Shake Animation ----
-function shakeElement(element) {
-  element.classList.add('shake');
-  setTimeout(() => element.classList.remove('shake'), 400);
-}
-
-// ---- Export ----
-function exportData(format) {
-  if (!currentData) {
-    showToast('لا توجد بيانات للتصدير', 'warning');
-    return;
-  }
-
-  if (format === 'excel') {
-    const csvContent = `data:text/csv;charset=utf-8,﻿` +
-      `Metric,Value\n` +
-      `Total Gyms,${currentData.gymsCount}\n` +
-      `Total Owners,${currentData.ownersCount}\n` +
-      `Total Coaches,${currentData.coachesCount}\n` +
-      `Total Trainees,${currentData.traineesCount}\n` +
-      `Active Subs,${currentData.activeSubscriptions}\n` +
-      `Gross Revenue,${currentData.grossRevenue}\n` +
-      `Net Revenue,${currentData.netRevenue}\n`;
-
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csvContent));
-    link.setAttribute('download', `m3dl_report_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    showToast('تم تصدير البيانات بنجاح!', 'success');
-  } else {
-    showToast('تصدير PDF قريباً!', 'info');
-  }
-}
-
-// ---- Utilities ----
-function escapeHtml(text) {
-  if (!text) return '';
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-// ---- Logout ----
-document.querySelectorAll('[data-logout]').forEach(link => {
-  link.addEventListener('click', function(e) {
-    e.preventDefault();
-    localStorage.removeItem('m3dl_access_token');
-    localStorage.removeItem('m3dl_user');
-    sessionStorage.removeItem('m3dl_access_token');
-    sessionStorage.removeItem('m3dl_user');
-    showToast('تم تسجيل الخروج بنجاح', 'success');
-    setTimeout(() => window.location.href = 'login-owner.html', 1000);
-  });
-});
 
 async function submitNewOwner() {
   const name = document.getElementById('newOwnerName').value.trim();

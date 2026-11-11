@@ -239,11 +239,16 @@ async function getFinancialDashboard(gymIds, options = {}) {
   // ============================================================
   // 9. Pending Payouts (pending payment requests)
   // ============================================================
-  const pendingPayoutWhere = { ...where, status: 'pending' };
+  // PaymentRequest has NO gymId column — filter by the trainee's gyms only.
+  // (Spreading `where` here injected `gymId` and Prisma rejected it → 500.)
+  const pendingPayoutWhere = { status: 'pending' };
   if (gymIds === null) {
     pendingPayoutWhere.trainee = { gymLinks: { some: {} } };
   } else if (gymIds.length > 0) {
     pendingPayoutWhere.trainee = { gymLinks: { some: { gymId: { in: gymIds } } } };
+  } else {
+    // No gyms owned → no payouts to show.
+    pendingPayoutWhere.traineeId = '__none__';
   }
 
   const pendingPayoutAgg = await prisma.paymentRequest.aggregate({

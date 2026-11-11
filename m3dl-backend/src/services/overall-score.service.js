@@ -148,13 +148,24 @@ async function calculateOverallScore(traineeId, weekStart, weekEnd) {
   scores.water = waterDisabled ? null : (await calculateWaterScore(traineeId, weekStart, weekEnd) || 0);
 
   let totalScore = 0;
+  let activeWeight = 0;
   for (const [key, weight] of Object.entries(weights)) {
-    if (scores[key] !== null) {
-      totalScore += scores[key] * weight;
+    const value = scores[key];
+    // Skip metrics that were not computed (e.g. `reminder` has no scorer) or
+    // came back non-numeric — multiplying by undefined would poison the total
+    // with NaN and make the whole endpoint 500.
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      totalScore += value * weight;
+      activeWeight += weight;
     }
   }
+  // Re-normalize over the metrics that actually contributed so a missing
+  // metric can never cap the maximum achievable score.
+  if (activeWeight > 0 && Math.abs(activeWeight - 1) > 1e-9) {
+    totalScore /= activeWeight;
+  }
 
-  const overallScore = Math.round(totalScore * 100);
+  const overallScore = Number.isFinite(totalScore) ? Math.round(totalScore * 100) : 0;
 
   // Save to database
   await prisma.overallScore.upsert({

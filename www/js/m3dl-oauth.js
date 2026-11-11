@@ -239,6 +239,9 @@
     if (!token || !refreshToken) return;
     var exp = 0;
     try { exp = parseInt(localStorage.getItem(EXP_KEY) || '0', 10); } catch (e) { exp = 0; }
+    // Email/password logins didn't always persist EXP_KEY — read the JWT's own
+    // `exp` claim (payload is the middle base64url segment) as a fallback.
+    if (!exp) exp = expiryFromJwt(token);
     if (exp && exp - Date.now() > 5 * 60 * 1000) return; // >5 min left
 
     refreshing = true;
@@ -252,6 +255,20 @@
       }
     } catch (e) { /* transient — retry next tick */ }
     refreshing = false;
+  }
+
+  // Read the `exp` claim (unix seconds) out of a JWT without verifying it —
+  // only used to decide WHEN to refresh, never for authentication.
+  function expiryFromJwt(jwt) {
+    try {
+      var parts = String(jwt).split('.');
+      if (parts.length < 2) return 0;
+      var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var json = atob(b64);
+      var payload = JSON.parse(json);
+      return payload && payload.exp ? payload.exp * 1000 : 0;
+    } catch (e) { return 0; }
   }
 
   /* ---------------- Capacitor glue ---------------- */
@@ -291,11 +308,22 @@
         });
       }
     } catch (e) { /* ignore */ }
+  }
 
+  /**
+   * Proactive session refresh — runs on WEB as well as native.
+   *
+   * Supabase access tokens live ~1h; without this a long-lived tab hits a 401
+   * and gets bounced back to the login screen. This timer used to live inside
+   * installNativeHooks() (native-only), so browsers never refreshed at all.
+   */
+  function installRefreshTimer() {
+    refreshIfNeeded(); // renew right away if the stored token is already stale
     setInterval(refreshIfNeeded, 60 * 1000);
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) refreshIfNeeded();
     });
+    window.addEventListener('focus', refreshIfNeeded);
   }
 
   /* ---------------- page wiring ---------------- */
@@ -319,6 +347,7 @@
   function boot() {
     wireButtons();
     installNativeHooks();
+    installRefreshTimer();
     // Web callback page: consume the hand-off right away.
     if (/oauth-callback\.html$/i.test(window.location.pathname)) {
       status('جارٍ إكمال تسجيل الدخول...');
@@ -332,5 +361,13 @@
     boot();
   }
 
-  window.M3DLOAuth = { start: start, handleSession: handleSession, refreshIfNeeded: refreshIfNeeded };
+  window.M3DLOAuth = {
+    start: start,
+    handleSession: handleSession,
+    refreshIfNeeded: refreshIfNeeded,
+    // Shared by the email/password login screens so they persist the refresh
+    // token + expiry exactly like the social flow does.
+    saveSession: saveSession,
+    clearSession: clearSession,
+  };
 })();

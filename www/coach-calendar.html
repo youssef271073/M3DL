@@ -1,12 +1,24 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>معضل - التقويم</title>
   <link rel="stylesheet" href="coach.css"/>
+  
 </head>
 <body class="coach-page" data-m3dl-page="coach-calendar">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <div class="toast-container" id="toastContainer"></div>
 
@@ -162,7 +174,7 @@
       const select = document.getElementById('taskTraineeSelect');
       if (select) {
         select.innerHTML = '<option value="">اختر المتدرب</option>' +
-          trainees.map(t => `<option value="${t.id}">${t.name || t.user?.name || 'متدرب'}</option>`).join('');
+          trainees.map(t => `<option value="${t.traineeId || t.id || ''}">${t.name || t.user?.name || 'متدرب'}</option>`).join('');
       }
     } catch (err) {
       console.error('Failed to load trainees:', err);
@@ -252,7 +264,7 @@
     const typeColors = { workout: '#22c55e', diet: '#f59e0b', reminder: '#3b82f6', call: '#8b5cf6', checkin: '#ec4899', custom: '#64748b' };
 
     list.innerHTML = dayTasks.map(t => {
-      const trainee = trainees.find(tr => tr.id === t.traineeId);
+      const trainee = trainees.find(tr => (tr.traineeId || tr.id) === t.traineeId);
       const traineeName = trainee ? (trainee.name || trainee.user?.name || 'متدرب') : 'متدرب';
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--panel-soft);border:1px solid var(--border);border-radius:12px;">' +
         '<div style="display:flex;align-items:center;gap:10px;flex:1;">' +
@@ -298,10 +310,16 @@
     if (!date) { showMsg('الرجاء اختيار التاريخ', 'error'); return; }
 
     try {
-      await API().fetch('/coach/tasks', {
+      const res = await API().fetch('/coach/tasks', {
         method: 'POST',
         body: JSON.stringify({ traineeId, type: taskType, title, date, time, notes, }),
       });
+      // fetch() returns (not throws) on 4xx — check the envelope or the form
+      // would claim "success" while the server rejected the task.
+      if (!res || res.success === false) {
+        showMsg((res && res.error && res.error.message) || 'فشل إضافة المهمة', 'error');
+        return;
+      }
       showMsg('تم إضافة المهمة بنجاح', 'success');
       await loadTasks();
       renderCalendar();
@@ -315,7 +333,11 @@
   window.deleteTask = async function(id) {
     if (!id) return;
     try {
-      await API().fetch('/coach/tasks/' + id, { method: 'DELETE' });
+      const res = await API().fetch('/coach/tasks/' + id, { method: 'DELETE' });
+      if (!res || res.success === false) {
+        showToast((res && res.error && res.error.message) || 'فشل حذف المهمة', 'error');
+        return;
+      }
       await loadTasks();
       renderCalendar();
       renderSelectedDayTasks();

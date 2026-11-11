@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { DownloadAppButton } from "./DownloadAppButton";
@@ -37,13 +37,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            href="https://m3dl.vercel.app"
-            className="text-sm font-bold text-white/70 transition-colors hover:text-white"
-          >
-            تسجيل الدخول
-          </Link>
-          <DownloadAppButton label="ابدأ مجاناً" className="btn btn-lime btn-sm" />
+          <DownloadAppButton label="حمّل التطبيق" className="btn btn-lime btn-sm" />
         </div>
 
         <button
@@ -73,15 +67,8 @@ export function Navbar() {
                 </Link>
               ))}
               <div className="flex flex-col gap-3 pt-3">
-                <Link
-                  href="https://m3dl.vercel.app"
-                  className="btn btn-ghost w-full"
-                  onClick={() => setOpen(false)}
-                >
-                  تسجيل الدخول
-                </Link>
                 <DownloadAppButton
-                  label="ابدأ مجاناً"
+                  label="حمّل التطبيق"
                   className="btn btn-lime w-full"
                 />
               </div>

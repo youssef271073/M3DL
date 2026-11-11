@@ -1,28 +1,42 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>معضل - إدارة الاشتراكات</title>
+  <title>معضل - إدارة الاشتراكات والأسعار</title>
   <link rel="stylesheet" href="owner-dashboard.css"/>
+  
 </head>
 <body data-m3dl-page="super-owner-subscriptions" class="owner-page subscriptions-page">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<!-- Navbar -->
 <main class="page-container">
 
   <!-- Page Header -->
   <section class="page-header">
-    <h1>إدارة الاشتراكات</h1>
+    <h1>إدارة الاشتراكات والأسعار</h1>
     <div class="header-actions">
-      <button class="owner-main-btn" onclick="openModal('planModal')">
+      <button class="owner-main-btn" onclick="openPlanModal()">
         <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> باقة جديدة
       </button>
-      <button class="owner-outline-btn" onclick="openModal('couponModal')">
-        <img src="svg/discount.png" alt="Coupon" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> كود خصم
+      <button class="owner-outline-btn" onclick="openModal('campaignModal')">
+        <img src="svg/discount.png" alt="Offer" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> عرض / حملة خصم
+      </button>
+      <button class="owner-outline-btn" onclick="openModal('broadcastModal')">
+        <img src="svg/bell.png" alt="Broadcast" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> نشر عرض للمتدربين
       </button>
     </div>
   </section>
@@ -31,166 +45,78 @@
   <section class="owner-stats-grid">
     <div class="owner-stat-card">
       <h3>إجمالي الإيرادات</h3>
-      <p><span class="skeleton-loader"></span></p>
-    </div>
-    <div class="owner-stat-card">
-      <h3>إيرادات الشهر</h3>
-      <p><span class="skeleton-loader"></span></p>
+      <p id="statRevenue"><span class="skeleton-loader"></span></p>
     </div>
     <div class="owner-stat-card">
       <h3>اشتراكات نشطة</h3>
-      <p><span class="skeleton-loader"></span></p>
+      <p id="statSubs"><span class="skeleton-loader"></span></p>
     </div>
     <div class="owner-stat-card">
-      <h3>أكواد خصم نشطة</h3>
-      <p><span class="skeleton-loader"></span></p>
+      <h3>الباقات</h3>
+      <p id="statPackages"><span class="skeleton-loader"></span></p>
+    </div>
+    <div class="owner-stat-card">
+      <h3>عروض وحملات نشطة</h3>
+      <p id="statCampaigns"><span class="skeleton-loader"></span></p>
     </div>
   </section>
 
-  <!-- Revenue Chart Section -->
+  <!-- Packages Section (real prices, editable) -->
   <section class="panel">
     <div class="section-head">
-      <h2>الإيرادات</h2>
-      <div class="filter-buttons">
-        <button class="filter-btn active">شهري</button>
-        <button class="filter-btn">أسبوعي</button>
-        <button class="filter-btn">يومي</button>
-      </div>
-    </div>
-    <div class="chart-empty-state">
-      <div class="empty-icon"><img src="svg/bar-chart.png" alt="Charts" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /></div>
-      <p>سيتم عرض البيانات عند الربط بالخادم</p>
-    </div>
-  </section>
-
-  <!-- Plans Section -->
-  <section class="panel">
-    <div class="section-head">
-      <h2>الباقات</h2>
+      <h2><img src="svg/plans.png" alt="Plans" style="width:20px;height:20px;vertical-align:middle;margin-left:6px;" /> الباقات والأسعار</h2>
       <div class="section-actions">
         <div class="search-box">
-          <input type="text" id="planSearch" placeholder="ابحث في الباقات..."/>
+          <input type="text" id="planSearch" placeholder="ابحث في الباقات..." oninput="renderPlans()"/>
         </div>
-        <button class="action-btn" onclick="openModal('planModal')"><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> باقة</button>
+        <button class="action-btn" onclick="openPlanModal()"><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> باقة</button>
       </div>
     </div>
     <div id="plansList" class="plans-grid">
-      <!-- Empty state -->
       <div class="empty-state">
         <div class="empty-icon"><img src="svg/plans.png" alt="Plans" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /></div>
-        <h3>لا توجد باقات</h3>
-        <p>سيتم عرض الباقات عند الربط بالخادم</p>
+        <h3>جاري تحميل الباقات...</h3>
+        <p>لحظات من فضلك</p>
       </div>
     </div>
   </section>
 
-  <!-- Coupons Section -->
+  <!-- Discount Campaigns / Offers Section -->
   <section class="panel">
     <div class="section-head">
-      <h2><img src="svg/discount.png" alt="Coupon" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> أكواد الخصم</h2>
+      <h2><img src="svg/discount.png" alt="Offers" style="width:20px;height:20px;vertical-align:middle;margin-left:6px;" /> العروض وحملات الخصم</h2>
       <div class="section-actions">
-        <div class="search-box">
-          <input type="text" id="couponSearch" placeholder="ابحث في الأكواد..."/>
-        </div>
-        <button class="action-btn" onclick="openModal('couponModal')"><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> كود</button>
+        <button class="action-btn" onclick="openCampaignModal()"><img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حملة</button>
       </div>
     </div>
     <div class="coupons-table-wrap">
       <table class="coupons-table">
         <thead>
           <tr>
-            <th>الكود</th>
-            <th>النوع</th>
-            <th>القيمة</th>
-            <th>الاستخدامات</th>
+            <th>اسم الحملة</th>
+            <th>الاسم المعروض</th>
+            <th>نسبة الخصم</th>
             <th>الحالة</th>
             <th>الإجراءات</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="campaignsBody">
           <tr>
-            <td colspan="6" class="empty-table-cell">
+            <td colspan="5" class="empty-table-cell">
               <div class="empty-state">
-                <div class="empty-icon"><img src="svg/discount.png" alt="Coupon" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /></div>
-                <p>سيتم عرض الأكواد عند الربط بالخادم</p>
+                <div class="empty-icon"><img src="svg/discount.png" alt="Offers" style="width:22px;height:22px;vertical-align:middle;margin-left:4px;" /></div>
+                <p>جاري تحميل الحملات...</p>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
-    </div>
-  </section>
-
-  <!-- Subscriptions Section -->
-  <section class="panel">
-    <div class="section-head">
-      <h2><img src="svg/trainee.png" alt="People" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /> الاشتراكات النشطة</h2>
-      <div class="section-actions">
-        <div class="filter-buttons">
-          <button class="filter-btn active">الكل</button>
-          <button class="filter-btn">نشط</button>
-          <button class="filter-btn">ينتهي قريبًا</button>
-          <button class="filter-btn">منتهي</button>
-        </div>
-        <div class="search-box">
-          <input type="text" id="subSearch" placeholder="ابحث..."/>
-        </div>
-      </div>
-    </div>
-    <div class="subscriptions-table-wrap">
-      <table class="subscriptions-table">
-        <thead>
-          <tr>
-            <th>المتدرب</th>
-            <th>الجيم</th>
-            <th>الباقة</th>
-            <th>السعر</th>
-            <th>تاريخ الانتهاء</th>
-            <th>الحالة</th>
-            <th>الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td colspan="7" class="empty-table-cell">
-              <div class="empty-state">
-                <div class="empty-icon"><img src="svg/trainee.png" alt="People" style="width:18px;height:18px;vertical-align:middle;margin-left:4px;" /></div>
-                <p>سيتم عرض الاشتراكات عند الربط بالخادم</p>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- Payments Section -->
-  <section class="panel">
-    <div class="section-head">
-      <h2><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> المدفوعات</h2>
-      <div class="section-actions">
-        <div class="filter-buttons">
-          <button class="filter-btn active">الكل</button>
-          <button class="filter-btn">ناجحة</button>
-          <button class="filter-btn">فاشلة</button>
-        </div>
-        <div class="search-box">
-          <input type="text" id="paymentSearch" placeholder="ابحث..."/>
-        </div>
-      </div>
-    </div>
-    <div id="paymentsList" class="payments-list">
-      <div class="empty-state">
-        <div class="empty-icon"><img src="svg/money.png" alt="money" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></div>
-        <h3>لا توجد مدفوعات</h3>
-        <p>سيتم عرض المدفوعات عند الربط بالخادم</p>
-      </div>
     </div>
   </section>
 
 </main>
 
-<!-- Plan Modal -->
+<!-- Plan Modal (create / edit price) -->
 <div class="owner-modal" id="planModal">
   <div class="owner-modal-box">
     <div class="section-head">
@@ -200,36 +126,45 @@
     <form id="planForm" onsubmit="submitPlan(event)">
       <div class="owner-form-grid">
         <div class="owner-input-box">
-          <label>اسم الباقة <span style="color:var(--danger)">*</span></label>
-          <input type="text" name="planName" placeholder="اسم الباقة" required/>
+          <label>اسم الباقة (إنجليزي) <span style="color:var(--danger)">*</span></label>
+          <input type="text" name="name" placeholder="Basic" required/>
         </div>
         <div class="owner-input-box">
-          <label>السعر الشهري (ج.م) <span style="color:var(--danger)">*</span></label>
-          <input type="number" name="planPrice" placeholder="0" required/>
+          <label>الاسم بالعربي</label>
+          <input type="text" name="nameAr" placeholder="الباقة الأساسية"/>
         </div>
         <div class="owner-input-box">
-          <label>المدة <span style="color:var(--danger)">*</span></label>
-          <select name="planDuration" required>
-            <option value="">اختر المدة</option>
-            <option value="monthly">شهري</option>
-            <option value="quarterly">ربع سنوي</option>
-            <option value="biannual">نصف سنوي</option>
-            <option value="annual">سنوي</option>
-          </select>
+          <label>السعر (ج.م) <span style="color:var(--danger)">*</span></label>
+          <input type="number" name="price" min="0" step="1" placeholder="0" required/>
+        </div>
+        <div class="owner-input-box">
+          <label>المدة (بالأشهر) <span style="color:var(--danger)">*</span></label>
+          <input type="number" name="months" min="1" step="1" value="1" required/>
         </div>
         <div class="owner-input-box">
           <label>نوع الباقة</label>
-          <select name="planType">
-            <option value="standard">عادي</option>
-            <option value="popular">الأكثر مبيعًا</option>
-            <option value="vip">VIP</option>
+          <select name="hasCoach">
+            <option value="false">تمرين ذاتي (بدون كابتن)</option>
+            <option value="true">مع كابتن</option>
+          </select>
+        </div>
+        <div class="owner-input-box">
+          <label>الحالة</label>
+          <select name="isActive">
+            <option value="true">نشطة (تظهر للمتدربين)</option>
+            <option value="false">موقوفة (مخفيّة)</option>
           </select>
         </div>
         <div class="owner-input-box full">
           <label>المميزات</label>
-          <textarea name="planFeatures" rows="4" placeholder="كل سطر ميزة..."></textarea>
+          <textarea name="features" rows="4" placeholder="كل سطر ميزة..."></textarea>
+        </div>
+        <div class="owner-input-box full">
+          <label>الوصف</label>
+          <textarea name="description" rows="2" placeholder="وصف مختصر للباقة..."></textarea>
         </div>
       </div>
+      <input type="hidden" name="packageId" value=""/>
       <button class="owner-main-btn" style="margin-top: 20px; width: 100%;" type="submit">
         حفظ
       </button>
@@ -237,107 +172,75 @@
   </div>
 </div>
 
-<!-- Coupon Modal -->
-<div class="owner-modal" id="couponModal">
+<!-- Campaign Modal (create / edit offer) -->
+<div class="owner-modal" id="campaignModal">
   <div class="owner-modal-box">
     <div class="section-head">
-      <h2 id="couponModalTitle"><img src="svg/discount.png" alt="Coupon" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> كود خصم جديد</h2>
-      <button class="action-btn" onclick="closeModal('couponModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
+      <h2 id="campaignModalTitle"><img src="svg/discount.png" alt="Offer" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> حملة خصم جديدة</h2>
+      <button class="action-btn" onclick="closeModal('campaignModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
     </div>
-    <form id="couponForm" onsubmit="submitCoupon(event)">
+    <form id="campaignForm" onsubmit="submitCampaign(event)">
       <div class="owner-form-grid">
         <div class="owner-input-box">
-          <label>الكود <span style="color:var(--danger)">*</span></label>
-          <input type="text" name="couponCode" placeholder="كود الخصم" required/>
+          <label>اسم الحملة (إنجليزي) <span style="color:var(--danger)">*</span></label>
+          <input type="text" name="name" placeholder="SUMMER" required/>
         </div>
         <div class="owner-input-box">
-          <label>نوع الخصم <span style="color:var(--danger)">*</span></label>
-          <select name="discountType" required>
-            <option value="">اختر النوع</option>
-            <option value="percentage">نسبة مئوية</option>
-            <option value="fixed">قيمة ثابتة</option>
+          <label>الاسم المعروض</label>
+          <input type="text" name="nameAr" placeholder="عرض الصيف"/>
+        </div>
+        <div class="owner-input-box">
+          <label>نسبة الخصم % <span style="color:var(--danger)">*</span></label>
+          <input type="number" name="discountPercent" min="1" max="100" step="1" placeholder="10" required/>
+        </div>
+        <div class="owner-input-box">
+          <label>الحالة</label>
+          <select name="isActive">
+            <option value="true">نشطة</option>
+            <option value="false">موقوفة</option>
           </select>
         </div>
-        <div class="owner-input-box">
-          <label>قيمة الخصم <span style="color:var(--danger)">*</span></label>
-          <input type="number" name="discountValue" placeholder="0" required/>
-        </div>
-        <div class="owner-input-box">
-          <label>الحد الأدنى للطلب</label>
-          <input type="number" name="minOrder" placeholder="0"/>
-        </div>
-        <div class="owner-input-box">
-          <label>عدد مرات الاستخدام</label>
-          <input type="number" name="usageLimit" placeholder="غير محدود"/>
-        </div>
-        <div class="owner-input-box">
-          <label>تاريخ الانتهاء <span style="color:var(--danger)">*</span></label>
-          <input type="date" name="expiryDate" required/>
-        </div>
       </div>
+      <input type="hidden" name="campaignId" value=""/>
       <button class="owner-main-btn" style="margin-top: 20px; width: 100%;" type="submit">
-        إنشاء
+        حفظ
       </button>
     </form>
   </div>
 </div>
 
-<script>
-  // Toast
-  function showToast(message, type) {
-    var container = document.getElementById('toastContainer');
-    var toast = document.createElement('div');
-    toast.className = 'toast ' + (type || 'info');
-    toast.innerHTML = '<span>' + message + '</span><button class="toast-close" onclick="this.parentElement.remove()"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>';
-    container.appendChild(toast);
-    setTimeout(function() { toast.remove(); }, 4000);
-  }
+<!-- Broadcast Offer Modal -->
+<div class="owner-modal" id="broadcastModal">
+  <div class="owner-modal-box">
+    <div class="section-head">
+      <h2><img src="svg/bell.png" alt="Broadcast" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> نشر عرض للمتدربين</h2>
+      <button class="action-btn" onclick="closeModal('broadcastModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /></button>
+    </div>
+    <form id="broadcastForm" onsubmit="submitBroadcast(event)">
+      <div class="owner-form-grid">
+        <div class="owner-input-box full">
+          <label>عنوان العرض <span style="color:var(--danger)">*</span></label>
+          <input type="text" name="title" maxlength="120" placeholder="خصم 20% على كل الباقات" required/>
+        </div>
+        <div class="owner-input-box full">
+          <label>تفاصيل العرض <span style="color:var(--danger)">*</span></label>
+          <textarea name="body" rows="4" maxlength="600" placeholder="تفاصيل العرض اللي هتظهر للمتدربين..." required></textarea>
+        </div>
+        <div class="owner-input-box full">
+          <label>كود خصم المتجر (اختياري)</label>
+          <input type="text" name="code" placeholder="اتركه فارغًا بدون كود"/>
+        </div>
+      </div>
+      <button class="owner-main-btn" style="margin-top: 20px; width: 100%;" type="submit">
+        نشر العرض
+      </button>
+    </form>
+  </div>
+</div>
 
-  // Modal
-  function openModal(id) {
-    document.getElementById(id).classList.add('show-modal');
-    document.body.style.overflow = 'hidden';
-  }
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('show-modal');
-    document.body.style.overflow = '';
-  }
-
-  // Close on backdrop
-  document.querySelectorAll('.owner-modal').forEach(function(modal) {
-    modal.addEventListener('click', function(e) {
-      if (e.target === modal) closeModal(modal.id);
-    });
-  });
-
-  // Close on Escape
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      document.querySelectorAll('.show-modal').forEach(function(m) {
-        closeModal(m.id);
-      });
-    }
-  });
-
-  // Form submissions
-  function submitPlan(e) {
-    e.preventDefault();
-    showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تم حفظ الباقة', 'success');
-    closeModal('planModal');
-    e.target.reset();
-  }
-  function submitCoupon(e) {
-    e.preventDefault();
-    showToast('<img src="svg/discount.png" alt="Coupon" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> تم إنشاء كود الخصم', 'success');
-    closeModal('couponModal');
-    e.target.reset();
-  }
-
-  // Init
-  document.addEventListener('DOMContentLoaded', function() {
-    showToast('<img src="svg/my-account.png" alt="user" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> مرحبًا بك في إدارة الاشتراكات', 'info');
-  });
-</script>
-    <script src="js/navigation.js"></script>
+<script src="js/api-config.js"></script>
+<script src="js/m3dl-api.js"></script>
+<script src="js/super-owner-subscriptions.js"></script>
+<script src="js/navigation.js"></script>
 </body>
 </html>

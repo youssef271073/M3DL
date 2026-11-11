@@ -443,7 +443,7 @@ const getTraineePlans = asyncHandler(async (req, res) => {
     id: ap.plan.id,
     name: ap.plan.title,
     goal: ap.plan.goal || ap.plan.level || '--',
-    daysCount: ap.plan.daysCount || 0,
+    daysCount: (ap.plan.exercises || []).reduce((max, e) => Math.max(max, Number(e.dayNumber) || 1), 0),
     exercisesCount: ap.plan.exercises?.length || 0,
     lastUpdated: ap.plan.updatedAt,
     status: ap.isActive ? 'published' : 'draft',

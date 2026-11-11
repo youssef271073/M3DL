@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>معضل - التغذية</title>
@@ -36,25 +42,25 @@
             } else {
               dietPlanDiv.innerHTML = `
                 <div class="diet-card">
-                  <h2>\${plan.title || 'النظام الغذائي'}</h2>
-                  <p>ملاحظة الكابتن: \${plan.coachNote || 'لا توجد ملاحظات'}</p>
+                  <h2>${plan.title || 'النظام الغذائي'}</h2>
+                  <p>ملاحظة الكابتن: ${plan.coachNote || 'لا توجد ملاحظات'}</p>
                   <div class="diet-days">
-                    \${plan.days.map(d => `
+                    ${plan.days.map(d => `
                       <div class="diet-day">
-                        <h3>اليوم \${d.dayNumber}: \${d.title || ''}</h3>
-                        <p>الأهداف اليومية: بروتين \${d.proteinGoal || 0}g | كارب \${d.carbsGoal || 0}g | دهون \${d.fatsGoal || 0}g</p>
+                        <h3>اليوم ${d.dayNumber}: ${d.title || ''}</h3>
+                        <p>الأهداف اليومية: بروتين ${d.proteinGoal || 0}g | كارب ${d.carbsGoal || 0}g | دهون ${d.fatsGoal || 0}g</p>
                         <div class="meals">
-                          \${d.meals.map(m => `
+                          ${d.meals.map(m => `
                             <div class="meal-card">
                               <div class="meal-header">
-                                <strong>\${m.title}</strong>
-                                <span class="meal-time">\${m.time || ''}</span>
+                                <strong>${m.title}</strong>
+                                <span class="meal-time">${m.time || ''}</span>
                               </div>
                               <div class="meal-items">
-                                <p>\${m.items?.join(', ') || ''}</p>
+                                <p>${m.items?.join(', ') || ''}</p>
                               </div>
                               <div class="meal-actions">
-                                <button class="btn btn-soft btn-small" onclick="markMealDone('\${m.id}')">إكمال الوجبة</button>
+                                <button class="btn btn-soft btn-small" onclick="markMealDone('${m.id}')">إكمال الوجبة</button>
                               </div>
                             </div>
                           `).join('')}
@@ -283,8 +289,14 @@
       opacity: 0.92;
     }
   </style>
+  
 </head>
 <body data-m3dl-page="trainee-diet-api" class="auth-page auth-shell">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
   <button class="page-back-btn" type="button" onclick="window.location.href='trainee-home.html'"><img src="svg/back-button.png" alt="Back" style="width:16px;height:16px;vertical-align:middle;" /></button>
   
   <div class="diet-container">

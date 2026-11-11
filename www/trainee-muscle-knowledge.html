@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>معضل - معرفة العضلة</title>
@@ -46,8 +52,14 @@
     .best-exercises .badge { cursor: pointer; }
     .best-exercises .badge:hover { background: var(--nav-light); color: white; }
   </style>
+  
 </head>
 <body data-m3dl-page="trainee-muscle-knowledge">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <main class="page-container" id="appContainer">
   <!-- Dynamic content rendered by JS -->
@@ -61,6 +73,12 @@ const state = { view: 'muscles', muscleId: null, muscle: null, injuries: [], inj
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+// Per-muscle illustration (generated SVG) with graceful fallback.
+function muscleImg(name) {
+  const slug = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return slug ? `svg/muscles/${slug}.svg` : 'svg/shoulders.jpg';
+}
 function fmtDate(d) { if (!d) return '--'; return new Date(d).toLocaleDateString('ar-EG', { year:'numeric', month:'short', day:'numeric' }); }
 
 // ===================== PARSE QUERY =====================
@@ -149,7 +167,7 @@ function renderMuscleList() {
       <input type="text" id="searchBox" placeholder="ابحث عن عضلة..." style="width:100%;padding:0.75rem 1rem;border:1px solid var(--border);border-radius:8px;margin-bottom:1rem;" oninput="filterList(this.value)" />
       <div class="muscles-grid" id="muscleGrid">${state.muscles.map(m => `
         <div class="muscle-card" onclick="openMuscle('${m.id}')">
-          <div class="muscle-image-placeholder"><img src="svg/shoulders.jpg" alt="Muscle" style="max-width:300px;height:220px;object-fit:contain;border-radius:12px;" /></div>
+          <div class="muscle-image-placeholder"><img src="${muscleImg(m.name)}" onerror="this.onerror=null;this.src='svg/shoulders.jpg'" alt="${esc(m.name)}" style="max-width:300px;height:220px;object-fit:contain;border-radius:12px;" /></div>
           <div class="muscle-name-en">${esc(m.name)}</div>
           ${m.nameAr ? `<div class="muscle-name-ar">${esc(m.nameAr)}</div>` : ''}
         </div>`).join('')}
@@ -186,7 +204,7 @@ function renderMuscle(container) {
     <div class="back-link" onclick="state.view='muscles';render()">← العودة للموسوعة</div>
     
     <div class="panel" style="text-align:center;padding:1.5rem;">
-      <div style="font-size:3rem;margin-bottom:0.5rem;">${getIcon(m.name)}</div>
+      <div style="margin-bottom:0.5rem;"><img src="${muscleImg(m.name)}" onerror="this.onerror=null;this.src='svg/shoulders.jpg'" alt="${esc(m.name)}" style="max-width:260px;height:190px;object-fit:contain;border-radius:12px;margin:0 auto;" /></div>
       <h2 style="font-size:1.5rem;">${esc(m.nameAr || m.name)}</h2>
       <p style="color:var(--muted);font-size:0.9rem;">${esc(m.name)}</p>
       <span class="badge ${isDetailed ? 'badge-detailed' : 'badge-simple'}">${isDetailed ? 'مفصل' : 'بسيط'}</span>

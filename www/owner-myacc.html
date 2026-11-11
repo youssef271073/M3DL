@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>معضل - حسابي</title>
@@ -22,8 +28,14 @@
     .log-action { font-size:13px; }
     .branch-select { width:100%; padding:12px; border:2px solid var(--border); border-radius:12px; font-size:14px; background:var(--bg); color:var(--text); }
   </style>
+  
 </head>
 <body class="owner-page" data-m3dl-page="owner-myacc">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 <div class="toast-container" id="toastContainer"></div>
 
 <nav class="owner-navbar">
@@ -67,6 +79,12 @@
         <option value="">جاري التحميل...</option>
       </select>
       <div style="margin-top:12px;font-size:12px;color:var(--muted);" id="currentBranchInfo"></div>
+    </section>
+
+    <section class="owner-panel" style="margin-top:16px;">
+      <div class="section-head"><h2><img src="svg/info.png" alt="info" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> التعريف والمساعدة</h2></div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">ممكن تعيد عرض شاشة التعريف بالتطبيق في أي وقت، وتشوف شروط الاستخدام وسياسة الخصوصية.</p>
+      <button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="window.location.href='about.html'">عرض شاشة التعريف والمساعدة</button>
     </section>
   </div>
 

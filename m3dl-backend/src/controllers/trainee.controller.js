@@ -58,6 +58,26 @@ async function buildProgressPayload(traineeProfile, query) {
   const weeklySessions = workoutSessions.filter(s => s.startedAt >= weekStart && s.startedAt <= weekEnd);
   const weeklyCompleted = weeklySessions.filter(s => s.status === 'completed').length;
   const workoutAdherence = weeklySessions.length > 0 ? Math.round((weeklyCompleted / Math.max(6, weeklySessions.length)) * 100) : 0;
+  const rangeDuration = Math.max(1, to.getTime() - from.getTime());
+  const previousRangeEnd = new Date(from.getTime() - 1);
+  const previousRangeStart = new Date(from.getTime() - rangeDuration);
+  const previousCompletedSessions = await prisma.workoutSession.count({
+    where: {
+      traineeId: traineeProfile.id,
+      status: 'completed',
+      startedAt: { gte: previousRangeStart, lte: previousRangeEnd },
+    },
+  });
+  const weeklyTrend = Array.from({ length: 7 }, (_, index) => {
+    const dayStart = new Date(weekStart);
+    dayStart.setDate(dayStart.getDate() + index);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
+    return {
+      date: dayStart.toISOString().slice(0, 10),
+      completed: weeklySessions.filter(session => session.status === 'completed' && session.startedAt >= dayStart && session.startedAt < dayEnd).length,
+    };
+  });
 
   // Diet stats
   const mealLogs = await prisma.dietMealLog.findMany({
@@ -98,14 +118,18 @@ async function buildProgressPayload(traineeProfile, query) {
   const streak = await prisma.streak.findFirst({ where: { traineeId: traineeProfile.id } });
 
   // Weight change
-  const firstLog = await prisma.workoutLog.findFirst({
-    where: { traineeId: traineeProfile.id },
-    orderBy: { loggedAt: 'asc' },
-  });
   const lastLog = await prisma.workoutLog.findFirst({
-    where: { traineeId: traineeProfile.id },
+    where: { traineeId: traineeProfile.id, isWarmup: false },
     orderBy: { loggedAt: 'desc' },
+    select: { exerciseId: true, weightKg: true },
   });
+  // Compare the same exercise over time. Comparing the user's first and last
+  // log globally can otherwise report a meaningless change between two lifts.
+  const firstLog = lastLog?.exerciseId ? await prisma.workoutLog.findFirst({
+    where: { traineeId: traineeProfile.id, exerciseId: lastLog.exerciseId, isWarmup: false },
+    orderBy: { loggedAt: 'asc' },
+    select: { weightKg: true },
+  }) : null;
 
   let strengthIncrease = '—';
   if (firstLog && lastLog && firstLog.weightKg && lastLog.weightKg) {
@@ -130,6 +154,8 @@ async function buildProgressPayload(traineeProfile, query) {
       totalSessions,
       completedSessions: completedSessions.length,
       weeklyCompleted,
+      previousCompletedSessions,
+      weeklyTrend,
       workoutAdherence: `${workoutAdherence}%`,
       progressiveOverloadCount,
       averageDuration: completedSessions.length

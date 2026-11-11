@@ -59,17 +59,77 @@ const createPackage = asyncHandler(async (req, res) => {
   success(res, pkg, 'Package created', 201);
 });
 
+// Super Owner: edit an existing package (price, name, duration, features...).
+// Price changes are global — they affect every trainee's catalog — so this is
+// restricted to super_owner at the route level.
+const updatePackage = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { name, nameAr, months, price, hasCoach, features, maxTrainees, description, isActive } = req.body;
+
+  const existing = await prisma.subscriptionPackage.findUnique({ where: { id } });
+  if (!existing) throw new AppError('Package not found', 404, 'NOT_FOUND');
+
+  const data = {};
+  if (name !== undefined) data.name = normalizeString(name);
+  if (nameAr !== undefined) data.nameAr = normalizeString(nameAr);
+  if (months !== undefined) data.months = normalizeNumber(months) || existing.months;
+  if (price !== undefined) data.price = normalizeNumber(price) ?? existing.price;
+  if (hasCoach !== undefined) data.hasCoach = !!hasCoach;
+  if (features !== undefined) data.features = Array.isArray(features) ? features : existing.features;
+  if (maxTrainees !== undefined) data.maxTrainees = normalizeNumber(maxTrainees);
+  if (description !== undefined) data.description = normalizeString(description);
+  if (isActive !== undefined) data.isActive = !!isActive;
+
+  const pkg = await prisma.subscriptionPackage.update({ where: { id }, data });
+
+  try {
+    await cacheService.invalidatePublicCatalog('packages');
+  } catch (cacheErr) {
+    console.error('[Phase 4] packages catalog invalidation failed:', cacheErr.message);
+  }
+
+  success(res, pkg, 'Package updated');
+});
+
+// Super Owner: soft-delete (deactivate) a package so it leaves the catalog
+// without breaking historical subscriptions/payments that reference it.
+const deletePackage = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  const existing = await prisma.subscriptionPackage.findUnique({ where: { id } });
+  if (!existing) throw new AppError('Package not found', 404, 'NOT_FOUND');
+
+  const pkg = await prisma.subscriptionPackage.update({
+    where: { id },
+    data: { isActive: false },
+  });
+
+  try {
+    await cacheService.invalidatePublicCatalog('packages');
+  } catch (cacheErr) {
+    console.error('[Phase 4] packages catalog invalidation failed:', cacheErr.message);
+  }
+
+  success(res, pkg, 'Package deactivated');
+});
+
 const getPackages = asyncHandler(async (req, res) => {
   // Phase 4 — public catalog of active subscription packages (any authenticated
   // user; no PII in the key). Admin package writes invalidate AFTER commit.
-  const packages = await cacheService.getOrSet(
-    cacheService.keys.publicCatalog('packages'),
-    async () => prisma.subscriptionPackage.findMany({
-      where: { isActive: true },
-      orderBy: { price: 'asc' },
-    }),
-    cacheService.PACKAGES_TTL
-  );
+  // Super Owner management view: ?all=1 also returns deactivated packages so
+  // they can be re-activated / edited from the subscriptions dashboard.
+  const wantAll = req.query.all === '1' && req.user && req.user.role === 'super_owner';
+
+  const packages = wantAll
+    ? await prisma.subscriptionPackage.findMany({ orderBy: { price: 'asc' } })
+    : await cacheService.getOrSet(
+        cacheService.keys.publicCatalog('packages'),
+        async () => prisma.subscriptionPackage.findMany({
+          where: { isActive: true },
+          orderBy: { price: 'asc' },
+        }),
+        cacheService.PACKAGES_TTL
+      );
 
   success(res, packages, 'Packages loaded');
 });
@@ -203,7 +263,7 @@ const getMyPaymentRequests = asyncHandler(async (req, res) => {
       orderBy: { createdAt: 'desc' },
       skip,
       take,
-      include: { package: true },
+      include: { package: true, subscription: true },
     }),
     prisma.paymentRequest.count({ where: { traineeId: traineeProfile.id } }),
   ]);
@@ -729,6 +789,8 @@ const getPaymentAnalytics = asyncHandler(async (req, res) => {
 
 module.exports = {
   createPackage,
+  updatePackage,
+  deletePackage,
   getPackages,
   createPaymentRequest,
   getPaymentRequests,

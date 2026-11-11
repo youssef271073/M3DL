@@ -19,10 +19,10 @@ export function Hero() {
             معضل يجمع الاشتراكات، خطط التمارين والوجبات، متابعة المتدربين، المتجر، والدردشة — في مكان واحد.
           </p>
           <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center lg:justify-start">
-            <DownloadAppButton label="ابدأ مجاناً" className="btn btn-lime w-full sm:w-auto" />
+            <DownloadAppButton label="حمّل التطبيق" className="btn btn-lime w-full sm:w-auto" />
             <Link href="/pricing" prefetch={false} className="btn btn-ghost w-full sm:w-auto">شوف الأسعار</Link>
           </div>
-          <p className="mt-6 text-sm font-medium text-white/40">مجاني للانطلاق • بدون بطاقة ائتمان</p>
+          <p className="mt-6 text-sm font-medium text-white/40">نزّل التطبيق وابدأ باستخدامه</p>
         </div>
         <div className="flex justify-center">
           <PhoneSlideshow

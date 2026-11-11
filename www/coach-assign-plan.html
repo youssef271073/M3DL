@@ -1,13 +1,25 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>معضل - Assign Plan</title>
   <link rel="stylesheet" href="coach.css"/>
 <base target="_blank">
+  
 </head>
 <body data-m3dl-page="coach-assign-plan" class="coach-page">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -33,22 +45,29 @@
       <span class="badge badge-primary">Plan</span>
     </div>
 
+    <div class="coach-input-group" style="margin-bottom:var(--space-4);">
+      <label>اختر الخطة</label>
+      <select id="assignPlanSelect" onchange="onPlanChange()">
+        <option value="">جارٍ تحميل الخطط...</option>
+      </select>
+    </div>
+
     <div class="coach-list">
       <div class="coach-list-row">
         <span>اسم الخطة</span>
-        <strong><span class="skeleton" style="width:120px;height:16px;"></span></strong>
+        <strong id="planTitle"><span class="skeleton" style="width:120px;height:16px;"></span></strong>
       </div>
       <div class="coach-list-row">
         <span>الهدف</span>
-        <strong><span class="skeleton" style="width:100px;height:16px;"></span></strong>
+        <strong id="planGoal"><span class="skeleton" style="width:100px;height:16px;"></span></strong>
       </div>
       <div class="coach-list-row">
         <span>المستوى</span>
-        <strong><span class="skeleton" style="width:80px;height:16px;"></span></strong>
+        <strong id="planLevel"><span class="skeleton" style="width:80px;height:16px;"></span></strong>
       </div>
       <div class="coach-list-row">
         <span>عدد الأيام</span>
-        <strong><span class="skeleton" style="width:40px;height:16px;"></span></strong>
+        <strong id="planDays"><span class="skeleton" style="width:40px;height:16px;"></span></strong>
       </div>
     </div>
   </section>
@@ -97,7 +116,7 @@
     </div>
 
     <div style="margin-top:var(--space-5); display:flex; gap:var(--space-3);">
-      <button class="coach-btn coach-btn-primary coach-btn-full" onclick="showToast('سيتم التعيين عند الربط بالخادم', 'success')">
+      <button id="assignSubmitBtn" class="coach-btn coach-btn-primary coach-btn-full" onclick="assignSelectedTrainee()">
         <img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> تعيين الخطة
       </button>
     </div>
@@ -115,11 +134,179 @@
     setTimeout(function() { toast.remove(); }, 4000);
   }
 
+  // ============ Assign Plan (wired to the API) ============
+  var assignPlans = [];
+  var assignTrainees = [];
+  var selectedPlanId = '';
+  var selectedTraineeId = '';
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function goalLabel(g) {
+    return { muscle: 'بناء عضلات', fat_loss: 'خسارة دهون', strength: 'قوة', fitness: 'لياقة' }[g] || g || '--';
+  }
+
+  function currentPlan() {
+    return assignPlans.filter(function (p) { return p.id === selectedPlanId; })[0] || null;
+  }
+
+  function renderPlanSelect() {
+    var sel = $('assignPlanSelect');
+    if (!sel) return;
+    if (!assignPlans.length) {
+      sel.innerHTML = '<option value="">لا توجد خطط — أنشئ خطة أولًا</option>';
+      return;
+    }
+    sel.innerHTML = '<option value="">اختر الخطة</option>' + assignPlans.map(function (p) {
+      return '<option value="' + esc(p.id) + '"' + (p.id === selectedPlanId ? ' selected' : '') + '>' + esc(p.title || 'خطة') + '</option>';
+    }).join('');
+  }
+
+  function renderPlanInfo() {
+    var p = currentPlan();
+    if (!p) {
+      $('planTitle').textContent = assignPlans.length ? 'اختر الخطة من القائمة أعلاه' : 'لا توجد خطط بعد';
+      $('planGoal').textContent = '--';
+      $('planLevel').textContent = '--';
+      $('planDays').textContent = '--';
+      return;
+    }
+    $('planTitle').textContent = p.title || 'خطة';
+    $('planGoal').textContent = goalLabel(p.goal);
+    $('planLevel').textContent = p.level || '--';
+    $('planDays').textContent = (p.daysCount || (p.days && p.days.length) || (p.exercises && p.exercises.length) || '--');
+  }
+
+  function onPlanChange() {
+    selectedPlanId = $('assignPlanSelect').value;
+    renderPlanInfo();
+  }
+
+  function traineeMatches(t) {
+    var q = ($('assignSearch') && $('assignSearch').value || '').trim().toLowerCase();
+    var status = $('assignStatus') ? $('assignStatus').value : 'all';
+    var frozen = t.freezeState && t.freezeState.status === 'frozen';
+    if (q && String(t.name || '').toLowerCase().indexOf(q) === -1) return false;
+    if (status === 'active') return !frozen && !!t.activePlan;
+    if (status === 'inactive') return frozen;
+    if (status === 'noPlan') return !t.activePlan;
+    return true;
+  }
+
+  function renderTrainees() {
+    var grid = $('assignTraineesGrid');
+    if (!grid) return;
+    var visible = assignTrainees.filter(traineeMatches);
+    if (!visible.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">' +
+        '<span class="empty-state-icon"><img src="svg/trainee.png" alt="Trainees" style="width:32px;height:32px;opacity:0.6;" /></span>' +
+        '<h3>' + (assignTrainees.length ? 'لا توجد نتائج مطابقة' : 'لا يوجد متدربين') + '</h3>' +
+        '<p>' + (assignTrainees.length ? 'جرّب فلترة أخرى أو ابحث باسم مختلف' : 'اربط المتدربين بحسابك أولًا') + '</p>' +
+        '</div>';
+      return;
+    }
+    grid.innerHTML = visible.map(function (t) {
+      var frozen = t.freezeState && t.freezeState.status === 'frozen';
+      var badge = frozen
+        ? '<span class="badge" style="background:#dbeafe;color:#1e40af;font-weight:800;">🧊 مجمّد</span>'
+        : '<span class="badge" style="background:#d1fae5;color:#065f46;">نشط</span>';
+      var plan = t.activePlan
+        ? '<p>الخطة الحالية: ' + esc(t.activePlan.title || '') + '</p>'
+        : '<p style="color:var(--danger);">بدون خطة</p>';
+      var isSel = t.traineeId === selectedTraineeId;
+      return '<div class="coach-card" data-trainee-id="' + esc(t.traineeId) + '" onclick="selectTrainee(this)" ' +
+        'style="cursor:pointer;' + (isSel ? 'outline:2px solid #f59e0b;background:rgba(245,158,11,0.08);' : '') + '">' +
+        '<h3>' + esc(t.name || 'متدرب') + ' ' + badge + '</h3>' + plan +
+        '<span class="badge ' + (isSel ? 'badge-success' : 'badge-primary') + '" style="margin-top:6px;display:inline-block;">' +
+        (isSel ? '✓ محدد للتعيين' : 'اضغط للتحديد') + '</span>' +
+        '</div>';
+    }).join('');
+  }
+
+  function selectTrainee(el) {
+    selectedTraineeId = el.getAttribute('data-trainee-id') || '';
+    renderTrainees();
+  }
+
+  async function assignSelectedTrainee() {
+    if (!selectedPlanId) { showToast('اختر الخطة أولًا', 'error'); return; }
+    if (!selectedTraineeId) { showToast('اختر المتدرب أولًا (اضغط على بطاقته)', 'error'); return; }
+    if (!window.M3DLAPI) { showToast('تعذر الاتصال بالخادم', 'error'); return; }
+    var btn = $('assignSubmitBtn');
+    if (btn) btn.disabled = true;
+    try {
+      var res = await M3DLAPI.fetch('/plans/' + selectedPlanId + '/assign', {
+        method: 'POST',
+        body: JSON.stringify({ traineeId: selectedTraineeId }),
+      });
+      if (res && res.success === false) {
+        throw new Error((res.error && res.error.message) || 'تعذر تعيين الخطة');
+      }
+      showToast('تم تعيين الخطة للمتدرب بنجاح ✅', 'success');
+      // Refresh the "current plan" badges shown under each trainee.
+      try {
+        const fresh = await M3DLAPI.fetch('/coach/trainees');
+        if (Array.isArray(fresh)) assignTrainees = fresh;
+      } catch (e) { /* ignore */ }
+      renderTrainees();
+    } catch (err) {
+      showToast((err && err.message) || 'تعذر تعيين الخطة', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function initAssignPage() {
+    if (!window.M3DLAPI) return;
+    if (!M3DLAPI.requireAuth('coach')) return;
+
+    var planId = new URLSearchParams(window.location.search).get('plan') || '';
+
+    try {
+      var plans = await M3DLAPI.fetch('/plans');
+      assignPlans = Array.isArray(plans) ? plans : (plans && Array.isArray(plans.data) ? plans.data : []);
+    } catch (e) { assignPlans = []; }
+
+    try {
+      var trainees = await M3DLAPI.fetch('/coach/trainees');
+      assignTrainees = Array.isArray(trainees) ? trainees : (trainees && Array.isArray(trainees.data) ? trainees.data : []);
+    } catch (e) { assignTrainees = []; }
+
+    if (planId) {
+      var known = assignPlans.some(function (p) { return p.id === planId; });
+      if (!known) planId = '';
+    }
+    selectedPlanId = planId || (assignPlans[0] ? assignPlans[0].id : '');
+
+    renderPlanSelect();
+    renderPlanInfo();
+    renderTrainees();
+
+    var search = $('assignSearch');
+    if (search) search.addEventListener('input', renderTrainees);
+    var status = $('assignStatus');
+    if (status) status.addEventListener('change', renderTrainees);
+
+    if (!assignPlans.length) showToast('لا توجد خطط بعد — أنشئ خطة من صفحة الخطط', 'info');
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
-    showToast('<img src="svg/my-account.png" alt="user" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> اختر المتدرب لتعيين الخطة', 'info');
+    initAssignPage().catch(function (e) {
+      console.error('[coach-assign-plan]', e);
+      showToast('تعذر تحميل بيانات صفحة التعيين', 'error');
+    });
   });
 </script>
 
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/api-cache.js"></script>
   <script src="js/navigation.js"></script>
 </body>
 </html>

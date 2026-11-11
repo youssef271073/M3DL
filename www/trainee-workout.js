@@ -189,11 +189,15 @@
     const { weight, reps } = collectSetInputs(exId, planExerciseId, setNumber, false);
 
     if (!weight || weight <= 0) {
-      alert('من فضلك أدخل الوزن');
+      const input = document.querySelector(`.weight-input[data-exercise="${exId}"][data-set="${setNumber}"]`);
+      showToast('أدخل وزنًا صحيحًا للمجموعة', 'error');
+      input?.focus();
       return false;
     }
     if (!reps || reps <= 0) {
-      alert('من فضلك أدخل عدد التكرارات');
+      const input = document.querySelector(`.reps-input[data-exercise="${exId}"][data-set="${setNumber}"]`);
+      showToast('أدخل عدد تكرارات صحيحًا للمجموعة', 'error');
+      input?.focus();
       return false;
     }
 
@@ -239,7 +243,7 @@
 
       return true;
     } catch (err) {
-      alert('فشل تسجيل المجموعة: ' + (err.message || 'خطأ'));
+      showToast('فشل تسجيل المجموعة: ' + (err.message || 'خطأ'), 'error');
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'إنهاء المجموعة';
@@ -433,6 +437,7 @@
 
     const pct = totalSets > 0 ? Math.round((completedSets / totalSets) * 100) : 0;
     fill.style.width = `${Math.min(100, pct)}%`;
+    fill.setAttribute('aria-valuenow', String(Math.min(100, pct)));
     text.textContent = `${completedSets}/${totalSets}`;
   }
 
@@ -576,14 +581,14 @@
                       <div class="input-label">
                         <input type="number" class="weight-input" 
                           data-exercise="${exId}" data-set="${setNum}" 
-                          placeholder="وزن" step="0.5" min="0"
+                          placeholder="وزن" aria-label="الوزن بالكيلوجرام، مجموعة ${setNum} من ${name}" step="0.5" min="0" inputmode="decimal"
                           ${state.isResting ? 'disabled' : ''} />
                         <span>كجم</span>
                       </div>
                       <div class="input-label">
                         <input type="number" class="reps-input" 
                           data-exercise="${exId}" data-set="${setNum}" 
-                          placeholder="عدات" min="0"
+                          placeholder="عدات" aria-label="عدد التكرارات، مجموعة ${setNum} من ${name}" min="1" inputmode="numeric"
                           ${state.isResting ? 'disabled' : ''} />
                         <span>تكرار</span>
                       </div>
@@ -690,9 +695,8 @@
       });
     });
 
-    // Auto-focus weight input on current set
-    const firstWeightInput = container.querySelector('.current-set .weight-input:not(:disabled)');
-    if (firstWeightInput) firstWeightInput.focus();
+    // Keep the page at rest after rendering: automatic focus opens mobile
+    // keyboards and obscures the workout before the trainee is ready to log.
   }
 
   function renderSummary(summary) {
@@ -1008,9 +1012,11 @@
           dayNumber: state.dayNumber,
         }),
       });
+      if (!result?.session?.id) throw new Error('لم يصل تأكيد بدء جلسة التمرين من الخادم');
       state.session = result.session;
     } catch (err) {
       console.error('Failed to start session:', err);
+      throw err;
     }
   }
 
@@ -1019,10 +1025,14 @@
   async function finishWorkout() {
     if (state.isCompletingWorkout) return;
     if (!state.session?.id) {
-      // No session exists, just go home
-      window.location.href = 'trainee-home.html';
+      showToast('تعذر بدء جلسة التمرين؛ أعد المحاولة قبل إنهائها.', 'error');
       return;
     }
+
+    const completedSets = Object.values(state.setsLogged).reduce((total, sets) =>
+      total + Object.keys(sets || {}).filter(key => !key.startsWith('warmup')).length, 0);
+    if (completedSets === 0 && !confirm('لم تسجل أي مجموعة بعد. هل تريد إنهاء الجلسة بدون تسجيل تمرين؟')) return;
+    if (completedSets > 0 && !confirm(`سجلت ${completedSets} مجموعة. هل تريد إنهاء التمرين الآن؟`)) return;
 
     state.isCompletingWorkout = true;
     const finishBtn = $('finishWorkoutBtn');
@@ -1043,7 +1053,7 @@
       // Show summary
       renderSummary(result.summary);
     } catch (err) {
-      alert('فشل إنهاء التمرين: ' + (err.message || 'خطأ'));
+      showToast('فشل إنهاء التمرين: ' + (err.message || 'خطأ'), 'error');
       if (finishBtn) {
         finishBtn.disabled = false;
         finishBtn.textContent = 'إنهاء التمرين';
@@ -1146,6 +1156,16 @@
         emptyState.style.display = 'block';
         const msg = $('workoutEmptyMessage');
         if (msg) msg.textContent = err.message || 'حدث خطأ أثناء تحميل التمرين';
+        const actions = $('workoutEmptyActions');
+        if (actions) {
+          actions.replaceChildren();
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'main-btn';
+          retry.textContent = 'إعادة المحاولة';
+          retry.addEventListener('click', initWorkout, { once: true });
+          actions.appendChild(retry);
+        }
       }
     }
   }

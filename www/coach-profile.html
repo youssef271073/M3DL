@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#0F172A">
@@ -41,8 +47,14 @@
     .modal-box h3 { margin:0 0 12px; }
     .modal-actions { display:flex; gap:8px; margin-top:16px; justify-content:flex-end; }
   </style>
+  
 </head>
 <body class="coach-page" data-m3dl-page="coach-profile">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -248,22 +260,45 @@
     async function apiFetch(path, options) {
       var token = getToken(); var opts = options || {}; opts.headers = opts.headers || {}; opts.headers['Content-Type'] = 'application/json'; opts.headers['Accept'] = 'application/json';
       if (token) opts.headers['Authorization'] = 'Bearer ' + token;
-      try { var r = await fetch((window.API_BASE || 'http://localhost:5000/api') + path, opts); var b = await r.json().catch(function() { return {}; }); return b.data !== undefined ? b.data : b; } catch(e) { return null; }
+      try { var r = await fetch((window.API_BASE || 'http://localhost:5000/api') + path, opts); if (!r.ok) return null; var b = await r.json().catch(function() { return {}; }); return b.data !== undefined ? b.data : b; } catch(e) { return null; }
     }
 
     var coachId = null, isOwnerOrSuper = false, isSuperOwner = false, profileData = null;
 
+    // Replace every "loading" placeholder with a friendly message so the page
+    // never hangs on "جاري التحميل..." when no coach id is available.
+    function showProfileUnavailable(message) {
+      document.querySelector('.coach-profile-name').textContent = message;
+      ['certificatesList', 'historyList', 'traineesList', 'plansList', 'reviewsList'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = '<div class="empty-state"><h3>' + message + '</h3></div>';
+      });
+      var infoGrid = document.getElementById('infoGrid');
+      if (infoGrid && !infoGrid.children.length) infoGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h3>' + message + '</h3></div>';
+      var statsGrid = document.getElementById('statsGrid');
+      if (statsGrid && !statsGrid.children.length) statsGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h3>' + message + '</h3></div>';
+    }
+
     document.addEventListener('DOMContentLoaded', async function() {
       var urlParams = new URLSearchParams(window.location.search);
       coachId = urlParams.get('id');
-      if (!coachId) { document.querySelector('.coach-profile-name').textContent = 'لم يتم تحديد مدرب'; return; }
 
       var me = await apiFetch('/auth/me');
-      isOwnerOrSuper = me.user?.role === 'owner' || me.user?.role === 'super_owner';
-      isSuperOwner = me.user?.role === 'super_owner';
+      var meUser = (me && (me.user || me)) || {};
+      isOwnerOrSuper = meUser.role === 'owner' || meUser.role === 'super_owner';
+      isSuperOwner = meUser.role === 'super_owner';
+
+      // No ?id= (links from coach-reviews / portal / browse): a signed-in coach
+      // viewing their own profile falls back to their own id.
+      if (!coachId && meUser.role === 'coach' && meUser.id) {
+        coachId = meUser.id;
+        try { window.history.replaceState(null, '', window.location.pathname + '?id=' + encodeURIComponent(coachId)); } catch (e) {}
+      }
+
+      if (!coachId) { showProfileUnavailable('لم يتم تحديد مدرب'); return; }
 
       profileData = await apiFetch('/coach/profile/' + coachId);
-      if (!profileData) { showToast('تعذر تحميل بيانات المدرب', 'error'); return; }
+      if (!profileData) { showProfileUnavailable('تعذر تحميل بيانات المدرب'); showToast('تعذر تحميل بيانات المدرب', 'error'); return; }
       renderProfile(profileData);
     });
 

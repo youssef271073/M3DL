@@ -117,6 +117,7 @@ model CoachProfile {
   gender               String?   @default("male")
   maxTrainees          Int       @default(50)
   acceptingNewTrainees Boolean   @default(true)
+  websiteVisible       Boolean   @default(true)
   // ===== Coach signup / invite flow =====
   // signupStatus: active | pending_invite (owner created, awaiting code claim)
   //             | pending_gym (self-signup, gym owner approval, 7d → معضل)
@@ -138,6 +139,7 @@ model CoachProfile {
   receivedRequests CoachRequest[]
   certificates     CoachCertificate[]
   subscriptionFreezes SubscriptionFreeze[]
+  calendarTasks    CoachTask[]
 }
 
 model TraineeProfile {
@@ -182,6 +184,7 @@ model TraineeProfile {
   reminderLogs            ReminderLog[]
   subscriptionFreezes     SubscriptionFreeze[]
   workoutPlans            WorkoutPlan[]
+  coachTasks              CoachTask[]
 
   storeCart   StoreCart[]
   storeOrders StoreOrder[]
@@ -293,6 +296,31 @@ model CoachTrainee {
   @@unique([coachId, traineeId])
   @@index([traineeId])
   @@index([coachId, status])
+}
+
+// ================= COACH CALENDAR TASKS =================
+// Calendar entries on coach-calendar.html (add / list / delete).
+// `date` stays a plain "YYYY-MM-DD" string because the UI compares it with
+// string equality against its own calendar cells; `scheduledAt` is derived on
+// read (date + time, no timezone suffix) so the day filters match exactly.
+model CoachTask {
+  id        String  @id @default(uuid())
+  coachId   String
+  traineeId String
+  type      String  @default("custom") // workout | diet | reminder | call | checkin | custom
+  title     String
+  date      String // YYYY-MM-DD
+  time      String? // HH:MM
+  notes     String?
+  status    String  @default("pending")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  coach   CoachProfile   @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  trainee TraineeProfile @relation(fields: [traineeId], references: [id], onDelete: Cascade)
+
+  @@index([coachId, date])
+  @@index([traineeId])
 }
 
 // ================= EXERCISE =================

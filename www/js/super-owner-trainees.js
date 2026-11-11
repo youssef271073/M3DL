@@ -354,7 +354,10 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (document.body.getAttribute('data-m3dl-page') === 'super-owner-trainees') {
-      init().catch(function (err) { console.error('Super owner trainees init error:', err); });
+      // init() is synchronous (returns undefined) — wrap so .catch is always valid.
+      Promise.resolve()
+        .then(function () { return init(); })
+        .catch(function (err) { console.error('Super owner trainees init error:', err); });
     }
   });
 })();

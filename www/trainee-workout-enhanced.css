@@ -102,6 +102,7 @@
 
 /* ---- Exercise Card ---- */
 .exercise-card {
+  display: block;
   background: var(--panel, #fff);
   border: 1px solid var(--border, #e2e8f0);
   border-radius: var(--radius-xl, 16px);
@@ -109,6 +110,7 @@
   margin-bottom: var(--space-lg, 20px);
   box-shadow: var(--shadow-soft, 0 2px 8px rgba(0,0,0,0.04));
   transition: all 0.3s ease;
+  cursor: default;
 }
 
 .exercise-card.active-exercise {
@@ -728,35 +730,74 @@
 /* ---- Responsive ---- */
 @media(max-width: 600px) {
   .set-row {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px;
   }
-  
+  .set-row > .set-number { grid-column: 1 / -1; min-width: 0; }
   .set-input-group {
-    flex: 1;
-    min-width: 120px;
+    grid-column: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
-  
+  .set-input-group .input-label { min-width: 0; width: 100%; }
   .set-input-group input {
-    width: 60px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 88px;
+    min-width: 0;
+    min-height: 42px;
+    font-size: 16px;
   }
-  
+  .finish-set-btn {
+    grid-column: 2;
+    min-width: 64px;
+    min-height: 42px;
+    padding-inline: 10px;
+  }
+  .exercise-card { min-width: 0; padding: 14px; }
+  .exercise-card-header { gap: 8px; }
+  .exercise-card-header h3 { overflow-wrap: anywhere; }
+  .exercise-meta-row { gap: 6px; }
+  .exercise-meta-item { font-size: 11px; padding: 5px 8px; }
+  .workout-header { padding: 18px 14px; }
+  .workout-header h1 { font-size: 21px; padding-top: 18px; overflow-wrap: anywhere; }
+  .workout-header-badge { top: 10px; left: 10px; max-width: calc(100% - 20px); }
+  .workout-progress-bar { gap: 8px; padding: 10px; }
+  .workout-progress-track { min-width: 0; }
+  .difficulty-selector { gap: 8px; }
+  .difficulty-btn, .rest-timer-actions .timer-btn { min-height: 40px; }
+  .finish-workout-btn { min-height: 48px; margin-bottom: 8px; }
+  .po-modal { padding: 12px; }
+  .po-modal-body { padding: 16px; }
+  .summary-grid { gap: 8px; }
+  .summary-item { min-width: 0; padding: 10px 6px; }
+  .summary-item .summary-value { font-size: 18px; overflow-wrap: anywhere; }
+  .page-container { padding-inline: 12px; }
+}
+
+@media(max-width: 360px) {
+  .exercise-card { padding: 11px; }
+  .set-row { gap: 6px; padding: 8px; }
+  .set-input-group { gap: 4px; }
+  .set-input-group input { padding-inline: 4px; }
+  .finish-set-btn { min-width: 58px; padding-inline: 6px; }
+  .workout-progress-bar { gap: 6px; padding: 9px 7px; }
+  .workout-progress-text { min-width: 42px; font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-card, .workout-progress-fill, .finish-set-btn,
+  .timer-btn, .difficulty-btn { transition: none !important; }
+}
+
+@media(max-width: 600px) {
   .rest-timer-display {
     font-size: 36px;
   }
-  
-  .summary-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  
-  .exercise-card-header {
-    flex-direction: column;
-  }
-  
-  .difficulty-selector {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
   .difficulty-selector label {
     margin-left: 0;
     margin-bottom: 4px;

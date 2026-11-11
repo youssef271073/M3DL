@@ -9,6 +9,7 @@ import {
   BarChart3,
   ShieldCheck,
   Users,
+  Check,
 } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
 import { DashboardMock } from "@/components/DashboardMock";
@@ -16,39 +17,92 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "للملاك",
-  description: "معضل لملاك الجيم — اشتراكات وتجديدات أوتوماتيك، إيرادات واضحة، فروع متعددة، متجر وتوصيل.",
+  description: "معضل لملاك الجيم — أدوات لإدارة الاشتراكات والمتدربين والتقارير من مكان واحد.",
 };
 
 const benefits = [
   {
     icon: Wallet,
-    title: "إيرادك قدامك كل يوم",
-    desc: "مين دفع، مين اتأخر، وكم دخل الجيم هذا الأسبوع — أرقام محدثة لحظة بلحظة.",
+    title: "تابع حسابات الجيم",
+    desc: "راجع بيانات الاشتراكات والمدفوعات المسجلة في نظام الجيم.",
   },
   {
     icon: RefreshCcw,
-    title: "تجديدات ما تنساش",
-    desc: "التذكيرات توصل للمتدرب قبل ما الباقة تخلص — والتجديد يتم إلكترونياً.",
+    title: "تابع مواعيد التجديد",
+    desc: "اطّلع على مواعيد انتهاء الاشتراكات وتابعها مع المتدربين.",
   },
   {
     icon: Users,
     title: "كباتنك تحت ضبطك",
-    desc: "راقب أداء كل كابتن والتزام متدربيه — واتّخذ قرارات بناءً على أرقام.",
+    desc: "راجع بيانات الكباتن ومتابعة المتدربين لدعم إدارة الجيم.",
   },
   {
     icon: ShoppingBag,
     title: "متجر يزوّد دخلك",
-    desc: "مكملات ومنتجات لعملائك — كوبونات وخصومات وتتبّع للطلبات.",
+    desc: "اعرض المنتجات المتاحة وتابع الطلبات المسجلة في المتجر.",
   },
   {
     icon: BarChart3,
     title: "تقارير تفهمها من غير محاسب",
-    desc: "إيرادات، تكاليف، ونسبة تجديد — رسوم واضحة بتاخد قرارات منها.",
+    desc: "راجع التقارير والبيانات المسجلة لمتابعة أداء الجيم.",
   },
   {
     icon: Building2,
-    title: "فروع كتير؟ نظام واحد",
-    desc: "أضف فرعك التاني بضغطة — تقارير كل فرع لوحده وملخّص عام للكل.",
+    title: "إدارة تناسب احتياجاتك",
+    desc: "تواصل معنا لمعرفة خيارات إدارة الفروع المتاحة لجيمك.",
+  },
+];
+
+const ownerPlans = [
+  {
+    name: "جيم بفرع واحد",
+    price: "20 جنيهًا",
+    period: "شهريًا لكل لاعب",
+    desc: "بعد أول 200 لاعب مجانًا.",
+    features: [
+      "أول 200 لاعب مجانًا",
+      "مثال: 5 لاعبين إضافيين = 100 جنيه شهريًا",
+      "4 كباتن مجانًا لكل فرع",
+      "كل كابتن إضافي: 300 جنيه شهريًا",
+    ],
+    featured: false,
+  },
+  {
+    name: "جيم بفرعين",
+    price: "15 جنيهًا",
+    period: "شهريًا لكل لاعب",
+    desc: "بعد أول 200 لاعب في كل فرع.",
+    features: [
+      "أول 200 لاعب مجانًا",
+      "4 كباتن مجانًا لكل فرع",
+      "كل كابتن إضافي: 300 جنيه شهريًا لكل فرع",
+    ],
+    featured: true,
+  },
+  {
+    name: "جيم بـ3 فروع",
+    price: "10 جنيهات",
+    period: "شهريًا لكل لاعب",
+    desc: "أقل سعر لللاعب الإضافي بعد أول 200 لاعب.",
+    features: [
+      "أول 200 لاعب مجانًا",
+      "4 كباتن مجانًا لكل فرع",
+      "كل كابتن إضافي: 300 جنيه شهريًا لكل فرع",
+    ],
+    featured: false,
+  },
+  {
+    name: "المميزات المشتركة",
+    price: "مجانًا",
+    period: "ضمن اشتراك الجيم",
+    desc: "كل ما يحتاجه جيمك لإدارة لاعبيه وكباتنه.",
+    features: [
+      "لوحة إدارة الاشتراكات والمتدربين",
+      "تقارير تقارئها بسهولة",
+      "متجر إلكتروني لزيادة دخلك",
+      "خصومات خاصة على المكملات والملابس",
+    ],
+    featured: false,
   },
 ];
 
@@ -57,9 +111,9 @@ export default function OwnersPage() {
     <>
       <PageHeader
         eyebrow="للملاك"
-        title="جيمك مشروع —"
-        highlight="ومن غير نظام... تسريب"
-        subtitle="الدفتر والواتساب بيضيّعوا عليك مشتركين وإيراد. معضل يقفل كل ثغرة في إدارة الجيم."
+        title="أدِر جيمك —"
+        highlight="وتابع التفاصيل من مكان واحد"
+        subtitle="نظّم بيانات الاشتراكات والمتدربين والكباتن، واطّلع على التقارير من خلال معضل."
       />
 
       <section className="section pt-0">
@@ -87,6 +141,54 @@ export default function OwnersPage() {
       </section>
 
       <section className="section pt-0">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Reveal className="mb-10 text-center">
+            <span className="eyebrow mb-5">التسعير</span>
+            <h2 className="font-display text-3xl font-black text-white sm:text-4xl">
+              أسعار <span className="text-gradient">الجيم</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-white/55">
+              أول 200 لاعب مجانًا — وبعدها رسوم شهرية واضحة على كل لاعب إضافي حسب عدد فروعك.
+            </p>
+          </Reveal>
+          <RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {ownerPlans.map((p) => (
+              <RevealItem key={p.name}>
+                <div
+                  className={`card h-full p-7 ${
+                    p.featured ? "card-topline border-violet-400/40" : "card-hover"
+                  }`}
+                >
+                  <h3 className="font-display text-lg font-black text-white">{p.name}</h3>
+                  <div className="mt-2 flex items-baseline gap-1.5">
+                    <span className="font-display text-2xl font-black text-white">{p.price}</span>
+                    <span className="text-xs font-bold text-white/40">{p.period}</span>
+                  </div>
+                  <p className="mt-2 text-sm text-white/55">{p.desc}</p>
+                  <ul className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-5">
+                    {p.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5 text-sm text-white/70">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-lime-400/15 text-lime-300">
+                          <Check className="h-3 w-3" />
+                        </span>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </RevealItem>
+            ))}
+          </RevealGroup>
+          <Reveal className="mt-8 text-center">
+            <Link href="/pricing" className="btn btn-ghost">
+              شوف كل الأسعار والتفاصيل
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section pt-0">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <Reveal>
             <div className="card card-topline p-10 sm:p-14">
@@ -94,17 +196,16 @@ export default function OwnersPage() {
                 <ShieldCheck className="h-7 w-7" />
               </span>
               <h2 className="font-display text-3xl font-black text-white sm:text-4xl">
-                احسب كم بتفقد
+                تعرّف على أدوات
                 <br />
-                <span className="text-gradient-strong">من غير معضل — كل شهر.</span>
+                <span className="text-gradient-strong">إدارة الجيم في معضل</span>
               </h2>
               <p className="mx-auto mt-5 max-w-lg text-white/60">
-                مشترك نسيت تجدّده، كابتن سجّل بالإيد، وفاتورة اتكتبت في دفتر ضاع.
-                كل واحدة منهم فلوس ضايعة — معضل يقفلهم كلهم.
+                تواصل معنا لشرح احتياجات جيمك ومعرفة خيارات النظام والتسعير المتاحة.
               </p>
               <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Link href="/contact" className="btn btn-lime">
-                  اطلب عرض سعر للجيم
+                  تواصل معنا
                   <ArrowLeft className="h-5 w-5" />
                 </Link>
                 <Link href="/pricing" className="btn btn-ghost">

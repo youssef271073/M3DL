@@ -1,0 +1,39 @@
+/* ============================================
+   M3DL - DARK MODE ICON VISIBILITY
+   --------------------------------------------
+   ~78 of the 86 monochrome svg/*.png icons are
+   drawn as PURE BLACK on transparency. In dark
+   mode they sit on #0F1115 surfaces and vanish
+   (camera, save, close, send, trash, link...).
+
+   Fix: flip them to white with invert(1) while
+   preserving hue of any residual tint.
+
+   NOTE: the selector MUST stay on one line - a
+   line break between compound parts parses as a
+   descendant combinator and the rule matches
+   nothing.
+
+   Exclusions (never flipped):
+   - colored icons: status dots, instagram,
+     streak, verified, warning, close, sun
+   - muscle illustrations (svg/muscles/*): dark
+     navy cards by design
+   - photos (*.jpg)
+   - nav icons (.nav-icon): navigation.css owns
+     their filter in both modes
+   - notification bell: navigation.css owns it
+   ============================================ */
+
+body.dark-mode img[src^="svg/"]:not(.nav-icon):not([src^="svg/muscles/"]):not([src$=".jpg"]):not([src$="close.png"]):not([src$="green status dot.png"]):not([src$="red status dot.png"]):not([src$="instagram.png"]):not([src$="light mode.png"]):not([src$="streak.png"]):not([src$="verified.png"]):not([src$="yellow-warning.png"]) { filter: invert(1) hue-rotate(180deg); }
+
+/* Active top-nav pill is translucent blue over the dark
+   navbar in dark mode; the default `filter: none` would
+   leave a black icon on it. Keep it white instead. */
+body.dark-mode .nav-links a.active-link img.nav-icon { filter: brightness(0) invert(1); }
+
+/* Bottom bar: navigation.css gives these only opacity (no
+   filter), so on its dark #171A21 panel the black glyphs
+   disappear. Flip them here (the .nav-icon exclusion above
+   keeps them out of the generic rule). */
+body.dark-mode .bottom-nav .bottom-nav-item img.nav-icon { filter: invert(1) hue-rotate(180deg); }

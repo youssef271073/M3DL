@@ -9,7 +9,6 @@ const cols = [
     links: [
       { name: "المميزات", href: "/features" },
       { name: "الأسعار", href: "/pricing" },
-      { name: "لقطات من التطبيق", href: "/screenshots" },
       { name: "من نحن", href: "/about" },
     ],
   },

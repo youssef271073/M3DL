@@ -92,7 +92,7 @@
         // Remove transition class after animation completes
         setTimeout(function() {
             document.body.classList.remove('theme-transitioning');
-        }, 350);
+        }, 240);
     };
 
     if (document.readyState === 'loading') {

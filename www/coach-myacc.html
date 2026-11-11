@@ -1,12 +1,24 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  
+  
+  
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
   <title>معضل - My Account</title>
   <link rel="stylesheet" href="coach.css"/>
+  
 </head>
 <body data-m3dl-page="coach-myacc" class="coach-page">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+  
+  
+  
+  
 
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
@@ -30,10 +42,10 @@
       </div>
       <div style="flex:1; min-width:200px;">
         <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:var(--space-2);">
-          <span class="skeleton" style="width:180px;height:24px;"></span>
+          <span id="coachAccName" class="skeleton" style="width:180px;height:24px;">-</span>
         </h3>
         <p style="color:var(--text-secondary); font-size:0.9375rem; margin-bottom:var(--space-2);">
-          <span class="skeleton" style="width:220px;height:16px;"></span>
+          <span id="coachAccEmail" class="skeleton" style="width:220px;height:16px;">-</span>
         </p>
         <div style="display:flex; gap:var(--space-2); flex-wrap:wrap;">
           <span class="badge badge-success">نشط</span>
@@ -46,6 +58,9 @@
       <button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="contactMadl('coach-messages.html')" title="محادثة دعم معضل">
         💬 تواصل مع معضل
       </button>
+      <button class="coach-btn coach-btn-ghost coach-btn-sm" onclick="window.location.href='about.html'" title="عن معضل وإعادة عرض شاشة التعريف">
+        عرض التعريف والمساعدة
+      </button>
     </div>
 
     <!-- Profile Stats -->
@@ -53,25 +68,25 @@
       <div class="coach-stat-card" style="padding:var(--space-4);">
         <span class="coach-stat-label">متدرب</span>
         <strong class="coach-stat-value">
-          <span class="skeleton" style="width:40px;height:36px;"></span>
+          <span id="statTrainees" class="skeleton" style="width:40px;height:36px;">-</span>
         </strong>
       </div>
       <div class="coach-stat-card" style="padding:var(--space-4);">
         <span class="coach-stat-label">خطة</span>
         <strong class="coach-stat-value">
-          <span class="skeleton" style="width:40px;height:36px;"></span>
+          <span id="statPlans" class="skeleton" style="width:40px;height:36px;">-</span>
         </strong>
       </div>
       <div class="coach-stat-card" style="padding:var(--space-4);">
         <span class="coach-stat-label">عضو منذ</span>
         <strong class="coach-stat-value">
-          <span class="skeleton" style="width:80px;height:36px;"></span>
+          <span id="statLastLogin" class="skeleton" style="width:80px;height:36px;">-</span>
         </strong>
       </div>
       <div class="coach-stat-card" style="padding:var(--space-4);">
         <span class="coach-stat-label">آخر دخول</span>
         <strong class="coach-stat-value">
-          <span class="skeleton" style="width:100px;height:36px;"></span>
+          <span id="statJoined" class="skeleton" style="width:100px;height:36px;">-</span>
         </strong>
       </div>
     </div>
@@ -269,23 +284,23 @@
       <div class="coach-form-grid">
         <div class="coach-input-group">
           <label>الاسم <span style="color:var(--danger)">*</span></label>
-          <input type="text" placeholder="الاسم الكامل" required/>
+          <input type="text" id="coachEditName" placeholder="الاسم الكامل" required/>
         </div>
         <div class="coach-input-group">
           <label>البريد الإلكتروني <span style="color:var(--danger)">*</span></label>
-          <input type="email" placeholder="email@example.com" required/>
+          <input type="email" id="coachEditEmail" readonly placeholder="email@example.com" required/>
         </div>
         <div class="coach-input-group">
           <label>رقم الهاتف</label>
-          <input type="tel" placeholder="01xxxxxxxxx"/>
+          <input type="tel" id="coachEditPhone" placeholder="01xxxxxxxxx"/>
         </div>
         <div class="coach-input-group">
           <label>التخصص</label>
-          <input type="text" placeholder="مثال: بناء عضلات, لياقة عامة"/>
+          <input type="text" id="coachEditSpec" placeholder="مثال: بناء عضلات, لياقة عامة"/>
         </div>
         <div class="coach-input-group full-width">
           <label>نبذة عني</label>
-          <textarea rows="3" placeholder="اكتب نبذة مختصرة عنك..."></textarea>
+          <textarea id="coachEditBio" rows="3" placeholder="اكتب نبذة مختصرة عنك..."></textarea>
         </div>
       </div>
     </div>
@@ -307,15 +322,15 @@
       <div class="coach-form-grid">
         <div class="coach-input-group full-width">
           <label>كلمة المرور الحالية <span style="color:var(--danger)">*</span></label>
-          <input type="password" placeholder="********" required/>
+          <input type="password" id="coachCurrentPassword" autocomplete="current-password" placeholder="********" required/>
         </div>
         <div class="coach-input-group full-width">
           <label>كلمة المرور الجديدة <span style="color:var(--danger)">*</span></label>
-          <input type="password" placeholder="********" required/>
+          <input type="password" id="coachNewPassword" autocomplete="new-password" placeholder="********" required/>
         </div>
         <div class="coach-input-group full-width">
           <label>تأكيد كلمة المرور <span style="color:var(--danger)">*</span></label>
-          <input type="password" placeholder="********" required/>
+          <input type="password" id="coachConfirmPassword" autocomplete="new-password" placeholder="********" required/>
         </div>
       </div>
     </div>
@@ -385,30 +400,180 @@
     // Remove transition class after animation completes
     setTimeout(function() {
       document.body.classList.remove('theme-transitioning');
-    }, 350);
+    }, 240);
   }
 
-  function saveProfile() {
-    showToast('<img src="svg/approval.png" alt="approval" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> سيتم الحفظ عند الربط بالخادم', 'success');
-    closeModal('editProfileModal');
+  // ---- Account data (GET /auth/profile) + real profile save ----
+  var coachSelfUserId = null;
+
+  async function loadCoachAccount() {
+    var token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+    if (!token) return;
+    try {
+      var r = await fetch(API_BASE + '/auth/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+      var body = await r.json();
+      if (!r.ok) return;
+      var p = body.data || body;
+      var u = p.user || {};
+      coachSelfUserId = u.id || null;
+
+      var nameEl = document.getElementById('coachAccName');
+      if (nameEl && u.name) { nameEl.textContent = u.name; nameEl.classList.remove('skeleton'); }
+      var emailEl = document.getElementById('coachAccEmail');
+      if (emailEl && u.email) { emailEl.textContent = u.email; emailEl.classList.remove('skeleton'); }
+
+      var vals = { coachEditName: u.name, coachEditEmail: u.email, coachEditPhone: u.phone };
+      Object.keys(vals).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && vals[id]) el.value = vals[id];
+      });
+
+      var joined = document.getElementById('statJoined');
+      if (joined) { joined.textContent = u.createdAt ? new Date(u.createdAt).toLocaleDateString('ar-EG') : '--'; joined.classList.remove('skeleton'); }
+      var last = document.getElementById('statLastLogin');
+      if (last) { last.textContent = u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString('ar-EG') : '--'; last.classList.remove('skeleton'); }
+
+      try {
+        var rp = await fetch(API_BASE + '/coach/profile/' + u.id, { headers: { 'Authorization': 'Bearer ' + token } });
+        if (rp.ok) {
+          var pb = await rp.json();
+          var prof = pb.data || pb;
+          var spec = document.getElementById('coachEditSpec');
+          if (spec && prof.specialization) spec.value = prof.specialization;
+          var bio = document.getElementById('coachEditBio');
+          if (bio && prof.biography) bio.value = prof.biography;
+        }
+      } catch (e2) { /* optional */ }
+
+      try {
+        var rt = await fetch(API_BASE + '/coach/trainees', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (rt.ok) {
+          var tb = await rt.json();
+          var list = tb.data || tb;
+          list = Array.isArray(list) ? list : (list.trainees || []);
+          var st = document.getElementById('statTrainees');
+          if (st) { st.textContent = list.length; st.classList.remove('skeleton'); }
+        }
+      } catch (e3) { /* optional */ }
+
+      try {
+        var rpl = await fetch(API_BASE + '/plans', { headers: { 'Authorization': 'Bearer ' + token } });
+        if (rpl.ok) {
+          var pb2 = await rpl.json();
+          var plans = pb2.data || pb2;
+          plans = Array.isArray(plans) ? plans : (plans.plans || []);
+          var sp = document.getElementById('statPlans');
+          if (sp) { sp.textContent = plans.length; sp.classList.remove('skeleton'); }
+        }
+      } catch (e4) { /* optional */ }
+    } catch (e) { console.error('loadCoachAccount failed:', e); }
   }
 
-  function changePassword() {
-    showToast('<img src="svg/locked.png" alt="locked" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> سيتم التغيير عند الربط بالخادم', 'success');
-    closeModal('passwordModal');
+  async function saveProfile() {
+    var nameEl = document.getElementById('coachEditName');
+    var phoneEl = document.getElementById('coachEditPhone');
+    var specEl = document.getElementById('coachEditSpec');
+    var bioEl = document.getElementById('coachEditBio');
+    var name = nameEl ? nameEl.value.trim() : '';
+    var phone = phoneEl ? phoneEl.value.trim() : '';
+    if (!name) { showToast('الاسم مطلوب', 'error'); return; }
+    if (phone && !/^01[0-9]{9}$/.test(phone)) { showToast('رقم الهاتف غير صحيح (01xxxxxxxxx)', 'error'); return; }
+
+    var token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+    if (!token) { window.location.href = 'login-coach.html'; return; }
+
+    var btn = document.querySelector('#editProfileModal .coach-btn-primary');
+    if (btn) btn.disabled = true;
+    try {
+      var r1 = await fetch(API_BASE + '/auth/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ name: name, phone: phone })
+      });
+      if (!r1.ok) throw new Error('تعذر حفظ البيانات الأساسية');
+
+      if (coachSelfUserId) {
+        try {
+          var r2 = await fetch(API_BASE + '/coach/profile/' + coachSelfUserId, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ specialization: specEl ? specEl.value.trim() : undefined, biography: bioEl ? bioEl.value.trim() : undefined })
+          });
+          if (!r2.ok) console.warn('coach profile fields not saved:', r2.status);
+        } catch (e2) { console.warn(e2); }
+      }
+
+      showToast('تم حفظ البيانات بنجاح', 'success');
+      closeModal('editProfileModal');
+      loadCoachAccount();
+    } catch (error) {
+      showToast(error.message || 'تعذر حفظ البيانات', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
-  function logoutAll() {
-    if (confirm('تسجيل الخروج من كل الأجهزة؟')) {
-      showToast('<img src="svg/logout.png" alt="logout" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> جاري تسجيل الخروج...', 'success');
-      // Clear any stored tokens/data
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      sessionStorage.clear();
-      // Redirect to login page after short delay
-      setTimeout(function() {
-        window.location.href = 'login.html';
-      }, 1500);
+  document.addEventListener('DOMContentLoaded', loadCoachAccount);
+
+  async function changePassword() {
+    var current = document.getElementById('coachCurrentPassword');
+    var next = document.getElementById('coachNewPassword');
+    var confirmPassword = document.getElementById('coachConfirmPassword');
+    if (!current.value || next.value.length < 8 || next.value !== confirmPassword.value) {
+      showToast('تأكد من كلمة المرور الحالية وتطابق الجديدة وأنها 8 أحرف على الأقل', 'error');
+      return;
+    }
+    var token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+    if (!token) {
+      showToast('سجل الدخول أولاً', 'error');
+      return;
+    }
+    var button = document.querySelector('#passwordModal .coach-btn-primary');
+    button.disabled = true;
+    try {
+      var response = await fetch(API_BASE + '/auth/profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ currentPassword: current.value, password: next.value })
+      });
+      if (!response.ok) throw new Error('تعذر تغيير كلمة المرور؛ تحقق من كلمة المرور الحالية');
+      current.value = '';
+      next.value = '';
+      confirmPassword.value = '';
+      closeModal('passwordModal');
+      showToast('تم تغيير كلمة المرور', 'success');
+    } catch (error) {
+      showToast(error.message || 'تعذر تغيير كلمة المرور', 'error');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  function clearCoachSession() {
+    ['token', 'm3dl_access_token', 'user', 'm3dl_user', 'm3dl_user_role'].forEach(function (key) {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+  }
+
+  async function logoutAll() {
+    if (!confirm('تسجيل الخروج من كل الأجهزة؟')) return;
+    var token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+    if (!token) {
+      clearCoachSession();
+      window.location.href = 'login-coach.html';
+      return;
+    }
+    try {
+      var response = await fetch(API_BASE + '/auth/logout-all', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (!response.ok) throw new Error('تعذر تسجيل الخروج من كل الأجهزة');
+      clearCoachSession();
+      window.location.href = 'login-coach.html';
+    } catch (error) {
+      showToast(error.message || 'تعذر تسجيل الخروج من كل الأجهزة', 'error');
     }
   }
 
@@ -416,11 +581,9 @@
   function logout() {
     if (confirm('تسجيل الخروج من هذا الجهاز؟')) {
       showToast('<img src="svg/logout.png" alt="logout" style="width:20px;height:20px;vertical-align:middle;margin-left:4px;" /> جاري تسجيل الخروج...', 'success');
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      sessionStorage.clear();
+      clearCoachSession();
       setTimeout(function() {
-        window.location.href = 'login.html';
+        window.location.href = 'login-coach.html';
       }, 1500);
     }
   }

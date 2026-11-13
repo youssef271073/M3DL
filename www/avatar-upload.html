@@ -261,7 +261,9 @@
       formData.append('avatar', pendingImageData, 'avatar.webp');
       
       var token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
-      var response = await fetch('/api/upload/avatar', {
+      // API_BASE, not a bare /api/... path: inside the APK the WebView origin
+      // is https://localhost, so the relative path would 404 there.
+      var response = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '/api') + '/upload/avatar', {
         method: 'POST',
         headers: {
           'Authorization': 'Bearer ' + token
@@ -300,7 +302,7 @@
     
     try {
       var token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
-      var response = await fetch('/api/auth/profile', {
+      var response = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '/api') + '/auth/profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

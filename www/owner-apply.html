@@ -3,6 +3,10 @@
 <head>
   <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
   <link rel="stylesheet" href="css/dark-icons.css">
+  <!-- Global API config: building API_BASE from location.origin breaks inside
+       the APK WebView (origin is https://localhost) — the config points native
+       builds at https://m3dl.vercel.app/api and dev at localhost:5000. -->
+  <script src="js/api-config.js"></script>
   
   
   
@@ -131,8 +135,11 @@
       btn.textContent = 'جاري الإرسال...';
 
       try {
-        const API_BASE = window.location.origin + '/api';
-        const res = await fetch(API_BASE + '/owner-applications', {
+        // Use the global API_BASE from js/api-config.js (declared there for
+        // dev / web / APK). Rebuilding it from location.origin 404s inside the
+        // Android WebView whose origin is https://localhost.
+        const base = (typeof API_BASE !== 'undefined' ? API_BASE : window.location.origin + '/api');
+        const res = await fetch(base + '/owner-applications', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

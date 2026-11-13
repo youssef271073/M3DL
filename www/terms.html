@@ -12,6 +12,10 @@
   <title>شروط الاستخدام - معضل M3DL</title>
   <meta name="description" content="شروط استخدام منصة معضل (M3DL) — للمتدربين والمدربين وأصحاب الجيمات — وفق القوانين المصرية النافذة.">
   <link rel="icon" href="m3dl-logo.png">
+  <!-- API_BASE (localhost:5000 in dev, /api on the web, m3dl.vercel.app in the
+       APK where the WebView origin is https://localhost) — a bare relative
+       /api/... path 404s inside the Android app. -->
+  <script src="js/api-config.js"></script>
   <style>
     :root {
       --bg: #08101f;
@@ -125,7 +129,7 @@
       const doc = document.getElementById('doc');
       const meta = document.getElementById('meta');
       try {
-        const res = await fetch('/api/content/terms');
+        const res = await fetch((typeof API_BASE !== 'undefined' ? API_BASE : '/api') + '/content/terms');
         const data = await res.json();
         const html = data?.data?.content || data?.content || '';
         if (!html) throw new Error('empty');

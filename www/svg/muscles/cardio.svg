@@ -1,29 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Cardio">
   <defs>
     <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FF7A45"/>
+      <stop offset="0" stop-color="#FF8A50"/>
       <stop offset="1" stop-color="#E63946"/>
     </linearGradient>
     <radialGradient id="bg" cx="0.5" cy="0.34" r="0.95">
       <stop offset="0" stop-color="#1C2230"/>
       <stop offset="1" stop-color="#0F1115"/>
     </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3D4559"/>
+      <stop offset="1" stop-color="#2A3040"/>
+    </linearGradient>
     <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feGaussianBlur stdDeviation="6" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
+    <clipPath id="region"><path d="M191,145.4 C172,132 172,117 182,117 C188,117 190.6,123 191,126.6 C191.4,123 194,117 200,117 C210,117 210,132 191,145.4 Z"/></clipPath>
   </defs>
   <rect width="400" height="400" rx="26" fill="url(#bg)"/>
   <rect x="8" y="8" width="384" height="384" rx="20" fill="none" stroke="#2A3140" stroke-width="2"/>
-  <g fill="#394152" stroke="#394152" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="200" cy="52" r="26" stroke="none"/>
-    <rect x="188" y="74" width="24" height="22" rx="8"/>
-    <rect x="164" y="88" width="72" height="132" rx="30"/>
-    <path d="M170,104 L132,152 L126,208" fill="none" stroke-width="26"/>
-    <path d="M230,104 L268,152 L274,208" fill="none" stroke-width="26"/>
-    <path d="M186,218 L172,284 L166,348" fill="none" stroke-width="34"/>
-    <path d="M214,218 L228,284 L234,348" fill="none" stroke-width="34"/>
-  </g>
-  
-  <g fill="url(#hl)" stroke="url(#hl)" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"><path d="M200,150 C190,136 170,140 170,157 C170,174 191,186 200,194 C209,186 230,174 230,157 C230,140 210,136 200,150 Z"/></g>
+  <g fill="url(#body)" stroke="#4A5468" stroke-width="1.5" stroke-linejoin="round">
+  <ellipse cx="200" cy="52" rx="25" ry="29"/>
+  <rect x="189" y="74" width="22" height="24" rx="10"/>
+  <path d="M162,96 C150,100 143,110 143,124 C143,142 150,158 154,172 C157,188 156,204 155,218 C153,232 150,244 154,256 L246,256 C250,244 247,232 245,218 C244,204 243,188 246,172 C250,158 257,142 257,124 C257,110 250,100 238,96 Z"/>
+  <ellipse cx="146" cy="117" rx="16" ry="19"/>
+  <ellipse cx="254" cy="117" rx="16" ry="19"/>
+  <path d="M143,120 C134,134 129,152 128,172 C127,192 130,214 134,234 C136,244 145,246 149,238 C153,230 150,212 148,196 C146,178 148,158 153,140 Z"/>
+  <path d="M257,120 C266,134 271,152 272,172 C273,192 270,214 266,234 C264,244 255,246 251,238 C247,230 250,212 252,196 C254,178 252,158 247,140 Z"/>
+  <path d="M154,254 C151,282 154,308 159,336 C162,356 165,370 167,381 L194,381 C196,358 197,336 197,312 C197,288 197,268 197,254 Z"/>
+  <path d="M246,254 C249,282 246,308 241,336 C238,356 235,370 233,381 L206,381 C204,358 203,336 203,312 C203,288 203,268 203,254 Z"/>
+  <ellipse cx="176" cy="384" rx="15" ry="7"/>
+  <ellipse cx="224" cy="384" rx="15" ry="7"/></g>
+  <g filter="url(#glow)" fill="url(#hl)" opacity="0.94" stroke="#FFC2AC" stroke-width="1.5"><path d="M191,145.4 C172,132 172,117 182,117 C188,117 190.6,123 191,126.6 C191.4,123 194,117 200,117 C210,117 210,132 191,145.4 Z"/></g><g clip-path="url(#region)" stroke="#FFE3D6" stroke-width="2" stroke-linecap="round" opacity="0.5"></g><g clip-path="url(#region)"><path d="M170,131 L183,131 L187,122 L192,142 L197,131 L214,131" fill="none" stroke="#FFE3D6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
 </svg>

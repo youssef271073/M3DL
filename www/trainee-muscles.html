@@ -40,18 +40,44 @@
       <span class="badge purple-badge">Educational</span>
     </div>
 
-    <!-- TODO: Fetch muscle library from backend -->
-    <!-- GET /api/m3dl/muscles -->
-
     <div class="muscles-grid" id="musclesGrid">
       <div class="muscle-card loading-skeleton" style="height: 240px;"></div>
       <div class="muscle-card loading-skeleton" style="height: 240px;"></div>
       <div class="muscle-card loading-skeleton" style="height: 240px;"></div>
       <div class="muscle-card loading-skeleton" style="height: 240px;"></div>
     </div>
+
+    <!-- Less-known muscles are hidden behind "اكتشف أكثر" and revealed below. -->
+    <div class="muscle-more-wrap" id="moreWrap" hidden>
+      <button type="button" class="muscle-more-btn" id="moreBtn" aria-expanded="false" aria-controls="moreGrid">
+        اكتشف أكثر <span aria-hidden="true">▾</span>
+      </button>
+    </div>
+    <div class="muscles-grid" id="moreGrid" hidden></div>
   </section>
 
 </main>
+
+<style>
+  .muscle-more-wrap { display: flex; justify-content: center; margin-top: var(--space-md); }
+  .muscle-more-btn {
+    background: var(--panel);
+    color: var(--nav-light);
+    border: 1px dashed var(--border);
+    border-radius: 999px;
+    padding: 10px 26px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .muscle-more-btn:hover {
+    border-color: var(--nav-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+</style>
 
 <script src="js/api-config.js"></script>
 <script src="js/m3dl-api.js"></script>
@@ -73,29 +99,82 @@ function muscleImg(name) {
   return slug ? `svg/muscles/${slug}.svg` : 'svg/shoulders.jpg';
 }
 
+// Muscles shown in the main grid. Anything else (rarer / less-known muscles)
+// is rendered behind the "اكتشف أكثر" button below the grid.
+const PRIMARY_MUSCLES = [
+  'Chest', 'Upper Chest', 'Abs', 'Biceps', 'Triceps', 'Shoulders',
+  'Front Delts', 'Side Delts', 'Rear Delts', 'Lats', 'Back', 'Traps',
+  'Quadriceps', 'Hamstrings', 'Glutes', 'Calves', 'Forearms', 'Obliques',
+];
+
+function muscleCard(muscle) {
+  const card = document.createElement('div');
+  card.className = 'muscle-card';
+  card.tabIndex = 0;
+  card.setAttribute('role', 'link');
+  const go = () => {
+    window.location.href = `trainee-muscle-knowledge.html?muscle=${muscle.id}`;
+  };
+  card.onclick = go;
+  card.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+  };
+
+  card.innerHTML = `
+    <div class="muscle-image-placeholder"><img src="${muscleImg(muscle.name)}" onerror="this.onerror=null;this.src='svg/shoulders.jpg'" alt="${(muscle.name || '').replace(/"/g, '')}" style="max-width:300px;height:220px;object-fit:contain;border-radius:12px;" /></div>
+    <div class="muscle-name-en">${muscle.name}</div>
+  `;
+
+  return card;
+}
+
+function setMoreExpanded(open) {
+  const moreGrid = document.getElementById('moreGrid');
+  const btn = document.getElementById('moreBtn');
+  moreGrid.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.innerHTML = open
+    ? 'عرض أقل <span aria-hidden="true">▴</span>'
+    : 'اكتشف أكثر <span aria-hidden="true">▾</span>';
+}
+
+document.getElementById('moreBtn').addEventListener('click', () => {
+  const willOpen = document.getElementById('moreGrid').hidden;
+  setMoreExpanded(willOpen);
+  if (willOpen) {
+    document.getElementById('moreGrid').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+});
+
 function renderMuscles(muscles) {
   const grid = document.getElementById('musclesGrid');
+  const moreGrid = document.getElementById('moreGrid');
+  const moreWrap = document.getElementById('moreWrap');
   grid.innerHTML = '';
+  moreGrid.innerHTML = '';
 
   if (muscles.length === 0) {
     grid.innerHTML = '<div style="grid-column: 1/-1; padding: 2rem; text-align: center;">جاري إضافة العضلات...</div>';
+    moreWrap.hidden = true;
     return;
   }
 
+  const primary = [];
+  const rest = [];
   muscles.forEach(muscle => {
-    const card = document.createElement('div');
-    card.className = 'muscle-card';
-    card.onclick = () => {
-      window.location.href = `trainee-muscle-knowledge.html?muscle=${muscle.id}`;
-    };
-
-    card.innerHTML = `
-      <div class="muscle-image-placeholder"><img src="${muscleImg(muscle.name)}" onerror="this.onerror=null;this.src='svg/shoulders.jpg'" alt="${(muscle.name || '').replace(/"/g, '')}" style="max-width:300px;height:220px;object-fit:contain;border-radius:12px;" /></div>
-      <div class="muscle-name-en">${muscle.name}</div>
-    `;
-
-    grid.appendChild(card);
+    const idx = PRIMARY_MUSCLES.indexOf(muscle.name);
+    if (idx >= 0) primary.push({ muscle, idx });
+    else rest.push(muscle);
   });
+
+  primary.sort((a, b) => a.idx - b.idx);
+  rest.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+
+  primary.forEach(({ muscle }) => grid.appendChild(muscleCard(muscle)));
+  rest.forEach(muscle => moreGrid.appendChild(muscleCard(muscle)));
+
+  moreWrap.hidden = rest.length === 0;
+  setMoreExpanded(false);
 }
 
 fetchMuscleLibrary();

@@ -16,6 +16,11 @@ const AppError = require('../utils/AppError');
 const { success } = require('../utils/response');
 const { parsePagination } = require('../utils/pagination');
 const cacheService = require('../services/cache.service');
+// SECURITY: manual creation must apply the SAME actionUrl validation as
+// notifyUser() — before this, any authenticated caller could persist a raw
+// actionUrl (javascript:, //host, ..) that the Notification Center would then
+// navigate to on click (stored-XSS / phishing vector).
+const { validateActionUrl } = require('../services/notification.service');
 
 const VALID_CATEGORIES = [
   'system', 'payments', 'memberships', 'coaches', 'trainees',
@@ -402,6 +407,10 @@ const createNotification = asyncHandler(async (req, res) => {
     throw new AppError('Invalid priority', 400, 'VALIDATION_ERROR');
   }
 
+  // Throws 400 on a disallowed actionUrl (javascript:, //host, "..", "#",
+  // non-page paths) — identical rules to notifyUser(). undefined/null pass.
+  const cleanActionUrl = validateActionUrl(actionUrl);
+
   const notification = await prisma.notification.create({
     data: {
       userId,
@@ -409,7 +418,7 @@ const createNotification = asyncHandler(async (req, res) => {
       message,
       category,
       priority,
-      actionUrl: actionUrl || null,
+      actionUrl: cleanActionUrl || null,
       metadata: metadata ? JSON.stringify(metadata) : null,
     },
   });

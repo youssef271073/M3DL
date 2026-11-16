@@ -59,8 +59,15 @@ const ALLOWED_RELATIVE_PATHS = new Set([
   '/super-owner-store.html',
   '/trainee-chat.html',
 ]);
-const QUERY_OR_FRAGMENT_RE = /[?#]/;
 const PATH_TRAVERSAL_RE = /\.\./;
+// Local page deep-links (Fix for silently-dropped notifications): an optional
+// leading "/", simple path segments, a final .html/.htm extension, and an
+// OPTIONAL query string (e.g. trainee-achievement-details.html?key=first_workout).
+// "://", "//host" (protocol-relative), backslashes, "#", and ".." (blocked by
+// PATH_TRAVERSAL_RE before this runs) can never match this pattern.
+// Query values may contain URL-encoded sequences (%XX) and "+".
+const LOCAL_PAGE_URL_RE =
+  /^\/?(?:[A-Za-z0-9_.-]+\/)*[A-Za-z0-9_.-]+\.(?:html?)(?:\?[A-Za-z0-9_=&.%+-]*)?$/i;
 
 /**
  * Strip ALL HTML tags from a display name.
@@ -78,10 +85,18 @@ function sanitizeSenderName(name) {
  * - External URLs MUST be http:// or https:// only.
  * - Dangerous schemes (javascript:, data:, blob:, about:, vbscript:, file:)
  *   are rejected → throws 400.
- * - Relative internal deep-links are ALLOWED ONLY when they are an exact match
- *   of the whitelisted SPA routes (/dashboard, /workouts, /diet, /chat,
- *   /payments, /profile, /settings). Query strings, fragments, any other path,
- *   and path traversal ("..") are rejected → throws 400.
+ * - Relative internal deep-links are ALLOWED ONLY when they are:
+ *     (a) an exact match of the whitelisted SPA routes (/dashboard, /workouts,
+ *         /diet, /chat, /payments, /profile, /settings), or
+ *     (b) a local page link: optional "/", simple path segments, ending in
+ *         .html/.htm with an optional query string — e.g.
+ *         "owner-discounts.html" or "trainee-achievement-details.html?key=x".
+ *   Fragments ("#"), path traversal (".."), protocol-relative URLs ("//host"),
+ *   backslashes, and non-page paths are rejected → throws 400.
+ *   (Before this fix, rule (b) did not exist and every notification whose
+ *   actionUrl was not on the exact whitelist — achievements, discount
+ *   decisions, subscription decisions, weekly summary — was silently dropped
+ *   by the caller's try/catch and never reached the user.)
  * @param {string|null} url
  * @returns {string|null} the validated url
  * @throws {AppError} 400 when the url is not safe
@@ -108,15 +123,19 @@ function validateActionUrl(url) {
     return u;
   }
 
-  // Relative internal deep-link. Must be an exact whitelisted path with NO
-  // query string, fragment, or trailing segments.
-  if (QUERY_OR_FRAGMENT_RE.test(u)) {
-    throw new AppError('Invalid actionUrl: query strings and fragments are not allowed', 400, 'INVALID_ACTION_URL');
+  // Relative internal deep-link: either an exact whitelisted SPA path (no
+  // query/fragment by definition), or a local page link with an optional
+  // query string. Fragments are rejected for every relative path.
+  if (/#/.test(u)) {
+    throw new AppError('Invalid actionUrl: fragments are not allowed', 400, 'INVALID_ACTION_URL');
   }
-  if (!ALLOWED_RELATIVE_PATHS.has(u)) {
-    throw new AppError('Invalid actionUrl: path is not in the allowed whitelist', 400, 'INVALID_ACTION_URL');
+  if (ALLOWED_RELATIVE_PATHS.has(u)) {
+    return u;
   }
-  return u;
+  if (LOCAL_PAGE_URL_RE.test(u)) {
+    return u;
+  }
+  throw new AppError('Invalid actionUrl: path is not allowed', 400, 'INVALID_ACTION_URL');
 }
 
 /**

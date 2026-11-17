@@ -20,9 +20,21 @@
  * notifyUser() callers already treat notification errors as non-fatal. A 404/
  * 410 from the push service means the subscription is dead → row deleted.
  */
-const webpush = require('web-push');
 const prisma = require('../config/prisma');
 const logger = require('../utils/logger');
+
+// web-push@4 is ESM-only: require() throws ERR_REQUIRE_ESM on Vercel's
+// runtime and takes the WHOLE API down with it. Load it lazily via dynamic
+// import() instead — a failure here then only disables push delivery
+// (loadVapidKeys marks 'unavailable'), never the server.
+let webpushModule = null;
+async function getWebPush() {
+  if (!webpushModule) {
+    const mod = await import('web-push');
+    webpushModule = mod.default || mod;
+  }
+  return webpushModule;
+}
 
 const VAPID_SUBJECT = process.env.VAPID_SUBJECT || 'mailto:support@m3dl.app';
 const APP_SETTINGS_KEY = 'vapid_keys';
@@ -65,7 +77,8 @@ async function loadVapidKeys() {
       return null;
     }
 
-    webpush.setVapidDetails(VAPID_SUBJECT, keys.publicKey, keys.privateKey);
+    const wp = await getWebPush();
+    wp.setVapidDetails(VAPID_SUBJECT, keys.publicKey, keys.privateKey);
     cachedKeys = keys;
     keyState = 'ready';
     vapidConfigured = true;
@@ -173,7 +186,7 @@ async function sendToUser(userId, payload) {
       if (!subscription || !subscription.endpoint || !subscription.keys) continue;
 
       try {
-        await webpush.sendNotification(subscription, body, {
+        await (await getWebPush()).sendNotification(subscription, body, {
           TTL: 24 * 60 * 60, // keep undelivered messages for 24h max
           urgency: 'normal',
         });

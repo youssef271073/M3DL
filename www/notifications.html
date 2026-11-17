@@ -749,8 +749,8 @@
         <label class="switch"><input type="checkbox" id="prefEmail" checked onchange="savePref('email', this.checked)" /><span class="slider"></span></label>
       </div>
       <div class="pref-row">
-        <div><span>الدفع</span><small>إشعارات الدفع الفورية</small></div>
-        <label class="switch"><input type="checkbox" id="prefPush" checked onchange="savePref('push', this.checked)" /><span class="slider"></span></label>
+        <div><span>إشعارات الجهاز</span><small>Push — تصل حتى والتطبيق مقفل</small></div>
+        <label class="switch"><input type="checkbox" id="prefPush" checked onchange="toggleDevicePush(this.checked)" /><span class="slider"></span></label>
       </div>
       <div class="pref-row">
         <div><span>المدفوعات</span><small>مدفوعات واشتراكات</small></div>
@@ -1344,6 +1344,15 @@
       document.getElementById('prefSecurity').checked = !!prefs.security;
       document.getElementById('prefMembership').checked = !!prefs.membership;
 
+      // Reflect the REAL device-push state (browser permission + subscription),
+      // not just the saved preference — the switch must never lie.
+      if (window.M3DLPush) {
+        M3DLPush.state().then(function (st) {
+          var el = document.getElementById('prefPush');
+          if (el) el.checked = !!st.active;
+        }).catch(function () { /* keep server value */ });
+      }
+
       // Sprint 17.10.3 — chat sound preferences
       var soundEnabled = prefs.chatSoundEnabled !== undefined ? prefs.chatSoundEnabled : true;
       var soundVolume = prefs.chatSoundVolume !== undefined ? prefs.chatSoundVolume : 0.7;
@@ -1374,6 +1383,49 @@
       showToast('تم تحديث التفضيل', 'success');
     } catch (e) {
       showToast('حدث خطأ', 'error');
+    }
+  }
+
+  /**
+   * Device push toggle (Web Push). Saving the preference alone does nothing
+   * for delivery — this also subscribes/unsubscribes the browser. The prompt
+   * only fires from this click (browser requirement), and a denial flips the
+   * switch back so the UI never lies about the state.
+   */
+  async function toggleDevicePush(enabled) {
+    // Persist the preference first (server respects it when sending).
+    await savePref('push', enabled);
+
+    if (!window.M3DLPush) {
+      showToast('وحدة الإشعارات غير محمّلة', 'error');
+      document.getElementById('prefPush').checked = false;
+      return;
+    }
+
+    var res;
+    if (enabled) {
+      res = await M3DLPush.enable();
+    } else {
+      res = await M3DLPush.disable();
+    }
+
+    if (res && res.ok) {
+      showToast(enabled ? 'تم تفعيل إشعارات الجهاز ✅' : 'تم إيقاف إشعارات الجهاز', 'success');
+    } else {
+      // Roll the switch back — the browser refused (or something failed).
+      document.getElementById('prefPush').checked = !enabled;
+      var reason = (res && res.reason) || '';
+      if (reason === 'permission-denied') {
+        showToast('الإذن مرفوض من المتصفح — فعّله من إعدادات الموقع', 'error');
+      } else if (reason === 'unsupported') {
+        showToast('المتصفح لا يدعم إشعارات الجهاز', 'error');
+      } else if (reason === 'not-authenticated') {
+        showToast('سجّل الدخول أولاً لتفعيل الإشعارات', 'error');
+      } else {
+        showToast('تعذر تفعيل الإشعارات', 'error');
+      }
+      // Make sure server pref matches the rolled-back state.
+      await savePref('push', !enabled);
     }
   }
 

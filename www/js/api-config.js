@@ -33,6 +33,26 @@ if (typeof window !== "undefined") {
     (document.head || document.documentElement).appendChild(__m3dlOauth);
   }
 
+  // Web Push client (subscribe/unsubscribe) — loaded once for every page, same
+  // pattern as the OAuth glue above. It is inert unless the browser supports
+  // Push and the user has granted notification permission.
+  if (typeof document !== 'undefined' && !document.querySelector('script[data-m3dl-push-script]')) {
+    var __m3dlPush = document.createElement('script');
+    __m3dlPush.src = 'js/m3dl-push.js';
+    __m3dlPush.defer = true;
+    __m3dlPush.setAttribute('data-m3dl-push-script', '');
+    (document.head || document.documentElement).appendChild(__m3dlPush);
+  }
+
+  // PWA manifest (installability + Android web-push requirement). Injected so
+  // all 110 pages get it without per-file edits.
+  if (typeof document !== 'undefined' && !document.querySelector('link[rel="manifest"]')) {
+    var __m3dlManifest = document.createElement('link');
+    __m3dlManifest.rel = 'manifest';
+    __m3dlManifest.href = 'manifest.json';
+    (document.head || document.documentElement).appendChild(__m3dlManifest);
+  }
+
   // Onboarding completion is stored per user AND per role (plus the legacy
   // device-level key so older screens keep behaving correctly).
   var __obUsersKey = 'm3dl_onboarding_role_done_users';

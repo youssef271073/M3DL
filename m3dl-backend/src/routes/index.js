@@ -767,6 +767,7 @@ router.get('/leaderboard/coach', authMiddleware, allowRoles('coach'), leaderboar
 router.get('/leaderboard/scope', authMiddleware, leaderboardController.getScope);
 
 // ================= PUSH NOTIFICATIONS =================
+router.get('/push/vapid-public-key', pushController.getVapidPublicKey);
 router.post('/push/register', authMiddleware, pushController.registerToken);
 router.delete('/push/unregister', authMiddleware, pushController.unregisterToken);
 router.get('/push/tokens', authMiddleware, pushController.getMyTokens);

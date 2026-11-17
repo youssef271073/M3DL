@@ -658,6 +658,25 @@ async function notifyUser({ userId, title, message, category = 'system', priorit
     io.to(userId).emit('notification:new', notification);
   }
 
+  // Web Push delivery (app closed / page in background). Awaited on purpose:
+  // this runs on Vercel serverless where a fire-and-forget after the response
+  // can be frozen before FCM is reached. sendToUserIfEnabled never throws and
+  // respects NotificationPreference.push, so a push failure only logs.
+  try {
+    const pushService = require('./push.service');
+    await pushService.sendToUserIfEnabled(userId, {
+      title: cleanTitle,
+      body: message,
+      url: cleanActionUrl || null,
+      tag: category,
+    });
+  } catch (pushErr) {
+    logger.warn('[NotificationService] push delivery failed', {
+      userId,
+      error: pushErr.message,
+    });
+  }
+
   return notification;
 }
 

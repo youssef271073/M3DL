@@ -89,7 +89,9 @@ export default function RootLayout({
         </noscript>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          // Escape `<` so the payload can never terminate the script tag,
+          // even if a value ever becomes dynamic (defense in depth).
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
         <Navbar />
         <main className="flex-1 relative z-10">{children}</main>

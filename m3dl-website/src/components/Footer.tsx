@@ -35,7 +35,7 @@ export function Footer() {
   return (
     <footer className="relative border-t border-white/[0.06] bg-[#070b13]">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-violet-500/60 to-transparent" />
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 pt-16 pb-28 sm:px-6 sm:pb-16 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div className="space-y-5">
             <Logo />
@@ -51,7 +51,7 @@ export function Footer() {
 
           {cols.map((col) => (
             <div key={col.title}>
-              <h4 className="mb-4 font-display text-base font-extrabold text-white">{col.title}</h4>
+              <h3 className="mb-4 font-display text-base font-extrabold text-white">{col.title}</h3>
               <ul className="space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href + l.name}>
@@ -68,10 +68,14 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 text-sm text-white/40 sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 text-sm text-white/55 sm:flex-row">
           <p>© {new Date().getFullYear()} معضل (M3DL) — كل الحقوق محفوظة.</p>
           <p>
             <a href="tel:01279303708" className="transition-colors hover:text-white/70">01279303708</a>
+            {" · "}
+            <a href="https://wa.me/201279303708" target="_blank" rel="noreferrer" className="transition-colors hover:text-white/70">
+              واتساب
+            </a>
             {" · "}
             <a href="mailto:m3dlapp1@gmail.com" className="transition-colors hover:text-white/70">m3dlapp1@gmail.com</a>
           </p>

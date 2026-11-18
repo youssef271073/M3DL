@@ -110,7 +110,7 @@ export default function FeaturesPage() {
                   <span className="mb-5 inline-flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-blue-500/15 p-3.5 text-violet-300">
                     <m.icon className="h-6 w-6" />
                   </span>
-                  <h3 className="mb-4 font-display text-xl font-extrabold text-white">{m.title}</h3>
+                  <h2 className="mb-4 font-display text-xl font-extrabold text-white">{m.title}</h2>
                   <ul className="space-y-2.5">
                     {m.points.map((p) => (
                       <li key={p} className="flex items-start gap-2.5 text-sm leading-relaxed text-white/60">

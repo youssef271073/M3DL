@@ -22,7 +22,7 @@ export function Hero() {
             <DownloadAppButton label="حمّل التطبيق" className="btn btn-lime w-full sm:w-auto" />
             <Link href="/pricing" prefetch={false} className="btn btn-ghost w-full sm:w-auto">شوف الأسعار</Link>
           </div>
-          <p className="mt-6 text-sm font-medium text-white/40">نزّل التطبيق وابدأ باستخدامه</p>
+          <p className="mt-6 text-sm font-medium text-white/55">نزّل التطبيق وابدأ باستخدامه</p>
         </div>
         <div className="flex justify-center">
           <PhoneSlideshow

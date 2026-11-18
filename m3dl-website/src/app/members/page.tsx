@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 const memberPlans = [
   {
-    name: "اللاعب — استخدام مستقل",
+    name: "المتدرب — استخدام مستقل",
     price: "100 جنيه",
     period: "شهريًا",
     desc: "إعداد خطتك بنفسك بدون متابعة.",
@@ -48,8 +48,8 @@ const memberPlans = [
     name: "باقة الهرمونات والمنشطات",
     price: "4,000 جنيه",
     period: "شهريًا",
-    desc: "كوتش متخصص ودعم من دكاترة موثوقين.",
-    features: ["كوتش متخصص في الهرمونات والمنشطات", "دعم من دكاترة موثوقين", "خطة مخصصة لحالتك", "متابعة شهرية"],
+    desc: "كابتن متخصص ودعم من دكاترة موثوقين.",
+    features: ["كابتن متخصص في الهرمونات والمنشطات", "دعم من دكاترة موثوقين", "خطة مخصصة لحالتك", "متابعة شهرية"],
     featured: true,
   },
 ];
@@ -62,7 +62,7 @@ const benefits = [
   },
   {
     icon: Flame,
-    title: "تابع وجباتك يومياً",
+    title: "تابع وجباتك يوميًا",
     desc: "سجّل وجباتك وتابع التزامك بخطتك، وشارك تحديثاتك مع الكابتن.",
   },
   {
@@ -77,7 +77,7 @@ const benefits = [
   },
   {
     icon: Target,
-    title: "هدفك قدامك دايماً",
+    title: "هدفك قدامك دائمًا",
     desc: "هدف الوزن أو الكتلة العضلية مثبّت قدامك — مع سلاسل التزام تحفّزك.",
   },
   {
@@ -110,7 +110,7 @@ export default function MembersPage() {
                   <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-lime-300/25 to-emerald-500/10 text-lime-300">
                     <b.icon className="h-5 w-5" />
                   </span>
-                  <h3 className="mb-2 font-display text-lg font-extrabold text-white">{b.title}</h3>
+                  <h2 className="mb-2 font-display text-lg font-extrabold text-white">{b.title}</h2>
                   <p className="text-sm leading-relaxed text-white/60">{b.desc}</p>
                 </div>
               </RevealItem>
@@ -143,7 +143,7 @@ export default function MembersPage() {
                   <h3 className="font-display text-lg font-black text-white">{p.name}</h3>
                   <div className="mt-2 flex items-baseline gap-1.5">
                     <span className="font-display text-2xl font-black text-white">{p.price}</span>
-                    <span className="text-xs font-bold text-white/40">{p.period}</span>
+                    <span className="text-xs font-bold text-white/55">{p.period}</span>
                   </div>
                   <p className="mt-2 text-sm text-white/55">{p.desc}</p>
                   <ul className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-5">

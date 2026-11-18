@@ -57,11 +57,11 @@ const ownerPlans = [
   {
     name: "جيم بفرع واحد",
     price: "20 جنيهًا",
-    period: "شهريًا لكل لاعب",
-    desc: "بعد أول 200 لاعب مجانًا.",
+    period: "شهريًا لكل متدرب",
+    desc: "الرسوم تُحتسب بعد أول 200 متدرب مجانًا.",
     features: [
-      "أول 200 لاعب مجانًا",
-      "مثال: 5 لاعبين إضافيين = 100 جنيه شهريًا",
+      "أول 200 متدرب مجانًا",
+      "مثال: 5 متدربيين إضافيين = 100 جنيه شهريًا",
       "4 كباتن مجانًا لكل فرع",
       "كل كابتن إضافي: 300 جنيه شهريًا",
     ],
@@ -70,10 +70,10 @@ const ownerPlans = [
   {
     name: "جيم بفرعين",
     price: "15 جنيهًا",
-    period: "شهريًا لكل لاعب",
-    desc: "بعد أول 200 لاعب في كل فرع.",
+    period: "شهريًا لكل متدرب",
+    desc: "الرسوم تُحتسب بعد أول 200 متدرب في كل فرع.",
     features: [
-      "أول 200 لاعب مجانًا",
+      "أول 200 متدرب مجانًا",
       "4 كباتن مجانًا لكل فرع",
       "كل كابتن إضافي: 300 جنيه شهريًا لكل فرع",
     ],
@@ -82,10 +82,10 @@ const ownerPlans = [
   {
     name: "جيم بـ3 فروع",
     price: "10 جنيهات",
-    period: "شهريًا لكل لاعب",
-    desc: "أقل سعر لللاعب الإضافي بعد أول 200 لاعب.",
+    period: "شهريًا لكل متدرب",
+    desc: "أقل سعر للمتدرب الإضافي بعد أول 200 متدرب.",
     features: [
-      "أول 200 لاعب مجانًا",
+      "أول 200 متدرب مجانًا",
       "4 كباتن مجانًا لكل فرع",
       "كل كابتن إضافي: 300 جنيه شهريًا لكل فرع",
     ],
@@ -95,10 +95,10 @@ const ownerPlans = [
     name: "المميزات المشتركة",
     price: "مجانًا",
     period: "ضمن اشتراك الجيم",
-    desc: "كل ما يحتاجه جيمك لإدارة لاعبيه وكباتنه.",
+    desc: "كل ما يحتاجه جيمك لإدارة متدربيه وكباتنه.",
     features: [
       "لوحة إدارة الاشتراكات والمتدربين",
-      "تقارير تقارئها بسهولة",
+      "تقارير تطّلع عليها بسهولة",
       "متجر إلكتروني لزيادة دخلك",
       "خصومات خاصة على المكملات والملابس",
     ],
@@ -130,7 +130,7 @@ export default function OwnersPage() {
                     <b.icon className="h-5 w-5" />
                   </span>
                   <div>
-                    <h3 className="mb-1.5 font-display text-lg font-extrabold text-white">{b.title}</h3>
+                    <h2 className="mb-1.5 font-display text-lg font-extrabold text-white">{b.title}</h2>
                     <p className="text-sm leading-relaxed text-white/60">{b.desc}</p>
                   </div>
                 </div>
@@ -148,7 +148,7 @@ export default function OwnersPage() {
               أسعار <span className="text-gradient">الجيم</span>
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-white/55">
-              أول 200 لاعب مجانًا — وبعدها رسوم شهرية واضحة على كل لاعب إضافي حسب عدد فروعك.
+              أول 200 متدرب مجانًا — وبعدها رسوم شهرية واضحة على كل متدرب إضافي حسب عدد فروعك.
             </p>
           </Reveal>
           <RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -162,7 +162,7 @@ export default function OwnersPage() {
                   <h3 className="font-display text-lg font-black text-white">{p.name}</h3>
                   <div className="mt-2 flex items-baseline gap-1.5">
                     <span className="font-display text-2xl font-black text-white">{p.price}</span>
-                    <span className="text-xs font-bold text-white/40">{p.period}</span>
+                    <span className="text-xs font-bold text-white/55">{p.period}</span>
                   </div>
                   <p className="mt-2 text-sm text-white/55">{p.desc}</p>
                   <ul className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-5">

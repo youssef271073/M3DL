@@ -43,7 +43,7 @@ export function Navbar() {
         <button
           onClick={() => setOpen(!open)}
           className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-white lg:hidden"
-          aria-label="فتح القائمة"
+          aria-label={open ? "إغلاق القائمة" : "فتح القائمة"}
           aria-expanded={open}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

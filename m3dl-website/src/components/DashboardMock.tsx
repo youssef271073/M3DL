@@ -12,7 +12,7 @@ export function DashboardMock() {
         <span className="dot bg-[#ff5f57]" />
         <span className="dot bg-[#febc2e]" />
         <span className="dot bg-[#28c840]" />
-        <div className="mx-auto flex items-center gap-2 rounded-full border border-white/8 bg-black/30 px-4 py-1 text-[11px] text-white/45">
+        <div className="mx-auto flex items-center gap-2 rounded-full border border-white/8 bg-black/30 px-4 py-1 text-[11px] text-white/55">
           <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
           m3dl.vercel.app / لوحة المالك
         </div>
@@ -34,7 +34,7 @@ export function DashboardMock() {
           <div className="mb-4 flex items-center justify-between">
             <div>
               <p className="font-display text-base font-extrabold text-white">لوحة الجيم</p>
-              <p className="text-[11px] text-white/40">نظرة عامة على أداء هذا الشهر</p>
+              <p className="text-[11px] text-white/55">نظرة عامة على أداء هذا الشهر</p>
             </div>
             <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-white/70">
               <Bell className="h-3.5 w-3.5" />
@@ -57,7 +57,7 @@ export function DashboardMock() {
                   </span>
                 </div>
                 <p className="font-display text-xl font-black text-white">{s.value}</p>
-                <p className="text-[10px] text-white/40">{s.label}</p>
+                <p className="text-[10px] text-white/55">{s.label}</p>
               </div>
             ))}
           </div>
@@ -66,7 +66,7 @@ export function DashboardMock() {
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="font-display text-[13px] font-extrabold text-white">الإيرادات — آخر 12 شهرًا</p>
-              <div className="flex items-center gap-1.5 text-[10px] text-white/40">
+              <div className="flex items-center gap-1.5 text-[10px] text-white/55">
                 <span className="h-2 w-2 rounded-full bg-gradient-to-r from-violet-400 to-cyan-400" />
                2026
               </div>

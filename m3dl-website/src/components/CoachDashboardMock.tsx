@@ -13,7 +13,7 @@ export function CoachDashboardMock() {
         <span className="dot bg-[#ff5f57]" />
         <span className="dot bg-[#febc2e]" />
         <span className="dot bg-[#28c840]" />
-        <div className="mx-auto flex items-center gap-2 rounded-full border border-white/8 bg-black/30 px-4 py-1 text-[11px] text-white/45">
+        <div className="mx-auto flex items-center gap-2 rounded-full border border-white/8 bg-black/30 px-4 py-1 text-[11px] text-white/55">
           <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
           m3dl.vercel.app / لوحة الكابتن
         </div>
@@ -35,7 +35,7 @@ export function CoachDashboardMock() {
           <div className="mb-4 flex items-center justify-between">
             <div>
               <p className="font-display text-base font-extrabold text-white">لوحة الكابتن</p>
-              <p className="text-[11px] text-white/40">متدربيك وخططك والتزامهم</p>
+              <p className="text-[11px] text-white/55">متدربيك وخططك والتزامهم</p>
             </div>
             <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] font-bold text-white/70">
               <CalendarCheck className="h-3.5 w-3.5" />
@@ -58,7 +58,7 @@ export function CoachDashboardMock() {
                   </span>
                 </div>
                 <p className="font-display text-xl font-black text-white">{s.value}</p>
-                <p className="text-[10px] text-white/40">{s.label}</p>
+                <p className="text-[10px] text-white/55">{s.label}</p>
               </div>
             ))}
           </div>
@@ -66,7 +66,7 @@ export function CoachDashboardMock() {
           <div className="grid gap-3 lg:grid-cols-5">
             {/* Trainee list */}
             <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4 lg:col-span-2">
-              <p className="mb-3 font-display text-[13px] font-extrabold text-white">متدرّبوك</p>
+              <p className="mb-3 font-display text-[13px] font-extrabold text-white">متدربوك</p>
               <div className="space-y-2">
                 {[
                   { name: "أحمد م.", state: "التزم اليوم", ok: true },
@@ -91,7 +91,7 @@ export function CoachDashboardMock() {
             <div className="rounded-2xl border border-white/8 bg-white/[0.03] p-4 lg:col-span-3">
               <div className="mb-3 flex items-center justify-between">
                 <p className="font-display text-[13px] font-extrabold text-white">التزام المتدربين</p>
-                <div className="flex items-center gap-1.5 text-[10px] text-white/40">
+                <div className="flex items-center gap-1.5 text-[10px] text-white/55">
                   <TrendingUp className="h-3 w-3" />
                   آخر 12 أسبوع
                 </div>

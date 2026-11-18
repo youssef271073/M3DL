@@ -31,7 +31,7 @@ export function MealCheckScreen() {
       <div className="m3dl-pop" style={{ animationDelay: "30ms" }}>
         <div className="flex items-center justify-between px-4 pb-2 pt-1">
           <div>
-            <p className="text-[10px] font-medium text-white/45">مساء الخير</p>
+            <p className="text-[10px] font-medium text-white/55">مساء الخير</p>
             <p className="font-display text-[15px] font-extrabold text-white">محمود 👋</p>
           </div>
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-blue-500 text-[13px] font-black text-white">
@@ -74,7 +74,7 @@ export function MealCheckScreen() {
             </span>
             <div>
               <p className="font-display text-[13px] font-extrabold text-white">فحص الغداء</p>
-              <p className="text-[10px] text-white/45">الموعد: 1:30 ظهراً</p>
+              <p className="text-[10px] text-white/55">الموعد: 1:30 ظهراً</p>
             </div>
           </div>
           <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold text-amber-300">
@@ -103,7 +103,7 @@ export function MealCheckScreen() {
         ].map((m) => (
           <div key={m.label} className="rounded-xl border border-white/8 bg-white/[0.04] px-2.5 py-2 text-center">
             <p className={`font-display text-[13px] font-black ${m.color}`}>{m.value}</p>
-            <p className="text-[10px] text-white/40">{m.label}</p>
+            <p className="text-[10px] text-white/55">{m.label}</p>
           </div>
         ))}
       </div>
@@ -115,7 +115,7 @@ export function MealCheckScreen() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-[10.5px] font-bold text-white/85">كابتن أحمد</p>
-          <p className="truncate text-[10px] text-white/45">ممتاز! 82 كيلو — النزول ماشي كويس 🔥</p>
+          <p className="truncate text-[10px] text-white/55">ممتاز! 82 كيلو — النزول ماشي كويس 🔥</p>
         </div>
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-lime-400 text-[10px] font-black text-[#0b1405]">
           2

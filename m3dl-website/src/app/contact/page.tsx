@@ -77,18 +77,18 @@ export default function ContactPage() {
                     <span className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-blue-500/15 text-violet-300">
                       <c.icon className="h-5 w-5" />
                     </span>
-                    <h3 className="font-display text-base font-extrabold text-white">{c.title}</h3>
+                    <h2 className="font-display text-base font-extrabold text-white">{c.title}</h2>
                     <p className="mt-1.5 font-display text-lg font-black text-gradient">{c.value}</p>
-                    <p className="mt-1 text-xs text-white/40">{c.note}</p>
+                    <p className="mt-1 text-xs text-white/55">{c.note}</p>
                   </a>
                 ) : (
                   <div className="card h-full p-7 text-center">
                     <span className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/25 to-blue-500/15 text-violet-300">
                       <c.icon className="h-5 w-5" />
                     </span>
-                    <h3 className="font-display text-base font-extrabold text-white">{c.title}</h3>
+                    <h2 className="font-display text-base font-extrabold text-white">{c.title}</h2>
                     <p className="mt-1.5 font-display text-lg font-black text-gradient">{c.value}</p>
-                    <p className="mt-1 text-xs text-white/40">{c.note}</p>
+                    <p className="mt-1 text-xs text-white/55">{c.note}</p>
                   </div>
                 )}
               </RevealItem>
@@ -115,8 +115,17 @@ export default function ContactPage() {
                   </RevealItem>
                 ))}
               </RevealGroup>
-              <div className="mt-8 text-center">
-                <a href="mailto:m3dlapp1@gmail.com" className="btn btn-lime">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a
+                  href="https://wa.me/201279303708"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-lime"
+                >
+                  <MessageCircle className="h-5 w-5" />
+                  راسلنا على واتساب
+                </a>
+                <a href="mailto:m3dlapp1@gmail.com" className="btn btn-ghost">
                   <Mail className="h-5 w-5" />
                   أرسل لنا رسالة
                 </a>

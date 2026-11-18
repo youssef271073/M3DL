@@ -47,12 +47,12 @@ const benefits = [
 const coachPlans = [
   {
     name: "الكابتن المستقل",
-    price: "أول 3 لاعبين مجانًا",
-    period: "ثم 50 جنيهًا شهريًا لكل لاعب",
-    desc: "للكابتن الذي يدير لاعبيه بشكل مستقل عن أي جيم.",
+    price: "أول 3 متدربيين مجانًا",
+    period: "ثم 50 جنيهًا شهريًا لكل متدرب",
+    desc: "للكابتن الذي يدير متدربيه بشكل مستقل عن أي جيم.",
     features: [
-      "أول 3 لاعبين مجانًا",
-      "50 جنيهًا شهريًا لكل لاعب إضافي",
+      "أول 3 متدربيين مجانًا",
+      "50 جنيهًا شهريًا لكل متدرب إضافي",
       "الكابتن التابع لجيم يستخدم النظام مجانًا",
       "لوحة متابعة وتقييمات المتدربين",
     ],
@@ -62,7 +62,7 @@ const coachPlans = [
     name: "الكابتن المتطوع",
     price: "70% للكابتن",
     period: "من سعر الاشتراك",
-    desc: "نموذج يتقاسم فيه الكابتن ومعضل نتائج الاشتراك.",
+    desc: "نموذج يتقاسم فيه الكابتن ومعضل عوائد الاشتراك.",
     features: [
       "حصة الكابتن: 70% من سعر الاشتراك",
       "حصة معضل: 30% من سعر الاشتراك",
@@ -74,10 +74,10 @@ const coachPlans = [
     name: "الكابتن التابع لجيم",
     price: "مجانًا",
     period: "ضمن حساب الجيم",
-    desc: "كل مزايا المنصة على حساب الجيم اللي بتشتغل فيه.",
+    desc: "كل مزايا المنصة على حساب الجيم الذي تعمل فيه.",
     features: [
       "استخدام النظام مجانًا",
-      "خطة ووجبات ومحادثات مع متدربيك",
+      "خطة وجبات ومحادثات مع متدربيك",
       "تقييمات تبني سمعتك",
     ],
     featured: false,
@@ -103,7 +103,7 @@ export default function CoachesPage() {
                   <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400/25 to-blue-500/15 text-violet-300">
                     <b.icon className="h-5 w-5" />
                   </span>
-                  <h3 className="mb-2 font-display text-lg font-extrabold text-white">{b.title}</h3>
+                  <h2 className="mb-2 font-display text-lg font-extrabold text-white">{b.title}</h2>
                   <p className="text-sm leading-relaxed text-white/60">{b.desc}</p>
                 </div>
               </RevealItem>
@@ -120,7 +120,7 @@ export default function CoachesPage() {
               أسعار <span className="text-gradient">الكباتن</span>
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-white/55">
-              الكابتن التابع لجيم يستخدم النظام مجانًا — والمستقل يبدأ مجانًا مع أول 3 لاعبين.
+              الكابتن التابع لجيم يستخدم النظام مجانًا — والمستقل يبدأ مجانًا مع أول 3 متدربيين.
             </p>
           </Reveal>
           <RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -134,7 +134,7 @@ export default function CoachesPage() {
                   <h3 className="font-display text-lg font-black text-white">{p.name}</h3>
                   <div className="mt-2 flex items-baseline gap-1.5">
                     <span className="font-display text-2xl font-black text-white">{p.price}</span>
-                    <span className="text-xs font-bold text-white/40">{p.period}</span>
+                    <span className="text-xs font-bold text-white/55">{p.period}</span>
                   </div>
                   <p className="mt-2 text-sm text-white/55">{p.desc}</p>
                   <ul className="mt-5 space-y-2.5 border-t border-white/[0.06] pt-5">

@@ -8,14 +8,14 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 export const metadata: Metadata = {
   title: "من نحن",
   description:
-    "معضل (M3DL) — قصة شخص قعد سنتين في الجيم من غير نتيجة، فبنى نظام إدارة واحد يجمع المتدرب والكابتن ومالك الجيم: خطط، متابعة، اشتراكات، متجر، وتقارير.",
+    "معضل (M3DL) — قصة بدأت من تجربة شخصية في الجيم، ونظام إدارة واحد يجمع المتدرب والكابتن ومالك الجيم: خطط، متابعة، اشتراكات، متجر، وتقارير.",
 };
 
 const who = [
   {
     icon: Dumbbell,
     title: "المتدرب",
-    desc: "خطتك وتمارينك وأكلك ووزنك واشتراكك — كلهم في مكان واحد، والتطبيق يتابعك يومياً من غير ما حد يضيع عليك التفاصيل.",
+    desc: "خطتك وتمارينك وأكلك ووزنك واشتراكك — كلهم في مكان واحد، والتطبيق يتابعك يوميًا من غير ما حد يضيع عليك التفاصيل.",
   },
   {
     icon: Users2,
@@ -25,7 +25,7 @@ const who = [
   {
     icon: Building2,
     title: "مالك الجيم",
-    desc: "تدير جيمك كله من مكان واحد: الاشتراكات والتجديدات والتجميد والكوتشز والمالية والتقارير.",
+    desc: "تدير جيمك كله من مكان واحد: الاشتراكات والتجديدات والتجميد والكباتن والمالية والتقارير.",
   },
 ];
 
@@ -55,18 +55,18 @@ export default function AboutPage() {
             <div className="card card-sheen p-8 sm:p-12">
               <p className="font-display text-xl font-extrabold leading-relaxed text-white sm:text-2xl">
                 سنتين...
-                <span className="text-white/45"> قاعد في الجيم أكتر من أي حد تاني. بتتعب، بتاكل صح، وبتنام. وبرضه مفيش حاجة بتتغير.</span>
+                <span className="text-white/55"> قاعد في الجيم أكتر من أي حد تاني. بتتعب، بتاكل صح، وبتنام. وبرضه مفيش حاجة بتتغير.</span>
               </p>
 
               <p className="mt-6 text-base leading-loose text-white/70">
                 المشكلة ماكانتش الجيم. المشكلة كانت إن{" "}
-                <span className="font-bold text-white">مفيش حد فاهم أصلاً المفروض يحصل إيه معايا</span>. الكوتش بياخد فلوسه، وأنا بدوّر على حد يساعدني...
+                <span className="font-bold text-white">مفيش حد فاهم أصلاً المفروض يحصل إيه معايا</span>. الكابتن بياخد فلوسه، وأنا بدوّر على حد يساعدني...
                 سنتين وأنا بشوف ناس بتتعب زيي، وبتطلع بنفس النتيجة، وبتطلّع «الكابتن مش مسؤول».
               </p>
 
               <p className="mt-6 text-base leading-loose text-white/70">
                 لحد يوم ما اشتركت. سألت: كام؟ قالولي رقم{" "}
-                <span className="font-bold text-white">خبطني</span>. وبعدين بصيت في الكوتش نفسه... مستواه لأ. جربته ومشيته معاه فترة، وبرضه{" "}
+                <span className="font-bold text-white">خبطني</span>. وبعدين بصيت في الكابتن نفسه... مستواه لأ. جربته ومشيته معاه فترة، وبرضه{" "}
                 <span className="font-bold text-white"> مفيش نتيجة ارتاح لها</span>. الغالي مش بس الفلوس — الغالي إنك تدفع وتدفع
                 <span className="font-bold text-white"> ومتلاقي حاجة تتغيّر</span>.
               </p>

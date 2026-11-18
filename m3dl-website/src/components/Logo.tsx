@@ -23,7 +23,7 @@ export function Logo({ size = 42, withWord = true }: { size?: number; withWord?:
       {withWord && (
         <span className="font-display text-2xl font-black tracking-tight text-white">
           معضل
-          <span className="mr-1.5 align-middle text-[0.62rem] font-bold tracking-widest text-white/40">M3DL</span>
+          <span className="mr-1.5 align-middle text-[0.62rem] font-bold tracking-widest text-white/55">M3DL</span>
         </span>
       )}
     </Link>

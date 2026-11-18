@@ -87,9 +87,9 @@ export function DownloadAppButton({
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-lime-400/15 text-lime-300">
               <Apple className="h-7 w-7" />
             </span>
-            <h3 className="mt-4 font-display text-2xl font-black text-white">Coming Soon</h3>
+            <h3 className="mt-4 font-display text-2xl font-black text-white">نسخة iOS قريبًا</h3>
             <p className="mt-2 text-sm leading-relaxed text-white/60">
-              نسخة iPhone لسه تحت المراجعة في App Store — هتنزل قريب جداً. في الوقت الحالي تقدر
+              نسخة iPhone لم تُنشر بعد على App Store. في الوقت الحالي تقدر
               تستخدم معضل من المتصفح على طول.
             </p>
 

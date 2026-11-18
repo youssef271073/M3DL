@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Cairo, Tajawal } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { StickyBottomCTA } from "@/components/StickyBottomCTA";
 
 const cairo = Cairo({
   subsets: ["arabic"],
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
     "M3DL",
     "إدارة جيم",
     "تطبيق جيم",
-    "متابعة مدربين",
+    "متابعة المتدربين",
     "خطة وجبات",
     "كابتن لياقة",
     "نظام اشتراكات جيم",
@@ -92,6 +94,8 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1 relative z-10">{children}</main>
         <Footer />
+        <StickyBottomCTA />
+        <Analytics />
       </body>
     </html>
   );

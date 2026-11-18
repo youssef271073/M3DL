@@ -237,6 +237,9 @@ h1, h2, h3, h4, .font-display {
 @media (max-width: 768px) {
   .section { padding: 64px 0; }
 }
+@media (max-width: 639px) {
+  .section { padding: 48px 0; }
+}
 
 /* ---------- Marquee ---------- */
 .marquee-track {
@@ -298,7 +301,11 @@ h1, h2, h3, h4, .font-display {
 
 .m3dl-phone-natural {
   position: absolute;
-  inset: 0;
+  /* Explicit top/left: `inset: 0` + a fixed width over-constrains the box,
+     and in RTL the browser then drops `left` (right:0 wins) — which painted
+     the phone 120px to the left of its stage on mobile. */
+  top: 0;
+  left: 0;
   width: 300px;
   height: 624px;
   transform: scale(var(--phone-scale));
@@ -613,27 +620,44 @@ h1, h2, h3, h4, .font-display {
   transform: scale(0.93);
 }
 
+/* Small screens: swipe + dots are the navigation (arrows overflow the row) */
+@media (max-width: 639px) {
+  .m3dl-nav-btn { display: none; }
+}
+
 .m3dl-dots {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 4px;
 }
+/* 36×36 touch target; the 9px pill is painted by ::before (keeps the
+   visual size while passing the 24px minimum target-size audit). */
 .m3dl-dot {
-  width: 9px;
-  height: 9px;
+  position: relative;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.m3dl-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 9px;
+  height: 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
-  cursor: pointer;
   transition:
     width 0.45s cubic-bezier(0.3, 0.72, 0.22, 1),
     background-color 0.3s ease;
 }
-.m3dl-dot:hover {
-  background: rgba(255, 255, 255, 0.3);
+.m3dl-dot:hover::before {
+  background: rgba(255, 255, 255, 0.34);
 }
-.m3dl-dot.is-active {
+.m3dl-dot.is-active::before {
   width: 28px;
   background: linear-gradient(90deg, var(--violet), var(--cyan));
   box-shadow: 0 0 12px -2px rgba(139, 92, 246, 0.45);

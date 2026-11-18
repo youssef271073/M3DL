@@ -46,7 +46,7 @@ function ProgressScreen() {
   return (
     <div className="m3dl-slide">
       <div className="m3dl-pop px-4 pt-1.5" style={{ animationDelay: "30ms" }}>
-        <p className="text-[10px] font-medium text-white/45">أسبوعك الرابع 👀</p>
+        <p className="text-[10px] font-medium text-white/55">أسبوعك الرابع 👀</p>
         <p className="font-display text-[15px] font-extrabold text-white">تقدمك بالرقم 📈</p>
       </div>
 
@@ -66,8 +66,8 @@ function ProgressScreen() {
 
       <div className="m3dl-pop mx-3.5 mt-2.5 rounded-2xl border border-white/8 bg-white/[0.04] p-3" style={{ animationDelay: "210ms" }}>
         <div className="mb-2 flex items-center justify-between">
-          <p className="font-display text-[12px] font-extrabold text-white">التزام آخر ١٢ أسبوع</p>
-          <span className="flex items-center gap-1 text-[10px] text-white/45">
+          <p className="font-display text-[12px] font-extrabold text-white">التزام آخر 12 أسبوع</p>
+          <span className="flex items-center gap-1 text-[10px] text-white/55">
             <Flame className="h-3 w-3 text-orange-400" /> 87%
           </span>
         </div>
@@ -144,7 +144,7 @@ function StoreScreen() {
     <div className="m3dl-slide">
       <div className="m3dl-pop flex items-center justify-between px-4 pt-1.5 pb-0.5" style={{ animationDelay: "30ms" }}>
         <div>
-          <p className="text-[10px] font-medium text-white/45">خصم المتجر</p>
+          <p className="text-[10px] font-medium text-white/55">خصم المتجر</p>
           <p className="font-display text-[15px] font-extrabold text-white">المتجر 🛍️</p>
         </div>
         <span className="rounded-full bg-lime-400/15 px-2.5 py-1 text-[10px] font-bold text-lime-300">
@@ -159,10 +159,10 @@ function StoreScreen() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="font-display text-[12.5px] font-extrabold text-white">واي بروتين 2 كجم</p>
-            <p className="text-[10px] text-white/45">بالفانيليا — توصيل خلال 24 ساعة</p>
+            <p className="text-[10px] text-white/55">بالفانيليا — توصيل خلال 24 ساعة</p>
             <div className="mt-1 flex items-center gap-1.5">
               <p className="font-display text-[13px] font-black text-lime-300">1,062 ج</p>
-              <p className="text-[10px] text-white/40 line-through">1,250 ج</p>
+              <p className="text-[10px] text-white/55 line-through">1,250 ج</p>
               <span className="rounded-full bg-rose-400/15 px-2 text-[9.5px] font-bold text-rose-300">15%</span>
             </div>
           </div>
@@ -181,12 +181,12 @@ function StoreScreen() {
             <div key={step} className="flex flex-col items-center gap-1">
               <span
                 className={`flex h-4.5 w-4.5 items-center justify-center rounded-full text-[8.5px] ${
-                  i <= 2 ? "bg-cyan-400/20 text-cyan-300" : "border border-white/15 bg-white/[0.04] text-white/40"
+                  i <= 2 ? "bg-cyan-400/20 text-cyan-300" : "border border-white/15 bg-white/[0.04] text-white/55"
                 }`}
               >
                 {i <= 2 ? "✓" : i + 1}
               </span>
-              <span className={`text-[8.5px] ${i <= 2 ? "font-bold text-white/75" : "text-white/35"}`}>{step}</span>
+              <span className={`text-[8.5px] ${i <= 2 ? "font-bold text-white/75" : "text-white/55"}`}>{step}</span>
             </div>
           ))}
         </div>
@@ -464,7 +464,7 @@ export function PhoneSlideshow({ overlay }: { overlay?: ReactNode }) {
       onFocus={() => setInteract(true)}
       onBlur={() => setInteract(false)}
     >
-      <div className="relative flex items-center gap-7">
+      <div className="relative flex flex-wrap items-center justify-center gap-5 sm:gap-7">
         <button
           type="button"
           className="m3dl-nav-btn"
@@ -497,7 +497,7 @@ export function PhoneSlideshow({ overlay }: { overlay?: ReactNode }) {
       {/* Animated caption — reserved height, no layout shift between slides */}
       <div className="m3dl-caption-wrap w-full max-w-[320px]">{caption}</div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <div className="m3dl-dots" role="group" aria-label="التنقّل بين شرائح تطبيق معضل">
           {slides.map((s, i) => (
             <button
@@ -514,7 +514,7 @@ export function PhoneSlideshow({ overlay }: { overlay?: ReactNode }) {
           type="button"
           className="m3dl-play-toggle"
           aria-pressed={playing}
-          aria-label={playing ? "إيقاف التشغيل التلقائي مؤقتاً" : "استئناف التشغيل التلقائي"}
+          title={playing ? "إيقاف التشغيل التلقائي مؤقتًا" : "استئناف التشغيل التلقائي"}
           onClick={togglePlay}
         >
           {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}

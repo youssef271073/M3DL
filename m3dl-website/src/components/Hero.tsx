@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Sparkles, CheckCircle2, PackageCheck } from "lucide-react";
-import { PhoneSlideshow } from "./PhoneSlideshow";
+import { Sparkles } from "lucide-react";
+import { RoleSwitcher } from "./RoleSwitcher";
 import { DownloadAppButton } from "./DownloadAppButton";
 
 export function Hero() {
@@ -9,7 +9,7 @@ export function Hero() {
       <div className="orb orb-violet" style={{ width: 520, height: 520, top: -160, right: -120 }} />
       <div className="orb orb-blue" style={{ width: 480, height: 480, top: 60, left: -160 }} />
       <div className="orb orb-cyan" style={{ width: 360, height: 360, top: 220, left: "38%" }} />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-16 px-4 sm:px-6 lg:grid-cols-[1.02fr_1fr] lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1.02fr_1fr] lg:px-8">
         <div className="text-center lg:text-right">
           <span className="eyebrow mb-6"><Sparkles className="h-4 w-4 text-lime-300" />منصة إدارة الجيم — صُنعت لمصر</span>
           <h1 className="font-display text-[2.6rem] font-black leading-[1.18] tracking-tight text-white sm:text-6xl lg:text-[4rem]">
@@ -25,19 +25,7 @@ export function Hero() {
           <p className="mt-6 text-sm font-medium text-white/55">نزّل التطبيق وابدأ باستخدامه</p>
         </div>
         <div className="flex justify-center">
-          <PhoneSlideshow
-            overlay={
-              <>
-                {/* Floating chips — anchored to the phone row, desktop only */}
-                <div className="chip absolute -top-2 start-0 z-30">
-                  <CheckCircle2 className="h-4 w-4 text-lime-300" /> متابعة وجباتك في مكان واحد
-                </div>
-                <div className="chip absolute top-5 end-0 z-30">
-                  <PackageCheck className="h-4 w-4 text-cyan-300" /> طلب المتجر في الطريق
-                </div>
-              </>
-            }
-          />
+          <RoleSwitcher />
         </div>
       </div>
     </section>

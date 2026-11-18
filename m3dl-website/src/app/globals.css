@@ -234,6 +234,15 @@ h1, h2, h3, h4, .font-display {
   padding: 96px 0;
 }
 
+/* ---------- Tab panel fade (hero role switcher / pricing tabs) ---------- */
+@keyframes tab-fade {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+.tab-fade {
+  animation: tab-fade 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (max-width: 768px) {
   .section { padding: 64px 0; }
 }

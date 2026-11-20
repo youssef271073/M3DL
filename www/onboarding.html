@@ -1,15 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
-  <link rel="stylesheet" href="css/dark-icons.css">
-  
-  
-  
-  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#08101f">
   <title>معضل - التعريف بالتطبيق</title>
   <style>
     :root {
@@ -24,21 +17,13 @@
       --border: rgba(59, 130, 246, 0.28);
       --radius: 22px;
       --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
-      --fig-max-h: min(62vh, 640px);
-      --fig-radius: calc(var(--fig-max-h) * 0.06);
-      --fig-border: calc(var(--fig-max-h) * 0.011);
-
-      /* Role accent (set by JS when a role is chosen / role mode starts) */
-      --role: #3b82f6;
-      --role-soft: rgba(59, 130, 246, 0.16);
-      --role-glow: rgba(59, 130, 246, 0.4);
+      --fig-max-h: min(56vh, 540px);
     }
 
-    @supports (height: 1dvh) { :root { --fig-max-h: min(62dvh, 640px); } }
-    @media (max-height: 700px) { :root { --fig-max-h: min(52dvh, 450px); } }
-    @media (min-width: 861px) and (min-height: 601px) { :root { --fig-max-h: min(72dvh, 740px); } }
+    @supports (height: 1dvh) { :root { --fig-max-h: min(56dvh, 540px); } }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     html, body { height: 100%; overflow-x: hidden; }
 
     body {
@@ -53,415 +38,268 @@
       flex-direction: column;
       overflow: hidden;
       user-select: none;
-      transition: background 0.5s var(--ease);
-    }
-
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
     }
 
     /* ============ Header ============ */
     .ob-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: clamp(10px, 1.8vh, 18px) clamp(14px, 4vw, 44px);
-      flex: 0 0 auto; z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(14px, 2.5vh, 26px) clamp(16px, 4vw, 44px);
+      flex: 0 0 auto;
+      z-index: 5;
     }
 
-    .ob-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: clamp(16px, 2.2vw, 20px); letter-spacing: 0.4px; }
+    .ob-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: clamp(16px, 2.2vw, 20px);
+      letter-spacing: 0.4px;
+    }
 
     .ob-brand .logo {
-      width: 34px; height: 34px; border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: linear-gradient(135deg, var(--primary-light), var(--primary));
-      display: grid; place-items: center; object-fit: contain; padding: 4px;
+      display: grid;
+      place-items: center;
+      object-fit: contain;
+      padding: 4px;
       box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
     }
 
     .ob-role-badge {
-      display: none; font-size: 12px; font-weight: 700; color: #bfdbfe;
-      background: rgba(37, 99, 235, 0.18); border: 1px solid var(--border);
-      padding: 5px 14px; border-radius: 999px; margin-inline-start: 8px;
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: #bfdbfe;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-inline-start: 8px;
     }
 
-    /* Skip — jumps to the NEXT STAGE only (never finishes or guesses a role) */
     .ob-skip {
-      background: transparent; border: 1px solid rgba(148, 163, 184, 0.35);
-      color: var(--muted); font-size: clamp(13px, 1.6vw, 15px); font-weight: 700;
-      font-family: inherit; padding: 9px 22px; border-radius: 999px; cursor: pointer;
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--muted);
+      font-size: clamp(13px, 1.6vw, 15px);
+      font-weight: 700;
+      font-family: inherit;
+      padding: 9px 22px;
+      border-radius: 999px;
+      cursor: pointer;
       transition: all 0.25s var(--ease);
     }
+
     .ob-skip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.06); }
-    .ob-skip:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 3px; }
-    .ob-skip[hidden] { display: none; }
 
     /* ============ Stage / Slides ============ */
-    .ob-stage { flex: 1 1 auto; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; padding: 0 clamp(14px, 4vw, 44px); }
-    .ob-track { position: relative; width: min(1180px, 100%); height: min(100%, 900px); }
+    .ob-stage {
+      flex: 1 1 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 0 clamp(14px, 4vw, 44px);
+    }
+
+    .ob-track {
+      position: relative;
+      width: min(980px, 100%);
+      height: min(100%, 760px);
+    }
 
     .ob-slide {
-      position: absolute; inset: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: clamp(10px, 1.6vh, 18px);
-      opacity: 0; transform: translateX(-34px);
-      transition: opacity 0.42s var(--ease), transform 0.42s var(--ease);
-      will-change: opacity, transform; pointer-events: none;
-      text-align: center; padding-bottom: clamp(4px, 1.5vh, 14px);
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2.4vh, 26px);
+      opacity: 0;
+      transform: translateX(-46px);
+      transition: opacity 0.38s var(--ease), transform 0.38s var(--ease);
+      pointer-events: none;
+      text-align: center;
+      padding-bottom: clamp(6px, 2vh, 18px);
     }
-    .ob-slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; z-index: 2; }
-    .ob-slide.leaving-right { transform: translateX(34px); }
 
-    /* ---- Copy block (shared) ---- */
-    .ob-eyebrow {
-      font-size: 12px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase;
-      color: var(--primary-light); flex: 0 0 auto;
+    .ob-slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 2;
     }
-    .ob-slide h1, .ob-slide h2 {
-      font-size: clamp(23px, 5.2vw, 34px); font-weight: 800; line-height: 1.3; letter-spacing: -0.2px;
-      background: linear-gradient(90deg, #ffffff, #bfdbfe);
-      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-      max-width: 640px; position: relative; padding-bottom: clamp(13px, 1.7vw, 20px);
-      flex: 0 0 auto; transform: translateY(10px); transition: transform 0.46s var(--ease) 0.04s;
-    }
-    .ob-slide h1::after, .ob-slide h2::after {
-      content: ''; position: absolute; bottom: 0; right: 50%; transform: translateX(50%);
-      width: clamp(52px, 7vw, 84px); height: 4px; border-radius: 999px;
-      background: linear-gradient(90deg, #22d3ee, var(--role));
-      box-shadow: 0 0 14px var(--role-glow);
-    }
-    .ob-slide p {
-      font-size: clamp(14px, 3.9vw, 18px); color: var(--muted); line-height: 1.75;
-      max-width: 620px; font-weight: 500; margin-inline: auto; flex: 0 0 auto;
-      transform: translateY(10px); transition: transform 0.46s var(--ease) 0.09s;
-    }
-    .ob-slide.active h1, .ob-slide.active h2, .ob-slide.active p { transform: translateY(0); }
 
-    /* ============ Welcome ============ */
-    .welcome-mark {
-      position: relative; width: clamp(140px, 33vw, 200px); aspect-ratio: 347 / 538;
-      display: grid; place-items: center; flex: 0 0 auto;
-    }
-    .welcome-mark .halo {
-      position: absolute; inset: 0; border-radius: 30%;
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.5), rgba(37, 99, 235, 0.55), rgba(167, 139, 250, 0.4));
-      filter: blur(18px); opacity: 0.55; animation: haloPulse 5.5s var(--ease) infinite;
-    }
-    .welcome-mark img {
-      position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover;
-      border-radius: 22px; background: rgba(11, 21, 48, 0.6);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 22px 54px rgba(2, 8, 23, 0.7), 0 0 44px rgba(37, 99, 235, 0.28);
-      animation: mascotFloat 6s var(--ease) infinite;
-    }
-    @keyframes haloPulse { 0%, 100% { transform: scale(1); opacity: 0.45; } 50% { transform: scale(1.06); opacity: 0.65; } }
-    @keyframes mascotFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-    /* Whole-image reaction when the slide changes — never distorts the art */
-    .ob-slide.active .welcome-mark img { animation: mascotFloat 6s var(--ease) infinite, mascotPop 0.55s var(--ease); }
-    @keyframes mascotPop { 0% { transform: scale(0.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+    .ob-slide.leaving-right { transform: translateX(46px); }
 
-    .welcome-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
-
-    /* ============ Discover — ecosystem diagram ============ */
-    .eco {
-      display: flex; align-items: center; justify-content: center; gap: clamp(6px, 2vw, 14px);
-      flex: 0 0 auto; flex-wrap: wrap;
-    }
-    .eco-node {
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: clamp(12px, 2vw, 18px) clamp(14px, 2.4vw, 22px);
-      min-width: clamp(96px, 26vw, 138px);
-      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
-    }
-    .eco-node:hover { transform: translateY(-5px); border-color: var(--role); box-shadow: 0 14px 32px var(--role-soft); }
-    .eco-node img { width: clamp(34px, 8vw, 44px); height: clamp(34px, 8vw, 44px); object-fit: contain; }
-    .eco-node b { font-size: clamp(12px, 2.6vw, 14px); font-weight: 800; }
-    .eco-node span { font-size: 11px; color: var(--muted); line-height: 1.5; }
-    .eco-link { width: clamp(20px, 5vw, 46px); height: 3px; border-radius: 999px; background: linear-gradient(90deg, var(--primary-light), rgba(59, 130, 246, 0.25)); flex: 0 0 auto; }
-    @media (max-width: 560px) { .eco-link { display: none; } .eco { gap: 10px; } }
-
-    .chip-row { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 7px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
-      padding: 7px 15px; font-size: 12.5px; font-weight: 700; color: #dbeafe;
-    }
-    .chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary-light); box-shadow: 0 0 10px var(--primary-light); }
-
-    /* ============ Phone figure ============ */
+    /* The image itself defines the figure box, so the ratio is always exact
+       on every screen — no crop, no letterbox, no reflow between devices. */
     .ob-figure {
-      position: relative; display: block;
-      aspect-ratio: 440 / 956; width: auto; height: var(--fig-max-h); max-width: 100%;
-      flex: 0 1 auto; min-height: 0;
-      border: var(--fig-border) solid #171d28; border-radius: var(--fig-radius);
-      overflow: hidden; background: #000;
-      box-shadow: 0 34px 64px rgba(2, 8, 23, 0.75), 0 14px 38px rgba(37, 99, 235, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.07);
-      transform: translateY(14px) scale(0.985); transition: transform 0.5s var(--ease);
+      position: relative;
+      display: block;
+      width: calc(var(--fig-max-h) * 440 / 956);
+      height: var(--fig-max-h);
+      max-width: 90%;
+      border-radius: 34px;
+      overflow: hidden;
+      border: 5px solid #202733;
+      overflow: hidden;
+      background: var(--bg-2);
+      box-shadow: 0 22px 48px rgba(2, 8, 23, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.03), 0 14px 40px rgba(37, 99, 235, 0.2);
+      flex: 0 0 auto;
+      min-height: 0;
     }
-    .ob-figure::after {
-      content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
-      border-radius: calc(var(--fig-radius) - var(--fig-border));
-      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.85);
-    }
-    .ob-status {
-      height: 5%; display: flex; align-items: center; justify-content: space-between; gap: 5%;
-      padding: 0 7%; color: #fff; background: #000; direction: ltr;
-      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-      font-size: clamp(9px, calc(var(--fig-max-h) * 0.0185), 15px); font-weight: 600; line-height: 1;
-    }
-    .ob-status-r { display: flex; align-items: center; gap: 0.5em; }
-    .ob-sig { display: flex; align-items: flex-end; gap: 1.5px; height: 0.85em; }
-    .ob-sig i { width: 0.24em; background: #fff; border-radius: 1px; }
-    .ob-sig i:nth-child(1) { height: 40%; } .ob-sig i:nth-child(2) { height: 60%; }
-    .ob-sig i:nth-child(3) { height: 80%; } .ob-sig i:nth-child(4) { height: 100%; }
-    .ob-batt {
-      position: relative; width: 1.7em; height: 0.9em; border: 1px solid rgba(255, 255, 255, 0.75);
-      border-radius: 3px; background: linear-gradient(to right, #fff 74%, rgba(255, 255, 255, 0.25) 74%);
-    }
-    .ob-batt::after {
-      content: ''; position: absolute; right: -0.32em; top: 50%; transform: translateY(-50%);
-      width: 2px; height: 45%; background: rgba(255, 255, 255, 0.75); border-radius: 0 2px 2px 0;
-    }
-    .ob-island {
-      position: absolute; z-index: 3; top: 1.2%; left: 50%; transform: translateX(-50%);
-      width: 30%; height: 3.6%; border-radius: 999px; background: #000; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-    }
-    .ob-island::after {
-      content: ''; position: absolute; right: 9%; top: 50%; transform: translateY(-50%);
-      width: 11%; aspect-ratio: 1 / 1; border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #2b4a75, #0d1a2e 70%);
-    }
-    .ob-home { height: 2%; display: grid; place-items: center; background: #000; }
-    .ob-home::after { content: ''; width: 34%; height: max(3px, calc(var(--fig-max-h) * 0.005)); border-radius: 999px; background: rgba(255, 255, 255, 0.92); }
-    .ob-figure img { display: block; width: 100%; height: 93%; object-fit: cover; object-position: top; background: var(--bg-2); opacity: 0; transition: opacity 0.25s ease; }
-    .ob-figure img.loaded { opacity: 1; }
 
-    .ob-slide.active .ob-figure { transform: translateY(0) scale(1); }
-    .ob-slide.leaving-right .ob-figure { transform: translateY(-12px) scale(0.985); }
+    .ob-status { height: 6.5%; display:flex; align-items:center; justify-content:space-between; padding:0 8%; color:#fff; font:600 9px system-ui; direction:ltr; }
+    .ob-island { position:absolute; z-index:2; top:1.5%; left:36%; width:28%; height:3.5%; border-radius:999px; background:#000; }
+    .ob-island::after { content:''; position:absolute; right:10%; top:30%; width:6px; height:6px; background:#172943; border-radius:50%; }
+    .ob-home { height:3.5%; display:grid; place-items:center; }
+    .ob-home::after { content:''; width:34%; height:3px; border-radius:8px; background:#fff; }
 
-    /* ============ Interactive demo ============ */
-    .ob-demo {
-      flex: 0 0 auto; width: min(340px, 100%);
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 13px 15px; text-align: right;
-      transform: translateY(10px); transition: transform 0.46s var(--ease) 0.14s;
-      box-shadow: 0 16px 40px rgba(2, 8, 23, 0.5);
+    .ob-figure img {
+      display: block;
+      width: 100%;
+      height: 90%;
+      max-width: 100%;
+      max-height: none;
+      object-fit: contain;
+      background: var(--bg-2);
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
-    .ob-slide.active .ob-demo { transform: translateY(0); }
-    .demo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .demo-tag {
-      font-size: 10px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
-      color: #67e8f9; background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.35);
-      padding: 3px 9px; border-radius: 999px;
-    }
-    .demo-hint { font-size: 11px; color: var(--muted); }
-    .demo-bar { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; margin-bottom: 9px; }
-    .demo-bar > i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #22d3ee, var(--role)); transition: width 1.1s var(--ease); }
-    .demo-grid { display: flex; gap: 8px; }
-    .demo-cell { flex: 1; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 12px; padding: 8px 6px; text-align: center; }
-    .demo-cell b { display: block; font-size: 17px; font-weight: 900; color: #67e8f9; font-variant-numeric: tabular-nums; }
-    .demo-cell span { font-size: 10.5px; color: var(--muted); }
 
-    /* ============ Mascot — Shadow Athlete (official M3DL character) ============ */
-    .demo-brand { display: inline-flex; align-items: center; gap: 8px; }
-    .mascot-thumb {
-      width: 30px; height: 44px; object-fit: cover; border-radius: 8px; display: block;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      box-shadow: 0 4px 12px rgba(2, 8, 23, 0.55);
-    }
-    .mascot-banner {
-      display: none; width: clamp(104px, 22vw, 138px); aspect-ratio: 159 / 232;
-      border-radius: 16px; overflow: hidden; flex: 0 0 auto;
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 14px 34px rgba(2, 8, 23, 0.6), 0 0 26px rgba(37, 99, 235, 0.18);
-    }
-    .mascot-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    /* Auth banner: tall screens only — never crowd short phones */
-    @media (min-height: 790px) { .auth-slide .mascot-banner { display: block; } }
-    /* Roles banner: tablet/desktop only — mobile role cards must stay fully visible */
-    @media (min-width: 700px) and (min-height: 760px) { .roles-slide .mascot-banner { display: block; } }
+    .ob-figure img.loaded { opacity: 1; transform: scale(1); }
 
-    .demo-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
-    .demo-item {
-      display: flex; align-items: center; gap: 10px; cursor: pointer;
-      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 12px; padding: 9px 11px; font-size: 12.5px; font-weight: 700; text-align: right;
-      transition: border-color 0.25s var(--ease), background 0.25s var(--ease), opacity 0.25s;
-      color: var(--text); font-family: inherit; width: 100%;
-    }
-    .demo-item:hover { border-color: var(--role); }
-    .demo-item:focus-visible { outline: 2px solid var(--primary-light); outline-offset: 2px; }
-    .demo-item .tick {
-      width: 18px; height: 18px; border-radius: 6px; flex: 0 0 auto;
-      border: 2px solid rgba(148, 163, 184, 0.5); position: relative; transition: all 0.25s var(--ease);
-    }
-    .demo-item[aria-checked="true"] { border-color: rgba(34, 211, 238, 0.45); background: rgba(34, 211, 238, 0.08); }
-    .demo-item[aria-checked="true"] .tick { background: #22d3ee; border-color: #22d3ee; }
-    .demo-item[aria-checked="true"] .tick::after {
-      content: ''; position: absolute; inset: 0; margin: auto;
-      width: 5px; height: 9px; border: solid #04121b; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-1px, -1px);
-    }
-    .demo-item[aria-checked="true"] .lbl { opacity: 0.6; text-decoration: line-through; }
 
-    .demo-chat { display: flex; flex-direction: column; gap: 7px; }
-    .demo-bubble {
-      max-width: 84%; padding: 8px 12px; border-radius: 14px; font-size: 12.5px; line-height: 1.6;
-      opacity: 0; transform: translateY(8px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
-      font-weight: 600;
+    .ob-slide h1 {
+      font-size: clamp(22px, 4vw, 40px);
+      font-weight: 800;
+      line-height: 1.3;
+      background: linear-gradient(90deg, #ffffff, #bfdbfe);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      max-width: 800px;
     }
-    .demo-bubble.in { align-self: flex-start; background: rgba(148, 163, 184, 0.16); color: #e2e8f0; border-bottom-left-radius: 4px; }
-    .demo-bubble.out { align-self: flex-end; background: linear-gradient(135deg, #22d3ee, var(--primary)); color: #04121b; border-bottom-right-radius: 4px; }
-    .ob-slide.active .demo-bubble { opacity: 1; transform: none; }
-    .ob-slide.active .demo-bubble:nth-child(2) { transition-delay: 0.35s; }
-    .ob-slide.active .demo-bubble:nth-child(3) { transition-delay: 0.7s; }
 
-    /* ============ Role selection ============ */
-    .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 1.6vw, 16px); width: min(820px, 100%); flex: 0 0 auto; }
-    @media (max-width: 720px) { .role-grid { grid-template-columns: 1fr; } }
-    .role-card {
-      position: relative; overflow: hidden; cursor: pointer; text-align: center;
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: clamp(14px, 2.2vw, 22px); color: var(--text); font-family: inherit;
-      display: flex; flex-direction: column; align-items: center; gap: 9px;
-      transition: transform 0.3s var(--ease), border-color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    .ob-slide p {
+      font-size: clamp(14px, 2vw, 19px);
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 640px;
+      font-weight: 500;
     }
-    .role-card::before {
-      content: ''; position: absolute; inset: 0; opacity: 0;
-      background: radial-gradient(300px 180px at 50% 0%, var(--rc-soft), transparent 70%);
-      transition: opacity 0.3s var(--ease);
-    }
-    .role-card:hover, .role-card:focus-visible { transform: translateY(-6px); border-color: var(--rc); box-shadow: 0 18px 40px var(--rc-soft); outline: none; }
-    .role-card:hover::before, .role-card:focus-visible::before { opacity: 1; }
-    .role-card.selected { border-color: var(--rc); box-shadow: 0 0 0 3px var(--rc-soft), 0 18px 40px var(--rc-soft); }
-    .role-card .r-icon {
-      position: relative; width: 58px; height: 58px; border-radius: 17px; overflow: hidden;
-      display: grid; place-items: center; background: var(--rc-soft); border: 1px solid var(--rc);
-    }
-    .role-card .r-icon img { width: 38px; height: 38px; object-fit: contain; display: block; }
-    .role-card h3 { position: relative; font-size: clamp(15px, 2.4vw, 18px); font-weight: 800; }
-    .role-card p { position: relative; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
-    .role-card .go { position: relative; font-size: 12px; font-weight: 800; color: var(--rc); }
-    .role-trainee { --rc: #3b82f6; --rc-soft: rgba(59, 130, 246, 0.18); }
-    .role-coach   { --rc: #a78bfa; --rc-soft: rgba(167, 139, 250, 0.18); }
-    .role-owner   { --rc: #34d399; --rc-soft: rgba(52, 211, 153, 0.18); }
-
-    /* ============ Auth step ============ */
-    .auth-options { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; flex: 0 0 auto; }
-    .auth-btn {
-      display: inline-flex; align-items: center; gap: 8px; font-family: inherit;
-      background: linear-gradient(135deg, var(--primary-light), var(--primary));
-      color: #fff; font-weight: 800; font-size: 14.5px; border: none; border-radius: 14px;
-      padding: 14px 28px; cursor: pointer; box-shadow: 0 12px 30px rgba(37, 99, 235, 0.45);
-      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-    }
-    .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(37, 99, 235, 0.6); }
-    .auth-btn:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-    .auth-btn.ghost { background: transparent; border: 1px solid rgba(148, 163, 184, 0.4); color: var(--text); box-shadow: none; }
-    .auth-btn.ghost:hover { border-color: #fff; background: rgba(255, 255, 255, 0.06); }
 
     /* ============ Footer ============ */
     .ob-footer {
-      flex: 0 0 auto; display: flex; flex-direction: column; align-items: center;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: clamp(12px, 2vh, 20px);
-      padding: clamp(10px, 1.8vh, 20px) clamp(14px, 4vw, 44px) clamp(14px, 3vh, 30px);
-      padding-bottom: max(clamp(14px, 3vh, 30px), env(safe-area-inset-bottom));
+      padding: clamp(12px, 2.5vh, 26px) clamp(16px, 4vw, 44px) clamp(18px, 3.5vh, 34px);
       z-index: 5;
     }
-    .ob-dots { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; justify-content: center; }
+
+    .ob-dots { display: flex; gap: 9px; align-items: center; }
+
     .ob-dot {
-      width: 9px; height: 9px; border-radius: 999px; background: rgba(148, 163, 184, 0.35);
-      border: none; cursor: pointer; padding: 0; transition: all 0.35s var(--ease);
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.35);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.35s var(--ease);
     }
+
     .ob-dot.active { width: 30px; background: linear-gradient(90deg, var(--primary-light), var(--primary)); box-shadow: 0 0 12px rgba(59, 130, 246, 0.7); }
-    .ob-dot:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-    .ob-actions { display: flex; align-items: center; gap: 14px; width: min(1180px, 100%); justify-content: center; }
+
+    .ob-actions { display: flex; align-items: center; gap: 14px; width: min(980px, 100%); justify-content: center; }
+
     .ob-btn {
-      font-family: inherit; font-size: clamp(14px, 1.8vw, 17px); font-weight: 800;
-      border: none; border-radius: 999px; cursor: pointer; padding: 13px 44px; min-width: 170px;
+      font-family: inherit;
+      font-size: clamp(14px, 1.8vw, 17px);
+      font-weight: 800;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 13px 44px;
+      min-width: 170px;
       transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease), opacity 0.25s;
     }
+
     .ob-btn:active { transform: scale(0.96); }
-    .ob-btn:focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-    .ob-btn.primary { background: linear-gradient(135deg, var(--primary-light), var(--primary)); color: #fff; box-shadow: 0 12px 34px rgba(37, 99, 235, 0.45); }
+
+    .ob-btn.primary {
+      background: linear-gradient(135deg, var(--primary-light), var(--primary));
+      color: #fff;
+      box-shadow: 0 12px 34px rgba(37, 99, 235, 0.45);
+    }
+
     .ob-btn.primary:hover { box-shadow: 0 16px 42px rgba(37, 99, 235, 0.6); }
-    .ob-btn.success { background: linear-gradient(135deg, #22c55e, var(--accent-green)); color: #fff; box-shadow: 0 12px 34px rgba(22, 163, 74, 0.45); }
+
+    .ob-btn.success {
+      background: linear-gradient(135deg, #22c55e, var(--accent-green));
+      color: #fff;
+      box-shadow: 0 12px 34px rgba(22, 163, 74, 0.45);
+    }
+
     .ob-btn.success:hover { box-shadow: 0 16px 42px rgba(22, 163, 74, 0.6); }
-    .ob-btn.ghost { background: rgba(255, 255, 255, 0.06); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); }
-    .ob-btn.ghost:hover { background: rgba(255, 255, 255, 0.1); }
-    .ob-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
     .ob-btn[hidden] { display: none; }
 
     .ob-counter {
-      position: absolute; top: clamp(10px, 2vh, 18px); right: clamp(14px, 4vw, 44px);
-      font-size: 13px; font-weight: 700; color: var(--muted); direction: ltr; opacity: 0.8;
-    }
-
-    /* ============ Desktop layout ============ */
-    @media (min-width: 861px) {
-      .ob-slide {
-        display: grid; grid-template-columns: auto minmax(0, 560px); grid-template-rows: auto auto auto;
-        align-content: center; justify-content: center; align-items: center;
-        column-gap: clamp(26px, 5vw, 80px); row-gap: clamp(6px, 1.2vh, 13px); text-align: start;
-      }
-      .ob-figure { grid-column: 1; grid-row: 1 / span 3; justify-self: center; }
-      .ob-eyebrow { grid-column: 2; grid-row: 1; justify-self: stretch; text-align: start; }
-      .ob-slide h1, .ob-slide h2 { grid-column: 2; grid-row: 2; align-self: center; justify-self: stretch; font-size: clamp(26px, 3vw, 44px); margin-inline: 0; }
-      .ob-slide h1::after, .ob-slide h2::after { right: 0; transform: none; }
-      .ob-slide p { grid-column: 2; grid-row: 3; align-self: start; justify-self: stretch; font-size: clamp(15px, 1.35vw, 20px); margin-inline: 0; }
-      .ob-demo { grid-column: 2; grid-row: 4; justify-self: stretch; width: auto; }
-      .welcome-mark, .welcome-actions, .eco, .chip-row, .role-grid, .auth-options { grid-column: 1 / -1; justify-self: center; }
-      /* full-width centered layouts (no phone) */
-      .ob-slide.center-only { grid-template-columns: minmax(0, 760px); text-align: center; }
-      .ob-slide.center-only .ob-eyebrow,
-      .ob-slide.center-only h1, .ob-slide.center-only h2,
-      .ob-slide.center-only p, .ob-slide.center-only .ob-demo,
-      .ob-slide.center-only .welcome-mark, .ob-slide.center-only .welcome-actions,
-      .ob-slide.center-only .eco, .ob-slide.center-only .chip-row,
-      .ob-slide.center-only .role-grid, .ob-slide.center-only .auth-options { grid-column: 1; justify-self: center; text-align: center; }
-      .ob-slide.center-only h1::after, .ob-slide.center-only h2::after { right: 50%; transform: translateX(50%); }
-      .ob-slide.center-only .ob-demo { max-width: 420px; }
-      .ob-slide.center-only .role-grid { width: 100%; }
+      position: absolute;
+      top: clamp(10px, 2vh, 18px);
+      right: clamp(14px, 4vw, 44px);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      direction: ltr;
+      opacity: 0.8;
     }
 
     /* ============ Responsive ============ */
     @media (max-width: 640px) {
-      .ob-btn { min-width: 128px; padding: 13px 26px; }
+      .ob-figure { max-width: 100%; }
+      .ob-btn { min-width: 130px; padding: 13px 26px; }
       .ob-actions { gap: 10px; }
+      .ob-slide { gap: 12px; }
       .ob-skip { padding: 8px 16px; }
-      .ob-counter { font-size: 12px; }
-      .auth-options { flex-direction: column; align-items: stretch; width: min(320px, 100%); }
-      .auth-btn { justify-content: center; }
     }
+
     @media (max-height: 700px) {
-      .ob-slide h1, .ob-slide h2 { font-size: clamp(19px, 3.4vh, 30px); }
+      :root { --fig-max-h: min(46vh, 420px); }
+      @supports (height: 1dvh) { :root { --fig-max-h: min(46dvh, 420px); } }
+      .ob-slide h1 { font-size: clamp(19px, 3.4vh, 30px); }
       .ob-slide p { font-size: clamp(13px, 2.4vh, 16px); }
-      .ob-slide h1, .ob-slide h2 { padding-bottom: clamp(10px, 1.6vh, 16px); }
-      .ob-demo { display: none; } /* short screens: copy + phone always win */
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .ob-slide, .ob-figure, .ob-figure img, .ob-slide h1, .ob-slide h2, .ob-slide p, .ob-demo,
-      .welcome-mark img, .welcome-mark .halo, .demo-bubble, .eco-node {
-        transition: opacity 0.25s ease !important; transform: none !important; animation: none !important;
-      }
-      .ob-slide.leaving-right { transform: none !important; }
-      .demo-bubble { opacity: 1 !important; }
+      .ob-slide, .ob-figure img { transition: opacity 0.3s ease; }
+      .ob-slide { transform: none !important; }
     }
   </style>
-  
+
 </head>
 <body data-m3dl-page="onboarding">
-  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
-  
-  
-  
-  
   <header class="ob-header">
     <div class="ob-brand">
       <img class="logo" src="m3dl-logo.png" alt="شعار معضل">
       <span>معضل <span style="color: var(--primary-light);">M3DL</span></span>
       <span class="ob-role-badge" id="roleBadge"></span>
     </div>
-    <button class="ob-skip" id="btnSkip" type="button">تخطي المقدمة</button>
+    <button class="ob-skip" id="btnSkip" type="button">تخطي</button>
   </header>
 
   <main class="ob-stage">
@@ -472,651 +310,266 @@
   <footer class="ob-footer">
     <div class="ob-dots" id="dots"></div>
     <div class="ob-actions">
-      <button class="ob-btn ghost" id="btnBack" type="button" hidden>السابق</button>
       <button class="ob-btn primary" id="btnNext" type="button">التالي</button>
       <button class="ob-btn success" id="btnStart" type="button" hidden>ابدأ الآن</button>
     </div>
   </footer>
 
-  <div class="sr-only" role="status" aria-live="polite" id="obStatus"></div>
-
-  <!-- Shared helpers: native API base + per-user onboarding completion -->
-  <script src="js/api-config.js"></script>
   <script>
     (function () {
       'use strict';
 
-      /* =========================================================
-         CONTENT
-         ========================================================= */
-
-      // Public introduction — shown BEFORE registration (Stage A).
-      // welcome → discover → 4 feature slides → role selection
-      var WELCOME = {
-        kind: 'welcome',
-        title: 'مرحباً بك في معضل',
-        desc: 'رحلتك الرياضية كلها في مكان واحد — تمارين، تغذية، وتواصل مع كابتنك.'
-      };
-
-      var DISCOVER = {
-        kind: 'discover',
-        eyebrow: 'اكتشف معضل',
-        title: 'منظومة لياقة متكاملة',
-        desc: 'معضل يجمع المتدربين والكوتشز وأصحاب الجيم في منصة واحدة: خطط التمارين، التغذية، الاشتراكات، المتجر، والتقارير.',
-        chips: ['خطط تمارين', 'نظام غذائي', 'متجر ومكملات', 'محادثة مع الكابتن']
-      };
-
+      /* ================= Content ================= */
       var INTRO = [
-        {
-          kind: 'feature', img: 'assets/onboarding/iphone/workouts.webp', demo: 'workout',
-          eyebrow: 'التمارين',
-          title: 'تدرّب بذكاء',
-          desc: 'نظّم تمارينك، سجّل أوزانك وتكراراتك، وتابع حصصك أسبوعاً بعد أسبوع في مكان واحد.'
-        },
-        {
-          kind: 'feature', img: 'assets/onboarding/iphone/dashboard.webp', demo: 'progress',
-          eyebrow: 'التقدّم',
-          title: 'تابع تقدّمك',
-          desc: 'قياسات الجسم، سجل التمارين، ونسبة إنجازك — كل تغيير مسجّل تشاهده بوضوح.'
-        },
-        {
-          kind: 'feature', img: 'assets/onboarding/iphone/chat.webp', demo: 'chat',
-          eyebrow: 'الكابتن',
-          title: 'تواصل مع كابتنك',
-          desc: 'بامكانك تلقي خططك ومتابعتك من كابتنك والتحدث معه مباشرة — عندما يكون لك كابتن مخصّص.'
-        },
-        {
-          kind: 'feature', img: 'assets/onboarding/iphone/owner.webp', demo: 'ecosystem',
-          eyebrow: 'المنصة',
-          title: 'منظومة واحدة',
-          desc: 'معضل يربط المتدربين والكوتشز وأصحاب الجيم في مكان واحد — كل طرف بيلاقي اللي محتاجه.'
-        }
+        { img: 'assets/onboarding/iphone/welcome.webp', title: 'مرحباً بك في معضل', desc: 'نظام متكامل يجمع احتياجات اللياقة في مكان واحد' },
+        { img: 'assets/onboarding/iphone/dashboard.webp', title: 'تتبع تقدمك', desc: 'سجل تمارينك وتابع تطورك يوم بيوم' },
+        { img: 'assets/onboarding/iphone/diet.webp', title: 'تغذية صحية', desc: 'خطط غذائية مخصصة حسب أهدافك' },
+        { img: 'assets/onboarding/iphone/chat.webp', title: 'تواصل مع مدربك', desc: 'استشارات مباشرة وإدارة كاملة لتجربتك' }
       ];
 
-      // Role-specific preview (Stage A) / role onboarding (Stage B).
-      // Real app screenshots only — no fabricated screens.
       var ROLES = {
         trainee: {
           home: 'trainee-home.html', label: 'المتدرب',
-          accent: '#3b82f6', soft: 'rgba(59,130,246,0.16)', glow: 'rgba(59,130,246,0.4)',
           slides: [
-            { img: 'assets/onboarding/iphone/dashboard.webp', demo: 'progress', title: 'لوحتك في جيبك', desc: 'اشتراكك وتمارينك وتغذيتك — كل تفاصيل رحلتك في شاشة واحدة.' },
-            { img: 'assets/onboarding/iphone/workouts.webp', demo: 'workout', title: 'سجّل وتابع تمارينك', desc: 'ابنِ خطتك، نفّذ حصصك، وشوف تطورك أسبوعاً بعد أسبوع.' },
-            { img: 'assets/onboarding/iphone/store.webp', demo: 'cart', title: 'المتجر والمكملات', desc: 'اطلب احتياجاتك من متجر معضل مع توصيل لباب البيت.' }
+            { img: 'assets/onboarding/iphone/dashboard.webp', title: 'لوحة التحكم الخاصة بك', desc: 'اشتراكك وتمارينك وتغذيتك — كل تفاصيل رحلتك في مكان واحد' },
+            { img: 'assets/onboarding/iphone/workouts.webp', title: 'تتبع التمارين والتقدم', desc: 'سجل حصصك وتابع تطورك أسبوعاً بعد أسبوع' },
+            { img: 'assets/onboarding/iphone/store.webp', title: 'المتجر والمكملات', desc: 'اطلب احتياجاتك من متجر معضل مع توصيل لباب البيت' }
           ]
         },
         coach: {
-          home: 'coach-home.html', label: 'الكابتن',
-          accent: '#a78bfa', soft: 'rgba(167,139,250,0.16)', glow: 'rgba(167,139,250,0.4)',
+          home: 'coach-home.html', label: 'الكوتش',
           slides: [
-            { img: 'assets/onboarding/iphone/coach-trainees.webp', demo: 'stats', title: 'درّب أكتر بذكاء', desc: 'أضف متدربيك ونظّم خططهم التدريبية بسهولة.' },
-            { img: 'assets/onboarding/iphone/coach-progress.webp', demo: 'progress', title: 'تابع نتائج متدربيك', desc: 'راقب تحليلات وتقدّم كل متدرب يوماً بيوم.' },
-            { img: 'assets/onboarding/iphone/coach-messages.webp', demo: 'chat', title: 'تواصل مباشر', desc: 'محادثات فورية مع متدربيك والإشعارات في مكان واحد.' }
+            { img: 'assets/onboarding/iphone/coach-trainees.webp', title: 'إدارة المتدربين', desc: 'أضف متدربيك ونظّم خططهم التدريبية بسهولة' },
+            { img: 'assets/onboarding/iphone/coach-progress.webp', title: 'متابعة التقدم', desc: 'راقب نتائج متدربيك وتحليلاتهم يوماً بيوم' },
+            { img: 'assets/onboarding/iphone/coach-messages.webp', title: 'التواصل المباشر', desc: 'محادثات فورية مع متدربيك والإشعارات في مكان واحد' }
           ]
         },
         owner: {
-          home: 'owner-home.html', label: 'مالك الجيم',
-          accent: '#34d399', soft: 'rgba(52,211,153,0.16)', glow: 'rgba(52,211,153,0.4)',
+          home: 'owner-home.html', label: 'المالك',
           slides: [
-            { img: 'assets/onboarding/iphone/owner.webp', demo: 'stats', title: 'أدِر جيمك بذكاء', desc: 'تحكم كامل في الجيم والاشتراكات والعضويات.' },
-            { img: 'assets/onboarding/iphone/owner-charts.webp', demo: 'progress', title: 'تقارير وإحصائيات', desc: 'تحليلات مالية ورسوم بيانية تساعدك على قرارات أذكى.' },
-            { img: 'assets/onboarding/iphone/owner-team.webp', demo: 'chat', title: 'إدارة الفريق', desc: 'أضف الكوتشز وحدّد الأدوار وصلاحيات فريقك.' }
+            { img: 'assets/onboarding/iphone/owner.webp', title: 'إدارة الجيم', desc: 'تحكم كامل في الجيم والاشتراكات والمدربين' },
+            { img: 'assets/onboarding/iphone/owner-charts.webp', title: 'التقارير والإحصائيات', desc: 'تحليلات مالية ورسوم بيانية تساعدك على قرارات أذكى' },
+            { img: 'assets/onboarding/iphone/owner-team.webp', title: 'إدارة الفريق', desc: 'أضف الكوتشز وحدّد الأدوار وصلاحيات فريقك' }
           ]
         }
       };
-
-      /* Super Owner — DEDICATED onboarding (never reuses Owner slides).
-         Platform-level capabilities. No approved super-owner screenshots exist,
-         so these slides use interactive demos instead of fake screens (spec §20). */
       ROLES.super_owner = {
         home: 'super-owner-home.html', label: 'المالك الأعلى',
-        accent: '#fbbf24', soft: 'rgba(251,191,36,0.14)', glow: 'rgba(251,191,36,0.35)',
-        slides: [
-          { img: null, demo: 'stats', title: 'نظرة عامة على المنصة', desc: 'شاهد أداء معضل كله: المستخدمون، الجيمات، والاشتراكات النشطة في لوحة واحدة.' },
-          { img: null, demo: 'team', title: 'إدارة الجيمات والمستخدمين', desc: 'راجع طلبات الجيمات، فعّل الحسابات، وحدّد أدوار المستخدمين وصلاحياتهم.' },
-          { img: null, demo: 'finance', title: 'الاشتراكات والمدفوعات', desc: 'راقب اشتراكات الجيمات والمدفوعات الواردة والمستحقات من مكان واحد.' },
-          { img: null, demo: 'cart', title: 'المتجر وإعدادات المنصة', desc: 'أدر منتجات متجر معضل، وأضبط إعدادات التشغيل العامة للمنصة.' }
-        ]
+        slides: ROLES.owner.slides
       };
 
-      var PUBLIC_ROLES = ['trainee', 'coach', 'owner']; // super_owner is NEVER self-assignable
-
-      /* =========================================================
-         STORAGE / STATE HELPERS (same keys as before)
-         ========================================================= */
-      function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-      function setLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      /* ================= Role/onboarding storage keys ================= */
       function roleKey(r) { return 'm3dl_onboarding_role_done_' + r; }
 
-      // Completion is recorded per user AND per role (helpers live in js/api-config.js);
-      // the local keys remain as a standalone fallback.
-      function roleSeen(r) {
-        return typeof window.m3dlOnboardingSeen === 'function' ? window.m3dlOnboardingSeen(r) : !!getLS(roleKey(r));
-      }
-      function roleMark(r) {
-        if (typeof window.m3dlOnboardingMark === 'function') window.m3dlOnboardingMark(r);
-        else setLS(roleKey(r), '1');
-      }
-      function introSeen() {
-        return typeof window.m3dlIntroSeen === 'function' ? window.m3dlIntroSeen() : !!getLS('m3dl_onboarding_intro_done');
-      }
-      function introMark() {
-        if (typeof window.m3dlIntroMark === 'function') window.m3dlIntroMark();
-        else setLS('m3dl_onboarding_intro_done', '1');
-      }
+      /* ================= Storage helpers ================= */
+      function getLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function setLS(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
       function detectRole() {
-        var r = getLS('m3dl_user_role');
+        var r = null;
+        try { r = localStorage.getItem('m3dl_user_role'); } catch (e) {}
         if (!r) {
-          var t = getLS('token') || getLS('m3dl_access_token');
-          if (t) {
-            try {
+          try {
+            var t = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+            if (t) {
               var payload = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-              r = (payload.user_metadata && payload.user_metadata.role) || (payload.user && payload.user.role) || (payload.role && payload.role !== 'authenticated' ? payload.role : null);
-            } catch (e) {}
-          }
+              r = payload.role || (payload.user && payload.user.role);
+            }
+          } catch (e) {}
         }
         return (r && ROLES[r]) ? r : null;
       }
 
-      function hasSession() { return !!(getLS('token') || getLS('m3dl_access_token')); }
-
-      function homeFor(r) { return (ROLES[r] && ROLES[r].home) || 'index.html'; }
-      function registerFor(r) {
-        return ({ trainee: 'create-account-trainee.html', coach: 'create-account-coach.html', owner: 'create-account-owner.html' })[r] || 'index.html';
-      }
-      function loginFor(r) {
-        return ({ trainee: 'login-trainee.html', coach: 'login-coach.html', owner: 'login-owner.html', super_owner: 'login-owner.html' })[r] || 'index.html';
+      function hasSession() {
+        return !!(getLS('token') || getLS('m3dl_access_token'));
       }
 
-      /* =========================================================
-         STEP MODEL
-         ========================================================= */
+      /* ================= Mode selection ================= */
       var params = new URLSearchParams(location.search);
-      var modeParam = params.get('mode');   // 'intro' | 'role' | null
+      var force = params.get('mode');
       var roleParam = params.get('role');
+      var currentRole = null;
+      var slides = null;
+      var mode = null;
 
-      var steps = [];      // [{kind, ...}]
-      var index = 0;
-      var chosenRole = null;
-      var mode = null;     // 'intro' (Stage A, public) | 'role' (Stage B, authenticated)
-
-      function introSteps() {
-        var list = [{ step: 'welcome', data: WELCOME }, { step: 'discover', data: DISCOVER }];
-        INTRO.forEach(function (s) { list.push({ step: 'feature', data: s }); });
-        list.push({ step: 'roles' });
-        return list;
-      }
-
-      function previewSteps(role, withAuth) {
-        var list = ROLES[role].slides.map(function (s) { return { step: 'preview', data: s, role: role }; });
-        if (withAuth) list.push({ step: 'auth', role: role });
-        return list;
-      }
-
-      /* ---- Mode selection (route built from actual onboarding state) ---- */
-      if (modeParam === 'role') {
-        var r0 = (roleParam && ROLES[roleParam]) ? roleParam : detectRole();
-        if (r0) { mode = 'role'; chosenRole = r0; steps = previewSteps(r0, false); }
-        else { mode = 'intro'; steps = introSteps(); }   // no role known → public intro
-      } else if (modeParam === 'intro') {
-        mode = 'intro'; steps = introSteps();
+      if (force === 'role') {
+        currentRole = (roleParam && ROLES[roleParam]) ? roleParam : detectRole();
+        if (currentRole) { mode = 'role'; slides = ROLES[currentRole].slides; }
+        else { mode = 'intro'; slides = INTRO; }   // no role known → show intro instead
+      } else if (force === 'intro') {
+        mode = 'intro'; slides = INTRO;
       } else {
-        // Auto: guest → public intro; registered → pending role onboarding, else app.
-        if (!hasSession()) { mode = 'intro'; steps = introSteps(); }
-        else {
+        // Auto: a guest (no account yet) gets the intro on EVERY app launch
+        // until they register; registered users see pending role onboarding,
+        // else land on the app.
+        var hasAcct = !!(getLS('token') || getLS('m3dl_access_token'));
+        if (!hasAcct) {
+          mode = 'intro'; slides = INTRO;
+        } else {
           var r = detectRole();
-          if (r && !roleSeen(r)) { mode = 'role'; chosenRole = r; steps = previewSteps(r, false); }
-          else { location.replace('index.html'); return; }  // everything already seen
+          if (r && !getLS(roleKey(r))) { mode = 'role'; currentRole = r; slides = ROLES[r].slides; }
+          else { location.replace('index.html'); return; }  // everything seen already
         }
       }
 
-      /* =========================================================
-         RENDER
-         ========================================================= */
+      /* ================= Render ================= */
       var track = document.getElementById('track');
       var dotsBox = document.getElementById('dots');
       var btnNext = document.getElementById('btnNext');
-      var btnBack = document.getElementById('btnBack');
       var btnStart = document.getElementById('btnStart');
       var btnSkip = document.getElementById('btnSkip');
       var counter = document.getElementById('counter');
       var roleBadge = document.getElementById('roleBadge');
-      var obStatus = document.getElementById('obStatus');
 
-      function setAccent(role) {
-        var R = ROLES[role];
-        if (!R) return;
-        document.documentElement.style.setProperty('--role', R.accent);
-        document.documentElement.style.setProperty('--role-soft', R.soft);
-        document.documentElement.style.setProperty('--role-glow', R.glow);
+      if (mode === 'role') {
+        roleBadge.style.display = 'inline-block';
+        roleBadge.textContent = 'تعريف حسب دورك: ' + ROLES[currentRole].label;
       }
 
-      function figureHTML(img, alt) {
-        return '<figure class="ob-figure" aria-label="معاينة بمحاكاة هاتف">' +
-          '<div class="ob-status" aria-hidden="true"><span>9:41</span>' +
-          '<span class="ob-status-r"><span class="ob-sig"><i></i><i></i><i></i><i></i></span>' +
-          '<span class="ob-batt"></span></span></div>' +
-          '<span class="ob-island" aria-hidden="true"></span>' +
-          '<img src="' + img + '" alt="' + alt + '" width="880" height="1720" decoding="async">' +
-          '<div class="ob-home" aria-hidden="true"></div></figure>';
-      }
+      var index = 0;
 
-      /* Interactive onboarding illustrations — pure DOM, no network, no records. */
-      function demoHTML(kind) {
-        var head = function (hint, pose) {
-          return '<div class="demo-head"><span class="demo-brand"><img class="mascot-thumb" src="' + pose + '" alt=""><span class="demo-tag">عرض توضيحي</span></span><span class="demo-hint">' + hint + '</span></div>';
-        };
-        if (kind === 'workout') {
-          return '<div class="ob-demo">' + head('اضغط العناصر', 'mascot/mascot-training.png') +
-            '<ul class="demo-list">' +
-            '<li><button class="demo-item" type="button" role="checkbox" aria-checked="false"><span class="tick" aria-hidden="true"></span><span class="lbl">بنش برس — 4 × 12</span></button></li>' +
-            '<li><button class="demo-item" type="button" role="checkbox" aria-checked="false"><span class="tick" aria-hidden="true"></span><span class="lbl">سكوات — 4 × 10</span></button></li>' +
-            '<li><button class="demo-item" type="button" role="checkbox" aria-checked="false"><span class="tick" aria-hidden="true"></span><span class="lbl">درج — 3 × 15</span></button></li>' +
-            '</ul></div>';
-        }
-        if (kind === 'progress') {
-          return '<div class="ob-demo">' + head('يتغيّر أمامك', 'mascot/mascot-progress.png') +
-            '<div class="demo-bar"><i data-w="78%"></i></div>' +
-            '<div class="demo-grid">' +
-            '<div class="demo-cell"><b data-c="12">0</b><span>حصة</span></div>' +
-            '<div class="demo-cell"><b data-c="4">0</b><span>أيام</span></div>' +
-            '<div class="demo-cell"><b data-c="96">0</b><span>نسبة</span></div>' +
-            '</div></div>';
-        }
-        if (kind === 'chat') {
-          return '<div class="ob-demo">' + head('رسائل توضيحية', 'mascot/mascot-coach.png') +
-            '<div class="demo-chat">' +
-            '<div class="demo-bubble in">جهّزت لك خطة الأسبوع الجديدة.</div>' +
-            '<div class="demo-bubble out">تمام — هبدأ النهارده بإذن الله.</div>' +
-            '<div class="demo-bubble in">ممتاز، تقدّمك متسجّل في التقرير.</div>' +
-            '</div></div>';
-        }
-        if (kind === 'ecosystem') {
-          return '<div class="ob-demo">' + head('الأطراف الثلاثة', 'mascot/mascot-hero.png') +
-            '<div class="demo-grid">' +
-            '<div class="demo-cell"><b data-c="1">0</b><span>متدرب</span></div>' +
-            '<div class="demo-cell"><b data-c="1">0</b><span>كابتن</span></div>' +
-            '<div class="demo-cell"><b data-c="1">0</b><span>مالك جيم</span></div>' +
-            '</div></div>';
-        }
-        if (kind === 'stats') {
-          return '<div class="ob-demo">' + head('أرقام توضيحية', 'mascot/mascot-hero.png') +
-            '<div class="demo-grid">' +
-            '<div class="demo-cell"><b data-c="35">0</b><span>متدرّب</span></div>' +
-            '<div class="demo-cell"><b data-c="8">0</b><span>خطة</span></div>' +
-            '<div class="demo-cell"><b data-c="21">0</b><span>تقرير</span></div>' +
-            '</div></div>';
-        }
-        if (kind === 'team') {
-          return '<div class="ob-demo">' + head('فريق المنصة', 'mascot/mascot-coach.png') +
-            '<div class="demo-grid">' +
-            '<div class="demo-cell"><b data-c="14">0</b><span>جيم</span></div>' +
-            '<div class="demo-cell"><b data-c="52">0</b><span>حساب</span></div>' +
-            '<div class="demo-cell"><b data-c="6">0</b><span>دور</span></div>' +
-            '</div></div>';
-        }
-        if (kind === 'finance') {
-          return '<div class="ob-demo">' + head('أرقام توضيحية', 'mascot/mascot-hero.png') +
-            '<div class="demo-bar"><i data-w="64%"></i></div>' +
-            '<div class="demo-grid">' +
-            '<div class="demo-cell"><b data-c="14">0</b><span>اشتراك</span></div>' +
-            '<div class="demo-cell"><b data-c="9">0</b><span>مدفوع</span></div>' +
-            '<div class="demo-cell"><b data-c="5">0</b><span>مستحق</span></div>' +
-            '</div></div>';
-        }
-        // cart
-        return '<div class="ob-demo">' + head('سلّة توضيحية', 'mascot/mascot-store.png') +
-          '<div class="demo-bar"><i data-w="45%"></i></div>' +
-          '<div class="demo-grid">' +
-          '<div class="demo-cell"><b data-c="3">0</b><span>منتجات</span></div>' +
-          '<div class="demo-cell"><b data-c="2">0</b><span>طلب</span></div>' +
-          '</div></div>';
-      }
-
-      function ecoHTML() {
-        return '<div class="eco">' +
-          '<div class="eco-node"><img src="svg/trainee.png" alt=""><b>متدرب</b><span>يتابع تمارينه</span></div>' +
-          '<span class="eco-link" aria-hidden="true"></span>' +
-          '<div class="eco-node"><img src="svg/coaches.png" alt=""><b>كابتن</b><span>يبني الخطط</span></div>' +
-          '<span class="eco-link" aria-hidden="true"></span>' +
-          '<div class="eco-node"><img src="svg/gym.png" alt=""><b>مالك جيم</b><span>يدير منشأته</span></div>' +
-          '</div>';
-      }
-
-      function chipsHTML(list) {
-        return '<div class="chip-row">' + list.map(function (c) { return '<span class="chip"><i aria-hidden="true"></i>' + c + '</span>'; }).join('') + '</div>';
-      }
-
-      function mascotBanner(src, alt) {
-        return '<div class="mascot-banner"><img src="' + src + '" alt="' + alt + '"></div>';
-      }
-
-      function roleCardsHTML() {
-        return '<div class="role-grid">' +
-          roleCardHTML('trainee', 'svg/trainee.png', 'مُتدرب', 'تتبع تمارينك وتغذيتك وتواصل مع كابتنك.') +
-          roleCardHTML('coach', 'svg/coaches.png', 'كابتن', 'درّب متدربيك وتابع خططهم ونتائجهم.') +
-          roleCardHTML('owner', 'svg/gym.png', 'مالك جيم', 'أدِر جيمك وفريقك واشتراكاتك بسهولة.') +
-          '</div>';
-      }
-
-      function roleCardHTML(key, icon, title, desc) {
-        return '<button class="role-card role-' + key + '" data-role="' + key + '" type="button" aria-pressed="false">' +
-          '<span class="r-icon" aria-hidden="true"><img src="' + icon + '" alt=""></span>' +
-          '<h3>' + title + '</h3><p>' + desc + '</p>' +
-          '<span class="go">اختيار ←</span></button>';
-      }
-
-      function buildSlide(st, i) {
+      // Mobile captures on every screen. No source/srcset for hidden slides:
+      // browsers fetch <picture> sources even when their parent is transparent.
+      function buildSlide(s, i) {
         var sec = document.createElement('section');
-        sec.className = 'ob-slide' + (i === index ? ' active' : '');
-        sec.setAttribute('role', 'group');
-        sec.setAttribute('aria-roledescription', 'شريحة');
-        sec.setAttribute('aria-label', 'الشريحة ' + (i + 1));
-        var html = '';
-
-        if (st.step === 'welcome') {
-          sec.classList.add('center-only');
-          html = '<div class="welcome-mark"><span class="halo" aria-hidden="true"></span>' +
-            '<img src="mascot/mascot-hero.png" alt="شخصية معضل — رياضي الظل"></div>' +
-            '<p class="ob-eyebrow">WELCOME</p>' +
-            '<h1>' + st.data.title + '</h1>' +
-            '<p>' + st.data.desc + '</p>' +
-            '<div class="welcome-actions">' +
-            '<button class="ob-btn primary" data-act="explore" type="button">اكتشف معضل</button>' +
-            '<button class="ob-btn ghost" data-act="signin" type="button">تسجيل الدخول</button>' +
-            '</div>';
-        } else if (st.step === 'discover') {
-          sec.classList.add('center-only');
-          html = '<p class="ob-eyebrow">' + st.data.eyebrow + '</p>' +
-            '<h1>' + st.data.title + '</h1>' +
-            '<p>' + st.data.desc + '</p>' +
-            ecoHTML() + chipsHTML(st.data.chips);
-        } else if (st.step === 'feature') {
-          var f = st.data;
-          html = figureHTML(f.img, f.title) +
-            '<p class="ob-eyebrow">' + f.eyebrow + '</p>' +
-            '<h2>' + f.title + '</h2>' +
-            '<p>' + f.desc + '</p>' +
-            demoHTML(f.demo);
-        } else if (st.step === 'roles') {
-          sec.classList.add('center-only', 'roles-slide');
-          html = '<p class="ob-eyebrow">اختيار الدور</p>' +
-            '<h1>إنت هتستخدم <span style="background:linear-gradient(120deg,#22d3ee,#3b82f6,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;">معضل</span> إزاي؟</h1>' +
-            '<p>اختار دورك ونبني لك تجربة مخصّصة من أول خطوة. (الدور هنا تفضيل للتجربة — الحساب بيحدّد صلاحياتك فعلياً.)</p>' +
-            mascotBanner('mascot/mascot-onboarding.png', 'شخصية معضل ترشدك لاختيار دورك') +
-            roleCardsHTML();
-        } else if (st.step === 'preview') {
-          var p = st.data;
-          html = figureHTML(p.img, p.title) +
-            '<p class="ob-eyebrow">' + ROLES[st.role].label + '</p>' +
-            '<h2>' + p.title + '</h2>' +
-            '<p>' + p.desc + '</p>' +
-            demoHTML(p.demo);
-        } else if (st.step === 'auth') {
-          sec.classList.add('center-only', 'auth-slide');
-          var lbl = (ROLES[st.role] || {}).label || '';
-          html = '<p class="ob-eyebrow">الخطوة الأخيرة</p>' +
-            '<h1>جاهز تبدأ كـ<span style="background:linear-gradient(120deg,#22d3ee,#3b82f6);-webkit-background-clip:text;background-clip:text;color:transparent;">' + lbl + '</span>؟</h1>' +
-            '<p>سجّل حسابك في أقل من دقيقة، أو لو عندك حساب بالفعل سجّل دخولك مباشرة.</p>' +
-            mascotBanner('mascot/mascot-celebration.png', 'شخصية معضل تحتفل بانضمامك') +
-            '<div class="auth-options">' +
-            '<button class="auth-btn" data-act="register" type="button">إنشاء حساب ' + lbl + '</button>' +
-            '<button class="auth-btn ghost" data-act="login" type="button">لدي حساب بالفعل</button>' +
-            '</div>';
-        }
-
-        sec.innerHTML = html;
-
+        sec.className = 'ob-slide' + (i === 0 ? ' active' : '');
+        var fig = document.createElement('figure');
+        fig.className = 'ob-figure';
+        fig.setAttribute('aria-label', 'معاينة بمحاكاة iPhone 17 Pro Max');
+        var status = document.createElement('div');
+        status.className = 'ob-status'; status.setAttribute('aria-hidden', 'true');
+        status.innerHTML = '<span>9:41</span><span>▴ ▰</span>';
+        var island = document.createElement('span'); island.className = 'ob-island';
+        island.setAttribute('aria-hidden', 'true');
+        fig.appendChild(status); fig.appendChild(island);
+        var img = document.createElement('img');
+        img.alt = s.title.replace(/"/g, '');
+        img.decoding = 'async';
+        img.width = 880; img.height = 1720;
+        img.fetchPriority = i === 0 ? 'high' : 'auto';
+        img.dataset.src = s.img;
+        img.addEventListener('load', function () { img.classList.add('loaded'); });
+        img.addEventListener('error', function () { img.classList.add('loaded'); img.style.opacity = 0; });
+        fig.appendChild(img);
+        var home = document.createElement('div'); home.className = 'ob-home'; home.setAttribute('aria-hidden', 'true');
+        fig.appendChild(home);
+        sec.appendChild(fig);
+        var h1 = document.createElement('h1');
+        h1.textContent = s.title;
+        var p = document.createElement('p');
+        p.textContent = s.desc;
+        sec.appendChild(h1);
+        sec.appendChild(p);
         var dot = document.createElement('button');
-        dot.className = 'ob-dot' + (i === index ? ' active' : '');
+        dot.className = 'ob-dot' + (i === 0 ? ' active' : '');
         dot.type = 'button';
-        dot.setAttribute('aria-label', 'اذهب إلى الشريحة ' + (i + 1));
-        dot.addEventListener('click', function () { goTo(i); });
-
+        dot.setAttribute('aria-label', 'الشريحة ' + (i + 1));
+        dot.addEventListener('click', function () { go(i); });
         return { sec: sec, dot: dot };
       }
 
-      function buildAll() {
-        track.innerHTML = ''; dotsBox.innerHTML = '';
-        steps.forEach(function (st, i) {
-          var b = buildSlide(st, i);
-          track.appendChild(b.sec);
-          dotsBox.appendChild(b.dot);
-        });
-        // Non-active slides are inert so Tab never reaches hidden controls.
-        Array.prototype.forEach.call(track.children, function (el, i) {
-          el.inert = i !== index;
-          el.setAttribute('aria-hidden', String(i !== index));
-        });
-        var R = steps[index] && steps[index].role;
-        setAccent(R || chosenRole || null);
+      /* Fetch only the current slide; previously visited slides remain cached. */
+      function ensureLoaded(i) {
+        var sEl = slideEls[i];
+        if (!sEl) return;
+        var im = sEl.querySelector('img');
+        if (!im || im.src) return;
+        im.src = im.dataset.src;
       }
 
-      function runDemos() {
-        var el = track.querySelector('.ob-slide.active');
-        if (!el) return;
-        el.querySelectorAll('.demo-bar > i').forEach(function (b) { b.style.width = b.getAttribute('data-w') || '0%'; });
-        el.querySelectorAll('[data-c]').forEach(function (b) {
-          var target = parseInt(b.getAttribute('data-c'), 10) || 0;
-          var start = null;
-          function step(ts) {
-            if (start === null) start = ts;
-            var pr = Math.min((ts - start) / 900, 1);
-            b.textContent = Math.round(target * (1 - Math.pow(1 - pr, 3)));
-            if (pr < 1) requestAnimationFrame(step);
-          }
-          requestAnimationFrame(step);
-        });
-      }
+      slides.forEach(function (s, i) {
+        var b = buildSlide(s, i);
+        track.appendChild(b.sec);
+        dotsBox.appendChild(b.dot);
+      });
 
-      function announce() {
-        var st = steps[index];
-        if (!st) return;
-        var t = '';
-        if (st.step === 'welcome') t = st.data.title;
-        else if (st.step === 'discover') t = st.data.title;
-        else if (st.step === 'feature') t = st.data.title;
-        else if (st.step === 'roles') t = 'اختيار الدور';
-        else if (st.step === 'preview') t = st.data.title;
-        else if (st.step === 'auth') t = 'إنشاء حساب أو تسجيل دخول';
-        obStatus.textContent = 'الشريحة ' + (index + 1) + ' من ' + steps.length + ': ' + t;
-      }
+      var slideEls = track.querySelectorAll('.ob-slide');
+      var dotEls = dotsBox.querySelectorAll('.ob-dot');
 
-      function syncControls() {
-        var st = steps[index];
-        var last = index === steps.length - 1;
-        btnBack.hidden = index === 0;
-        btnNext.hidden = last;
-        // The auth step has its own register/login buttons — no footer button there.
-        btnStart.hidden = !last || st.step === 'auth';
-
-        if (st.step === 'roles') {
-          btnNext.textContent = chosenRole ? 'التالي' : 'اختار دور أولاً';
-          btnNext.disabled = !chosenRole;
-        } else {
-          btnNext.textContent = 'التالي';
-          btnNext.disabled = false;
-        }
-
-        // Skip: only on the public intro (never on role preview / auth / welcome).
-        var skippable = (mode === 'intro') && (st.step === 'discover' || st.step === 'feature');
-        btnSkip.hidden = !skippable;
-        btnSkip.textContent = 'تخطي المقدمة';
-
-        // Role badge
-        if (chosenRole && ROLES[chosenRole]) {
-          roleBadge.style.display = 'inline-block';
-          roleBadge.textContent = 'دورك: ' + ROLES[chosenRole].label;
-        } else if (mode === 'role' && chosenRole) {
-          roleBadge.style.display = 'inline-block';
-          roleBadge.textContent = 'تعريف حسب دورك: ' + ROLES[chosenRole].label;
-        } else {
-          roleBadge.style.display = 'none';
-        }
-
-        counter.textContent = (index + 1) + ' / ' + steps.length;
-      }
-
-      function paint() {
-        Array.prototype.forEach.call(track.children, function (el, i) {
-          var on = i === index;
-          el.classList.toggle('active', on);
-          el.classList.toggle('leaving-right', i < index);
-          el.inert = !on;
-          el.setAttribute('aria-hidden', String(!on));
-        });
-        Array.prototype.forEach.call(dotsBox.children, function (el, i) {
+      function render() {
+        slideEls.forEach(function (el, i) {
           el.classList.toggle('active', i === index);
-          el.setAttribute('aria-current', i === index ? 'true' : 'false');
+          el.classList.toggle('leaving-right', i < index);
+          el.setAttribute('aria-hidden', String(i !== index));
+          el.inert = i !== index;
         });
-        var st = steps[index];
-        setAccent((st && st.role) || chosenRole || null);
-        // Reaching the auth step means the whole role preview was watched —
-        // record it so it never repeats after registration (spec §3/§14).
-        // A preview that was never finished stays unmarked and will be shown again.
-        if (st.step === 'auth' && chosenRole) roleMark(chosenRole);
-        syncControls();
-        announce();
-        runDemos();
+        dotEls.forEach(function (el, i) { el.classList.toggle('active', i === index); });
+        var last = index === slides.length - 1;
+        btnNext.hidden = last;
+        btnStart.hidden = !last;
+        counter.textContent = (index + 1) + ' / ' + slides.length;
+        ensureLoaded(index);
       }
 
-      function goTo(i) {
-        if (i < 0 || i >= steps.length || i === index) return;
+      function go(i) {
+        if (i < 0 || i >= slides.length || i === index) return;
         index = i;
-        paint();
+        render();
       }
 
-      /* =========================================================
-         STAGE TRANSITIONS
-         ========================================================= */
-
-      // Public intro done → remember it so it never repeats unnecessarily.
-      function markIntroDone() { introMark(); }
-
-      // Role selection confirmed → append that role's preview + auth steps.
-      function appendRoleSteps(role) {
-        var added = previewSteps(role, true);
-        var frag = document.createDocumentFragment();
-        var startIdx = steps.length;
-        added.forEach(function (st, k) {
-          steps.push(st);
-          var b = buildSlide(st, steps.length - 1);
-          b.sec.classList.remove('active');
-          b.sec.inert = true;
-          b.sec.setAttribute('aria-hidden', 'true');
-          frag.appendChild(b.sec);
-          dotsBox.appendChild(b.dot);
-        });
-        track.appendChild(frag);
-        setAccent(role);
-        void startIdx;
+      /* ================= Completion ================= */
+      function finishIntro() {
+        var r = detectRole();
+        if (r && !getLS(roleKey(r))) {
+          // intro done → continue straight to role-based onboarding for this role
+          currentRole = r; mode = 'role'; slides = ROLES[r].slides; index = 0;
+          rebuild();
+        } else {
+          // Guest (no account yet): let index.html paint the landing page ONCE
+          // right after the slideshow (no redirect loop), but the next app
+          // launch shows the intro again until they register.
+          try { sessionStorage.setItem('m3dl_ob_land', '1'); } catch (e) {}
+          location.replace('index.html');
+        }
       }
 
-      // Finish a role preview: mark completion ONLY when actually watched to the end
-      // (skipping does NOT mark — so a skipped preview can be shown after registration).
       function finishRole() {
-        if (chosenRole) roleMark(chosenRole);
-        if (hasSession()) location.replace(homeFor(chosenRole));
+        setLS(roleKey(currentRole), '1');
+        if (hasSession()) location.replace(ROLES[currentRole].home);
         else location.replace('index.html');
       }
 
       function finish() {
-        var st = steps[index];
-        if (st.step === 'auth') return; // auth step has its own buttons
-        if (chosenRole) finishRole();
-        else { markIntroDone(); location.replace('index.html'); }
+        if (mode === 'intro') finishIntro();
+        else finishRole();
       }
 
-      /* =========================================================
-         EVENTS
-         ========================================================= */
-      btnNext.addEventListener('click', function () {
-        var st = steps[index];
-        if (st.step === 'roles' && !chosenRole) return;
+      function rebuild() {
+        track.innerHTML = ''; dotsBox.innerHTML = '';
+        roleBadge.style.display = mode === 'role' ? 'inline-block' : 'none';
+        if (mode === 'role') roleBadge.textContent = 'تعريف حسب دورك: ' + ROLES[currentRole].label;
+        slides.forEach(function (s, i) {
+          var b = buildSlide(s, i);
+          track.appendChild(b.sec);
+          dotsBox.appendChild(b.dot);
+        });
+        slideEls = track.querySelectorAll('.ob-slide');
+        dotEls = dotsBox.querySelectorAll('.ob-dot');
+        render();
+      }
 
-        if (st.step === 'roles' && chosenRole) {
-          markIntroDone(); // intro (incl. role choice) is complete
-          appendRoleSteps(chosenRole);
-          goTo(index + 1);
-          return;
-        }
-        if (index === steps.length - 1) { finish(); return; }
-        goTo(index + 1);
-      });
-
-      btnBack.addEventListener('click', function () { goTo(index - 1); });
+      /* ================= Events ================= */
+      btnNext.addEventListener('click', function () { go(index + 1); });
       btnStart.addEventListener('click', finish);
-
-      // Skip — moves to the NEXT STAGE only, never jumps to a guessed destination.
-      btnSkip.addEventListener('click', function () {
-        var st = steps[index];
-        if (mode !== 'intro') return;
-        if (st.step === 'discover' || st.step === 'feature') {
-          markIntroDone();
-          var rolesIdx = -1;
-          steps.forEach(function (s, i) { if (s.step === 'roles') rolesIdx = i; });
-          if (rolesIdx >= 0) goTo(rolesIdx);
-        }
-      });
-
-      // Slide-scoped actions (welcome CTAs, role cards, auth buttons).
-      track.addEventListener('click', function (e) {
-        var el = e.target.closest ? e.target.closest('[data-act], .role-card') : null;
-        if (!el || !track.contains(el)) return;
-        var act = el.getAttribute('data-act');
-
-        if (act === 'explore') { if (index === 0) goTo(1); return; }
-        if (act === 'signin') { markIntroDone(); location.href = 'index.html'; return; }
-
-        if (el.classList.contains('role-card')) {
-          chosenRole = el.getAttribute('data-role');
-          Array.prototype.forEach.call(track.querySelectorAll('.role-card'), function (c) {
-            var on = c === el;
-            c.classList.toggle('selected', on);
-            c.setAttribute('aria-pressed', String(on));
-          });
-          setAccent(chosenRole);
-          syncControls();
-          announce();
-          return;
-        }
-
-        if (act === 'register') { location.href = registerFor(chosenRole); return; }
-        if (act === 'login') { location.href = loginFor(chosenRole); return; }
-      });
-
-      // Interactive demo checkboxes (illustration only — no data written anywhere).
-      track.addEventListener('click', function (e) {
-        var item = e.target.closest ? e.target.closest('.demo-item') : null;
-        if (!item) return;
-        var on = item.getAttribute('aria-checked') === 'true';
-        item.setAttribute('aria-checked', String(!on));
-      });
+      btnSkip.addEventListener('click', finish);
 
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowLeft') { if (!btnNext.hidden && !btnNext.disabled) btnNext.click(); }
-        else if (e.key === 'ArrowRight') btnBack.click();
-        else if (e.key === 'Enter' && !btnNext.hidden && !btnNext.disabled && document.activeElement === document.body) btnNext.click();
+        if (e.key === 'ArrowLeft') go(index + 1);        // RTL: next is to the left
+        else if (e.key === 'ArrowRight') go(index - 1);
+        else if (e.key === 'Enter' && index === slides.length - 1) finish();
       });
 
+      // swipe support (mobile)
       var touchX = null;
       document.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
       document.addEventListener('touchend', function (e) {
         if (touchX === null) return;
         var dx = e.changedTouches[0].clientX - touchX;
-        if (Math.abs(dx) > 55) {
-          if (dx > 0) btnBack.click();               // RTL: right → back
-          else if (!btnNext.hidden && !btnNext.disabled) btnNext.click();
-        }
+        if (Math.abs(dx) > 55) { if (dx > 0) go(index - 1); else go(index + 1); }
         touchX = null;
       }, { passive: true });
 
-      /* =========================================================
-         BOOT
-         ========================================================= */
-      buildAll();
-      paint();
+      render();
     })();
   </script>
 </body>

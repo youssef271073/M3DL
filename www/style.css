@@ -531,22 +531,35 @@ img {
    ============================================ */
 .offline-indicator {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: #f59e0b;
-  color: #000;
+  top: 12px;
+  left: 50%;
+  right: auto;
+  background: #1C2230;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
   text-align: center;
-  padding: 8px;
+  padding: 8px 18px;
   font-size: var(--font-size-sm);
   font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   z-index: var(--z-toast);
-  transform: translateY(-100%);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate(-50%, -160%);
   transition: transform 0.3s ease;
 }
-
+.offline-indicator img {
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
 .offline-indicator.show {
-  transform: translateY(0);
+  transform: translate(-50%, 0);
 }
 
 /* ============================================

@@ -171,9 +171,19 @@
     // ============================================
     const offlineIndicator = document.getElementById('offlineIndicator');
     
+    var offlineDismissed = false;
     function updateOnlineStatus() {
-      offlineIndicator.classList.toggle('show', !navigator.onLine);
+      if (!navigator.onLine) {
+        if (!offlineDismissed) offlineIndicator.classList.add('show');
+      } else {
+        offlineDismissed = false;
+        offlineIndicator.classList.remove('show');
+      }
     }
+    offlineIndicator.addEventListener('click', function () {
+      offlineDismissed = true;
+      offlineIndicator.classList.remove('show');
+    });
     window.addEventListener('online', updateOnlineStatus);
     window.addEventListener('offline', updateOnlineStatus);
     updateOnlineStatus();

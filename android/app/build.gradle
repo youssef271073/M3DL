@@ -29,14 +29,14 @@ android {
         applicationId "com.m3dl"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
-        versionName "2.1.4"
+        versionCode 8
+        versionName "2.1.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             // Never package the hosted installers (www/downloads/*.apk) into
-            // the app — they are site downloads, not runtime assets, and
+            // the app â€” they are site downloads, not runtime assets, and
             // packing them would make the APK contain itself and grow forever.
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.apk:!downloads'
         }

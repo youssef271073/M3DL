@@ -271,6 +271,20 @@ const IS_SERVERLESS = !!process.env.VERCEL;
 
 if (IS_SERVERLESS) {
   logger.info('⚡ Vercel serverless mode — app exported without listen/socket/schedulers');
+
+  // Engine.IO builds its WebSocket layer on the server's 'listening' event,
+  // which never fires on Vercel (the platform calls our handler directly).
+  // Polling works without it; emitting manually keeps the ws engine ready.
+  httpServer.emit('listening');
+
+  // Export a handler that replays every request onto the shared httpServer.
+  // initSocket() attached Socket.IO to httpServer, and engine.io WRAPS the
+  // Express request listener — exporting the bare Express app bypassed that
+  // wrapper, so /socket.io/* never reached Socket.IO (404 on production) and
+  // realtime silently degraded to polling everywhere (the in-app delay).
+  // The wrapper delegates every non-/socket.io path to the cached Express
+  // listeners, so /api behavior is unchanged.
+  module.exports = (req, res) => { httpServer.emit('request', req, res); };
 } else {
   httpServer.listen(PORT, () => {
     logger.info(`🚀 Server running on http://localhost:${PORT}`);
@@ -279,6 +293,5 @@ if (IS_SERVERLESS) {
     logger.info(`🔧 Environment: ${process.env.NODE_ENV || 'development'}`);
     startNotificationScheduler();
   });
+  module.exports = app;
 }
-
-module.exports = app;

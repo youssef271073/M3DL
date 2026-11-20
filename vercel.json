@@ -9,6 +9,7 @@
   ],
   "routes": [
     { "src": "/api/(.*)", "dest": "/api/index.js" },
+    { "src": "/socket.io/(.*)", "dest": "/api/index.js" },
     { "handle": "filesystem" },
     { "src": "/terms", "dest": "/www/terms.html" },
     { "src": "/privacy", "dest": "/www/privacy.html" },

@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">معضل</string>
-    <string name="title_activity_main">معضل</string>
-    <string name="package_name">com.m3dl</string>
-    <string name="custom_url_scheme">com.m3dl</string>
-</resources>

@@ -189,6 +189,34 @@ function sanitizeNotificationPayload({ senderName, actionUrl, avatarUrl } = {}) 
 const activeConversations = new Map();
 
 /**
+ * Shared Socket.IO instance, injected ONCE by initSocket() at boot.
+ *
+ * WHY: notifyUser() and the chat helpers accept an explicit `io` argument, but
+ * most call sites (17+ across controllers/services) never pass one — and the
+ * pure services (freeze, scheduler, weekly-summary, store, ...) have no
+ * request object to take `req.io` from anyway. Without this fallback their
+ * `notification:new` broadcasts were silently skipped, so the UI only learned
+ * about new notifications through polling.
+ *
+ * Explicit `io` arguments still win (callers that pass req.io keep working);
+ * this is the fallback when they don't.
+ */
+let sharedIo = null;
+
+/**
+ * Register the process-wide Socket.IO instance.
+ * @param {object|null} io - Socket.IO Server (anything without .to() is ignored)
+ */
+function setIo(io) {
+  sharedIo = io && typeof io.to === 'function' ? io : null;
+}
+
+/** @returns {object|null} the shared Socket.IO instance (if any) */
+function getIo() {
+  return sharedIo;
+}
+
+/**
  * Set the conversation a user is actively viewing.
  * @param {string} userId
  * @param {string|null} conversationId - null to clear
@@ -361,6 +389,8 @@ function isDuplicateEvent(fingerprint) {
  * @returns {Promise<object|undefined>} the created/updated notification(s)
  */
 async function handleNewChatMessage(chatMessage, conversation, io) {
+  // Fall back to the process-wide instance when the caller didn't pass one.
+  io = io || sharedIo;
   const messageId = chatMessage?.id;
   const conversationId = chatMessage?.conversationId || conversation?.id;
   const senderId = chatMessage?.senderId;
@@ -590,6 +620,9 @@ async function invalidateRecipientNotificationCaches(userIds) {
  * @returns {Promise<object|null>} the created Notification, or null if suppressed
  */
 async function notifyUser({ userId, title, message, category = 'system', priority = 'normal', actionUrl, metadata, io }) {
+  // Fall back to the process-wide instance when the caller didn't pass one —
+  // most call sites don't, and pure services have no req.io to give.
+  io = io || sharedIo;
   if (!userId || !title || !message) {
     logger.warn('[NotificationService] notifyUser skipped: missing required fields', { userId, title, message });
     return null;
@@ -690,6 +723,8 @@ async function notifyUser({ userId, title, message, category = 'system', priorit
  * @returns {Promise<number>} number of notifications updated
  */
 async function markChatNotificationsRead(conversationId, userId, io) {
+  // Fall back to the process-wide instance when the caller didn't pass one.
+  io = io || sharedIo;
   if (!conversationId || !userId) return 0;
 
   // Load matching unread chat notifications for this conversation.
@@ -744,6 +779,9 @@ module.exports = {
   setActiveConversation,
   getActiveConversation,
   clearActiveConversation,
+  // Process-wide Socket.IO instance (see setIo docs) — wired by initSocket().
+  setIo,
+  getIo,
   // Fix #7: exported for tests / advanced reuse.
   sanitizeSenderName,
   validateActionUrl,

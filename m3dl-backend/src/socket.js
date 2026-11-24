@@ -316,6 +316,11 @@ function initSocket(httpServer, app) {
     next();
   });
 
+  // Hand the instance to the notification service so EVERY notifyUser() call
+  // can broadcast `notification:new`, including call sites (controllers and
+  // pure services alike) that never pass req.io explicitly.
+  notificationService.setIo(io);
+
   return io;
 }
 

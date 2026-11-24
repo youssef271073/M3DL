@@ -839,10 +839,10 @@
           <div class="pricing-card ${selectedPackageId === p.id ? 'selected' : ''}">
             <h3 class="pricing-card-title">${p.nameAr || p.name}</h3>
             <div class="pricing-card-price-container">
-              <span class="pricing-card-price">${p.price}</span>
+              <span class="pricing-card-price">${p.myPrice != null ? p.myPrice : p.price}</span>${p.myPrice != null ? '<span style="display:inline-block;margin-right:6px;font-size:.7rem;font-weight:700;background:rgba(200,245,96,.15);color:#c8f560;border:1px solid rgba(200,245,96,.4);border-radius:999px;padding:2px 8px;vertical-align:middle;">سعرك الخاص الخاص</span>' : ''}
               <span class="pricing-card-currency">EGP</span>
             </div>
-            <button class="pricing-card-btn" type="button" data-pkg="${p.id}" data-price="${p.price}">
+            <button class="pricing-card-btn" type="button" data-pkg="${p.id}" data-price="${p.myPrice != null ? p.myPrice : p.price}">
               ${selectedPackageId === p.id ? '✓ تم الاختيار' : 'اختيار'}
             </button>
           </div>`).join('') + `
@@ -858,7 +858,7 @@
         });
         document.getElementById('submitPaymentRequestBtn')?.addEventListener('click', async () => {
           if (!selectedPackageId) return;
-          const price = packages.find((p) => p.id === selectedPackageId)?.price;
+          const price = ((q) => q && (q.myPrice != null ? q.myPrice : q.price))(packages.find((p) => p.id === selectedPackageId));
           try {
             await safeFetch('/payment-requests', {
               method: 'POST',

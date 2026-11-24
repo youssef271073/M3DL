@@ -631,6 +631,15 @@ const login = asyncHandler(async (req, res) => {
       : null,
   };
 
+  // First-open gift popup for accounts created by the super owner.
+  // The AppSettings row exists only while the popup is still undismissed.
+  try {
+    const giftRow = await prisma.appSettings.findUnique({ where: { key: `user.gift:${prismaUser.id}` } });
+    if (giftRow) response.welcomeGift = JSON.parse(giftRow.value);
+  } catch (giftErr) {
+    console.warn('[auth] welcomeGift read failed:', giftErr.message);
+  }
+
   success(res, response, 'Login successful');
 });
 
@@ -868,7 +877,25 @@ const getMe = asyncHandler(async (req, res) => {
     sessionExpiresAt,
   };
 
+  // First-open gift popup (super-owner created account) - present only while
+  // the user has not dismissed it yet.
+  try {
+    const giftRow = await prisma.appSettings.findUnique({ where: { key: `user.gift:${user.id}` } });
+    if (giftRow) response.welcomeGift = JSON.parse(giftRow.value);
+  } catch (giftErr) {
+    console.warn('[auth] welcomeGift read failed:', giftErr.message);
+  }
+
   success(res, response, 'User profile loaded');
+});
+
+/**
+ * POST /auth/welcome-seen
+ * Dismisses the first-open gift popup (removes the pending gift row).
+ */
+const markWelcomeSeen = asyncHandler(async (req, res) => {
+  await prisma.appSettings.deleteMany({ where: { key: `user.gift:${req.user.id}` } });
+  success(res, { ok: true }, 'تم');
 });
 
 /**
@@ -1214,6 +1241,7 @@ module.exports = {
   forgotPassword,
   logout,
   getMe,
+  markWelcomeSeen,
   getProfile,
   updateProfile,
   logoutAll,

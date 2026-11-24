@@ -131,7 +131,22 @@ const getPackages = asyncHandler(async (req, res) => {
         cacheService.PACKAGES_TTL
       );
 
-  success(res, packages, 'Packages loaded');
+  // Per-user prices set by the super owner (AppSettings key/value). Attached
+  // per request on top of the shared cache so the catalog stays cacheable.
+  let myPrices = null;
+  if (req.user) {
+    try {
+      const row = await prisma.appSettings.findUnique({ where: { key: `user.prices:${req.user.id}` } });
+      if (row) myPrices = JSON.parse(row.value);
+    } catch (priceErr) {
+      console.warn('[packages] customPrices read failed:', priceErr.message);
+    }
+  }
+  const withMyPrice = myPrices
+    ? packages.map((p) => ({ ...p, myPrice: myPrices[p.id] != null ? myPrices[p.id] : null }))
+    : packages;
+
+  success(res, withMyPrice, 'Packages loaded');
 });
 
 // ==================== PAYMENT REQUESTS ====================

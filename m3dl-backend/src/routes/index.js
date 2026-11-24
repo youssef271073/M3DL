@@ -102,6 +102,7 @@ router.post('/auth/send-verification', codeSendLimiter(), authControllerNew.send
 // or sets their password.
 router.post('/auth/logout', authControllerNew.logout);
 router.get('/auth/me', authMiddleware, authControllerNew.getMe);
+router.post('/auth/welcome-seen', authMiddleware, authControllerNew.markWelcomeSeen);
 router.get('/auth/profile', authMiddleware, authControllerNew.getProfile);
 router.put('/auth/profile', authMiddleware, authControllerNew.updateProfile);
 router.post('/auth/logout-all', authMiddleware, authControllerNew.logoutAll);
@@ -170,6 +171,16 @@ router.patch('/owners/:id/status', authMiddleware, allowRoles('super_owner'), su
 router.post('/owners/:id/message', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.messageOwner);
 router.post('/super-owners', authMiddleware, allowRoles('super_owner'), superOwnerOwnersController.createSuperOwner);
 router.get('/super-owner/snapshot', authMiddleware, allowRoles('super_owner'), ownerController.getDashboard);
+
+// ================= SUPER OWNER: DIRECT USER ACCOUNTS =================
+// Create any user (email + password + two-part name), optionally gift a
+// trainee package with a custom duration/coach/price (first-open popup),
+// and manage the per-user catalog prices at any time.
+const superOwnerUsersController = require('../controllers/super-owner-users.controller');
+router.post('/super-owner/users', authMiddleware, allowRoles('super_owner'), superOwnerUsersController.createUser);
+router.put('/super-owner/users/:id/prices', authMiddleware, allowRoles('super_owner'), superOwnerUsersController.updateUserPrices);
+router.get('/super-owner/users/:id/prices', authMiddleware, allowRoles('super_owner'), superOwnerUsersController.getUserPrices);
+router.get('/super-owner/coaches', authMiddleware, allowRoles('super_owner'), superOwnerUsersController.listCoaches);
 
 // ================= CHAT =================
 router.post('/chat/messages', authMiddleware, chatController.sendMessage);

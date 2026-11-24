@@ -89,6 +89,88 @@ if (typeof window !== "undefined") {
   };
 }
 
+// ============================================================
+// FIRST-OPEN GIFT POPUP (accounts created by the super owner)
+// Checked once per session on a home page: /auth/me carries a welcomeGift
+// only while the popup is undismissed; dismissing POSTs /auth/welcome-seen
+// (server deletes the AppSettings row so it never shows again).
+// ============================================================
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', function () {
+    try {
+      var page = (document.body && document.body.getAttribute('data-m3dl-page')) || '';
+      if (!/-home$/.test(page)) return;
+      var token = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+      if (!token) return;
+      if (sessionStorage.getItem('m3dl_gift_checked')) return;
+      sessionStorage.setItem('m3dl_gift_checked', '1');
+
+      fetch(API_BASE + '/auth/me', {
+        headers: { Accept: 'application/json', Authorization: 'Bearer ' + token },
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (body) {
+          var data = body && body.data;
+          if (data && data.welcomeGift) window.m3dlShowGiftPopup(data.welcomeGift, data.user && data.user.name);
+        })
+        .catch(function () { /* ignore - popup is best-effort */ });
+    } catch (e) { /* ignore */ }
+  });
+}
+
+window.m3dlShowGiftPopup = function (gift, userName) {
+  if (!gift || document.getElementById('m3dlGiftOverlay')) return;
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  var lines = '';
+  if (gift.createdByName) lines += '<p class="m3dl-gift-sub">' + esc(gift.createdByName) + ' أنشأ هذا الحساب لك.</p>';
+  var plan = [];
+  if (gift.planName) plan.push('باقتك: <b>' + esc(gift.planName) + '</b>');
+  if (gift.durationDays) plan.push('المدة: <b>' + esc(gift.durationDays) + ' يومًا</b>');
+  if (plan.length) lines += '<p class="m3dl-gift-plan">' + plan.join(' — ') + '</p>';
+  if (gift.coachName) lines += '<p class="m3dl-gift-line">كوتشك: <b>' + esc(gift.coachName) + '</b></p>';
+  if (gift.price != null) lines += '<p class="m3dl-gift-line">سعرك الخاص: <b>' + esc(gift.price) + ' جنيهًا</b></p>';
+
+  var overlay = document.createElement('div');
+  overlay.id = 'm3dlGiftOverlay';
+  overlay.innerHTML =
+    '<style>' +
+    '#m3dlGiftOverlay{position:fixed;inset:0;z-index:99999;background:rgba(4,8,16,.78);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);}' +
+    '#m3dlGiftCard{background:linear-gradient(160deg,#141b2b,#0f1420);border:1px solid rgba(120,160,255,.22);border-radius:20px;max-width:380px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55);font-family:inherit;}' +
+    '#m3dlGiftCard .m3dl-gift-badge{display:inline-block;background:rgba(148,180,255,.14);border:1px solid rgba(148,180,255,.3);color:#c7d7ff;border-radius:999px;padding:5px 14px;font-size:.78rem;font-weight:700;margin-bottom:14px;}' +
+    '#m3dlGiftCard h3{margin:0 0 8px;font-size:1.35rem;color:#fff;}' +
+    '#m3dlGiftCard .m3dl-gift-sub{margin:0 0 14px;color:#aebdd8;font-size:.95rem;line-height:1.7;}' +
+    '#m3dlGiftCard .m3dl-gift-plan,#m3dlGiftCard .m3dl-gift-line{margin:8px 0;color:#e6edf9;font-size:.95rem;line-height:1.7;}' +
+    '#m3dlGiftCard .m3dl-gift-plan b,#m3dlGiftCard .m3dl-gift-line b{color:#c8f560;}' +
+    '#m3dlGiftBtn{margin-top:18px;width:100%;border:none;border-radius:14px;background:#c8f560;color:#0c111c;font-family:inherit;font-weight:800;font-size:1rem;padding:13px;cursor:pointer;}' +
+    '#m3dlGiftBtn:active{transform:scale(.98);}' +
+    '</style>' +
+    '<div id="m3dlGiftCard" role="dialog" aria-modal="true">' +
+      '<span class="m3dl-gift-badge">حسابك جاهز 🎉</span>' +
+      '<h3>مرحبًا ' + esc(userName || '') + ' 👋</h3>' +
+      lines +
+      '<button id="m3dlGiftBtn" type="button">ابدأ الآن</button>' +
+    '</div>';
+  document.body.appendChild(overlay);
+
+  document.getElementById('m3dlGiftBtn').addEventListener('click', function () {
+    var t = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+    // Best-effort: even if this fails the popup is gone for this session;
+    // the server row is cleaned on the next /auth/me if the POST failed.
+    try {
+      fetch(API_BASE + '/auth/welcome-seen', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: '{}',
+      }).catch(function () {});
+    } catch (e) { /* ignore */ }
+    overlay.remove();
+  });
+};
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { API_BASE, SOCKET_BASE };
 }

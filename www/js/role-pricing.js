@@ -37,7 +37,7 @@
       return '' +
         '<div class="pricing-tier-card' + (p.hasCoach ? ' featured' : '') + '">' +
           '<h3>' + escapeHtml(p.nameAr || p.name) + '</h3>' +
-          '<div class="price">' + Number(p.price || 0).toLocaleString('ar-EG') +
+          '<div class="price">' + Number((p.myPrice != null ? p.myPrice : p.price) || 0).toLocaleString('ar-EG') +
             ' <small>ج.م / ' + Number(p.months || 1).toLocaleString('ar-EG') + ' شهر</small></div>' +
           (p.description ? '<p>' + escapeHtml(p.description) + '</p>' : '') +
           (feats.length ? '<ul>' + feats.map(function (f) { return '<li>' + escapeHtml(f) + '</li>'; }).join('') +

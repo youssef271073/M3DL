@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script data-m3dl-theme-early="head">(function(){try{var m=localStorage.getItem("m3dl_theme_mode"),d;if(m==="dark"){d=true;}else if(m==="light"){d=false;}else if(m==="system"){d=!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}else{d=localStorage.getItem("darkMode")==="true"||localStorage.getItem("m3dl_theme")==="dark";}var h=document.documentElement;if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.setAttribute("data-theme","light");}}catch(e){}}());</script>
+  <link rel="stylesheet" href="css/dark-icons.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>معضل - المستخدمون</title>
+  <link rel="stylesheet" href="owner-dashboard.css"/>
+  <style>
+    .users-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .user-card { background: var(--card-bg, rgba(255,255,255,.04)); border: 1px solid var(--border, rgba(255,255,255,.08)); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .user-card .u-name { font-weight: 800; font-size: 1rem; color: var(--text); }
+    .user-card .u-email { font-size: .82rem; color: var(--text-muted, #94a3b8); direction: ltr; text-align: right; word-break: break-all; }
+    .user-card .u-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .role-chip { font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(59,130,246,.16); color: #93c5fd; border: 1px solid rgba(59,130,246,.35); }
+    .role-chip.coach { background: rgba(167,139,250,.16); color: #c4b5fd; border-color: rgba(167,139,250,.35); }
+    .role-chip.super_owner { background: rgba(251,191,36,.14); color: #fcd34d; border-color: rgba(251,191,36,.35); }
+    .role-chip.owner { background: rgba(52,211,153,.14); color: #6ee7b7; border-color: rgba(52,211,153,.35); }
+    .u-actions { display: flex; gap: 8px; }
+    .u-actions button { flex: 1; border: 1px solid var(--border, rgba(255,255,255,.1)); background: transparent; color: var(--text); font-family: inherit; font-weight: 700; font-size: .8rem; padding: 8px; border-radius: 10px; cursor: pointer; }
+    .u-actions button:hover { background: rgba(255,255,255,.06); }
+    .list-hint { color: var(--text-muted, #94a3b8); font-size: .85rem; margin: 10px 0 16px; }
+    .gift-hint { color: var(--text-muted, #94a3b8); font-size: .83rem; margin-top: 10px; line-height: 1.6; }
+    .price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,.08); }
+    .price-row label { font-size: .88rem; color: var(--text); font-weight: 600; }
+    .price-row input { width: 130px; }
+    .pager { display: flex; gap: 8px; align-items: center; justify-content: center; margin-top: 16px; }
+    .pager button { border: 1px solid var(--border, rgba(255,255,255,.1)); background: transparent; color: var(--text); border-radius: 8px; padding: 6px 14px; cursor: pointer; font-family: inherit; }
+    .pager button:disabled { opacity: .4; cursor: default; }
+  </style>
+</head>
+<body data-m3dl-page="super-owner-users" class="owner-page">
+  <script data-m3dl-theme-early="body">(function(){try{var h=document.documentElement,b=document.body;if(!b)return;if(h.classList.contains("dark-mode")&&!b.classList.contains("dark-mode")){b.classList.add("dark-mode");}var sync=function(){var d=b.classList.contains("dark-mode");if(d){h.classList.add("dark-mode");h.setAttribute("data-theme","dark");h.style.backgroundColor="#0F1115";h.style.colorScheme="dark";}else{h.classList.remove("dark-mode");h.setAttribute("data-theme","light");h.style.backgroundColor="";h.style.colorScheme="";}};sync();if(window.MutationObserver){new MutationObserver(sync).observe(b,{attributes:true,attributeFilter:["class"]});}}catch(e){}}());</script>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <main class="page-container">
+
+    <!-- Page Header -->
+    <section class="page-header">
+      <h1>المستخدمون</h1>
+      <div class="header-actions">
+        <button class="owner-main-btn" onclick="openCreateModal()">
+          <img src="svg/add.png" alt="Add" style="width:16px;height:16px;vertical-align:middle;margin-left:4px;" /> إنشاء مستخدم جديد
+        </button>
+      </div>
+    </section>
+
+    <p class="list-hint">أنشئ أي حساب بالإيميل والباسورد والاسم، وامنحه باقة ومدة وكوتش وسعرًا خاصًا — هيظهرله أول ما يفتح حسابه. وتعديل أسعار أي مستخدم في أي وقت.</p>
+
+    <!-- Search -->
+    <div class="owner-input-box" style="max-width:340px;margin-bottom:16px;">
+      <label>بحث بالاسم أو الإيميل</label>
+      <input type="search" id="userSearch" placeholder="اكتب للبحث..." oninput="onSearchInput()" />
+    </div>
+
+    <!-- Users list -->
+    <div class="users-grid" id="usersGrid"></div>
+    <div id="usersEmpty" class="empty-state" style="display:none;">
+      <h3>لا يوجد مستخدمون</h3>
+    </div>
+
+    <!-- Pager -->
+    <div class="pager" id="pager" style="display:none;">
+      <button id="prevPage" onclick="changePage(-1)">السابق</button>
+      <span id="pageInfo" style="font-size:.85rem;color:var(--text-muted);"></span>
+      <button id="nextPage" onclick="changePage(1)">التالي</button>
+    </div>
+  </main>
+
+  <!-- ============ Create User Modal ============ -->
+  <div class="owner-modal" id="userModal">
+    <div class="owner-modal-box">
+      <div class="section-head">
+        <h2><img src="svg/add.png" alt="Add" style="width:18px;height:18px;vertical-align:middle;margin-left:6px;" /> إنشاء مستخدم جديد</h2>
+        <button class="action-btn" onclick="closeModal('userModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;" /></button>
+      </div>
+      <form id="userForm" onsubmit="submitCreate(event)">
+        <div class="owner-form-grid">
+          <div class="owner-input-box">
+            <label>الاسم الأول <span style="color:var(--danger)">*</span></label>
+            <input type="text" name="firstName" required autocomplete="off" />
+          </div>
+          <div class="owner-input-box">
+            <label>اسم العائلة <span style="color:var(--danger)">*</span></label>
+            <input type="text" name="lastName" required autocomplete="off" />
+          </div>
+          <div class="owner-input-box">
+            <label>البريد الإلكتروني <span style="color:var(--danger)">*</span></label>
+            <input type="email" name="email" required dir="ltr" autocomplete="off" placeholder="user@example.com" />
+          </div>
+          <div class="owner-input-box">
+            <label>كلمة المرور —8 أحرف فأكثر <span style="color:var(--danger)">*</span></label>
+            <input type="password" name="password" required minlength="8" dir="ltr" autocomplete="new-password" />
+          </div>
+          <div class="owner-input-box">
+            <label>الدور</label>
+            <select name="role" id="roleSelect" onchange="toggleGiftFields()">
+              <option value="trainee">متدرب</option>
+              <option value="coach">كابتن</option>
+              <option value="super_owner">سوبر أوفر</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Gift block (trainee only) -->
+        <div id="giftFields" style="display:none;">
+          <div class="owner-form-grid">
+            <div class="owner-input-box">
+              <label>الباقة (اختياري)</label>
+              <select name="packageId" id="packageSelect" onchange="syncDuration()">
+                <option value="">بدون باقة</option>
+              </select>
+            </div>
+            <div class="owner-input-box">
+              <label>مدة الاشتراك (أيام)</label>
+              <input type="number" name="durationDays" id="durationInput" min="1" max="3650" placeholder="90" />
+            </div>
+            <div class="owner-input-box">
+              <label>الكابتن (اختياري)</label>
+              <select name="coachUserId" id="coachSelect">
+                <option value="">بدون كوتش</option>
+              </select>
+            </div>
+            <div class="owner-input-box">
+              <label>السعر الخاص (جنيه — اختياري)</label>
+              <input type="number" name="price" id="priceInput" min="0" step="1" placeholder="مثلاً 450" />
+            </div>
+          </div>
+          <p class="gift-hint">أول ما المستخدم يفتح حسابه هيشوف رسالة: «مرحبًا باسمه — {اسمك} أنشأ هذا الحساب لك + الباقة والمدة والكوتش والسعر».</p>
+        </div>
+
+        <button class="owner-main-btn" style="margin-top:20px;width:100%;" type="submit" id="createUserBtn">إنشاء الحساب</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ Prices Modal ============ -->
+  <div class="owner-modal" id="pricesModal">
+    <div class="owner-modal-box">
+      <div class="section-head">
+        <h2 id="pricesModalTitle">أسعار المستخدم</h2>
+        <button class="action-btn" onclick="closeModal('pricesModal')"><img src="svg/close.png" alt="close" style="width:20px;height:20px;vertical-align:middle;" /></button>
+      </div>
+      <form onsubmit="submitPrices(event)">
+        <div id="pricesGrid" style="padding-top:4px;"></div>
+        <p class="gift-hint">سيظهر المستخدم السعر المكتوب هنا لباقته بدل السعر العام. اترك الحقل فاضيًا عشان يرجع للسعر العام.</p>
+        <input type="hidden" id="pricesUserId" value="" />
+        <button class="owner-main-btn" style="margin-top:16px;width:100%;" type="submit" id="savePricesBtn">حفظ الأسعار</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api-config.js"></script>
+  <script src="js/m3dl-api.js"></script>
+  <script src="js/super-owner-users.js"></script>
+  <script src="js/navigation.js"></script>
+</body>
+</html>

@@ -89,6 +89,7 @@
         { href: 'super-owner-gyms.html', label: 'الجيمات', icon: 'svg/trainee.png' },
         { href: 'super-owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
         { href: 'super-owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'super-owner-users.html', label: 'المستخدمون', icon: 'svg/trainee.png' },
         { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
         { href: 'announcements-management.html', label: 'الإعلانات', icon: 'svg/notes.png' },
         { href: 'super-owner-store.html', label: 'المتجر', icon: 'svg/package.png' },
@@ -99,6 +100,7 @@
         { href: 'super-owner-gyms.html', label: 'الجيمات', icon: 'svg/trainee.png' },
         { href: 'super-owner-coaches.html', label: 'الكوتشز', icon: 'svg/trainee.png' },
         { href: 'super-owner-trainees.html', label: 'المتدربين', icon: 'svg/trainee.png' },
+        { href: 'super-owner-users.html', label: 'المستخدمون', icon: 'svg/trainee.png' },
         { href: 'owner-financial.html', label: 'المالية', icon: 'svg/money.png' },
         { href: 'super-owner-store.html', label: 'المتجر', icon: 'svg/package.png' },
         { href: 'my-profile.html', label: 'حسابي', icon: 'svg/my-account.png' }

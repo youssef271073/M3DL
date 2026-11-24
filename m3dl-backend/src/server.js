@@ -143,6 +143,43 @@ if (process.env.NODE_ENV !== 'test') {
 // General API rate limiting
 app.use('/api/', apiLimiter);
 
+// ---------------------------------------------------------------------------
+// Serverless background-jobs tick.
+//
+// Vercel has no long-lived process, so the setInterval() jobs that
+// startNotificationScheduler() wires up (scheduled notifications every minute,
+// abandoned-workout auto-skip, subscription expiry, freeze expiry) NEVER run
+// in production. Cron jobs can't fix this either: Hobby plans reject any
+// schedule more frequent than once per day.
+//
+// So run them opportunistically on real traffic instead: at most once per
+// minute per instance, fire-and-forget (setImmediate) so no response is ever
+// delayed. Every job acquires a DB-level lock with a 2h stale-TTL, so
+// concurrent instances and mid-run freezes are safe — a killed invocation
+// self-heals on the next tick.
+// ---------------------------------------------------------------------------
+if (process.env.VERCEL) {
+  let lastSchedulerTick = 0;
+  app.use((req, res, next) => {
+    const now = Date.now();
+    if (now - lastSchedulerTick >= 60 * 1000) {
+      lastSchedulerTick = now;
+      setImmediate(async () => {
+        try {
+          const scheduler = require('./services/scheduler.service');
+          await scheduler.processNotificationSchedules();
+          await scheduler.processAbandonedWorkouts();
+          await scheduler.processExpiredSubscriptions();
+          await scheduler.processExpiredFreezes();
+        } catch (err) {
+          logger.warn('[Scheduler] serverless tick failed:', err.message);
+        }
+      });
+    }
+    next();
+  });
+}
+
 // API routes
 app.use('/api', routes);
 

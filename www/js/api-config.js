@@ -174,3 +174,23 @@ window.m3dlShowGiftPopup = function (gift, userName) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { API_BASE, SOCKET_BASE };
 }
+
+// ============================================================
+// OFFLINE MODE - register the service worker for EVERYONE.
+// Push keeps its own permission checks inside sw.js/m3dl-push.js; the worker
+// itself is also the offline layer (cached important pages + assets), so it
+// must load regardless of notification permission. Registration is
+// idempotent - m3dl-push.js reuses the very same registration.
+// ============================================================
+if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof window !== "undefined" && window.isSecureContext !== false) {
+  var __registerSw = function () {
+    try {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () { /* offline support is best-effort */ });
+    } catch (e) { /* ignore */ }
+  };
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    setTimeout(__registerSw, 800);
+  } else {
+    document.addEventListener("DOMContentLoaded", function () { setTimeout(__registerSw, 800); });
+  }
+}

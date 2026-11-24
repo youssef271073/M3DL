@@ -572,5 +572,13 @@
       render();
     })();
   </script>
+  <script>
+    // OFFLINE MODE: this page is self-contained (no api-config), so register
+    // the service worker here too - it is the FIRST screen every new guest
+    // sees, and sw.js is the offline layer for the important pages.
+    if ("serviceWorker" in navigator && window.isSecureContext !== false) {
+      try { navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {}); } catch (e) {}
+    }
+  </script>
 </body>
 </html>

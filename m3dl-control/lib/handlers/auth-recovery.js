@@ -4,10 +4,10 @@
  * (Recovery codes are the break-glass path; rotating them after a device
  * change is a normal security operation and is fully audited.)
  */
-const totp = require('./_lib/totp');
-const audit = require('./_lib/audit');
-const session = require('./_lib/session');
-const { ok, fail, readBody } = require('./_lib/respond');
+const totp = require('../totp');
+const audit = require('../audit');
+const session = require('../session');
+const { ok, fail, readBody } = require('../respond');
 
 module.exports = async function handler(req, res) {
   if (req.method === 'GET') {

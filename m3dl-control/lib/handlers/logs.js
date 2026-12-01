@@ -7,8 +7,8 @@
  *   GLITCHTIP_DSN   (same shape as Sentry DSN: https://<key>@<host>/<project>)
  *   GLITCHTIP_TOKEN (GlitchTip: Settings -> Auth Tokens, scope event:read)
  */
-const session = require('./_lib/session');
-const { ok, fail } = require('./_lib/respond');
+const session = require('../session');
+const { ok, fail } = require('../respond');
 
 function config() {
   const dsn = process.env.GLITCHTIP_DSN || process.env.SENTRY_DSN;

@@ -5,10 +5,10 @@
  * On success ->302 to /dashboard.html with the session cookie set.
  */
 const crypto = require('crypto');
-const db = require('./_lib/db');
-const session = require('./_lib/session');
-const audit = require('./_lib/audit');
-const { json } = require('./_lib/respond');
+const db = require('../db');
+const session = require('../session');
+const audit = require('../audit');
+const { json } = require('../respond');
 
 function validHmac(secret, nonce, sig) {
   const expected = crypto.createHmac('sha256', secret).update(nonce).digest('hex');

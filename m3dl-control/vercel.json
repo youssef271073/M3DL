@@ -10,8 +10,6 @@
     { "source": "/system", "destination": "/system.html" },
     { "source": "/security", "destination": "/security.html" },
     { "source": "/deployments", "destination": "/deployments.html" },
-    { "source": "/logs", "destination": "/logs.html" },
-    { "source": "/api/security-sessions/(.*)", "destination": "/api/security-sessions" },
-    { "source": "/api/deployments/(.*)", "destination": "/api/deployments" }
+    { "source": "/logs", "destination": "/logs.html" }
   ]
 }

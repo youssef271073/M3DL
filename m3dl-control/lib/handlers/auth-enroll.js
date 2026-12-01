@@ -4,10 +4,10 @@
  * TOTP secret + QR data-URL. The user proves possession in /auth-verify.
  */
 const qrcode = require('qrcode');
-const db = require('./_lib/db');
-const totp = require('./_lib/totp');
-const { supabase } = require('./_lib/supabase');
-const { ok, fail, readBody } = require('./_lib/respond');
+const db = require('../db');
+const totp = require('../totp');
+const { supabase } = require('../supabase');
+const { ok, fail, readBody } = require('../respond');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed', 'METHOD');

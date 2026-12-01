@@ -5,10 +5,10 @@
  * Direct SQL (no Prisma): the control project must not bundle the core schema.
  * NOTE: the core reads flags through its own cache -> propagation <=5 minutes.
  */
-const db = require('./_lib/db');
-const session = require('./_lib/session');
-const audit = require('./_lib/audit');
-const { ok, fail, readBody } = require('./_lib/respond');
+const db = require('../db');
+const session = require('../session');
+const audit = require('../audit');
+const { ok, fail, readBody } = require('../respond');
 
 module.exports = async function handler(req, res) {
   if (req.method === 'GET') {

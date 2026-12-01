@@ -10,10 +10,10 @@
  *     system.maintenance.message = free text
  *     system.killswitch  = 'on'|'off'
  */
-const db = require('./_lib/db');
-const session = require('./_lib/session');
-const audit = require('./_lib/audit');
-const { ok, fail, readBody } = require('./_lib/respond');
+const db = require('../db');
+const session = require('../session');
+const audit = require('../audit');
+const { ok, fail, readBody } = require('../respond');
 
 const CONFIRM = { maintenance: 'MAINTENANCE', killswitch: 'STOP M3DL' };
 

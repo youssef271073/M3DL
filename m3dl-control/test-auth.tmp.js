@@ -30,11 +30,11 @@ const check = (n, c, i) => {
 
 // ---- tiny harness ----
 const routes = {
-  'POST /api/auth-login': require('./api/auth-login'),
-  'POST /api/auth-enroll': require('./api/auth-enroll'),
-  'POST /api/auth-verify': require('./api/auth-verify'),
-  'POST /api/auth-logout': require('./api/auth-logout'),
-  'GET /api/auth-session': require('./api/auth-session'),
+  'POST /api/auth-login': require('./lib/handlers/auth-login'),
+  'POST /api/auth-enroll': require('./lib/handlers/auth-enroll'),
+  'POST /api/auth-verify': require('./lib/handlers/auth-verify'),
+  'POST /api/auth-logout': require('./lib/handlers/auth-logout'),
+  'GET /api/auth-session': require('./lib/handlers/auth-session'),
 };
 const server = http.createServer((req, res) => {
   const key = `${req.method} ${req.url.split('?')[0]}`;

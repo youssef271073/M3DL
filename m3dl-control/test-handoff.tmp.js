@@ -13,7 +13,7 @@ process.env.CONTROL_SESSION_SECRET = process.env.CONTROL_SESSION_SECRET || 'loca
 
 const prisma = require('../m3dl-backend/src/config/prisma');
 const authService = require('../m3dl-backend/src/auth/auth.service');
-const redeem = require('./api/auth-handoff');
+const redeem = require('./lib/handlers/auth-handoff');
 
 let failures = 0;
 const check = (n, c, i) => { console.log(`${c ? 'PASS' : 'FAIL'} - ${n}${i ? ' | ' + i : ''}`); if (!c) failures++; };

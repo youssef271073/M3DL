@@ -8,7 +8,7 @@ envText.split(/\r?\n/).forEach((line) => {
 });
 process.env.CONTROL_SESSION_SECRET = process.env.CONTROL_SESSION_SECRET || 'local-control-secret-0123456789abcdef';
 
-const totp = require('./api/_lib/totp');
+const totp = require('./lib/totp');
 const prisma = require('../m3dl-backend/src/config/prisma');
 const { authenticator } = require('otplib');
 

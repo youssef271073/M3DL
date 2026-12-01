@@ -2,12 +2,12 @@
  * Module7 (Security) - immutable audit trail.
  *   GET /api/security-audit?action=&outcome=&adminId=&from=&to=&page=&limit=
  * Read-only by design: there is no write/delete path here (append happens
- * inside every Control action via _lib/audit).
+ * inside every Control action via lib/audit).
  */
-const db = require('./_lib/db');
-const audit = require('./_lib/audit');
-const session = require('./_lib/session');
-const { ok, fail } = require('./_lib/respond');
+const db = require('../db');
+const audit = require('../audit');
+const session = require('../session');
+const { ok, fail } = require('../respond');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'GET') return fail(res, 405, 'Method not allowed', 'METHOD');

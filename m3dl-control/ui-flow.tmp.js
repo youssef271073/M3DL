@@ -25,17 +25,17 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 
 // --- api harness (control handlers) ---
 const apiRoutes = {
-  'POST /api/auth-login': require('./api/auth-login'),
-  'POST /api/auth-enroll': require('./api/auth-enroll'),
-  'POST /api/auth-verify': require('./api/auth-verify'),
-  'POST /api/auth-logout': require('./api/auth-logout'),
-  'GET /api/auth-session': require('./api/auth-session'),
-  'GET /api/overview-health': require('./api/overview-health'),
-  'GET /api/system-flags': require('./api/system-flags'),
-  'PATCH /api/system-flags': require('./api/system-flags'),
-  'GET /api/system-maintenance': require('./api/system-maintenance'),
-  'PUT /api/system-maintenance': require('./api/system-maintenance'),
-  'GET /api/security-audit': require('./api/security-audit'),
+  'POST /api/auth-login': require('./lib/handlers/auth-login'),
+  'POST /api/auth-enroll': require('./lib/handlers/auth-enroll'),
+  'POST /api/auth-verify': require('./lib/handlers/auth-verify'),
+  'POST /api/auth-logout': require('./lib/handlers/auth-logout'),
+  'GET /api/auth-session': require('./lib/handlers/auth-session'),
+  'GET /api/overview-health': require('./lib/handlers/overview-health'),
+  'GET /api/system-flags': require('./lib/handlers/system-flags'),
+  'PATCH /api/system-flags': require('./lib/handlers/system-flags'),
+  'GET /api/system-maintenance': require('./lib/handlers/system-maintenance'),
+  'PUT /api/system-maintenance': require('./lib/handlers/system-maintenance'),
+  'GET /api/security-audit': require('./lib/handlers/security-audit'),
 };
 const apiServer = http.createServer((req, res) => {
   const key = `${req.method} ${req.url.split('?')[0]}`;

@@ -8,12 +8,12 @@
  *       { challenge: 'totp',    nonce }  -> user already enrolled2FA
  *       { challenge: 'enroll',  nonce }  -> must set up2FA first (enforced)
  */
-const { supabase } = require('./_lib/supabase');
-const db = require('./_lib/db');
-const totp = require('./_lib/totp');
-const ratelimit = require('./_lib/ratelimit');
-const audit = require('./_lib/audit');
-const { ok, fail, readBody } = require('./_lib/respond');
+const { supabase } = require('../supabase');
+const db = require('../db');
+const totp = require('../totp');
+const ratelimit = require('../ratelimit');
+const audit = require('../audit');
+const { ok, fail, readBody } = require('../respond');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed', 'METHOD');

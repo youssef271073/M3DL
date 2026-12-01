@@ -19,12 +19,12 @@ let failures = 0;
 const check = (n, c, i) => { console.log(`${c ? 'PASS' : 'FAIL'} - ${n}${i ? ' | ' + i : ''}`); if (!c) failures++; };
 
 const routes = {
-  'POST /api/auth-login': require('./api/auth-login'),
-  'POST /api/auth-enroll': require('./api/auth-enroll'),
-  'POST /api/auth-verify': require('./api/auth-verify'),
-  'GET /api/security-sessions': require('./api/security-sessions'),
-  'DELETE /api/security-sessions': require('./api/security-sessions'),
-  'POST /api/security-sessions': require('./api/security-sessions'),
+  'POST /api/auth-login': require('./lib/handlers/auth-login'),
+  'POST /api/auth-enroll': require('./lib/handlers/auth-enroll'),
+  'POST /api/auth-verify': require('./lib/handlers/auth-verify'),
+  'GET /api/security-sessions': require('./lib/handlers/security-sessions'),
+  'DELETE /api/security-sessions': require('./lib/handlers/security-sessions'),
+  'POST /api/security-sessions': require('./lib/handlers/security-sessions'),
 };
 const server = http.createServer((req, res) => {
   const key = `${req.method} ${req.url.split('?')[0]}`;

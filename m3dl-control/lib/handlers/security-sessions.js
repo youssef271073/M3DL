@@ -4,9 +4,9 @@
  *   DELETE /api/security-sessions/:jti          -> revoke one session (immediate)
  *   POST   /api/security-sessions/revoke-others -> revoke all except current
  */
-const session = require('./_lib/session');
-const audit = require('./_lib/audit');
-const { ok, fail } = require('./_lib/respond');
+const session = require('../session');
+const audit = require('../audit');
+const { ok, fail } = require('../respond');
 
 module.exports = async function handler(req, res) {
   const method = (req.method || 'GET').toUpperCase();

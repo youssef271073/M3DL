@@ -10,9 +10,9 @@
  * Rollback = clone the chosen previous deployment as a new production
  * deployment (Vercel REST) - audited, phrase-gated, and errors are surfaced.
  */
-const session = require('./_lib/session');
-const audit = require('./_lib/audit');
-const { ok, fail, readBody } = require('./_lib/respond');
+const session = require('../session');
+const audit = require('../audit');
+const { ok, fail, readBody } = require('../respond');
 
 const API = 'https://api.vercel.com';
 const DEFAULT_PROJECT = 'prj_5pyABwQGHbs9B6Hn97N19pWTVPT4'; // core m3dl project

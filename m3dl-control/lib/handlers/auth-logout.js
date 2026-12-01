@@ -3,9 +3,9 @@
  * (The JWT stays valid until expiry but the cookie is gone; for immediate
  * server-side kill use revoke-all from the Security module.)
  */
-const session = require('./_lib/session');
-const audit = require('./_lib/audit');
-const { ok } = require('./_lib/respond');
+const session = require('../session');
+const audit = require('../audit');
+const { ok } = require('../respond');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return fail405(res);

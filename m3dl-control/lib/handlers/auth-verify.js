@@ -3,12 +3,12 @@
  * Step2: consumes the single-use challenge, validates TOTP (or an enrollment
  * code, or a recovery code) and issues the control session cookie.
  */
-const totp = require('./_lib/totp');
-const ratelimit = require('./_lib/ratelimit');
-const audit = require('./_lib/audit');
-const session = require('./_lib/session');
-const db = require('./_lib/db');
-const { ok, fail, readBody } = require('./_lib/respond');
+const totp = require('../totp');
+const ratelimit = require('../ratelimit');
+const audit = require('../audit');
+const session = require('../session');
+const db = require('../db');
+const { ok, fail, readBody } = require('../respond');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed', 'METHOD');

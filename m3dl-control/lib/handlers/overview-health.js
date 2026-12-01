@@ -3,10 +3,10 @@
  * M3DL services, with a rolling history (last40 checks) for sparklines.
  * Measured from THIS runtime (independent of the core backend being up).
  */
-const db = require('./_lib/db');
-const session = require('./_lib/session');
-const audit = require('./_lib/audit');
-const { ok, fail } = require('./_lib/respond');
+const db = require('../db');
+const session = require('../session');
+const audit = require('../audit');
+const { ok, fail } = require('../respond');
 
 const HISTORY_KEY = 'control:health:history';
 const TIMEOUT_MS = 8000; // serverless cold starts can exceed5s

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3DL CC — عمليات النشر</title>
+  <link rel="icon" type="image/png" href="m3dl-logo.png" />
+  <link rel="stylesheet" href="css/control.css" />
+</head>
+<body data-page="deployments" data-title="عمليات النشر">
+  <main class="content page-in">
+    <div class="panel">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="flex:1">
+          <h3>📦 آخر عمليات نشر التطبيق الأساسي</h3>
+          <div class="sub">مصدر: Vercel API — إعادة النشر بترجع لنسخة سابقة خلال دقيقة أو دقيقتين.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="reloadBtn">🔄 تحديث</button>
+      </div>
+      <div id="depList"><div class="skel"></div><div class="skel" style="height:60px"></div></div>
+    </div>
+  </main>
+
+  <!-- rollback confirm -->
+  <div class="overlay" id="rbOverlay">
+    <div class="modal">
+      <h3>↩️ إعادة نشر نسخة سابقة؟</h3>
+      <p id="rbText"></p>
+      <label class="label">اكتب: ROLLBACK</label>
+      <input class="input" id="rbPhrase" dir="ltr" autocomplete="off" />
+      <div class="actions">
+        <button class="btn btn-ghost" id="rbCancel">إلغاء</button>
+        <button class="btn btn-danger" id="rbGo" disabled>إعادة النشر الآن</button>
+      </div>
+      <p class="hint">سيُسجَّل الإجراء باسمك في سجل الأمن. النشر الجديد يبقى في الانتظار حتى يكتمل البناء.</p>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/deployments.js"></script>
+</body>
+</html>

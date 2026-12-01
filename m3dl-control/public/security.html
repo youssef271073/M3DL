@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3DL CC — الأمن والسجل</title>
+  <link rel="icon" type="image/png" href="m3dl-logo.png" />
+  <link rel="stylesheet" href="css/control.css" />
+</head>
+<body data-page="security" data-title="الأمن والسجل">
+  <main class="content page-in">
+    <!-- quick stats -->
+    <div class="stats-row" id="stats">
+      <div class="stat-mini"><b id="stTotal">—</b><span>إجمالي الإجراءات</span></div>
+      <div class="stat-mini red"><b id="stDenied">—</b><span>محاولات مرفوضة</span></div>
+      <div class="stat-mini green"><b id="stOk">—</b><span>إجراءات ناجحة</span></div>
+      <div class="stat-mini"><b id="stAdmins">—</b><span>مشرفون نشطون</span></div>
+    </div>
+
+    <!-- filters -->
+    <div class="filters">
+      <select class="input" id="fAction" style="width:auto;padding:9px 12px"><option value="">كل الإجراءات</option></select>
+      <button class="chip active" data-outcome="">الكل</button>
+      <button class="chip green" data-outcome="ok">ناجح ✓</button>
+      <button class="chip red" data-outcome="denied">مرفوض ✗</button>
+      <button class="btn btn-ghost btn-sm" id="reloadBtn" style="margin-inline-start:auto">🔄 تحديث</button>
+      <button class="btn btn-ghost btn-sm" id="recoveryBtn">🔑 أكواد الاسترداد</button>
+    </div>
+
+    <!-- timeline -->
+    <div class="timeline" id="timeline"><div class="skel"></div><div class="skel" style="height:60px"></div></div>
+
+    <!-- pager -->
+    <div class="filters" style="justify-content:center;margin-top:6px">
+      <button class="chip" id="prevPage">السابق</button>
+      <span class="hint" id="pageInfo" style="margin:0"></span>
+      <button class="chip" id="nextPage">التالي</button>
+    </div>
+
+    <p class="hint" style="text-align:center">سجل غير قابل للتعديل — كل سطر مربوط بسلسلة هَش (hash chain) بالسطر السابق.</p>
+
+    <!-- active control sessions -->
+    <div class="panel" style="margin-top:16px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="flex:1">
+          <h3>🔐 الجلسات النشطة للكونترول</h3>
+          <div class="sub">كل جلسة مرتبطة بجهاز وعنوان IP — الإلغاء يسري فورًا (مش بانتظار الانتهاء).</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="revokeOthersBtn">إلغاء باقي الجلسات</button>
+        <button class="btn btn-ghost btn-sm" id="reloadSessionsBtn">🔄</button>
+      </div>
+      <div id="sessionsList"><div class="skel" style="height:60px"></div></div>
+    </div>
+  </main>
+
+  <div id="toastBox"></div>
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/security.js"></script>
+</body>
+</html>

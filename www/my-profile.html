@@ -491,6 +491,7 @@
         <a class="quick-action-card" href="#" onclick="scrollToPrivacy(event)"><span class="qa-icon">🔒</span><span class="qa-label">الخصوصية</span></a>
         <a class="quick-action-card" href="#" onclick="showSupport()"><span class="qa-icon">💬</span><span class="qa-label">الدعم</span></a>
         <a class="quick-action-card" href="https://m3dl-website.vercel.app"><span class="qa-icon">ℹ️</span><span class="qa-label">عن معضل</span></a>
+        <a class="quick-action-card" id="cmdCenterCard" href="#" onclick="return openCommandCenter(event)" style="display:none"><span class="qa-icon">🎛️</span><span class="qa-label">Command Center</span></a>
       </div>
     </section>
 
@@ -1048,5 +1049,58 @@
   });
 </script>
 <script src="js/navigation.js"></script>
+
+  <script>
+    // ===== Command Center entry (Super Owner only) =====
+    (function () {
+      function isSuperOwner() {
+        try {
+          var t = localStorage.getItem('token') || localStorage.getItem('m3dl_access_token');
+          if (t) {
+            var p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+            var r = (p.user_metadata && p.user_metadata.role) || p.role;
+            if (r) return r === 'super_owner';
+          }
+        } catch (e) {}
+        try {
+          var s = localStorage.getItem('m3dl_user') || sessionStorage.getItem('m3dl_user') || localStorage.getItem('user');
+          if (s) return JSON.parse(s).role === 'super_owner';
+        } catch (e) {}
+        return false;
+      }
+
+      function ccToast(msg) {
+        var t = document.createElement('div');
+        t.textContent = msg;
+        t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);' +
+          'background:#1C2230;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;' +
+          'padding:11px 18px;font-size:13px;font-weight:700;z-index:100000;max-width:86vw;text-align:center;' +
+          'box-shadow:0 10px 30px rgba(0,0,0,.4);';
+        document.body.appendChild(t);
+        setTimeout(function () { t.remove(); }, 4000);
+      }
+
+      window.openCommandCenter = async function (e) {
+        e.preventDefault();
+        var card = document.getElementById('cmdCenterCard');
+        if (card) card.style.opacity = '.6';
+        try {
+          var data = await M3DLAPI.fetch('/super-owner/control-handoff', { method: 'POST' });
+          var url = data && (data.url || (data.data && data.data.url));
+          if (!url) throw new Error('لم يرد الخادم برابط Control');
+          window.open(url, '_blank', 'noopener');
+        } catch (err) {
+          ccToast((err && err.message) || 'تعذّر فتح Command Center — تأكد من إعداد الرابط على الخادم');
+        } finally {
+          if (card) card.style.opacity = '';
+        }
+      };
+
+      if (isSuperOwner()) {
+        var c = document.getElementById('cmdCenterCard');
+        if (c) c.style.display = '';
+      }
+    })();
+  </script>
 </body>
 </html>

@@ -194,3 +194,66 @@ if (typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof w
     document.addEventListener("DOMContentLoaded", function () { setTimeout(__registerSw, 800); });
   }
 }
+
+// ============================================================
+// MAINTENANCE / KILL-SWITCH SCREEN — every app page.
+// The Command Center writes system.maintenance / system.killswitch into
+// AppSettings; the core API then answers503 {code:'MAINTENANCE' |
+// 'SERVICE_DISABLED', message}. We intercept those503s once and show a
+// BRANDED full-screen notice instead of broken pages / endless spinners.
+// ============================================================
+(function () {
+  if (typeof window === 'undefined' || window.__m3dlMaintenanceHooked) return;
+  window.__m3dlMaintenanceHooked = true;
+
+  var originalFetch = window.fetch;
+  window.fetch = function () {
+    var args = arguments;
+    return originalFetch.apply(this, args).then(function (res) {
+      if (res && res.status === 503) {
+        res
+          .clone()
+          .json()
+          .then(function (body) {
+            if (body && (body.code === 'MAINTENANCE' || body.code === 'SERVICE_DISABLED')) {
+              window.m3dlShowMaintenance(body);
+            }
+          })
+          .catch(function () { /* non-JSON503 (proxy etc.) - ignore */ });
+      }
+      return res;
+    });
+  };
+
+  window.m3dlShowMaintenance = function (body) {
+    if (document.getElementById('m3dlMaintOverlay')) return;
+    var kill = body.code === 'SERVICE_DISABLED';
+    var title = kill ? 'التطبيق متوقف مؤقتًا' : 'التطبيق تحت الصيانة';
+    var msg =
+      (body.message && String(body.message)) ||
+      (kill
+        ? 'نوقف الخدمة مؤقتًا لأسباب تقنية — سنعود قريبًا.'
+        : 'نعمل على تحسينات مجدولة — سنعود خلال قليل.');
+    var el = document.createElement('div');
+    el.id = 'm3dlMaintOverlay';
+    el.style.cssText =
+      'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;' +
+      'padding:24px;background:radial-gradient(900px 500px at 80% -10%, rgba(37,99,235,.22), transparent 60%), #0F1115;' +
+      'font-family:"Segoe UI",Tahoma,Arial,sans-serif;text-align:center;';
+    el.innerHTML =
+      '<div style="max-width:360px">' +
+      '<img src="m3dl-logo.png" alt="M3DL" style="width:74px;height:74px;border-radius:20px;box-shadow:0 0 0 1px rgba(59,130,246,.35),0 10px 30px rgba(0,0,0,.5)" onerror="this.style.display=\'none\'">' +
+      '<div style="display:inline-block;background:' + (kill ? 'rgba(239,68,68,.15)' : 'rgba(245,158,11,.15)') + ';border:1px solid ' + (kill ? 'rgba(239,68,68,.45)' : 'rgba(245,158,11,.45)') + ';color:' + (kill ? '#fecaca' : '#fde68a') + ';border-radius:999px;padding:6px 16px;font-size:13px;font-weight:700;margin:16px 0 10px">' +
+      (kill ? '🛑 إيقاف طارئ' : '🔧 صيانة مجدولة') +
+      '</div>' +
+      '<h1 style="margin:0 0 10px;font-size:24px;font-weight:800;color:#e2e8f9">' + title + '</h1>' +
+      '<p style="margin:0 0 20px;color:#94a3b8;font-size:15px;line-height:1.8">' + msg + '</p>' +
+      '<button id="m3dlMaintRetry" style="border:none;border-radius:14px;background:#c8f560;color:#0c111c;font-family:inherit;font-weight:800;font-size:15px;padding:12px 34px;cursor:pointer">أعد المحاولة</button>' +
+      '<p style="margin:14px 0 0;color:#64748b;font-size:12px">لو استمرت المشكلة تواصل مع فريق معضل.</p>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.querySelector('#m3dlMaintRetry').addEventListener('click', function () {
+      location.reload();
+    });
+  };
+})();

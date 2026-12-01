@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3DL CC — التحكم بالنظام</title>
+  <link rel="icon" type="image/png" href="m3dl-logo.png" />
+  <link rel="stylesheet" href="css/control.css" />
+</head>
+<body data-page="system" data-title="التحكم بالنظام">
+  <main class="content page-in">
+    <!-- master switches -->
+    <div class="panel" style="padding:18px">
+      <h3>المفاتيح الرئيسية</h3>
+      <div class="sub">التغيير يصل لخوادم التطبيق خلال ≤30 ثانية — كل تفعيل/تعطيل يُسجَّل في سجل الأمن.</div>
+
+      <div class="switch-row" id="rowMaintenance">
+        <div class="info">
+          <b>🔧 وضع الصيانة</b>
+          <span>يوقف كل واجهات API (مع إبقاء الدخول متاحًا للمشرفين) — الرسالة تظهر لمستخدمي التطبيق.</span>
+        </div>
+        <span class="badge" id="badgeMaintenance">متوقف</span>
+        <label class="toggle"><input type="checkbox" id="tglMaintenance" /><span class="track"></span><span class="knob"></span></label>
+      </div>
+
+      <div class="switch-row danger" id="rowKill">
+        <div class="info">
+          <b>🛑 الكيل-سويتش (إيقاف كامل)</b>
+          <span>يرفض كل طلبات API فورًا — بما فيها تسجيل الدخول. استخدمه عند العطل الحرج فقط.</span>
+        </div>
+        <span class="badge" id="badgeKill">متوقف</span>
+        <label class="toggle danger"><input type="checkbox" id="tglKill" /><span class="track"></span><span class="knob"></span></label>
+      </div>
+    </div>
+
+    <!-- feature flags -->
+    <div class="panel" style="margin-top:16px">
+      <h3>أعلام الميزات (Feature Flags)</h3>
+      <div class="sub">تفعيل/تعطيل أي ميزة بدون إعادة نشر — يصل للتغيير خلال ≤5 دقائق (كاش التطبيق). القيود الحالية للمشروع.</div>
+      <div id="flagsList"><div class="skel"></div></div>
+    </div>
+  </main>
+
+  <!-- confirm modal -->
+  <div class="overlay" id="confirmOverlay">
+    <div class="modal">
+      <h3 id="cfTitle">تأكيد العملية</h3>
+      <p id="cfText"></p>
+      <label class="label" id="cfLabel">اكتب العبارة للتأكيد</label>
+      <input class="input" id="cfPhrase" dir="ltr" autocomplete="off" />
+      <textarea class="input" id="cfMessage" rows="2" placeholder="رسالة الصيانة للمستخدمين (اختياري)" style="margin-top:10px;resize:vertical"></textarea>
+      <div class="actions">
+        <button class="btn btn-ghost" id="cfCancel">إلغاء</button>
+        <button class="btn btn-danger" id="cfConfirm" disabled>تأكيد</button>
+      </div>
+      <p class="hint">سيُسجَّل اسمك ووقت العملية في سجل الأمن.</p>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/system.js"></script>
+</body>
+</html>

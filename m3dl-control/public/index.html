@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3DL — Command Center</title>
+  <link rel="icon" type="image/png" href="m3dl-logo.png" />
+  <link rel="stylesheet" href="css/control.css" />
+</head>
+<body>
+  <!-- INTRO: logo flies from its top-left place, spins at center, page starts -->
+  <div id="introOverlay"><img id="introLogo" src="m3dl-logo.png" alt="" /></div>
+
+  <div class="auth-wrap">
+    <div class="auth-card page-in">
+      <div class="auth-brand">
+        <img src="m3dl-logo.png" alt="M3DL" />
+        <div>
+          <h1>M3DL <span>Command Center</span></h1>
+          <div class="hint" style="margin-top:2px">غرفة تحكم السوبر أوفر</div>
+        </div>
+      </div>
+      <p class="auth-sub">وصول محمي بخطوتين — الدخول مقصور على حسابات <b>Super Owner</b> فقط.</p>
+
+      <div class="alert" id="alert"></div>
+
+      <!-- STEP1: credentials -->
+      <form class="step active" id="stepLogin" autocomplete="on">
+        <label class="label" for="email">البريد الإلكتروني</label>
+        <input class="input" type="email" id="email" dir="ltr" required placeholder="you@m3dl.app" />
+        <label class="label" for="password">كلمة المرور</label>
+        <input class="input" type="password" id="password" dir="ltr" required placeholder="••••••••" />
+        <button class="btn btn-primary" type="submit" id="loginBtn">دخول آمن</button>
+      </form>
+
+      <!-- STEP2: TOTP -->
+      <form class="step" id="stepTotp">
+        <label class="label" for="totpCode">كود التحقق (6 أرقام)</label>
+        <input class="code-input" id="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+        <button class="btn btn-primary" type="submit" id="totpBtn">تحقق ودخول</button>
+        <button class="btn btn-ghost" type="button" style="width:100%;margin-top:10px" onclick="Login.back()">رجوع</button>
+        <p class="hint">افتح تطبيق المصادقة (Google Authenticator / Authy) وأدخل الكود المعروض.</p>
+      </form>
+
+      <!-- STEP3: first-time enrollment -->
+      <form class="step" id="stepEnroll">
+        <p class="hint" style="margin-top:0"><b>تفعيل إلزامي</b> — امسح الصورة بكاميرا هاتفك أو أدخل المفتاح يدويًا.</p>
+        <div class="qr-box"><img id="qrImg" alt="QR" /></div>
+        <div class="secret-row"><code id="secretTxt">...</code><button class="btn btn-ghost btn-sm" type="button" id="copyBtn">نسخ</button></div>
+        <label class="label" for="enrollCode">أدخل الكود للتأكيد</label>
+        <input class="code-input" id="enrollCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+        <button class="btn btn-primary" type="submit" id="enrollBtn">تفعيل والمتابعة</button>
+      </form>
+
+      <!-- STEP4: recovery codes (shown once) -->
+      <div class="step" id="stepRecovery">
+        <p class="hint" style="margin-top:0"><b>احفظ أكواد الاسترداد الآن</b> — تُعرض مرة واحدة فقط، وهي طريقتك للدخول لو فقدت هاتفك.</p>
+        <div class="recovery-grid" id="recoveryGrid"></div>
+        <button class="btn btn-primary" type="button" id="recoveryBtn">حفظتُها — ابدأ العمل</button>
+        <p class="hint">تنبيه: بدون هذه الأكواد قد تُفقد الحساب عند فقدان الجهاز.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox"></div>
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

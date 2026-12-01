@@ -1,0 +1,16 @@
+{
+  "name": "m3dl-control",
+  "version": "0.1.0",
+  "private": true,
+  "description": "M3DL Command Center - standalone admin control room (Control API + SPA)",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "jsonwebtoken": "^9.0.2",
+    "otplib": "^12.0.1",
+    "pg": "^8.12.0",
+    "qrcode": "^1.5.4"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

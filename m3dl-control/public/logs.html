@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3DL CC — السجلات والأخطاء</title>
+  <link rel="icon" type="image/png" href="m3dl-logo.png" />
+  <link rel="stylesheet" href="css/control.css" />
+</head>
+<body data-page="logs" data-title="السجلات والأخطاء">
+  <main class="content page-in">
+    <div class="panel">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="flex:1">
+          <h3>📜 الأخطاء والمشاكل (GlitchTip)</h3>
+          <div class="sub">من مشروع المراقبة الموجود أصلاً — بدون بناء نظام لوجات جديد.</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="reloadBtn">🔄 تحديث</button>
+      </div>
+
+      <div class="filters">
+        <select class="input" id="fLevel" style="width:auto;padding:9px 12px">
+          <option value="">كل المستويات</option>
+          <option value="error">خطأ (error)</option>
+          <option value="warning">تحذير (warning)</option>
+          <option value="info">معلومة (info)</option>
+        </select>
+        <input class="input" id="fQuery" placeholder="بحث في الأخطاء..." style="width:auto;min-width:180px;padding:9px 12px" />
+      </div>
+
+      <div id="logList"><div class="skel"></div><div class="skel" style="height:60px"></div></div>
+    </div>
+  </main>
+
+  <div id="toastBox"></div>
+  <script src="js/api.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/logs.js"></script>
+</body>
+</html>

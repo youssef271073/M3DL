@@ -96,6 +96,12 @@ const sendMessage = asyncHandler(async (req, res) => {
     throw new AppError('Receiver not found', 404, 'NOT_FOUND');
   }
 
+  // Moderation (Play requirement): either side may have blocked the other.
+  const moderation = require('./moderation.controller');
+  if (await moderation.isBlockedEitherWay(req.user.id, receiverId)) {
+    throw new AppError('You cannot message this user', 403, 'BLOCKED');
+  }
+
   // Role-based chat rules
   if (req.user.role === 'trainee') {
     if (receiver.role === 'super_owner') {

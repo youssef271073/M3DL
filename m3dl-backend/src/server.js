@@ -180,6 +180,54 @@ if (process.env.VERCEL) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Command Center master switches (written by m3dl-control into AppSettings).
+//   system.killswitch  = 'on' -> every /api request refused (full platform pause)
+//   system.maintenance = 'on' -> /api refused EXCEPT /api/auth/* (admins can
+//                          still sign in); static www keeps serving by design
+// In-memory cache30s: toggles apply within30 seconds without a DB read per
+// request. On DB errors the LAST KNOWN state stands (never fails open to a
+// broken read). Local opt-in: ENABLE_CONTROL_SWITCHES=1
+// ---------------------------------------------------------------------------
+if (process.env.VERCEL || process.env.ENABLE_CONTROL_SWITCHES === '1') {
+  let switches = { at: 0, maintenance: 'off', killswitch: 'off', message: '' };
+  const loadSwitches = async () => {
+    try {
+      const prisma = require('./config/prisma');
+      const rows = await prisma.appSettings.findMany({
+        where: { key: { in: ['system.maintenance', 'system.maintenance.message', 'system.killswitch'] } },
+        select: { key: true, value: true },
+      });
+      const map = {};
+      rows.forEach((r) => { map[r.key] = r.value; });
+      switches = {
+        at: Date.now(),
+        maintenance: map['system.maintenance'] || 'off',
+        killswitch: map['system.killswitch'] || 'off',
+        message: map['system.maintenance.message'] || '',
+      };
+    } catch (e) {
+      switches.at = Date.now(); // keep last known state, retry next window
+      logger.warn('[switches] read failed:', e.message);
+    }
+  };
+  app.use(async (req, res, next) => {
+    try {
+      if (Date.now() - switches.at > 30000) await loadSwitches();
+      const path = (req.path || req.url || '').split('?')[0];
+      if (switches.killswitch === 'on') {
+        return res.status(503).json({ success: false, code: 'SERVICE_DISABLED', message: 'The platform is temporarily paused by the operator.' });
+      }
+      if (switches.maintenance === 'on' && path.indexOf('/api/auth/') !== 0) {
+        return res.status(503).json({ success: false, code: 'MAINTENANCE', message: switches.message || 'Scheduled maintenance in progress - please try again shortly.' });
+      }
+    } catch (e) {
+      // never block the request because of the switch check itself
+    }
+    next();
+  });
+}
+
 // API routes
 app.use('/api', routes);
 

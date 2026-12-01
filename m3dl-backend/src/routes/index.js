@@ -185,6 +185,20 @@ router.get('/super-owner/coaches', authMiddleware, allowRoles('super_owner'), su
 // ================= CHAT =================
 router.post('/chat/messages', authMiddleware, chatController.sendMessage);
 router.get('/chat/conversations', authMiddleware, chatController.getMyConversations);
+
+// Chat moderation (Play Store requirement: report + block)
+const moderationController = require('../controllers/moderation.controller');
+router.post('/chat/blocks', authMiddleware, moderationController.blockUser);
+router.get('/chat/blocks', authMiddleware, moderationController.getMyBlocks);
+router.delete('/chat/blocks/:userId', authMiddleware, moderationController.unblockUser);
+router.post('/chat/reports', authMiddleware, moderationController.createReport);
+router.get('/chat/conversations/:id/peer', authMiddleware, moderationController.getConversationPeer);
+router.get('/super-owner/reports', authMiddleware, allowRoles('super_owner'), moderationController.listReports);
+router.patch('/super-owner/reports/:id', authMiddleware, allowRoles('super_owner'), moderationController.resolveReport);
+
+// Command Center handoff: mint a single-use ticket for control.m3dl.app
+const controlHandoffController = require('../controllers/control-handoff.controller');
+router.post('/super-owner/control-handoff', authMiddleware, allowRoles('super_owner'), controlHandoffController.createControlHandoff);
 router.get('/chat/conversations/:userId', authMiddleware, chatController.getConversation);
 router.get('/chat/all', authMiddleware, requireApprovedOwner, allowRoles('owner', 'super_owner'), chatController.getAllChats);
 router.delete('/chat/messages/:messageId', authMiddleware, chatController.deleteMessage);

@@ -30,7 +30,13 @@ async function gtFetch(cfg, path) {
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = new Error((body && body.detail) || `GlitchTip ${res.status}`);
+      // GlitchTip 7 (FastAPI) returns detail as string OR as a validation
+      // array like [{type,loc,msg,...}] - flatten both into a readable message.
+      let detail = body && body.detail;
+      if (Array.isArray(detail)) {
+        detail = detail.map((d) => (d && (d.msg || d.message)) || JSON.stringify(d)).join('; ');
+      }
+      const err = new Error(detail || `GlitchTip ${res.status}`);
       err.status = res.status;
       throw err;
     }
@@ -38,6 +44,22 @@ async function gtFetch(cfg, path) {
   } finally {
     clearTimeout(t);
   }
+}
+
+// GlitchTip 7 has no GET /issues/ - issues live under the ORGANIZATION.
+// The DSN only carries the project id, so resolve its org slug once via
+// GET /projects/ (cheap, cached per warm instance).
+let orgSlugCache = null;
+async function resolveOrgSlug(cfg) {
+  if (orgSlugCache) return orgSlugCache;
+  const projects = await gtFetch(cfg, '/projects/');
+  const mine = (Array.isArray(projects) ? projects : []).find(
+    (p) => String(p.id) === String(cfg.project)
+  );
+  const slug = mine && mine.organization && mine.organization.slug;
+  if (!slug) throw new Error('GlitchTip project not found for this token');
+  orgSlugCache = slug;
+  return slug;
 }
 
 module.exports = async function handler(req, res) {
@@ -62,9 +84,12 @@ module.exports = async function handler(req, res) {
   if (level) q = (q ? q + ' ' : '') + `level:${level}`;
 
   try {
+    const org = await resolveOrgSlug(cfg);
+    // Verified against GlitchTip 7: /organizations/{org}/issues/ with
+    // sort=count (NOT "freq" - that's the old Sentry spelling,400 here).
     const data = await gtFetch(
       cfg,
-      `/issues/?query=${encodeURIComponent(q)}&statsPeriod=14d&limit=${limit}&sort=freq&status=unresolved`
+      `/organizations/${encodeURIComponent(org)}/issues/?query=${encodeURIComponent(q)}&statsPeriod=14d&limit=${limit}&sort=count&status=unresolved`
     );
     const issues = (Array.isArray(data) ? data : []).map((i) => ({
       id: i.id,

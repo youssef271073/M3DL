@@ -32,3 +32,8 @@ www/downloads/
 .vercel
 .env*
 backups/
+
+# Leftover local artifacts
+m3dl-backend/prisma/dev.db
+*.err
+diff*.txt

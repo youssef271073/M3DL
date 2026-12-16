@@ -20,6 +20,8 @@ jobs:
 
       - name: Validate Prisma schema
         run: npx prisma validate --schema m3dl-backend/prisma/schema.prisma
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/m3dl
 
       - name: Syntax-check API entrypoints
         run: |

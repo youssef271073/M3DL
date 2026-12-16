@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/youssef271073/M3DL/actions/workflows/ci.yml"><img src="https://github.com/youssef271073/M3DL/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Node-%E2%89%A520-339933.svg" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/Platform-Web_%7C_Android_%7C_iOS-lightgrey.svg" alt="Web / Android / iOS" />
-  <img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" alt="PRs welcome" />
 </p>
 
 ---
